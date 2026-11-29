@@ -29,6 +29,9 @@ RUN cd server && bun install --frozen-lockfile --production
 COPY --chown=bun:bun skills/ skills/
 RUN set -e; for d in skills/*/cli; do (cd "$d" && bun install --frozen-lockfile --production); done
 COPY --chown=bun:bun server/ server/
+# The map data (tiles, fonts, sprites) is a release asset, pinned by tag and SHA-256 in server/data/map.json. After the
+# COPY, so that a server/map/ on the machine that builds never stands in for the pinned one.
+RUN bun server/scripts/get-map.ts
 
 ENV PORT=8080 NODE_ENV=production
 EXPOSE 8080
