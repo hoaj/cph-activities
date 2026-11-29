@@ -36,14 +36,6 @@ _Avoid_: District, neighbourhood, region
 From 05:00 to 05:00 the next morning, so a night belongs to the evening it began.
 _Avoid_: Date (the calendar's)
 
-**Window**:
-The part of a day a visitor looks at; by default from now to the end of the day.
-_Avoid_: Period, range
-
-**Open hours**:
-The hours of an event one can come and go during, such as a market. An event with open hours is in the window while it is open; any other event is in it by its start.
-_Avoid_: Duration
-
 **Ongoing**:
 A row that spans several days without saying which of them it is on. It is not an event.
 _Avoid_: Long-running event

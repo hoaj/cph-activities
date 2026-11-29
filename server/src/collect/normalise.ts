@@ -72,6 +72,12 @@ export function kulturkbh(raw: Raw, date: string): Item[] {
   });
 }
 
+/** A night may end the next morning; an end a day or more away is not the showing's. */
+const endsSoon = (start: unknown, end: unknown): boolean => {
+  const ms = Date.parse(`${String(end).slice(0, 16)}Z`) - Date.parse(`${String(start).slice(0, 16)}Z`);
+  return ms > 0 && ms < 24 * 3600_000;
+};
+
 export function billetto(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
     .filter((e: Raw) => !e.ongoing)
@@ -79,7 +85,7 @@ export function billetto(raw: Raw, date: string): Item[] {
       const startDate = (e.startsAt ?? date).slice(0, 10);
       return base({
         id: `billetto:${e.id}`, source: "billetto", title: e.title, date: startDate, time: hhmm(e.startsAt?.slice(11)),
-        endTime: e.endsAt && e.endsAt.slice(0, 10) === startDate ? hhmm(e.endsAt.slice(11)) : null,
+        endTime: endsSoon(e.startsAt, e.endsAt) ? hhmm(e.endsAt.slice(11)) : null,
         venue: e.venue ?? null, address: e.address ?? null, priceText: e.priceRange ?? null, priceMin: e.free ? 0 : num(e.price),
         priceMax: e.free ? 0 : (parsePrice(e.priceRange).max ?? num(e.price)), free: e.free ?? null,
         categories: [e.category, e.subcategory].filter(Boolean), url: e.url ?? null, times: e.times ?? undefined,
@@ -107,7 +113,7 @@ export function brugbyen(raw: Raw, date: string, group: string): Item[] {
     base({
       id: `brugbyen:${e.id}`, source: "brugbyen", title: e.title, date: e.date ?? date, time: hhmm(e.time), endTime: hhmm(e.endTime),
       venue: e.venue ?? null, area: e.area ?? "cph", audience: [group], url: e.url ?? null,
-      extra: { timeMayDiffer: !!e.timeMayDiffer, recurring: !!e.recurring, group },
+      extra: { timeMayDiffer: !!e.timeMayDiffer, recurring: !!e.recurring, group, ...(e.shownDate ? { shownDate: e.shownDate } : {}) },
     }),
   );
 }
@@ -135,7 +141,7 @@ const clubNight = (source: "culturebox" | "hangaren", e: Raw, ageFrom: number | 
     id: `${source}:${e.id}`, source, title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
     address: e.address ?? null, area: e.area ?? "cph", priceText, priceMin: free ? 0 : num(e.priceMinDKK), priceMax: free ? 0 : num(e.priceMaxDKK),
     free: e.free ?? null, ageFrom, categories: ["Natklub"], indoor, url: e.url ?? null,
-    extra: { ...describe(artists.join(", ")), onSale: e.soldOut ? false : null },
+    extra: { ...describe(artists.join(", ")), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
   });
 };
 
@@ -178,12 +184,13 @@ export function kglteater(raw: Raw, date: string): Item[] {
       const max = free ? 0 : num(e.priceMaxDKK);
       const priceText = free || min == null ? null : max != null ? `${min}–${max} kr.` : `fra ${min} kr.`;
       const onSale = e.availability == null ? null : e.availability !== "soldOut" && e.availability !== "cancelled";
+      const cancelled = e.availability === "cancelled" ? { cancelled: true } : {};
       return base({
         id: rowId("kglteater", e.date, hhmm(e.time), e.title, e.stage), source: "kglteater", kind: "show", title: e.title,
         date: e.date, time: hhmm(e.time), venue: e.stage ?? e.venue ?? null, address: e.venue ?? null, area: e.area ?? "cph",
         priceText, priceMin: min, priceMax: max, free, ageFrom: num(e.ageFrom), audience: e.forChildren ? ["børn"] : [],
         categories: [e.genre].filter(Boolean), indoor: true, url: e.bookingUrl ?? e.url ?? null,
-        extra: { ...describe(e.description), premiere: !!e.premiere, onSale },
+        extra: { ...describe(e.description), premiere: !!e.premiere, onSale, ...cancelled },
       });
     });
 }

@@ -129,7 +129,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       calls.push({ argv: ["event", "list", "--from", D, "--limit", "300"], into: (o) => { raw(o, "events"); collected.push(...N.absalon(o, D)); } });
       break;
     case "kglteater":
-      calls.push({ argv: ["show", "list", "--from", D, "--limit", "300"], into: (o) => { raw(o, "shows"); collected.push(...N.kglteater(o, D)); } });
+      calls.push({ argv: ["show", "list", "--from", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "shows"); collected.push(...N.kglteater(o, D)); } });
       break;
     case "visitorservice":
       calls.push({ argv: ["market", "list", "--from", D, "--to", D, "--limit", "60"], into: (o) => { raw(o, "markets"); collected.push(...N.visitorservice(o, D)); } });
@@ -138,7 +138,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "60"], into: (o) => { raw(o, "events"); collected.push(...N.culturebox(o, D)); } });
       break;
     case "hangaren":
-      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300"], into: (o) => { raw(o, "events"); collected.push(...N.hangaren(o, D)); } });
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.hangaren(o, D)); } });
       break;
   }
 
