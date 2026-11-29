@@ -1,0 +1,87 @@
+.maplibregl-map{font:15px/1.45 var(--sans)!important}.maplibregl-popup{z-index:60}.maplibregl-popup-content{font-size:15px}
+</style>
+<div class="bar">
+<h1><svg width="28" height="28" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><circle cx="256" cy="256" r="172" fill="none" stroke="#fff" stroke-width="22"/><g transform="rotate(38 256 256)"><polygon points="256,112 296,256 216,256" fill="#fff"/><polygon points="256,400 296,256 216,256" fill="#93c5fd"/></g></svg>Hvad sker der i København</h1>
+<div class="grp" role="group" aria-label="Dag"><button class="chip" id="today" aria-pressed="true"></button><button class="chip" id="tomorrow" aria-pressed="false"></button><input type="date" id="date" aria-label="Vælg dag" min="2026-12-05" max="2026-12-18" value="2026-12-05"></div>
+<div class="grp"><label for="from">Fra</label><select id="from" aria-label="Fra"></select><label for="to">til</label><select id="to" aria-label="Til"></select></div>
+<div class="grp area"><label for="area">Område</label><select id="area" aria-label="Område"></select></div>
+</div>
+<div class="main">
+<aside class="side" id="side" aria-label="Begivenheder"><button class="grip" id="grip" aria-label="Gør listen større eller mindre"></button><div class="sum" id="sum" aria-live="polite"></div><div class="list" id="list"></div></aside>
+<div class="map"><div id="m"></div><div class="focus" id="focus" hidden><b id="fname"></b><button id="all">Hele byen</button></div>
+<div class="att"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a> · Bydele: Københavns Kommune (CC BY) · Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)</div></div>
+</div>
+<div class="proto" role="group" aria-label="Prototype"><button id="prev" aria-label="Forrige variant">←</button><b id="vname"></b><button id="next" aria-label="Næste variant">→</button><select id="state" aria-label="Tilstand"><option value="day">Lørdag kl. 13</option><option value="night">Kl. 02 om natten</option><option value="old">Gammel kilde</option><option value="empty">Intet i tidsrummet</option></select><select id="flavor" aria-label="Kortstil"><option value="white">Hvidt kort</option><option value="light">Farvet kort</option></select></div>
+<script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const NAMES={A:"Kort ved nålen",B:"Stedet i listen",C:"Liste pr. sted"},SRC={kulturkbh:"KulturKBH",billetto:"Billetto",kultunaut:"KultuNaut",brugbyen:"Brug Byen",teaterbilletter:"Teaterbilletter",kglteater:"Det Kgl. Teater",absalon:"Absalon",visitorservice:"Visitor Service",culturebox:"Culture Box",hangaren:"Hangaren"};
+let EV=[],P=[],AREAS,map,pop,markers=[];
+const S={v:"A",state:"day",area:"all",from:"now",to:"end",place:null,ev:null,flavor:"white",more:new Set(),day:"today"};
+const mins=t=>{const m=+t.slice(0,2)*60+ +t.slice(3);return m<300?m+1440:m};            // a day runs 05:00-05:00
+const now=()=>S.state==="night"?1560:780;
+const endOf=e=>{if(!e.end)return null;let m=+e.end.slice(0,2)*60+ +e.end.slice(3);const s=mins(e.t);while(m<=s)m+=1440;return m};
+function shown(){const f=S.from==="now"?(S.day==="today"?now():300):+S.from,t=S.to==="end"?1740:+S.to;
+ return EV.filter(e=>{const p=P[e.p];if(S.area!=="all"&&p.area!==S.area)return false;if(S.state==="empty")return false;if(!e.t)return true;const s=mins(e.t);return e.open?s<=t&&(endOf(e)??s+60)>f:s>=f&&s<=t}).sort((a,b)=>(a.t?mins(a.t):9999)-(b.t?mins(b.t):9999))}
+const isOpenNow=e=>S.day==="today"&&e.open&&e.t&&mins(e.t)<=now();
+function meta(e,withPlace){const p=P[e.p],o=[];if(withPlace)o.push(esc(p.name||"Sted ikke oplyst"));if(e.price)o.push(esc(e.price));const tags=[];
+ if(!e.t)tags.push('<span class="tag n">tid: se siden</span>');if(e.open&&e.end)tags.push(`<span class="tag o">åbent til ${e.end}</span>`);if(e.sold)tags.push('<span class="tag s">udsolgt</span>');if(withPlace&&!p.point)tags.push('<span class="tag n">ikke på kortet</span>');
+ return [...o,...tags].join(" · ")}
+const row=(e,withPlace,att)=>`<button class="row${e.sold?" sold":""}" data-ev="${e.id}" ${att}><span class="tm">${e.t??"–"}</span><span class="tx"><span class="ti">${esc(e.title)}</span><br><span class="me">${meta(e,withPlace)}</span></span></button>`;
+const det=e=>`<div class="det">${e.d?`<p>${esc(e.d)}</p>`:""}<span class="me">${e.price?"":"Pris ikke oplyst. "}${P[e.p].address?esc(P[e.p].address)+". ":""}Fra ${e.src.map(s=>SRC[s]).join(" og ")}.</span>${e.url?`<a class="cta" href="${esc(e.url)}" target="_blank" rel="noopener">${e.sold?"Se mere":"Se mere og book"}</a>`:""}</div>`;
+const rowD=(e,wp)=>row(e,wp,`aria-expanded="${S.ev===e.id}"`)+(S.ev===e.id?det(e):"");
+const head=p=>`<header><h3>${esc(p.name||"Sted ikke oplyst")}</h3><span class="me">${esc(p.address||"")}</span></header>`;
+function emptyBox(){const a=S.area==="all"?"":" i "+esc(AREAS.find(x=>x.properties.id===S.area).properties.name);return `<div class="empty"><b>Ingen begivenheder${a} i tidsrummet</b><span>Dagen går til kl. 05.00. Prøv et andet tidsrum eller en anden dag.</span>${S.area!=="all"?'<button class="chip" data-act="all">Vis hele byen</button>':""}<button class="chip" data-act="whole">Vis hele dagen</button></div>`}
+function warn(){return S.state==="old"?`<div class="warn"><b>KultuNaut</b> er sidst hentet i går kl. 23.10, så nye begivenheder derfra kan mangle.<br><b>Billetto</b> kunne ikke hentes for denne dag.</div>`:""}
+function render(){const L=shown(),by=new Map();for(const e of L)by.set(e.p,[...(by.get(e.p)||[]),e]);
+ if(S.place!=null&&!by.has(S.place))S.place=null;
+ const off=L.filter(e=>!P[e.p].point).length;$("sum").innerHTML=`<b>${L.length}</b> ${L.length===1?"begivenhed":"begivenheder"}${off?` · ${off} ikke på kortet`:""}`;
+ const night=S.state==="night";$("today").textContent=night?"I nat":"I dag";$("tomorrow").textContent=night?"Søndag":"I morgen";$("today").setAttribute("aria-pressed",S.day==="today");$("tomorrow").setAttribute("aria-pressed",S.day!=="today");
+ const opt=(v,t,s)=>`<option value="${v}"${String(s)===String(v)?" selected":""}>${t}</option>`,hh=h=>String(h%24).padStart(2,"0")+":00";
+ $("from").innerHTML=opt("now",S.day==="today"?`nu (${night?"02":"13"}:00)`:"hele dagen",S.from)+[6,8,10,12,14,16,18,20,22,24,26].filter(h=>S.day!=="today"||h*60>now()).map(h=>opt(h*60,hh(h),S.from)).join("");
+ $("to").innerHTML=[14,16,18,20,22,24,26].filter(h=>S.day!=="today"||h*60>now()).map(h=>opt(h*60,hh(h),S.to)).join("")+opt("end",night?"kl. 05":"dagen ud",S.to);
+ let h=warn();
+ if(!L.length)h+=emptyBox();
+ else if(S.v==="B"&&S.place!=null){const p=P[S.place],E=by.get(S.place);h+=`<button class="back" data-act="back">← Alle begivenheder</button><div class="place">${head(p)}</div>`+E.map(e=>rowD(e,false)).join("")}
+ else if(S.v==="C"){const G=[...by].sort((a,b)=>!P[a[0]].point-!P[b[0]].point||a[1].reduce((m,e)=>Math.min(m,e.t?Math.max(mins(e.t),now()):9999),9999)-b[1].reduce((m,e)=>Math.min(m,e.t?Math.max(mins(e.t),now()):9999),9999));
+  h+=G.map(([id,E])=>{const all=S.more.has(id)||E.length<=3,vis=all?E:E.slice(0,2);return `<section class="g${S.place===id?" on":""}" id="g${id}"><button class="ph" data-place="${id}">${esc(P[id].name||"Sted ikke oplyst")}<span class="n">${P[id].point?(E.length>1?E.length:""):"ikke på kortet"}</span></button>${vis.map(e=>rowD(e,false)).join("")}${all?"":`<button class="more" data-more="${id}">Vis ${E.length-2} mere</button>`}</section>`}).join("")}
+ else{const a=L.filter(isOpenNow),b=L.filter(e=>e.t&&!isOpenNow(e)),c=L.filter(e=>!e.t),r=e=>S.v==="A"&&P[e.p].point?row(e,true,`aria-pressed="${S.ev===e.id}"`):rowD(e,true);
+  h+=(a.length?`<h2>Åbent nu (${a.length})</h2>${a.map(r).join("")}`:"")+(b.length?`<h2>${S.day==="today"?"Begynder senere":"Hele dagen"} (${b.length})</h2>${b.map(r).join("")}`:"")+(c.length?`<h2>Uden tidspunkt (${c.length})</h2>${c.map(r).join("")}`:"")}
+ const y=$("list").scrollTop;$("list").innerHTML=h;$("list").scrollTop=y;
+ $("vname").innerHTML=`${S.v} <span>${NAMES[S.v]}</span>`;$("focus").hidden=S.area==="all";if(S.area!=="all")$("fname").textContent=AREAS.find(x=>x.properties.id===S.area).properties.name;
+ if(!map)return;markers.forEach(m=>m.remove());markers=[];
+ for(const [id,E] of by){const p=P[id];if(!p.point)continue;const el=document.createElement("button");el.className="pin"+(E.length>1?" c":"")+(S.place===id?" on":"");el.textContent=E.length>1?E.length:"";el.setAttribute("aria-label",`${p.name}, ${E.length} ${E.length===1?"begivenhed":"begivenheder"}`);el.onclick=x=>{x.stopPropagation();pick(id,E.length===1?E[0].id:null,false)};el.style.zIndex=S.place===id?50:Math.min(E.length,40);markers.push(new maplibregl.Marker({element:el}).setLngLat(p.point).addTo(map))}
+ card(by)}
+function card(by){pop?.remove();pop=null;if(S.v!=="A"||S.place==null||!P[S.place].point)return;const E=by.get(S.place);const el=document.createElement("div");el.className="card";el.innerHTML=head(P[S.place])+`<div class="in">${E.map(e=>rowD(e,false)).join("")}</div>`;el.onclick=click;
+ pop=new maplibregl.Popup({maxWidth:"none",offset:16,closeOnClick:false,focusAfterOpen:false}).setLngLat(P[S.place].point).setDOMContent(el).addTo(map);pop.on("close",()=>{if(S.keep)return;S.place=null;S.ev=null;pop=null;render()});
+ el.querySelector('[aria-expanded=true]')?.scrollIntoView({block:"nearest"})}
+function pick(id,ev,fly){S.place=id;S.ev=ev;S.more.add(id);if(innerWidth<=760){$("side").className="side"+(S.v==="A"?" down":"")}re();const p=P[id];if(p.point&&map){const z=Math.max(map.getZoom(),fly?14:map.getZoom());map.easeTo({center:p.point,zoom:z,offset:[0,S.v==="A"?110:innerWidth<=760?-120:0],duration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:500})}
+ if(S.v==="C")$("g"+id)?.scrollIntoView({block:"start"});if(S.v==="B")$("list").scrollTop=0}
+function re(){S.keep=true;render();S.keep=false}
+function click(x){const b=x.target.closest("button");if(!b)return;const d=b.dataset;
+ if(d.ev){const e=EV.find(k=>k.id===+d.ev);const inCard=!!b.closest(".card");if(S.v==="A"&&!inCard&&P[e.p].point)return pick(e.p,e.id,true);if(S.v==="B"&&S.place==null&&P[e.p].point)return pick(e.p,e.id,true);S.ev=S.ev===e.id?null:e.id;if(S.v==="C"&&S.ev!=null&&P[e.p].point)S.place=e.p;re()}
+ else if(d.place)pick(+d.place,null,true);else if(d.more){S.more.add(+d.more);re()}
+ else if(d.act==="back"){S.place=null;S.ev=null;re()}else if(d.act==="all")setArea("all");else if(d.act==="whole"){S.from="now";S.to="end";S.area="all";if(S.state==="empty"){S.state="day";$("state").value="day"}S.day="tomorrow";setArea("all")}}
+const ALL=[12.452,55.614,12.66,55.733];
+function setArea(a){S.area=a;$("area").value=a;S.place=S.ev=null;re();if(!map)return;const f=a==="all"?ALL:AREAS.find(x=>x.properties.id===a).properties.frame;const ph=innerWidth<=760;map.fitBounds([[f[0],f[1]],[f[2],f[3]]],{padding:{top:40,left:20,right:20,bottom:ph?$("side").offsetHeight+10:40},duration:400});map.setFilter("area",["==",["get","id"],a])}
+const bytes=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function start(){const [ev,mp]=await Promise.all([fetch("events.json").then(r=>r.json()),fetch("map.json").then(r=>r.json())]);EV=ev;P=mp.places;AREAS=mp.areas.features;
+ $("area").innerHTML='<option value="all">Hele byen</option>'+AREAS.map(a=>[a.properties.name,a.properties.id]).sort((a,b)=>a[0].localeCompare(b[0],"da")).map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join("");
+ const h=location.hash.slice(1);if(NAMES[h])S.v=h;render();
+ const t=bytes(mp.assets.tiles),proto=new pmtiles.Protocol();proto.add(new pmtiles.PMTiles({getKey:()=>"cph",getBytes:async(o,l)=>({data:t.buffer.slice(o,o+l)})}));
+ maplibregl.addProtocol("pmtiles",proto.tile);maplibregl.addProtocol("asset",async r=>{const k=decodeURIComponent(r.url.slice(8)),a=mp.assets[k];if(!a)return{data:r.type==="json"?{}:new ArrayBuffer(0)};const d=bytes(a);return{data:r.type==="json"?JSON.parse(new TextDecoder().decode(d)):d.buffer}});
+ const style=f=>({version:8,glyphs:"asset://fonts/{fontstack}/{range}.pbf",sprite:"asset://sprites/"+f,sources:{protomaps:{type:"vector",url:"pmtiles://cph"},areas:{type:"geojson",data:mp.areas}},layers:[...mp.styles[f],{id:"areas",type:"line",source:"areas",paint:{"line-color":"#1d4ed8","line-opacity":.22,"line-width":1}},{id:"area",type:"line",source:"areas",filter:["==",["get","id"],S.area],paint:{"line-color":"#1d4ed8","line-width":2.5}}]});
+ map=window.map=new maplibregl.Map({container:"m",style:style("white"),bounds:[[ALL[0],ALL[1]],[ALL[2],ALL[3]]],fitBoundsOptions:{padding:{top:30,left:16,right:16,bottom:innerWidth<=760?$("side").offsetHeight+10:30}},maxBounds:[[12.3,55.53],[12.9,55.81]],attributionControl:false,dragRotate:false,pitchWithRotate:false});
+ map.addControl(new maplibregl.NavigationControl({showCompass:false}),"top-right");map.addControl(new maplibregl.GeolocateControl({}),"top-right");window.errs=[];map.on("error",e=>errs.push(String(e.error?.message)));map.on("idle",()=>window.done=1);
+ $("flavor").onchange=e=>{map.setStyle(style(e.target.value))};re()}
+$("list").onclick=click;$("area").onchange=e=>setArea(e.target.value);$("all").onclick=()=>setArea("all");
+$("from").onchange=e=>{S.from=e.target.value;re()};$("to").onchange=e=>{S.to=e.target.value;re()};
+$("today").onclick=()=>{S.day="today";S.from="now";S.to="end";re()};$("tomorrow").onclick=$("date").onchange=()=>{S.day="tomorrow";S.from="now";S.to="end";re()};
+$("state").onchange=e=>{S.state=e.target.value;S.day="today";S.from="now";S.to="end";S.place=S.ev=null;re()};
+const go=d=>{const k=Object.keys(NAMES);S.v=k[(k.indexOf(S.v)+d+k.length)%k.length];S.place=S.ev=null;location.hash=S.v;$("side").className="side";$("list").scrollTop=0;re()};
+$("prev").onclick=()=>go(-1);$("next").onclick=()=>go(1);addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(NAMES[h]&&h!==S.v){S.v=h;S.place=S.ev=null;re()}});
+addEventListener("keydown",e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.("#m"))return;if(e.key==="ArrowLeft")go(-1);if(e.key==="ArrowRight")go(1)});
+$("grip").onclick=()=>{const s=$("side");s.className="side "+(s.classList.contains("up")?"down":s.classList.contains("down")?"":"up")};
+start();
+</script>
