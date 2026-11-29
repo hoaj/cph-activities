@@ -16,13 +16,13 @@ RUN apt-get update \
 ENV SITE_CLI_CHROME=/opt/google/chrome/chrome
 
 WORKDIR /app
-# One writable state folder per skill (the skills write their state under SITE_CLI_HOME = $CPH_STATE_ROOT/<skill>).
+# One writable state folder per skill (the skills write their state under SITE_CLI_HOME = <stateRoot>/<skill>, by default /tmp/cph-state/<skill>).
 RUN mkdir -p /tmp/cph-state && chown -R bun:bun /app /tmp/cph-state
 USER bun
 
-# The collector imports each skill's cli/src by path, so the image holds server/ and skills/. Each package keeps its own node_modules (production only). Dependencies
-# are installed before the sources are copied where a lockfile is enough, so a code change does not
-# reinstall them.
+# The collector imports each skill's cli/src by path, so the image holds server/ and skills/. Each package
+# keeps its own node_modules (production only). Dependencies are installed before the sources are copied
+# where a lockfile is enough, so a code change does not reinstall them.
 COPY --chown=bun:bun package.json bun.lock ./
 COPY --chown=bun:bun server/package.json server/bun.lock server/
 RUN cd server && bun install --frozen-lockfile --production
@@ -30,6 +30,6 @@ COPY --chown=bun:bun skills/ skills/
 RUN set -e; for d in skills/*/cli; do (cd "$d" && bun install --frozen-lockfile --production); done
 COPY --chown=bun:bun server/ server/
 
-ENV PORT=8080 NODE_ENV=production CPH_STATE_ROOT=/tmp/cph-state
+ENV PORT=8080 NODE_ENV=production
 EXPOSE 8080
 CMD ["bun", "server/src/index.ts"]
