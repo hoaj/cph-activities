@@ -52,14 +52,14 @@ On Drift the filer opens one GitHub issue, titled `collector: <Fingerprint>` and
 
 | Path | What |
 |---|---|
-| `copenhagen.pmtiles` | A Protomaps extract, zoom 0–15. |
+| `copenhagen.pmtiles` | A Protomaps extract, zoom 0–15, from 12.42 to 12.77 and 55.58 to 55.75. Outside it there is nothing to draw, so the page sets `maxBounds`. |
 | `fonts/<font>/<range>.pbf` | The four Noto Sans fonts `@protomaps/basemaps` asks for. |
 | `sprites/<flavor>[@2x].{json,png}` | The sprites of the flavors `light`, `grayscale` and `white`. |
 | `LICENSES.txt` | Where they come from. |
 
 To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the command it prints (the release must not become the repo's Latest), then commit `data/map.json`. Keep the old release: an older commit's image needs it.
 
-**The page must show**, on the map:
+**The page must show**, on the map (MapLibre adds none of it by itself from a PMTiles source):
 
 - `© OpenStreetMap`, linked to https://www.openstreetmap.org/copyright (the tiles, ODbL)
 - `Bydele: Københavns Kommune (CC BY)`. `Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)`.

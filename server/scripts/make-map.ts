@@ -1,12 +1,15 @@
 // Remakes the map data: the Protomaps extract of Copenhagen, with the fonts and sprites its styles use, packed as
 // dist/map.tar.gz, and data/map.json, which pins it (hoaj/cph-activities#68, #71). Needs go-pmtiles 1.31.2 on PATH
-// (https://github.com/protomaps/go-pmtiles/releases). It uploads nothing: it prints the command that does.
+// (brew install pmtiles). It uploads nothing: it prints the command that does.
 //   bun server/scripts/make-map.ts 20261129     (a build from https://build-metadata.protomaps.dev/builds.json)
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
-/** The two municipalities reach from 12.4530 to 12.7343 and from 55.6128 to 55.7327. South of them, Kalvebod Fælled goes on into Tårnby. */
-const BBOX = "12.45,55.58,12.74,55.74";
+/**
+ * The two municipalities reach from 12.4530 to 12.7343 and from 55.6128 to 55.7327. The margin fills a 1400x900 screen
+ * centred anywhere in them from zoom 14, and in the south it holds the rest of Kalvebod Fælled, which lies in Tårnby.
+ */
+const BBOX = "12.42,55.58,12.77,55.75";
 const ASSETS = "028c18f713baecad011301ff7a69acc39bcc2ae7"; // a commit of protomaps/basemaps-assets
 const FONTS = ["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic", "Noto Sans Devanagari Regular v1"];
 const FLAVORS = ["light", "grayscale", "white"];
