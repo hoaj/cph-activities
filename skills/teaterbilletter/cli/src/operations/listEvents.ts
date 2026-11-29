@@ -5,7 +5,7 @@ import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 
 const show = z.object({
-  dateTime: z.string(), // local Copenhagen time without a zone, 2026-11-20T19:30:00
+  dateTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/), // UTC without a zone: 2026-11-20T18:30:00 is 19:30 in Copenhagen
   type: z.string().nullish(), // Almindelig åben, Premiere, Forpremiere, Lukket forestilling
   stageName: z.string().nullish(),
 });
