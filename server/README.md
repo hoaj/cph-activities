@@ -7,7 +7,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | Folder | What |
 |---|---|
 | `src/collect` | `fetchDay` (one source, one day), normalising, the per-source caps, the Drift filer. |
-| `src/events` | Text helpers and the Danish keyword lists. |
+| `src/events` | Rows to events: `toEvents(rows, day)`, pure. |
 | `public` | The logo. |
 | `data` | The eleven areas, and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). |
@@ -39,6 +39,16 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { fetch: counter.fet
 - It never throws for a source. A failing call becomes an entry in `errors` with the envelope's `kind` (never `instanceof`: each skill has its own runtime copy): `drift` (exit 3, with `fingerprint`), `network` (5), `input` (2: a missing Chrome, not Drift), `session` (4), `bug` (1) and `timeout` (the call took longer than `opts.timeoutMs`, default 120 s). Calls that did succeed still return their items.
 - brugbyen filters on the site by audience: `opts.audience` makes one call for one group (børn, unge, voksne); without it all three are asked and merged. kultunaut makes two calls (the day, and from 17:00) because a day can hold more than the 200-row ceiling.
 - `runSkill(source, argv, deps)` runs one other command of a skill, such as an event's page.
+
+## toEvents
+
+`toEvents(rows, day)` makes the events of one day (05:00 to 05:00) from the rows of any sources; hand in the next date's rows too. The rules are in [What is an event in the API?](https://github.com/hoaj/cph-activities/issues/70).
+
+- Out of scope is KultuNaut's own genres for training, courses, church services and cinema, and class words in its titles (`scope.ts`). An event stays if any of its rows is in scope, and goes if a source lists it only as cancelled.
+- A row becomes one showing per start (`showings.ts`). A brugbyen row showing another date than the one it was found on gives none, unless `row.page.days` lists that date.
+- Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.point` and `row.page` (what an event's own page adds) are the collector's to fill; without them rows are joined on venue names alone, or on identical titles when one has no place.
+- Billetto's `onSale: false` means sold out, but some sold-out events say `true`: the CLI does not return Billetto's own availability yet, nor the days, point and whole text of an event.
+- A text the source cut off ends with "..." after its last whole word.
 
 ## Drift issues
 

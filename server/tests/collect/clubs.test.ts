@@ -57,6 +57,11 @@ describe("club nights", () => {
     expect(N.hangaren({ events: [hangar()] }, "2026-11-22")).toEqual([]);
   });
 
+  test("a cancelled night says so", () => {
+    expect(N.hangaren({ events: [hangar({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(N.hangaren({ events: [hangar()] }, DATE)[0]!.extra.cancelled).toBeUndefined();
+  });
+
   test("a free night costs 0", () => {
     expect(N.hangaren({ events: [hangar({ free: true, priceMinDKK: null, priceMaxDKK: null })] }, DATE)[0]).toMatchObject({ free: true, priceMin: 0, priceMax: 0 });
   });

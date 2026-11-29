@@ -1,73 +1,86 @@
-/** Small text and time helpers, and the Danish keyword lists. */
+/** Small text helpers for comparing rows, and what a title or a description says beyond its words. */
+import type { Source } from "../collect/types";
 
-const WEEKDAYS = ["søndag", "mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag"];
-
-/** "HH:MM" to minutes, null for anything else. */
-export const tmin = (t: string | null | undefined): number | null =>
-  typeof t === "string" && /^\d\d:\d\d/.test(t) ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : null;
-
-export const hhmm = (m: number): string =>
-  String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
-
-export function uniq<T>(list: (T | null | undefined | "")[]): T[] {
-  return [...new Set(list.filter((x): x is T => x != null && x !== ""))];
+/** Titles and venues are compared pair by pair: what is worked out of one is kept. */
+export function memo<T>(f: (text: string) => T): (text: string) => T {
+  const seen = new Map<string, T>();
+  return (text) => {
+    if (seen.size > 20_000) seen.clear();
+    if (!seen.has(text)) seen.set(text, f(text));
+    return seen.get(text)!;
+  };
 }
 
 /** Lower case, emoji and punctuation removed, whitespace collapsed; accents are kept. */
 export const norm = (s: unknown): string =>
   String(s ?? "")
     .toLowerCase()
-    .replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "")
+    .replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "")
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
 
-const venueNorm = (v: string | null | undefined): string =>
-  norm(String(v ?? "").split(/,|\||\s-\s/)[0]).replace(/^(kulturhuset|spillestedet|teatret) /, "");
+/** Whole words only: "rose" is not in "primrose". Both sides are normalised. */
+export const containsWords = (long: string, short: string): boolean => ` ${long} `.includes(` ${short} `);
 
-/** Same place: one normalised venue name contains the other (the guide skill's rule). */
-export function samePlace(a: string | null | undefined, b: string | null | undefined): boolean {
-  const x = venueNorm(a);
-  const y = venueNorm(b);
-  return x.length >= 3 && y.length >= 3 && (x.includes(y) || y.includes(x));
+const anyCase = (words: string) => words.replace(/\p{L}/gu, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
+const NOT = `(?<!(?<!\\p{L})(?:${anyCase("næsten|ikke|snart|første|er")})\\s)`;
+const WHY = "(?:pga|p\\.g\\.a|på grund|grundet)(?!\\p{L})";
+/**
+ * A mark is the title's first word, or last: in brackets, after a dash, colon or comma, or in capitals. English words
+ * are titles too, so they count first only in capitals or before a colon or bracket.
+ */
+function marks(da: string, en: string): RegExp[] {
+  const word = `(?:${anyCase(da)}|${anyCase(en)})(?!\\p{L})`;
+  const first = `(?:${anyCase(da)}|${en.toUpperCase()}|(?:${anyCase(en)})(?=\\s*[:)\\]]))(?!\\p{L})`;
+  return [
+    new RegExp(`^[^\\p{L}\\p{N}]*(?:[Oo][Bb][Ss](?!\\p{L})[^\\p{L}\\p{N}]*)?${first}[”"’']?(?:\\s+${WHY}[^:–—]*(?=[:–—]|$))?(?:\\s*\\([^)]*\\)(?=\\s*:))?[\\s!*)\\]:.,–—|/-]*`, "u"),
+    new RegExp(`\\s*[([]\\s*${word}[^)\\]]*[)\\]][\\s!.*]*$`, "u"),
+    new RegExp(`(?:\\s+[–—|/-]+|\\s*[:!/*,])\\s*${word}(?:\\s+${WHY}.*)?[\\s!.*]*$`, "u"),
+    new RegExp(`\\s+${NOT}(?:${da.toUpperCase()}|${en.toUpperCase()})(?!\\p{L})[\\s!.*]*$`, "u"),
+  ];
 }
+const CANCEL_MARKS = marks("aflyst|aflyses", "cancelled|canceled");
+const SOLD_MARKS = marks("udsolgt", "sold out");
 
-export const dayName = (date: string): string => WEEKDAYS[new Date(date + "T12:00:00").getDay()]!;
-export const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+interface Stripped {
+  plain: string;
+  cancelled: boolean;
+  soldOut: boolean;
+}
+const strip = memo((title: string): Stripped => {
+  let plain = title.trim();
+  let cancelled = false;
+  let soldOut = false;
+  for (let before = ""; before !== plain; ) {
+    before = plain;
+    for (const [list, set] of [[CANCEL_MARKS, () => (cancelled = true)], [SOLD_MARKS, () => (soldOut = true)]] as const) {
+      for (const re of list) {
+        const next = plain.replace(re, "").trim();
+        if (next !== plain) set();
+        plain = next;
+      }
+    }
+  }
+  return { plain: plain || title.trim(), cancelled, soldOut };
+});
+export const saysCancelled = (title: string): boolean => strip(title).cancelled;
+export const saysSoldOut = (title: string): boolean => strip(title).soldOut;
+/** The title without a mark that says the event is cancelled or sold out. */
+export const plainTitle = (title: string): string => strip(title).plain;
 
-/** Stem match with a unicode-aware left boundary (\b does not know ø, å, æ). */
-const stems = (list: string): RegExp => new RegExp("(?<![\\p{L}])(?:" + list + ")", "iu");
+/** Billetto's lists cut a text at about 70 characters and Absalon's at about 200, mid-word and without a mark. */
+const CUTS: readonly Source[] = ["billetto", "absalon"];
 
-export const RX = {
-  adult: stems(
-    "natklub|club ?night|clubnight|klubaften|natfest|bar(?![\\p{L}])|vinsmagning|ølsmagning|vin(?![\\p{L}])|øl(?![\\p{L}])|wine|beer|cocktail|tasting|party(?![\\p{L}])|afterparty|after party|rave|techno|house ?party|dj(?![\\p{L}])|natteliv",
-  ),
-  kids: stems(
-    "børn|baby|småbørn|familie|tumle|legestue|rytmik|dukketeater|kids|for de mindste|børneteater|børnebio|sansefest|forældre",
-  ),
-  noise: stems(
-    "kursus|forløb|sæsonkort|medlemskab|tilmelding|u\\d{1,2}(?![\\p{L}\\d])|årgang|hold(?![\\p{L}])|holdet|træning|trin \\d|weekendkursus|ugentlig",
-  ),
-  outdoor: stems(
-    "udendørs|udeaktivitet|ude(?![\\p{L}])|torvedag|loppemarked|julemarked|juletræsmarked|byvandring|byens rum|i naturen|ekskursion|løbe|løb(?![\\p{L}])|havn|skøjt|powerwalk|stavgang|fodboldkamp|tur(?![\\p{L}])|rundt i",
-  ),
-  active: stems(
-    "løb(?![\\p{L}])|løbe|running|yoga|padel|fitness|motion|boldspil|fodbold|håndbold|bordtennis|ketcher|badminton|squash|tennis|gymnastik|svøm|klatr|skøjt|kampsport|bevægelse|dans(?!k)|powerwalk|stavgang|sport|bowling|pilates|crossfit|basket",
-  ),
-  culture: stems(
-    "musik|koncert|teater|forestilling|udstilling|foredrag|film|biograf|dokumentar|litteratur|lyrik|oplæsning|opera|ballet|klassisk|jazz|comedy|stand ?up|revy|kunst|museum|performance|heritage|omvisning|show|cabaret|dukketeater|science|fine_art|books|performing|nycirkus|drama|thriller|komedie",
-  ),
-  social: stems(
-    "spisning|fællesspis|banko|quiz|spil(?!lested)|workshop|værksted|keramik|marked|fest|fælles|café|community|food|mad(?![\\p{L}])|hobby|craft|diy|bingo|brætspil|meetup|byfest|loppemarked|julemarked|juletræsmarked|sang|kor(?![\\p{L}])|åbent hus",
-  ),
-  calm: stems(
-    "yoga|meditation|udstilling|omvisning|natur|stille|lyrik|oplæsning|spa(?![\\p{L}])|klassisk|keramik|akvarel|tegning|bibliotek|kirke|gudstjeneste|wellness|mindful",
-  ),
-  food: stems("spisning|mad(?![\\p{L}])|gastronomi|food|brunch|frokost|middag|smagning|dinner|kaffe|fællesspis"),
-  gaming: stems(
-    "game(?![sr])|gaming|rollespil|ttrpg|esport|e-sport|brætspil|bordspil|[\\p{L}]*nørd|spillab|arcade|videospil|patata|lan(?![\\p{L}])|quiz|bingo|spil(?!lested)",
-  ),
-  nightMusic: stems("elektronisk|hip-?hop|rock|electro|disco|metal|pop|fest & koncert|rave|techno|dj(?![\\p{L}])"),
-  concerts: /koncert|musik|jazz|klassisk|rock|pop/i,
-  theatre: /teater|forestilling|stand up|revy|komedie/i,
-};
+/** At most 300 characters. A text that was cut off ends with "..." after its last whole word. */
+export function endText(text: string, source: Source): string {
+  const t = text.trim();
+  const dots = (s: string) => s.replace(/[\s,;:.…–—-]+$/u, "") + "...";
+  const lastWordOff = (s: string) => s.replace(/(?:…|\.\.\.)$/, "").replace(/\s+\S*$/, "");
+  if (t.length > 300) return dots(lastWordOff(t.slice(0, 298)));
+  const marked = /(?:…|\.\.\.)$/.test(t);
+  // a short text of the two that cut is whole, such as a club's line-up
+  if (!CUTS.includes(source) || t.length < 65) return marked ? dots(t) : t;
+  if (!marked && /[.!?"”’»)]$|\p{Extended_Pictographic}️?$/u.test(t)) return t;
+  return dots(lastWordOff(t));
+}

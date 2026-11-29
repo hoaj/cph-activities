@@ -23,8 +23,12 @@ export type ItemKind = "event" | "show";
 export interface ItemExtra {
   description?: string;
   alsoAt?: unknown[];
+  /** false: sold out. Billetto has sold-out events where it is true. */
   onSale?: boolean | null;
+  cancelled?: boolean;
   slots?: unknown;
+  /** brugbyen: the date the row shows, when the source gives one. Another than `date` when the event recurs. */
+  shownDate?: string;
   timeMayDiffer?: boolean;
   recurring?: boolean;
   group?: string;

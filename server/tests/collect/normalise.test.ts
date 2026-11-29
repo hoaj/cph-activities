@@ -26,6 +26,19 @@ describe("normalise", () => {
     expect(rows[0]).toMatchObject({ id: "billetto:1", time: "11:00", endTime: "13:30", priceMin: 50, priceMax: 80, times: ["11:00", "11:30"] });
   });
 
+  test("billetto: an end the next morning is kept, one days away is not", () => {
+    const end = (endsAt: string | null) => N.billetto({ events: [{ id: "1", title: "A", startsAt: "2026-11-21T20:00:00", endsAt }] }, "2026-11-21")[0]!.endTime;
+    expect(end("2026-11-22T02:00:00")).toBe("02:00");
+    expect(end("2026-11-23T02:00:00")).toBeNull();
+    expect(end("2026-11-22T21:00:00")).toBeNull();
+    expect(end("2026-11-21T20:00:00")).toBeNull();
+    expect(end(null)).toBeNull();
+  });
+
+  test("brugbyen: the date the row shows is kept beside the date it was found on", () => {
+    expect(N.brugbyen({ events: [{ id: "9", title: "A", date: "2026-11-21", shownDate: "2026-11-18" }] }, "2026-11-21", "børn")[0]).toMatchObject({ date: "2026-11-21", extra: { shownDate: "2026-11-18" } });
+  });
+
   test("brugbyen: the audience group is on the row; two groups of the same event become one", () => {
     const e = { id: "9", title: "Spiludvikling", date: "2026-11-21", time: "10:00", timeMayDiffer: true };
     const merged = N.dedupe([...N.brugbyen({ events: [e] }, "2026-11-21", "børn"), ...N.brugbyen({ events: [e] }, "2026-11-21", "unge")]);
