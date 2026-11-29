@@ -1,4 +1,5 @@
 /** Rows of any sources and dates -> the events of one day (hoaj/cph-activities#70). Pure: no I/O. */
+import { cleanText } from "../collect/normalise";
 import type { Source } from "../collect/types";
 import { group, LIMITS, type Group, type Limits } from "./merge";
 import { inScope } from "./scope";
@@ -53,8 +54,14 @@ function first<T>(rows: Row[], get: (r: Row) => T | null | undefined): T | null 
   return null;
 }
 
+/** "Planted Gade 1", not "3. sal" or a postcode. */
+const STREET = /\p{L}{2,}\.?\s+\d+\s?[A-Za-z]?(?![\p{L}\d])(?!\.?\s*sal)/u;
+
+const isCancelled = (r: Row): boolean => !!r.extra.cancelled || saysCancelled(r.title);
+
 function toEvent(g: Group): Event {
   const rows = g.map((s) => s.row);
+  const live = rows.filter((r) => !isCancelled(r));
   const timed = g.find((s) => s.start);
   return {
     day: g[0]!.day,
@@ -62,20 +69,20 @@ function toEvent(g: Group): Event {
     start: timed?.start ?? null,
     end: g.find((s) => s.end && timed && s.end > timed.start!)?.end ?? null,
     venue: first(rows, (r) => r.venue),
-    // an address without a number is often only the institution's name
-    address: first(rows, (r) => [r.address, r.page?.address].find((a) => a && /\d/.test(a))) ?? first(rows, (r) => r.address ?? r.page?.address),
+    // an address without a street number is often only the venue or its institution again
+    address: first(rows, (r) => [r.address, r.page?.address].find((a) => a && STREET.test(a))) ?? first(rows, (r) => r.address ?? r.page?.address),
     point: first(rows, (r) => r.point),
     price: first(rows, priceOf) ?? { kind: "unknown", min: null, max: null, text: first(rows, (r) => r.priceText ?? r.page?.priceText) },
-    soldOut: rows.some((r) => r.extra.onSale === false || saysSoldOut(r.title)),
-    description: first(rows, (r) => { const text = r.extra.description ?? r.page?.description; return text ? endText(text, r.source) : null; }),
-    links: rows.flatMap((r) => (r.url ? [{ source: r.source, url: r.url }] : [])).filter((l, i, all) => all.findIndex((o) => o.url === l.url) === i),
+    soldOut: live.some((r) => r.extra.onSale === false || saysSoldOut(r.title)),
+    description: first(rows, (r) => { const text = r.extra.description ?? cleanText(r.page?.description, Infinity); return text ? endText(text, r.source) : null; }),
+    links: live.flatMap((r) => (r.url ? [{ source: r.source, url: r.url }] : [])).filter((l, i, all) => all.findIndex((o) => o.url === l.url) === i),
     rows,
   };
 }
 
 /** One source says so. A source that also lists it as going ahead has moved it or put it up again. */
 const cancelled = (g: Group): boolean =>
-  [...new Set(g.map((s) => s.row.source))].some((source) => g.filter((s) => s.row.source === source).every((s) => s.row.extra.cancelled || saysCancelled(s.row.title)));
+  [...new Set(g.map((s) => s.row.source))].some((source) => g.filter((s) => s.row.source === source).every((s) => isCancelled(s.row)));
 
 /** Sorted by start; events with no start last. Hand in the next date's rows too: the day ends at 05:00 there. */
 export function toEvents(rows: Row[], day: string, limits: Limits = LIMITS): Event[] {

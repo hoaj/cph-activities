@@ -89,6 +89,13 @@ describe("place", () => {
     ["Huset, 1. sal", "Byens Palæ, Cafeen på 1. sal", 2],
     ["Biblioteket Rentemestervej", "Kulturstationen Vanløse, Biblioteket", 2],
     ["Vesterbro, Stampesgade 1", "Vesterbro Bibliotek og Kulturhus", 2],
+    ["Kulturanstalten - Vesterbro Bibliotek", "Vesterbro Bibliotek og Kulturhus", 1],
+    ["BIBLIOTEKET", "Biblioteket", 1],
+    ["Værkstedet 3. sal", "Støberiet, værkstedet 3. sal", 2],
+    ["Tivoli - Koncertsalen", "Tivoli - Glassalen", 2],
+    ["Det Kongelige Teater - Gamle Scene", "Det Kongelige Teater - Skuespilhuset", 2],
+    ["Republique, Store Scene", "Store Scene", 2],
+    ["København", "Huset", 2],
   ])("%s / %s", (a, b, events) => {
     expect(pair({ venue: a }, { venue: b })).toBe(events);
   });
@@ -129,6 +136,12 @@ describe("rows that could go either way", () => {
       expect(events.map((e) => e.rows.map((r) => r.title))).toEqual([["Rundvisning", "Rundvisning"], ["Rundvisning på engelsk", "Rundvisning på engelsk"]]);
     }
   });
+  test("a lone row joins the title most like it", () => {
+    for (const title of ["Rundvisning på engelsk", "Rundvisning på engelsk for voksne"]) {
+      const events = toEvents([row({ source: "billetto", title: "Rundvisning", venue: "Huset" }), row({ source: "billetto", title: "Rundvisning på engelsk", venue: "Huset" }), row({ title, venue: "Huset" })], DAY);
+      expect(events.map((e) => [e.title, e.rows.length])).toEqual([["Rundvisning", 1], ["Rundvisning på engelsk", 2]]);
+    }
+  });
   test("a cancelled row removes its own event, not its neighbour", () => {
     const events = toEvents([row({ source: "billetto", title: A, venue: "Huset" }), row({ title: `AFLYST: ${B}`, venue: "Huset" })], DAY);
     expect(events.map((e) => e.title)).toEqual([A]);
@@ -139,6 +152,7 @@ describe("one source", () => {
   test("two rows are joined only when title, start and place are identical", () => {
     const k = (over: Partial<Row>) => row({ title: "Planted Workshop", venue: "Huset", ...over });
     expect(sources([k({}), k({})])).toEqual([["kultunaut", "kultunaut"]]);
+    expect(sources([k({ title: "Skriveworkshop: Slægt" }), k({ title: "Skriveworkshop - Slægt" })])).toEqual([["kultunaut", "kultunaut"]]);
     expect(sources([k({}), k({ title: "Planted Workshop in clay" })])).toHaveLength(2);
     expect(sources([k({}), k({ time: "19:15" })])).toHaveLength(2);
     expect(sources([k({}), k({ venue: "Huset, 2. sal" })])).toHaveLength(2);

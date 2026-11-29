@@ -16,7 +16,7 @@ const OUT = new Set([
 ]);
 
 /** Training and courses filed under another genre. "Hold 2" is a class; "Hold dig skarp" is a talk. */
-const CLASS = /(?<!\p{L})(?:kursus|weekendkursus|forløb|sæsonkort|medlemskab|tilmelding|u\d{1,2}(?![\p{L}\d])|årgang|hold(?!\p{L}|\s+(?:dig|jer|os|fast|op|øje|vejret)(?!\p{L}))|holdet|træning|trin \d|ugentlig)/iu;
+const CLASS = /(?<!\p{L})(?:kursus|weekendkursus|forløb|sæsonkort|medlemskab|tilmelding|u\d{1,2}(?![\p{L}\d])|årgang|hold(?=\s*(?:\d|\(|$|[a-d](?!\p{L})|for\s))|holdet|træning|trin \d|ugentlig)/iu;
 
 export const inScope = (row: Pick<Item, "source" | "title" | "categories" | "area">): boolean =>
   row.area !== "outside" &&

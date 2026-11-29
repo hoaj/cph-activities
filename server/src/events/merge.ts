@@ -1,7 +1,7 @@
 /** Showings of one event, from several sources: grouped around a lead, which every one of them must match. */
 import type { Source } from "../collect/types";
 import { byStart, type Point, type Showing } from "./showings";
-import { containsWords, norm, plainTitle } from "./text";
+import { containsWords, memo, norm, plainTitle } from "./text";
 
 /** Starting values from hoaj/cph-activities#70, measured in #86. */
 export const LIMITS = { startMinutes: 30, pointMetres: 300, wordShare: 0.5 };
@@ -13,6 +13,9 @@ export const LEAD_ORDER: readonly Source[] = ["kglteater", "visitorservice", "cu
 /** The lead first. */
 export type Group = Showing[];
 
+/** What a title is compared by. */
+const titleKey = memo((title: string) => norm(plainTitle(title)));
+
 const FILLER = new Set("a af and at børn de den der det en er et familier for fra i med of og on på the til ved with år".split(" "));
 const words = (title: string): string[] => title.split(" ").filter((w) => !FILLER.has(w) && !/^\d+$/.test(w));
 const numbers = (title: string): string => [...new Set(title.match(/\d+/g) ?? [])].sort().join();
@@ -21,8 +24,7 @@ type Likeness = 0 | 1 | 2 | 3;
 
 /** The same, or one contains the other, or they share most words (of the shorter, and at least two). "(1-6 år)" is not "(7-12 år)". */
 export function likeness(a: string, b: string, limits: Limits = LIMITS): Likeness {
-  const x = norm(plainTitle(a));
-  const y = norm(plainTitle(b));
+  const [x, y] = [titleKey(a), titleKey(b)];
   if (!x || !y) return 0;
   if (x === y) return 3;
   const [s, l] = x.length <= y.length ? [x, y] : [y, x];
@@ -37,25 +39,31 @@ export function likeness(a: string, b: string, limits: Limits = LIMITS): Likenes
 const COMMON = new Set(
   ("københavn|københavn k|københavn n|københavn s|københavn v|københavn ø|københavn nv|københavn sv|frederiksberg|indre by|østerbro|nørrebro|vesterbro|" +
     "kongens enghave|valby|vanløse|brønshøj|husum|brønshøj husum|bispebjerg|nordvest|amager|amager øst|amager vest|islands brygge|sydhavnen|nordhavn|ørestad|christianshavn|" +
-    "biblioteket|børnebiblioteket|kulturhuset|kirken|teatret|salen|store sal|lille sal|glassalen|caféen|cafeen|scenen|foyeren").split("|"),
+    "biblioteket|børnebiblioteket|kulturhuset|kirken|teatret|værkstedet|salen|store sal|lille sal|glassalen|caféen|cafeen|scenen|store scene|lille scene|foyeren").split("|"),
 );
+/** Houses of several houses: when the text names more, it is the more that says which. */
+const INSTITUTIONS = new Set(["det kongelige teater", "tivoli", "nordisk film biografer", "københavns universitet"]);
 /** The house first, then what else the text names: its room, its institution or its street. */
-const names = (venue: string | null): string[] =>
-  (venue ?? "")
+const names = memo((venue: string): string[] => {
+  const parts = venue
     .split(/,|\||\s[-–]\s/)
-    .map((p) => norm(p).replace(/é/g, "e"))
+    .map((p) => norm(p).replace(/é/g, "e").replace(/(?:^| )(?:\d+ sal|stuen)$/, "").replace(/^\d{4} (?=københavn)/, ""))
     .filter((p) => p.length >= 3 && !COMMON.has(p))
     .map((p) => {
       const bare = p.replace(/^(?:kulturhuset|spillestedet|teatret|teater) /, "");
       return bare.length >= 3 && !COMMON.has(bare) ? bare : p;
     });
+  const houses = parts.filter((p) => !INSTITUTIONS.has(p));
+  return houses.length ? houses : parts;
+});
 const squash = (s: string): string => s.replace(/ /g, "");
 /** The two houses' names are the same or one contains the other, or one's house is named in the other's text. */
 function sameVenue(a: string | null, b: string | null): boolean {
-  const [x, y] = [names(a), names(b)];
-  if (!x.length || !y.length) return false;
+  const [x, y] = [names(a ?? ""), names(b ?? "")];
+  if (!x.length || !y.length) return norm(a) !== "" && norm(a) === norm(b);
   const [p, q] = [x[0]!, y[0]!];
-  return containsWords(p, q) || containsWords(q, p) || x.some((n) => squash(n) === squash(q)) || y.some((n) => squash(n) === squash(p));
+  const named = (part: string, house: string) => squash(part) === squash(house) || (part.includes(" ") && containsWords(house, part));
+  return containsWords(p, q) || containsWords(q, p) || x.some((n) => named(n, q)) || y.some((n) => named(n, p));
 }
 
 export function metres(a: Point, b: Point): number {
@@ -81,7 +89,7 @@ const asPlaced = (g: Group): Placed => {
 const minutes = (start: string): number => Date.parse(start + "Z") / 60_000;
 const startOf = (g: Group): string | null => g.find((s) => s.start)?.start ?? null;
 const identical = (a: Showing, b: Showing): boolean =>
-  a.start === b.start && a.row.title.trim().toLowerCase() === b.row.title.trim().toLowerCase() && norm(a.row.venue) === norm(b.row.venue) && norm(a.row.address) === norm(b.row.address);
+  a.start === b.start && (titleKey(a.row.title) || a.row.title) === (titleKey(b.row.title) || b.row.title) && norm(a.row.venue) === norm(b.row.venue) && norm(a.row.address) === norm(b.row.address);
 
 /**
  * Source by source in lead order: each showing joins the matching group with the nearest start (of several, the one
@@ -103,19 +111,20 @@ export function group(showings: Showing[], limits: Limits = LIMITS): Group[] {
       if (same) same.push(s);
       else unique.push([s]);
     }
-    const pairs: { u: Showing[]; g: Group; gap: number; like: Likeness }[] = [];
+    const pairs: { u: Showing[]; g: Group; gap: number; like: Likeness; extra: number }[] = [];
     for (const u of unique) {
       for (const g of groups) {
         const like = alike(asPlaced(g), u[0]!.row, limits);
         if (!like) continue;
+        const extra = Math.abs(titleKey(g[0]!.row.title).length - titleKey(u[0]!.row.title).length);
         const [a, b] = [startOf(g), u[0]!.start];
         if (a && b) {
           const gap = Math.abs(minutes(a) - minutes(b));
-          if (gap <= limits.startMinutes) pairs.push({ u, g, gap, like });
-        } else if (like >= 2 && ((!a && !b) || oneStart(a ? u[0]!.row : asPlaced(g)))) pairs.push({ u, g, gap: Infinity, like });
+          if (gap <= limits.startMinutes) pairs.push({ u, g, gap, like, extra });
+        } else if (like >= 2 && ((!a && !b) || oneStart(a ? u[0]!.row : asPlaced(g)))) pairs.push({ u, g, gap: Infinity, like, extra });
       }
     }
-    pairs.sort((a, b) => (a.gap === b.gap ? 0 : a.gap - b.gap) || b.like - a.like);
+    pairs.sort((a, b) => (a.gap === b.gap ? 0 : a.gap - b.gap) || b.like - a.like || a.extra - b.extra);
     const placed = new Set<Showing[]>();
     const taken = new Set<Group>();
     for (const { u, g } of pairs) {
