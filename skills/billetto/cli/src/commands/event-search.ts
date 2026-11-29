@@ -15,11 +15,14 @@ const PLACEHOLDER_AFTER_S = 3 * 365 * 24 * 3600; // listings dated years ahead a
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
 
+/** Organizers put their own address in the text: it is left out of the answer. */
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+
 const orNull = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
 
 export default defineCommand({
   name: "event search",
-  summary: "Events on Billetto around Copenhagen (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count. `days` lists the days an event is on (null: only a period is known); an event of several days is given on its first day in the search, and `timeMayDiffer` says the time is another day's",
+  summary: "Events on Billetto around Copenhagen (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count. `days` lists the days an event is on (null: only a period is known); an event of several days is given on its first day in the search, `timeMayDiffer` says the time is another day's, and `endsAt` is null unless the day is its last",
   args: z.object({
     query: z.string().default("").describe("words to search for (default: everything)"),
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
@@ -58,7 +61,8 @@ export default defineCommand({
         const postcode = h.postal_code == null || h.postal_code === "" ? null : String(h.postal_code);
         // The event's coordinates against the municipality's boundaries; the postcode decides
         // only when there are none, or when they fall in the 300 m band along the border.
-        const fromPlace = h._geoloc ? areaAt(h._geoloc.lng, h._geoloc.lat) : "unknown";
+        const point = pointOf(h._geoloc);
+        const fromPlace = point ? areaAt(point.lng, point.lat) : "unknown";
         const area = fromPlace !== "unknown" ? fromPlace : areaOf(postcode);
         const free = h.price == null ? null : h.price === 0;
         if (!args.includeOutside && area === "outside") continue;
@@ -88,8 +92,8 @@ export default defineCommand({
           subcategory: orNull(h.subcategory),
           onSale: h.on_sale ?? null,
           soldOut: h.event_availability === "sold_out" || h.on_sale === false,
-          point: pointOf(h._geoloc),
-          ...(args.fullText ? { text: orNull(h.description) } : {}),
+          point,
+          ...(args.fullText ? { text: orNull(h.description?.replace(EMAIL, "[e-mail]")) } : {}),
           url: h.url,
         });
       }

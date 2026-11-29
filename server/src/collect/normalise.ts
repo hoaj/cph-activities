@@ -26,7 +26,7 @@ const decode = (s: string): string =>
 /** Plain text: tags dropped, entities decoded, whitespace collapsed, cut at a word boundary with "…" (at most `max` characters). "" when there is nothing. */
 export function cleanText(s: unknown, max = DESCRIPTION_MAX): string {
   if (typeof s !== "string") return "";
-  const t = decode(s.replace(/<[^>]*>/g, " ")).replace(/\s+/g, " ").trim();
+  const t = decode(s.replace(/<(?:\/?[a-z]|!)[^>]*>/gi, " ")).replace(/\s+/g, " ").trim();
   if (t.length <= max) return t;
   const head = t.slice(0, max - 1);
   // cut on the last space when the next character is not the rest of the same word
@@ -90,7 +90,7 @@ export function billetto(raw: Raw, date: string): Item[] {
         priceMax: e.free ? 0 : (parsePrice(e.priceRange).max ?? num(e.price)), free: e.free ?? null,
         categories: [e.category, e.subcategory].filter(Boolean), url: e.url ?? null, times: e.times ?? undefined,
         ...(e.point ? { point: e.point } : {}),
-        extra: { ...describe(e.text ?? e.description), onSale: e.soldOut ? false : e.onSale, slots: e.slots, ...(e.timeMayDiffer ? { timeMayDiffer: true } : {}) },
+        extra: { ...describe(e.text || e.description), onSale: e.soldOut == null ? e.onSale : !e.soldOut, slots: e.slots, ...(e.timeMayDiffer ? { timeMayDiffer: true } : {}) },
       });
     });
 }

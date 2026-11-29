@@ -3,7 +3,7 @@
 const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const DAY_S = 24 * 3600;
 
-export type Hit = { kind: string; local_dates: number[]; starts_at?: string | null; start_time?: number | null; end_time?: number | null };
+export type Hit = { kind: string; local_dates?: number[] | null; starts_at?: string | null; start_time?: number | null; end_time?: number | null };
 export type When = {
   ongoing: boolean;
   /** Local Copenhagen time, `YYYY-MM-DDTHH:MM`. */
@@ -29,21 +29,31 @@ export function shownStart(text: string | null | undefined): string | null {
   return m && month >= 0 ? `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1]!.padStart(2, "0")}T${m[4]}` : null;
 }
 
+/** The days of `local_dates`, sorted; what is no date is left out. */
+const daysOf = (h: Hit): string[] =>
+  [...new Set((h.local_dates ?? []).map(isoDay))].filter((d) => !Number.isNaN(Date.parse(`${d}T12:00:00Z`)) && new Date(`${d}T12:00:00Z`).toISOString().startsWith(d)).sort();
+
+/** A night's list also holds the morning it ends on: the last day of each run of days. */
+const nightsOf = (days: string[]): string[] => days.filter((d, i) => !(i > 0 && nextDay(days[i - 1]!) === d && nextDay(d) !== days[i + 1]));
+
 /** When the event is, seen from a search of `from` to `to`; null when it is scheduled and none of its days is in there. */
 export function whenOf(h: Hit, from: string, to: string | undefined, fromStart: number): When | null {
   const startsAt = localTime(h.start_time);
   const endsAt = localTime(h.end_time);
-  if (h.kind === "scheduled") {
-    const days = h.local_dates.map(isoDay).sort();
-    const day = days.find((d) => d >= from && (to === undefined || d <= to));
-    if (!day) return null;
+  const listed = daysOf(h);
+  if (h.kind === "scheduled" && listed.length > 0) {
     const shown = shownStart(h.starts_at);
     const start = shown?.slice(11) ?? startsAt?.slice(11);
     const end = endsAt?.slice(11);
+    const days = start && end && end < start && end <= "08:00" ? nightsOf(listed) : listed;
+    const day = days.find((d) => d >= from && (to === undefined || d <= to));
+    if (!day) return null;
+    const at = start ? `${day}T${start}` : null;
     return {
       ongoing: false,
-      startsAt: start ? `${day}T${start}` : null,
-      endsAt: start && end && end !== start ? `${end < start ? nextDay(day) : day}T${end}` : null,
+      startsAt: at,
+      // Billetto gives only the end of the last day
+      endsAt: at && endsAt && day === days.at(-1) && endsAt > at ? endsAt : null,
       days,
       timeMayDiffer: shown?.slice(0, 10) !== day,
     };
@@ -53,7 +63,7 @@ export function whenOf(h: Hit, from: string, to: string | undefined, fromStart: 
     ongoing: h.start_time != null && h.start_time < fromStart,
     startsAt,
     endsAt,
-    days: startsAt && (short || h.local_dates.length === 1) ? [startsAt.slice(0, 10)] : null,
+    days: startsAt && h.kind !== "scheduled" && (short || listed.length === 1) ? [startsAt.slice(0, 10)] : null,
     timeMayDiffer: false,
   };
 }

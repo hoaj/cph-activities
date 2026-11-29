@@ -32,6 +32,8 @@ describe("normalise", () => {
     const plain = N.billetto({ events: [{ ...event, text: null, soldOut: false, point: null, timeMayDiffer: false }] }, "2026-11-21")[0]!;
     expect(plain).toMatchObject({ extra: { description: "Cut sho", onSale: true } });
     expect([plain.point, plain.extra.timeMayDiffer]).toEqual([undefined, undefined]);
+    expect(N.billetto({ events: [{ ...event, onSale: false, soldOut: false }] }, "2026-11-21")[0]!.extra.onSale).toBe(true);
+    expect(N.cleanText("Kom og syng <3 Dørene åbner kl. 19 -> køb <b>billet</b><br/>")).toBe("Kom og syng <3 Dørene åbner kl. 19 -> køb billet");
   });
 
   test("billetto: an end the next morning is kept, one days away is not", () => {

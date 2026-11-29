@@ -56,7 +56,7 @@ Merge the duplicates (see *Merging* below), then cut everything that does not fi
 - **Budget:** inside it; free first for a free brief. wannasport prices are per court per booking: divide by the players. Where a source gives no price (KultuNaut, brugbyen, most of Absalon), keep the item only if it fits otherwise, and write "pris ikke oplyst".
 - **Missing information:** a filter never removes an event only because the field it looks at is missing. With no category, price, start time or age, the event is *unknown*: keep it, rank it after the ones that surely fit, say what is missing ("pris ikke oplyst", "tid: se siden") and judge it from its description. Cut an event only when the data contradicts the brief (a known price above the budget, 18+ for a minor, a start outside the window).
 - **Weather:** outdoor items only when `verdict.outdoor` allows them.
-- **Mood:** what matches the mood; drop courses, season passes and Billetto rows with `ongoing: true` unless asked.
+- **Mood:** what matches the mood; drop courses, season passes and Billetto rows with `ongoing: true` unless asked (a weekly course is not `ongoing`: go by its title and the number of `days`).
 
 Then look for a **thread**: a festival, a theme or a venue that several sources point to on that day (e.g. a gaming festival across brugbyen, Billetto and KultuNaut). A thread makes one strong suggestion out of many rows: show the two to four of its events that fit best and have clear times, not all of them. Rank by fit to the brief, then by the user's chance of liking it (a premiere, a thread, a good price, a place the sources agree on).
 
@@ -74,6 +74,7 @@ Done when you hold at most five suggestions, each fitting every part of the brie
 Keep it to these suggestions. Show more only when the user asks for more, for a list, or for one kind of thing in full.
 
 - Brugbyen rows carry `date` (the day searched); when `timeMayDiffer` is true, say the time shown is from another date and the user should check the page.
+- A Billetto series is given on its first day in the search: `days` lists the others, so on a weekend look for the second day there. When `timeMayDiffer` is true, the time is another date's: say so, and let another source's time lead.
 - Billetto rows with several `times` are one event with several slots: give the first and the last slot ("11:00–13:30, hver halve time").
 - A source that failed: answer from the others and say which one is missing and why (its `error.kind`).
 

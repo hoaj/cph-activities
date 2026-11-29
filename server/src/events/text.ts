@@ -78,7 +78,7 @@ export function endText(text: string, source: Source): string {
   const dots = (s: string) => s.replace(/[\s,;:.…–—-]+$/u, "") + "...";
   const lastWordOff = (s: string) => s.replace(/(?:…|\.\.\.)$/, "").replace(/\s+\S*$/, "");
   const marked = /(?:…|\.\.\.)$/.test(t);
-  if (t.length > 300 || (marked && t.length > 298)) return dots(lastWordOff(t.slice(0, 298)));
+  if (t.length > 300 || (marked && t.length > 298)) return dots(lastWordOff(t.slice(0, 297)));
   // a short text of a source that cuts is whole, such as a club's line-up
   if (!CUTS.includes(source) || t.length < 65) return marked ? dots(t) : t;
   if (!marked && /[.!?"”’»)]$|\p{Extended_Pictographic}️?$/u.test(t)) return t;

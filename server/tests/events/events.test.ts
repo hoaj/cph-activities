@@ -193,6 +193,7 @@ describe("fields", () => {
     const d = one({ page: { description: "ord ".repeat(500) } })!.description!;
     expect(d.length).toBeLessThanOrEqual(300);
     expect(d.endsWith("ord...")).toBe(true);
+    expect(one({ extra: { description: "x".repeat(400) } })!.description!.length).toBeLessThanOrEqual(300);
     const marked = "ord ".repeat(74) + "or…";
     expect(one({ extra: { description: marked } })!.description!.length).toBeLessThanOrEqual(300);
     const whole = "x".repeat(150) + " " + "y".repeat(148) + ".";
