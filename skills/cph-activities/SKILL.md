@@ -125,7 +125,7 @@ The sources often list the same event; one may be more current or say more. Merg
 | on sale / sold out | Billetto's; kglteater's `availability` for its own performances |
 | links | every source's: the ticket link first, then the others as "more info" |
 
-**When they disagree** on time, price or place, Billetto leads (it sells the tickets, so it is usually the most current), and kglteater leads for Det Kongelige Teater's own performances. Show both values and who says what: "Billetto: Chr. Hansen Auditorium; kulturKBH: Universitetets Festsal — tjek billetsiden."
+**When they disagree** on time, price or place, Billetto leads (it sells the tickets, so it is usually the most current) unless its `timeMayDiffer` is true, and kglteater leads for Det Kongelige Teater's own performances. Show both values and who says what: "Billetto: Chr. Hansen Auditorium; kulturKBH: Universitetets Festsal — tjek billetsiden."
 
 ## When NOT to use
 

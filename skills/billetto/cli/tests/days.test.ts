@@ -32,7 +32,10 @@ describe("a scheduled event", () => {
     expect(when(series, "2026-12-12")).toMatchObject({ startsAt: "2026-12-12T10:00", endsAt: null, timeMayDiffer: true });
   });
   test("only its last day has an end: Billetto gives no other", () => {
-    expect(when(series, "2026-12-19")).toMatchObject({ startsAt: "2026-12-19T10:00", endsAt: "2026-12-19T11:30" });
+    expect(when(series, "2026-12-19")).toMatchObject({ startsAt: "2026-12-19T10:00", endsAt: null, timeMayDiffer: true });
+    const last: Partial<Hit> = { ...series, local_dates: [20261219], starts_at: "19 dec 2026 kl. 10:00" };
+    expect(when(last, "2026-12-19")).toMatchObject({ startsAt: "2026-12-19T10:00", endsAt: "2026-12-19T11:30", timeMayDiffer: false });
+    expect(when({ ...last, end_time: unix("2026-12-31T16:00:00+01:00") }, "2026-12-19")!.endsAt).toBeNull();
     const matinee: Partial<Hit> = { ...series, local_dates: [20261202, 20261205, 20261206], starts_at: "02 dec 2026 kl. 19:00", end_time: unix("2026-12-06T16:00:00+01:00") };
     expect(when(matinee)).toMatchObject({ startsAt: "2026-12-05T19:00", endsAt: null, days: ["2026-12-02", "2026-12-05", "2026-12-06"] });
     expect(when(matinee, "2026-12-06")).toMatchObject({ startsAt: "2026-12-06T19:00", endsAt: null });
@@ -41,13 +44,16 @@ describe("a scheduled event", () => {
     const nights = (local_dates: number[], end: string): Partial<Hit> => ({ ...series, local_dates, starts_at: "05 dec 2026 kl. 22:00", end_time: unix(end) });
     const three = nights([20261205, 20261206, 20261207], "2026-12-07T02:00:00+01:00");
     expect(when(three)).toMatchObject({ days: ["2026-12-05", "2026-12-06"], endsAt: null });
-    expect(when(three, "2026-12-06")).toMatchObject({ startsAt: "2026-12-06T22:00", endsAt: "2026-12-07T02:00" });
+    expect(when({ ...three, local_dates: [20261206, 20261207], starts_at: "06 dec 2026 kl. 22:00" }, "2026-12-06")).toMatchObject({ startsAt: "2026-12-06T22:00", endsAt: "2026-12-07T02:00" });
+    expect(when({ ...three, local_dates: [20261207] }, "2026-12-07")).toBeNull();
+    expect(when(nights([20261205, 20261206], "2026-12-07T00:00:00+01:00"))!.days).toEqual(["2026-12-05", "2026-12-06"]);
     expect(when(three, "2026-12-07")).toBeNull();
     expect(when(nights([20261205, 20261206, 20261212, 20261213], "2026-12-13T06:00:00+01:00"))!.days).toEqual(["2026-12-05", "2026-12-12"]);
     expect(when(nights([20261205, 20261212, 20261213], "2026-12-13T02:00:00+01:00"))!.days).toEqual(["2026-12-05", "2026-12-12"]);
   });
   test("in summer time", () => {
     const summer: Partial<Hit> = { kind: "scheduled", local_dates: [20270605], starts_at: null, start_time: unix("2027-06-05T10:00:00+02:00"), end_time: unix("2027-06-05T11:30:00+02:00") };
+    summer.starts_at = "05 jun 2027 kl. 10:00";
     expect(when(summer, "2027-06-05")).toMatchObject({ startsAt: "2027-06-05T10:00", endsAt: "2027-06-05T11:30" });
   });
   test("a date that is none is left out, and the days come sorted", () => {

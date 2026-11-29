@@ -25,6 +25,8 @@ describe("event search", () => {
   test("an organizer's address is not in the text", async () => {
     const { events } = await run([hit({ description: "Skriv til planted.person+x@example.co.uk eller ring." })], { fullText: true });
     expect(events[0]!.text).toBe("Skriv til [e-mail] eller ring.");
+    const two = await run([hit({ description: "søren@example.dk og info@blågården.example" })], { fullText: true });
+    expect(two.events[0]!.text).toBe("[e-mail] og [e-mail]");
   });
   test("sold out by availability, or by not being on sale", async () => {
     expect((await run([hit({ event_availability: "sold_out" })])).events[0]!.soldOut).toBe(true);

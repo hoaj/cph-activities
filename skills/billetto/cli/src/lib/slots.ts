@@ -19,7 +19,7 @@ export const normaliseTitle = (title: string): string =>
 /**
  * Hits with the same normalised title, the same venue (or both none) and the same local date (`startsAt` is
  * local `YYYY-MM-DDTHH:MM`) become one event: the first hit's fields, `startsAt` the earliest, `endsAt` the
- * latest, `times` the local HH:MM of every slot sorted, `slots` their count. `soldOut` only when every slot is,
+ * latest (null when the last slot has none), `times` the local HH:MM of every slot sorted, `slots` their count. `soldOut` only when every slot is,
  * `onSale` and `timeMayDiffer` when any is, `days` all of theirs, and the first point and text there is.
  * Order follows the first hit.
  */
@@ -33,6 +33,7 @@ export function groupSlots<T extends Slot>(hits: T[]): Array<T & { times: string
     const first = g[0]!;
     const starts = g.flatMap((h) => h.startsAt ?? []).sort();
     const ends = g.flatMap((h) => h.endsAt ?? []).sort();
+    const lastEnds = g.every((h) => h.startsAt !== starts.at(-1) || h.endsAt !== null);
     const days = [...new Set(g.flatMap((h) => h.days ?? []))].sort();
     const any = (get: (h: T) => unknown) => (g.some((h) => get(h) === true) ? true : get(first));
     const there = (get: (h: T) => unknown) => g.map(get).find((v) => v != null) ?? get(first);
@@ -40,7 +41,7 @@ export function groupSlots<T extends Slot>(hits: T[]): Array<T & { times: string
     return {
       ...first,
       startsAt: starts[0] ?? first.startsAt,
-      endsAt: ends.at(-1) ?? first.endsAt,
+      endsAt: lastEnds ? (ends.at(-1) ?? null) : null,
       ...has("days", days.length ? days : null),
       ...has("timeMayDiffer", any((h) => h.timeMayDiffer)),
       ...has("soldOut", g.every((h) => h.soldOut)),

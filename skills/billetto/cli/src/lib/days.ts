@@ -33,8 +33,9 @@ export function shownStart(text: string | null | undefined): string | null {
 const daysOf = (h: Hit): string[] =>
   [...new Set((h.local_dates ?? []).map(isoDay))].filter((d) => !Number.isNaN(Date.parse(`${d}T12:00:00Z`)) && new Date(`${d}T12:00:00Z`).toISOString().startsWith(d)).sort();
 
-/** A night's list also holds the morning it ends on: the last day of each run of days. */
-const nightsOf = (days: string[]): string[] => days.filter((d, i) => !(i > 0 && nextDay(days[i - 1]!) === d && nextDay(d) !== days[i + 1]));
+/** A night's list also holds the morning it ends on: the list's last day, and the last of each run of days before it. */
+const nightsOf = (days: string[]): string[] =>
+  days.slice(0, -1).filter((d, i) => !(i > 0 && nextDay(days[i - 1]!) === d && nextDay(d) !== days[i + 1]));
 
 /** When the event is, seen from a search of `from` to `to`; null when it is scheduled and none of its days is in there. */
 export function whenOf(h: Hit, from: string, to: string | undefined, fromStart: number): When | null {
@@ -45,17 +46,20 @@ export function whenOf(h: Hit, from: string, to: string | undefined, fromStart: 
     const shown = shownStart(h.starts_at);
     const start = shown?.slice(11) ?? startsAt?.slice(11);
     const end = endsAt?.slice(11);
-    const days = start && end && end < start && end <= "08:00" ? nightsOf(listed) : listed;
+    const night = start && end && end < start && end <= "08:00" && listed.at(-1) === endsAt!.slice(0, 10);
+    const days = night ? nightsOf(listed) : listed;
     const day = days.find((d) => d >= from && (to === undefined || d <= to));
     if (!day) return null;
     const at = start ? `${day}T${start}` : null;
+    const timeMayDiffer = shown?.slice(0, 10) !== day;
+    const ends = at !== null && endsAt !== null && endsAt > at && endsAt < `${nextDay(day)}T${start}`;
     return {
       ongoing: false,
       startsAt: at,
-      // Billetto gives only the end of the last day
-      endsAt: at && endsAt && day === days.at(-1) && endsAt > at ? endsAt : null,
+      // Billetto gives only the last day's end; beside another date's start it would be a made-up length
+      endsAt: ends && day === days.at(-1) && !timeMayDiffer ? endsAt : null,
       days,
-      timeMayDiffer: shown?.slice(0, 10) !== day,
+      timeMayDiffer,
     };
   }
   const short = h.start_time != null && h.end_time != null && h.end_time - h.start_time < DAY_S;

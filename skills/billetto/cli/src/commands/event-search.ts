@@ -16,13 +16,13 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
 
 /** Organizers put their own address in the text: it is left out of the answer. */
-const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const EMAIL = /[\p{L}\p{N}._+-]{1,64}@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
 
 const orNull = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
 
 export default defineCommand({
   name: "event search",
-  summary: "Events on Billetto around Copenhagen (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count. `days` lists the days an event is on (null: only a period is known); an event of several days is given on its first day in the search, `timeMayDiffer` says the time is another day's, and `endsAt` is null unless the day is its last",
+  summary: "Events on Billetto around Copenhagen (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count. `days` lists the days an event is on (null: only a period is known); an event of several days is given on its first day in the search, `timeMayDiffer` says the time is another day's, and `endsAt` is null unless that is known",
   args: z.object({
     query: z.string().default("").describe("words to search for (default: everything)"),
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
@@ -31,7 +31,7 @@ export default defineCommand({
     free: z.boolean().default(false).describe("only free events (price 0)"),
     includeOutside: z.boolean().default(false).describe("also events whose postcode is outside Copenhagen (Københavns and Frederiksberg Kommune), e.g. Gentofte, Hvidovre, Tårnby …"),
     radiusKm: z.coerce.number().min(1).max(50).default(10).describe("search radius around the city centre in km (default 10)"),
-    fullText: z.boolean().default(false).describe("also each event's whole text as `text` (often over 1,000 characters; `description` is its first line, cut short)"),
+    fullText: z.boolean().default(false).describe("also each event's whole text as `text` (often over 1,000 characters; `description` is its first line, cut short); e-mail addresses in it are replaced by [e-mail]"),
     limit: z.coerce.number().int().min(1).max(500).default(50).describe("most events to return (default 50)"),
   }),
   uses: [searchEvents],
