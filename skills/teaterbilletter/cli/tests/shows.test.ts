@@ -36,10 +36,18 @@ describe("bookingUrl", () => {
 });
 
 describe("localDate / localTime", () => {
-  test("read the local string without conversion", () => {
-    expect(localDate("2026-11-20T19:30:00")).toBe("2026-11-20");
-    expect(localTime("2026-11-20T19:30:00")).toBe("19:30");
-    expect(localTime("2026-07-01T00:05:00")).toBe("00:05");
+  test.each([
+    ["2026-11-20T18:30:00", "2026-11-20", "19:30"], // winter: one hour
+    ["2027-05-04T17:30:00", "2027-05-04", "19:30"], // summer: two
+    ["2026-12-31T23:30:00", "2027-01-01", "00:30"], // the date moves with the time
+    ["2027-06-30T22:05:00", "2027-07-01", "00:05"],
+    ["2027-03-28T00:59:00", "2027-03-28", "01:59"], // the night the clock goes forward
+    ["2027-03-28T01:00:00", "2027-03-28", "03:00"],
+    ["2026-10-25T00:59:00", "2026-10-25", "02:59"], // and back
+    ["2026-10-25T01:00:00", "2026-10-25", "02:00"],
+    ["2026-12-05T10:00", "2026-12-05", "11:00"],
+  ])("%s in UTC is %s %s in Copenhagen", (dateTime, date, time) => {
+    expect([localDate(dateTime), localTime(dateTime)]).toEqual([date, time]);
   });
 });
 

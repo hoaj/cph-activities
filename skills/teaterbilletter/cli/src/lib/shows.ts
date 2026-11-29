@@ -22,9 +22,11 @@ export function bookingUrl(item: { slug: string; eventNo: number; ticketOperator
   return pageUrl(item);
 }
 
-/** `2026-11-20T19:30:00` is local Copenhagen time; read it as written, with no time-zone conversion. */
-export const localDate = (dateTime: string): string => dateTime.slice(0, 10);
-export const localTime = (dateTime: string): string => dateTime.slice(11, 16);
+const COPENHAGEN = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", dateStyle: "short", timeStyle: "short" });
+/** The API's `2026-11-20T18:30:00` is UTC, though it says no zone: 19:30 in Copenhagen, and two hours on in summer. */
+const local = (dateTime: string): string => COPENHAGEN.format(new Date(`${dateTime}Z`));
+export const localDate = (dateTime: string): string => local(dateTime).slice(0, 10);
+export const localTime = (dateTime: string): string => local(dateTime).slice(11, 16);
 
 /** True when the production has no age limit or the limit is at most `age`. */
 export const fitsAge = (ageFrom: number | null | undefined, age: number): boolean => ageFrom == null || ageFrom <= age;
