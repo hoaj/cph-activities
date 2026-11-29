@@ -1,12 +1,9 @@
 /** Row -> showings: one title at one place at one start. A day runs from 05:00 to 05:00 the next morning. */
 import type { Item } from "../collect/types";
 
-export interface Point {
-  lat: number;
-  lng: number;
-}
+export type { Point } from "../collect/types";
 
-/** What a row's own page adds (KultuNaut, brugbyen), and its point once its place has one. Filled by the collector. */
+/** What a row's own page adds (KultuNaut, brugbyen). Filled by the collector, like the point of a row whose source gives none. */
 export interface RowPage {
   priceText?: string | null;
   priceMin?: number | null;
@@ -17,7 +14,7 @@ export interface RowPage {
   /** The days the page lists, for a brugbyen row that shows another day than the one it was found on. */
   days?: { date: string; time: string | null; endTime: string | null }[];
 }
-export type Row = Item & { page?: RowPage; point?: Point | null };
+export type Row = Item & { page?: RowPage };
 
 /** Earliest first; those with no start last. */
 export const byStart = (a: { start: string | null }, b: { start: string | null }): number =>

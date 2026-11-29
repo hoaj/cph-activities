@@ -69,17 +69,17 @@ export const saysSoldOut = (title: string): boolean => strip(title).soldOut;
 /** The title without a mark that says the event is cancelled or sold out. */
 export const plainTitle = (title: string): string => strip(title).plain;
 
-/** Billetto's lists cut a text at about 70 characters and Absalon's at about 200, mid-word and without a mark. */
-const CUTS: readonly Source[] = ["billetto", "absalon"];
+/** Absalon's list cuts a text at about 200 characters, mid-word and without a mark. */
+const CUTS: readonly Source[] = ["absalon"];
 
 /** At most 300 characters. A text that was cut off ends with "..." after its last whole word. */
 export function endText(text: string, source: Source): string {
   const t = text.trim();
   const dots = (s: string) => s.replace(/[\s,;:.…–—-]+$/u, "") + "...";
   const lastWordOff = (s: string) => s.replace(/(?:…|\.\.\.)$/, "").replace(/\s+\S*$/, "");
-  if (t.length > 300) return dots(lastWordOff(t.slice(0, 298)));
   const marked = /(?:…|\.\.\.)$/.test(t);
-  // a short text of the two that cut is whole, such as a club's line-up
+  if (t.length > 300 || (marked && t.length > 298)) return dots(lastWordOff(t.slice(0, 297)));
+  // a short text of a source that cuts is whole, such as a club's line-up
   if (!CUTS.includes(source) || t.length < 65) return marked ? dots(t) : t;
   if (!marked && /[.!?"”’»)]$|\p{Extended_Pictographic}️?$/u.test(t)) return t;
   return dots(lastWordOff(t));

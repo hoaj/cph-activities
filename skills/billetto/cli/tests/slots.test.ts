@@ -34,3 +34,22 @@ describe("groupSlots", () => {
     expect(groupSlots([hit("A", "X", null, null)])).toEqual([hit("A", "X", null, null, { times: [], slots: 1 })]);
   });
 });
+
+test("slots of one event are sold out only when every one of them is", () => {
+  const slot = (startsAt: string, soldOut: boolean) => ({ title: "Planted", venue: "Huset", startsAt, endsAt: null, soldOut });
+  expect(groupSlots([slot("2026-12-05T11:00", true), slot("2026-12-05T12:00", false)])).toMatchObject([{ soldOut: false, slots: 2 }]);
+  expect(groupSlots([slot("2026-12-05T11:00", true), slot("2026-12-05T12:00", true)])).toMatchObject([{ soldOut: true }]);
+});
+
+test("slots of one event share their days, point and text, and an uncertain time makes the group's uncertain", () => {
+  const regular = { title: "Planted", venue: "Huset", startsAt: "2026-12-05T10:00", endsAt: null, days: ["2026-12-05"], timeMayDiffer: false, soldOut: true, onSale: false, point: null, text: null };
+  const series = { ...regular, startsAt: "2026-12-05T14:00", days: ["2026-12-05", "2026-12-12"], timeMayDiffer: true, soldOut: false, onSale: true, point: { lat: 55.68, lng: 12.57 }, text: "Planted text" };
+  for (const hits of [[regular, series], [series, regular]])
+    expect(groupSlots(hits)).toMatchObject([{ times: ["10:00", "14:00"], days: ["2026-12-05", "2026-12-12"], timeMayDiffer: true, soldOut: false, onSale: true, point: { lat: 55.68, lng: 12.57 }, text: "Planted text" }]);
+});
+
+test("a group has no end when its last slot has none", () => {
+  const slot = (start: string, end: string | null) => ({ title: "Planted", venue: "Huset", startsAt: `2026-12-05T${start}`, endsAt: end && `2026-12-05T${end}` });
+  expect(groupSlots([slot("10:00", "11:00"), slot("20:00", null)])[0]!.endsAt).toBeNull();
+  expect(groupSlots([slot("10:00", null), slot("20:00", "21:00")])[0]!.endsAt).toBe("2026-12-05T21:00");
+});
