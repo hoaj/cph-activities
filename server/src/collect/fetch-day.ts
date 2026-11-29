@@ -110,7 +110,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-outside"], into: (o) => { raw(o, "events"); collected.push(...N.kulturkbh(o, D)); } });
       break;
     case "billetto":
-      calls.push({ argv: ["event", "search", "--from", D, "--to", D, "--limit", "300"], into: (o) => { raw(o, "events"); collected.push(...N.billetto(o, D)); } });
+      calls.push({ argv: ["event", "search", "--from", D, "--to", D, "--limit", "300", "--full-text"], into: (o) => { raw(o, "events"); collected.push(...N.billetto(o, D)); } });
       break;
     case "kultunaut":
       // 200 rows is the command's ceiling and a day can hold more: a second call from 17:00 keeps the evening whole

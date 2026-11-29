@@ -3,6 +3,8 @@ import { defineCommand, inputFailure } from "../runtime/command";
 import searchEvents from "../operations/searchEvents";
 import { areaOf, dayBoundary } from "../lib/area";
 import { areaAt } from "../lib/cph-boundary";
+import { whenOf } from "../lib/days";
+import { pointOf } from "../lib/point";
 import { groupSlots } from "../lib/slots";
 
 const CPH_CENTER = "55.6761,12.5683"; // Rådhuspladsen
@@ -13,15 +15,11 @@ const PLACEHOLDER_AFTER_S = 3 * 365 * 24 * 3600; // listings dated years ahead a
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
 
-/** Unix seconds as local Copenhagen time, `YYYY-MM-DDTHH:MM`. Billetto's own starts_at is display text. */
-const localTime = (unix: number | null | undefined): string | null =>
-  unix == null ? null : new Date(unix * 1000).toLocaleString("sv-SE", { timeZone: "Europe/Copenhagen" }).slice(0, 16).replace(" ", "T");
-
 const orNull = (s: string | null | undefined) => (s && s.trim() ? s.trim() : null);
 
 export default defineCommand({
   name: "event search",
-  summary: "Events on Billetto around Copenhagen (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count",
+  summary: "Events on Billetto around Copenhagen (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count. `days` lists the days an event is on (null: only a period is known); an event of several days is given on its first day in the search, and `timeMayDiffer` says the time is another day's",
   args: z.object({
     query: z.string().default("").describe("words to search for (default: everything)"),
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
@@ -30,6 +28,7 @@ export default defineCommand({
     free: z.boolean().default(false).describe("only free events (price 0)"),
     includeOutside: z.boolean().default(false).describe("also events whose postcode is outside Copenhagen (Københavns and Frederiksberg Kommune), e.g. Gentofte, Hvidovre, Tårnby …"),
     radiusKm: z.coerce.number().min(1).max(50).default(10).describe("search radius around the city centre in km (default 10)"),
+    fullText: z.boolean().default(false).describe("also each event's whole text as `text` (often over 1,000 characters; `description` is its first line, cut short)"),
     limit: z.coerce.number().int().min(1).max(500).default(50).describe("most events to return (default 50)"),
   }),
   uses: [searchEvents],
@@ -43,7 +42,7 @@ export default defineCommand({
     const wanted = args.category?.toLowerCase();
 
     // Algolia ranks by relevance, so read every hit it serves, then sort by time.
-    const matches: Array<{ title: string; venue: string | null; startsAt: string | null; endsAt: string | null; ongoing: boolean } & Record<string, unknown>> = [];
+    const matches: Array<{ title: string; venue: string | null; startsAt: string | null; endsAt: string | null; ongoing: boolean; soldOut: boolean } & Record<string, unknown>> = [];
     let complete = false;
     for (let page = 0; page < MAX_PAGES; page++) {
       const r = await call(searchEvents, {
@@ -65,14 +64,17 @@ export default defineCommand({
         if (!args.includeOutside && area === "outside") continue;
         if (args.free && free !== true) continue;
         if (wanted && h.category?.toLowerCase() !== wanted && h.subcategory?.toLowerCase() !== wanted) continue;
-        const ongoing = h.start_time != null && h.start_time < fromStart;
+        const when = whenOf(h, from, args.to, fromStart);
+        if (!when) continue;
         matches.push({
-          ongoing,
+          ongoing: when.ongoing,
           id: String(h.id),
           title: h.name.trim(),
           description: orNull(h.short_description),
-          startsAt: localTime(h.start_time),
-          endsAt: localTime(h.end_time),
+          startsAt: when.startsAt,
+          endsAt: when.endsAt,
+          days: when.days,
+          timeMayDiffer: when.timeMayDiffer,
           venue: orNull(h.venue_name),
           address: orNull(h.location),
           city: orNull(h.city),
@@ -85,6 +87,9 @@ export default defineCommand({
           category: orNull(h.category),
           subcategory: orNull(h.subcategory),
           onSale: h.on_sale ?? null,
+          soldOut: h.event_availability === "sold_out" || h.on_sale === false,
+          point: pointOf(h._geoloc),
+          ...(args.fullText ? { text: orNull(h.description) } : {}),
           url: h.url,
         });
       }

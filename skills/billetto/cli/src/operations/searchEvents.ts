@@ -34,6 +34,10 @@ export default defineOperation({
     hits: z.array(
       z.object({
         id: z.number(),
+        kind: z.string(), // scheduled: local_dates lists its days
+        local_dates: z.array(z.number().int().min(20000101).max(29991231)), // 20261205
+        event_availability: z.string(), // high, medium, low, sold_out
+        description: z.string().nullish(),
         name: z.string(),
         short_description: z.string().nullish(),
         url: z.string(),

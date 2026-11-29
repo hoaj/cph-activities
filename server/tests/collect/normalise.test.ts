@@ -26,6 +26,14 @@ describe("normalise", () => {
     expect(rows[0]).toMatchObject({ id: "billetto:1", time: "11:00", endTime: "13:30", priceMin: 50, priceMax: 80, times: ["11:00", "11:30"] });
   });
 
+  test("billetto: the point, the whole text, sold out, and a time that is another date's", () => {
+    const event = { id: "1", title: "A", startsAt: "2026-11-21T20:00", endsAt: null, description: "Cut sho", text: "The whole text.", onSale: true, soldOut: true, point: { lat: 55.68, lng: 12.57 }, timeMayDiffer: true };
+    expect(N.billetto({ events: [event] }, "2026-11-21")[0]).toMatchObject({ point: { lat: 55.68, lng: 12.57 }, extra: { description: "The whole text.", onSale: false, timeMayDiffer: true } });
+    const plain = N.billetto({ events: [{ ...event, text: null, soldOut: false, point: null, timeMayDiffer: false }] }, "2026-11-21")[0]!;
+    expect(plain).toMatchObject({ extra: { description: "Cut sho", onSale: true } });
+    expect([plain.point, plain.extra.timeMayDiffer]).toEqual([undefined, undefined]);
+  });
+
   test("billetto: an end the next morning is kept, one days away is not", () => {
     const end = (endsAt: string | null) => N.billetto({ events: [{ id: "1", title: "A", startsAt: "2026-11-21T20:00:00", endsAt }] }, "2026-11-21")[0]!.endTime;
     expect(end("2026-11-22T02:00:00")).toBe("02:00");

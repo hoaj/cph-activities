@@ -89,7 +89,8 @@ export function billetto(raw: Raw, date: string): Item[] {
         venue: e.venue ?? null, address: e.address ?? null, priceText: e.priceRange ?? null, priceMin: e.free ? 0 : num(e.price),
         priceMax: e.free ? 0 : (parsePrice(e.priceRange).max ?? num(e.price)), free: e.free ?? null,
         categories: [e.category, e.subcategory].filter(Boolean), url: e.url ?? null, times: e.times ?? undefined,
-        extra: { ...describe(e.description), onSale: e.onSale, slots: e.slots },
+        ...(e.point ? { point: e.point } : {}),
+        extra: { ...describe(e.text ?? e.description), onSale: e.soldOut ? false : e.onSale, slots: e.slots, ...(e.timeMayDiffer ? { timeMayDiffer: true } : {}) },
       });
     });
 }

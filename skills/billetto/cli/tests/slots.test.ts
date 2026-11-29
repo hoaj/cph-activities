@@ -34,3 +34,9 @@ describe("groupSlots", () => {
     expect(groupSlots([hit("A", "X", null, null)])).toEqual([hit("A", "X", null, null, { times: [], slots: 1 })]);
   });
 });
+
+test("slots of one event are sold out only when every one of them is", () => {
+  const slot = (startsAt: string, soldOut: boolean) => ({ title: "Planted", venue: "Huset", startsAt, endsAt: null, soldOut });
+  expect(groupSlots([slot("2026-12-05T11:00", true), slot("2026-12-05T12:00", false)])).toMatchObject([{ soldOut: false, slots: 2 }]);
+  expect(groupSlots([slot("2026-12-05T11:00", true), slot("2026-12-05T12:00", true)])).toMatchObject([{ soldOut: true }]);
+});
