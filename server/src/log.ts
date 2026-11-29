@@ -1,5 +1,5 @@
-// One JSON line per event on stderr. Whatever is written passes through redact(): a link's secret
-// is never logged, whether it sits in a path, a header value or an error message.
+// One JSON line per event on stderr. Whatever is written passes through redact(): a bearer token is never
+// logged, nor the secret in an address of the retired /mcp/<secret> server, which old clients may still call.
 
 const PATH_SECRET = /\/mcp\/[^\s"'?#\\]+/g;
 const BEARER = /(Bearer\s+)[A-Za-z0-9._~+\/=-]+/gi;

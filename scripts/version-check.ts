@@ -1,9 +1,10 @@
 // bun run version-check [base-ref] [--root <dir>]
 // Fails unless this branch's plugin version is above the base branch's (default origin/main),
-// so two merged PRs never release the same number. Passes when the base has no manifest yet.
+// so two merged PRs never release the same number. Passes when the base has no manifest yet, and when
+// the branch changes only files that are not released (UNVERSIONED in versions.ts).
 // Needs the base ref locally: check out with fetch-depth: 0.
 import { join } from "node:path";
-import { compareVersions, readPin, SOURCE, sourceVersion } from "./versions";
+import { compareVersions, needsNoBump, readPin, SOURCE, sourceVersion, UNVERSIONED } from "./versions";
 
 type Git = (args: string[], cwd: string) => { code: number; stdout: string; stderr: string };
 
@@ -26,6 +27,11 @@ export function versionCheck(root: string, base: string, run: Git = git): CheckR
   if (baseVersion === null) return { ok: true, message: `${base}'s ${SOURCE} has no version: version ${head} is the first` };
   if (compareVersions(head, baseVersion) > 0) {
     return { ok: true, message: `version ${head} is above ${base}'s ${baseVersion}` };
+  }
+  // What the branch changed since it left the base. --no-renames: a file moved out of skills/ must show its old path too.
+  const changed = run(["diff", "--name-only", "--no-renames", "--relative", "-z", `${base}...HEAD`], root);
+  if (changed.code === 0 && needsNoBump(changed.stdout.split("\0").filter(Boolean))) {
+    return { ok: true, message: `only ${UNVERSIONED.join(", ")} changed: version ${head} needs no bump` };
   }
   return {
     ok: false,

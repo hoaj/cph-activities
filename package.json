@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck:planner": "tsc -p planner/tsconfig.json",
     "bump": "bun scripts/bump.ts",
     "test": "bun test",
     "version-check": "bun scripts/version-check.ts"

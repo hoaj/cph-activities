@@ -6,6 +6,16 @@ import { join } from "node:path";
 export const SOURCE = ".claude-plugin/plugin.json";
 export const MANIFESTS = [SOURCE, ".cursor-plugin/plugin.json", ".codex-plugin/plugin.json", ".github/plugin/plugin.json"];
 
+/**
+ * Files that are not part of the plugin's release (the website and the docs): a PR that changes only these
+ * needs no bump. Paths are relative to the plugin root; one ending in "/" is a folder.
+ */
+export const UNVERSIONED = ["server/", "GLOSSARY.md", "README.md"];
+
+/** Whether a PR that changes these files (at least one) needs no bump. */
+export const needsNoBump = (files: string[]): boolean =>
+  files.length > 0 && files.every((f) => UNVERSIONED.some((u) => (u.endsWith("/") ? f.startsWith(u) : f === u)));
+
 export type Level = "patch" | "minor" | "major";
 export const LEVELS: readonly Level[] = ["patch", "minor", "major"];
 

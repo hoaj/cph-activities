@@ -44,24 +44,6 @@ copilot plugin install cph-activities@cph-activities
 
 There is no setup step. The first time your agent uses a CLI skill, it runs that skill's `install.sh`, which downloads the binary matching the skill's version into the skill's `bin/` folder. Skills that need a login open Chrome once for you to sign in.
 
-### The hosted server (claude.ai, ChatGPT, the phone)
-
-The website https://cph-activities-production.up.railway.app has a chat on all the sources and gives you a personal MCP address (no login): add it as a custom connector in claude.ai or ChatGPT, or with `claude mcp add --transport http cph-activities <address>`. It may make 60 tool calls an hour and 300 a day.
-
-### Any MCP client (Claude Desktop, Cursor, …)
-
-Every CLI skill's binary is also an MCP server: `skills/<skill>/bin/<skill> mcp` serves the same Tasks as tools over stdio, with the same login, Drift checks and dry runs for writes. Clone this repo, get the binary once with `bash skills/<skill>/install.sh`, then add it to your client:
-
-```json
-{ "mcpServers": { "<skill>": { "command": "/path/to/cph-activities/skills/<skill>/bin/<skill>", "args": ["mcp"] } } }
-```
-
-Claude Code: `claude mcp add <skill> -- /path/to/cph-activities/skills/<skill>/bin/<skill> mcp` (the plugin above is the better fit there: it also brings the skills' guidance). Your session stays on your machine, in the same state dir the CLI uses.
-
-### Remote mode (claude.ai and the phone)
-
-To use a CLI skill from claude.ai or your phone, it has to run on a server you control. Ask your agent to deploy it: the `cph-activities-deploy` skill walks through Railway, one server per CLI skill. You choose an Owner password that signs your clients in (the skill can generate one), give the server your Session on its Setup page (`/setup`), and add the server's `/mcp` address as a custom connector. It is for your own account only. A connector added in claude.ai also shows up in Claude Code; if you run the CLI skill's local `mcp` there too, turn the claude.ai one off with `/mcp`, or all claude.ai connectors with `"disableClaudeAiConnectors": true` in `~/.claude/settings.json`.
-
 ## Update
 
 Update the plugin in your agent's plugin manager (Claude Code: `/plugin update cph-activities`). A new version lands in a new folder, so the agent downloads the matching binary on first use. Right after a release, the binary can take a few minutes to build; `install.sh` says so when it is not there yet.
@@ -74,7 +56,7 @@ To check whether the site changed or the problem is on your side, ask your agent
 
 ## Maintaining
 
-Changes are made with the site-cli-creator generator (`add-skill`, `add-task`, `fix`). Every change bumps the version (`bun run bump <patch|minor|major>`); merging it to `main` builds and publishes the release.
+Changes are made with the site-cli-creator generator (`add-skill`, `add-task`, `fix`). Every change bumps the version (`bun run bump <patch|minor|major>`); merging it to `main` builds and publishes the release. Only a change to nothing but `server/` (the [website](server/README.md)), `GLOSSARY.md` or `README.md` needs no bump and releases nothing.
 
 ### Daily drift check
 
