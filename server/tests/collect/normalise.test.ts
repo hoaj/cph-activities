@@ -30,6 +30,7 @@ describe("normalise", () => {
     const end = (endsAt: string | null) => N.billetto({ events: [{ id: "1", title: "A", startsAt: "2026-11-21T20:00:00", endsAt }] }, "2026-11-21")[0]!.endTime;
     expect(end("2026-11-22T02:00:00")).toBe("02:00");
     expect(end("2026-11-23T02:00:00")).toBeNull();
+    expect(end("2026-11-22T21:00:00")).toBeNull();
     expect(end("2026-11-21T20:00:00")).toBeNull();
     expect(end(null)).toBeNull();
   });

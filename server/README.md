@@ -46,7 +46,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { fetch: counter.fet
 
 - Out of scope is KultuNaut's own genres for training, courses, church services and cinema, and class words in its titles (`scope.ts`). An event stays if any of its rows is in scope, and goes if any of them is cancelled.
 - A row becomes one showing per start (`showings.ts`). A brugbyen row showing another date than the one it was found on gives none, unless `row.page.days` lists that date.
-- Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.point` and `row.page` (what an event's own page adds) are the collector's to fill; without them rows are joined on venue names alone.
+- Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.point` and `row.page` (what an event's own page adds) are the collector's to fill; without them rows are joined on venue names alone, or on identical titles when one has no place.
 - Billetto's `onSale: false` means sold out, but some sold-out events say `true`: the CLI does not return Billetto's own availability yet, nor the days, point and whole text of an event.
 - A text the source cut off ends with "..." after its last whole word.
 

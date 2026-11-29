@@ -27,7 +27,7 @@ export interface Event {
   point: Point | null;
   price: Price;
   soldOut: boolean;
-  /** At most about 300 characters; ends with "..." when the source cut it off. */
+  /** At most 300 characters; ends with "..." when it was cut off. */
   description: string | null;
   /** The lead's first. */
   links: { source: Source; url: string }[];
@@ -56,28 +56,32 @@ function first<T>(rows: Row[], get: (r: Row) => T | null | undefined): T | null 
 function toEvent(g: Group): Event {
   const rows = g.map((s) => s.row);
   const timed = g.find((s) => s.start);
-  const description = first(rows, (r) => r.extra.description ?? r.page?.description);
   return {
     day: g[0]!.day,
     title: plainTitle(rows[0]!.title),
     start: timed?.start ?? null,
     end: g.find((s) => s.end && timed && s.end > timed.start!)?.end ?? null,
     venue: first(rows, (r) => r.venue),
-    address: first(rows, (r) => r.address ?? r.page?.address),
+    // an address without a number is often only the institution's name
+    address: first(rows, (r) => [r.address, r.page?.address].find((a) => a && /\d/.test(a))) ?? first(rows, (r) => r.address ?? r.page?.address),
     point: first(rows, (r) => r.point),
     price: first(rows, priceOf) ?? { kind: "unknown", min: null, max: null, text: first(rows, (r) => r.priceText ?? r.page?.priceText) },
     soldOut: rows.some((r) => r.extra.onSale === false || saysSoldOut(r.title)),
-    description: description && endText(description),
+    description: first(rows, (r) => { const text = r.extra.description ?? r.page?.description; return text ? endText(text, r.source) : null; }),
     links: rows.flatMap((r) => (r.url ? [{ source: r.source, url: r.url }] : [])).filter((l, i, all) => all.findIndex((o) => o.url === l.url) === i),
     rows,
   };
 }
 
+/** One source says so. A source that also lists it as going ahead has moved it or put it up again. */
+const cancelled = (g: Group): boolean =>
+  [...new Set(g.map((s) => s.row.source))].some((source) => g.filter((s) => s.row.source === source).every((s) => s.row.extra.cancelled || saysCancelled(s.row.title)));
+
 /** Sorted by start; events with no start last. Hand in the next date's rows too: the day ends at 05:00 there. */
 export function toEvents(rows: Row[], day: string, limits: Limits = LIMITS): Event[] {
   const today = rows.flatMap(showings).filter((s) => s.day === day);
   return group(today, limits)
-    .filter((g) => g.some((s) => inScope(s.row)) && !g.some((s) => s.row.extra.cancelled || saysCancelled(s.row.title)))
+    .filter((g) => g.some((s) => inScope(s.row)) && !cancelled(g))
     .map(toEvent)
     .sort((a, b) => byStart(a, b) || a.title.localeCompare(b.title, "da"));
 }

@@ -51,4 +51,9 @@ describe("fetchDay", () => {
     const r = await fetchDay("kultunaut", "2026-11-21", { timeoutMs: 50, deps: { fetch: slow, stateRoot } });
     expect(r.errors.map((e) => e.kind)).toEqual(["timeout", "timeout"]);
   });
+
+  test("kglteater and hangaren are asked for what is cancelled too", async () => {
+    const source = await Bun.file(new URL("../../src/collect/fetch-day.ts", import.meta.url)).text();
+    for (const call of [/N\.kglteater/, /N\.hangaren/]) expect(source.split("\n").find((l) => call.test(l))).toContain("--include-cancelled");
+  });
 });

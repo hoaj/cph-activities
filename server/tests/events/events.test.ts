@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { dayOf, toEvents, type Row } from "../../src/events";
 import { inScope } from "../../src/events/scope";
+import { showings } from "../../src/events/showings";
+import { plainTitle, saysCancelled, saysSoldOut } from "../../src/events/text";
 import { DAY, row } from "./helpers";
 import snapshot from "../fixtures/snapshot.json";
 
@@ -8,17 +10,21 @@ const one = (over: Partial<Row>) => toEvents([row(over)], DAY)[0];
 const same = (over: Partial<Row>): Row => row({ title: "Planted Show", venue: "Huset", ...over });
 
 describe("scope", () => {
-  test.each(["Fodboldtræning", "Andet motionstilbud", "Undervisning", "Danseundervisning", "Gudstjeneste", "Dokumentar", "Andre Film"])("KultuNaut's %s is out", (genre) => {
+  test.each(["Fodboldtræning", "Andet motionstilbud", "Undervisning", "Danseundervisning", "Gudstjeneste", "Online gudstjeneste", "Dokumentar", "Andre Film"])("KultuNaut's %s is out", (genre) => {
     expect(inScope(row({ categories: [genre, "Børn"] }))).toBe(false);
   });
   test.each(["Musik", "Fodboldkamp", "Sportsturnering", "Foredrag", "Workshop", "Gospel/Korkoncert", "Børneteater", "Dans"])("%s is in", (genre) => {
     expect(inScope(row({ categories: [genre, "Børn"] }))).toBe(true);
   });
-  test.each([["Babysalmesang hold 2", false], ["Basketball for børn (U7)", false], ["Keramik forløb", false], ["Hold dig skarp - tips til hjernen", true], ["Holdbar mode", true]])("the title %s", (title, scope) => {
+  test.each([["Babysalmesang hold 2", false], ["Basketball for børn (U7)", false], ["Keramik forløb", false], ["Årgang 2016", false], ["Keramik, hold A", false], ["Dans: hold for begyndere", false], ["Holdet", false], ["Hold dig skarp - tips til hjernen", true], ["Holdbar mode", true]])("the title %s", (title, scope) => {
     expect(inScope(row({ title }))).toBe(scope);
   });
   test("no such rule for the other sources", () => {
     expect(inScope(row({ source: "billetto", title: "Keramik forløb", categories: ["Film"] }))).toBe(true);
+  });
+  test("outside the two municipalities is out, whatever the source", () => {
+    expect(inScope(row({ source: "kulturkbh", area: "outside" }))).toBe(false);
+    expect(inScope(row({ source: "kulturkbh", area: "unknown" }))).toBe(true);
   });
   test("an event stays if any of its rows is in scope", () => {
     const out = same({ categories: ["Dokumentar"] });
@@ -39,6 +45,12 @@ describe("the day runs from 05:00 to 05:00", () => {
   test("an end at or before the start is the next morning's", () => {
     expect(one({ time: "23:00", endTime: "06:00" })).toMatchObject({ start: `${DAY}T23:00`, end: "2026-12-06T06:00" });
     expect(one({ time: "19:00", endTime: "21:00" })!.end).toBe(`${DAY}T21:00`);
+    expect(one({ time: "19:00", endTime: "19:00" })!.end).toBeNull();
+  });
+  test.each(["2026-10-25", "2027-03-28"])("the day the clock changes, %s, is like any other", (date) => {
+    const after = new Date(Date.parse(date + "T12:00:00Z") + 86400_000).toISOString().slice(0, 10);
+    const events = toEvents([row({ date, time: "23:30", endTime: "03:00" }), row({ date: after, time: "02:30" }), row({ date: after, time: "05:00" })], date);
+    expect(events.map((e) => [e.start, e.end])).toEqual([[`${date}T23:30`, `${after}T03:00`], [`${after}T02:30`, null]]);
   });
   test("over the new year", () => {
     expect(toEvents([row({ date: "2027-01-01", time: "00:30" })], "2026-12-31")).toHaveLength(1);
@@ -46,6 +58,9 @@ describe("the day runs from 05:00 to 05:00", () => {
 });
 
 describe("showings", () => {
+  test("a time listed twice is one event", () => {
+    expect(toEvents([row({ source: "billetto", time: "13:00", times: ["13:00", "13:00"] })], DAY)).toHaveLength(1);
+  });
   test("a row with several times is several events; its end is the last one's", () => {
     const events = toEvents([row({ source: "billetto", time: "13:00", endTime: "17:10", times: ["13:00", "16:00"] })], DAY);
     expect(events.map((e) => [e.start, e.end])).toEqual([[`${DAY}T13:00`, null], [`${DAY}T16:00`, `${DAY}T17:10`]]);
@@ -86,6 +101,48 @@ describe("fields", () => {
     expect(one({ page: { priceMin: 60, priceText: "60 kr." } })!.price).toEqual({ kind: "known", min: 60, max: null, text: "60 kr." });
     expect(one({ priceMin: 50, page: { priceMin: 60 } })!.price.min).toBe(50);
   });
+  test("an address has a number: the institution's name gives way to the next row's", () => {
+    expect(toEvents([same({ source: "kglteater", address: "Planted Theatre" }), same({ page: { address: "Planted Vej 10" } })], DAY)[0]!.address).toBe("Planted Vej 10");
+    expect(one({ address: "Planted Theatre" })!.address).toBe("Planted Theatre");
+  });
+  test("a link two rows share is one link", () => {
+    expect(toEvents([same({ source: "billetto", url: "https://a.test/" }), same({ url: "https://a.test/" })], DAY)[0]!.links).toEqual([{ source: "billetto", url: "https://a.test/" }]);
+  });
+  test("a point comes from any row", () => {
+    const point = { lat: 55.68, lng: 12.57 };
+    expect(toEvents([same({ source: "billetto" }), same({ point })], DAY)[0]!.point).toEqual(point);
+  });
+  test("sold out counts from any row, and a source that also lists it as going ahead has not cancelled it", () => {
+    expect(toEvents([same({ source: "billetto" }), same({ extra: { onSale: false } })], DAY)[0]!.soldOut).toBe(true);
+    const k = (id: string, cancelled: boolean) => same({ id, source: "kglteater", extra: { cancelled } });
+    expect(toEvents([k("1", true), k("2", false)], DAY)).toHaveLength(1);
+    expect(toEvents([k("1", true), k("2", true)], DAY)).toEqual([]);
+  });
+  test.each([
+    ["UDSOLGT: Ørkenens Sønner", "Ørkenens Sønner", false, true],
+    ["UDSOLGT – Åbent hus", "Åbent hus", false, true],
+    ["Koncert på Blå (udsolgt)", "Koncert på Blå", false, true],
+    ["Jazz på Café Bartofé - udsolgt", "Jazz på Café Bartofé", false, true],
+    ["Hamlet (2026) UDSOLGT", "Hamlet (2026)", false, true],
+    ["Hvad nu? - udsolgt", "Hvad nu?", false, true],
+    ["“Hamlet” – UDSOLGT", "“Hamlet”", false, true],
+    ["SOLD OUT: Hamlet", "Hamlet", false, true],
+    ["[AFLYST] Hamlet", "Hamlet", true, false],
+    ["Aflyst: Hamlet", "Hamlet", true, false],
+    ["*** AFLYST *** Hamlet", "Hamlet", true, false],
+    ["Evita - AFLYST pga. sygdom", "Evita", true, false],
+    ["Evita (AFLYST pga. sygdom)", "Evita", true, false],
+    ["AFLYST: UDSOLGT: Evita", "Evita", true, true],
+    ["CANCELLED: Evita", "Evita", true, false],
+    ["Evita - næsten udsolgt", "Evita - næsten udsolgt", false, false],
+    ["Evita - ikke aflyst", "Evita - ikke aflyst", false, false],
+    ["Cancelled – standup med X", "Cancelled – standup med X", false, false],
+    ["Why I got Cancelled", "Why I got Cancelled", false, false],
+    ["Aflystningens kunst", "Aflystningens kunst", false, false],
+    ["Udsolgt", "Udsolgt", false, true],
+  ])("the title %s", (title, plain, cancelled, soldOut) => {
+    expect([plainTitle(title), saysCancelled(title), saysSoldOut(title)]).toEqual([plain, cancelled, soldOut]);
+  });
   test("sold out when any row says so; cancelled is gone when any row says so", () => {
     expect(one({ extra: { onSale: false } })!.soldOut).toBe(true);
     expect(one({ extra: { onSale: null } })!.soldOut).toBe(false);
@@ -94,12 +151,20 @@ describe("fields", () => {
     expect(toEvents([same({}), same({ source: "brugbyen", title: "AFLYST - Planted Show" })], DAY)).toEqual([]);
   });
   test.each([
-    ["A whole sentence that is long enough to have been cut off by the source it came from.", "A whole sentence that is long enough to have been cut off by the source it came from."],
-    ["A text that Billetto cut in the middle of a word with no mark of it, uheldi", "A text that Billetto cut in the middle of a word with no mark of it..."],
-    ["Cut by us at a word, and marked…", "Cut by us at a word, and marked..."],
-    ["DJ One, DJ Two", "DJ One, DJ Two"],
-  ])("the description %s", (text, shown) => {
-    expect(one({ extra: { description: text } })!.description).toBe(shown);
+    ["billetto", "A whole sentence that is long enough to have been cut off by the source it came from.", "A whole sentence that is long enough to have been cut off by the source it came from."],
+    ["billetto", "A text that Billetto cut in the middle of a word with no mark of it, uheldi", "A text that Billetto cut in the middle of a word with no mark of it..."],
+    ["absalon", "A text that Absalon cut in the middle of a word and marked itself, so you feel at ea...", "A text that Absalon cut in the middle of a word and marked itself, so you feel at..."],
+    ["billetto", "Short and whole, a line-up: DJ One, DJ Two, DJ Three and friends", "Short and whole, a line-up: DJ One, DJ Two, DJ Three and friends"],
+    ["billetto", "A text with an emoji last that is long enough to have been cut off by the source 🎄", "A text with an emoji last that is long enough to have been cut off by the source 🎄"],
+    ["kglteater", "A whole text of another source that ends with no full stop i Operaens foyer", "A whole text of another source that ends with no full stop i Operaens foyer"],
+    ["kultunaut", "Cut by us at a word, and marked…", "Cut by us at a word, and marked..."],
+  ] as const)("the description of %s: %s", (source, text, shown) => {
+    expect(one({ source, extra: { description: text } })!.description).toBe(shown);
+  });
+  test("a description is at most 300 characters", () => {
+    const d = one({ page: { description: "ord ".repeat(500) } })!.description!;
+    expect(d.length).toBeLessThanOrEqual(300);
+    expect(d.endsWith("ord...")).toBe(true);
   });
   test("the page's point, address and description count", () => {
     const point = { lat: 55.68, lng: 12.57 };
@@ -113,12 +178,16 @@ describe("the recorded snapshot (18, 21 and 22 November)", () => {
   const events = days.map((d) => toEvents(rows, d));
 
   test("its rows become about 210 events a day", () => {
-    expect(rows.filter(inScope)).toHaveLength(742);
-    expect(events.map((e) => e.length)).toEqual([226, 232, 164]);
+    expect(rows.filter(inScope)).toHaveLength(738);
+    expect(events.map((e) => e.length)).toEqual([223, 231, 161]);
   });
-  test("every row in scope is in exactly one event", () => {
-    const ids = events.flat().flatMap((e) => e.rows.filter(inScope).map((r) => `${r.id}|${r.date}|${e.start}`));
-    expect(new Set(ids).size).toBe(ids.length);
+  test("every row in scope is in an event of its day, and in one only", () => {
+    days.forEach((day, i) => {
+      const there = events[i]!.flatMap((e) => e.rows.filter(inScope).map((r) => `${r.id} ${e.start}`));
+      expect(new Set(there).size).toBe(there.length);
+      const expected = rows.filter(inScope).flatMap(showings).filter((s) => s.day === day);
+      expect(there.length).toBe(expected.length);
+    });
   });
   test("\"Morgensang\" at five places at the same time is five events", () => {
     for (const day of events) {
@@ -126,8 +195,9 @@ describe("the recorded snapshot (18, 21 and 22 November)", () => {
       expect(new Set(places).size).toBe(places.length);
     }
   });
-  test("the order of the rows does not matter", () => {
-    const key = (e: ReturnType<typeof toEvents>) => e.map((x) => x.rows.map((r) => r.id).sort().join()).sort();
-    expect(days.flatMap((d) => key(toEvents([...rows].reverse(), d)))).toEqual(events.flatMap(key));
+  test("neither the order of the rows nor their ids decide what is joined", () => {
+    const key = (e: ReturnType<typeof toEvents>) => e.map((x) => x.rows.map((r) => `${r.source} ${r.title} ${r.time} ${r.venue}`).sort().join(" + ")).sort();
+    const shuffled = rows.map((r, i) => ({ ...r, id: `${r.source}:${(i * 7919) % 10007}` })).reverse();
+    expect(days.flatMap((d) => key(toEvents(shuffled, d)))).toEqual(events.flatMap(key));
   });
 });

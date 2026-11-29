@@ -55,6 +55,12 @@ describe("kglteater", () => {
     expect(onSale(null)).toBeNull();
   });
 
+  test("a cancelled performance says so, and does not share an id with one put up in its place", () => {
+    const [a, b] = N.kglteater({ shows: [row({ availability: "cancelled" }), row()] }, DATE);
+    expect([a!.extra.cancelled, b!.extra.cancelled]).toEqual([true, undefined]);
+    expect(N.dedupe([a!, b!])).toHaveLength(2);
+  });
+
   test("fetchDay runs the skill's real command with one broad call", async () => {
     const urls: string[] = [];
     const fake = (async (input: RequestInfo | URL) => {

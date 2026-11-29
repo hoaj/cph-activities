@@ -37,7 +37,7 @@ const addDays = (date: string, n: number): string => new Date(Date.parse(date + 
 export const dayOf = (date: string, time: string | null): string => (time !== null && time < "05:00" ? addDays(date, -1) : date);
 
 function showing(row: Row, date: string, time: string | null, endTime: string | null): Showing {
-  const end = time !== null && endTime !== null ? `${endTime <= time ? addDays(date, 1) : date}T${endTime}` : null;
+  const end = time !== null && endTime !== null && endTime !== time ? `${endTime <= time ? addDays(date, 1) : date}T${endTime}` : null;
   return { row, day: dayOf(date, time), start: time === null ? null : `${date}T${time}`, end };
 }
 
