@@ -9,6 +9,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/collect` | `fetchDay` (one source, one day), normalising, the per-source caps, the Drift filer. |
 | `src/events` | Text helpers and the Danish keyword lists. |
 | `public` | The logo. |
+| `data` | The eleven areas, and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). |
 
 A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs no version bump.
@@ -43,6 +44,27 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { fetch: counter.fet
 
 On Drift the filer opens one GitHub issue, titled `collector: <Fingerprint>` and labelled `collector` (shapes only: Fingerprint, source, skill version, time), unless an open issue is titled with the bare Fingerprint: that one is the daily drift check's or a user's. While the collector's own is open, at most one comment a day is added.
 
+## The map data
+
+**Areas.** `data/areas.geojson` (for placing events) and `data/areas-simple.geojson` (simplified at 10 m, for the browser): Copenhagen's ten districts and Frederiksberg in WGS84. Each has `id` (the municipality's `bydel_nr` as text, or `frederiksberg`), `name` and `frame` (`[west, south, east, north]` of its largest part: Indre By has three sea forts). Remake them with `bun server/scripts/make-areas.ts`.
+
+**Tiles, fonts and sprites** are not in git, since installing the plugin clones this repo. They are `map.tar.gz` on a release tagged `map-data-<date>`, pinned by tag and SHA-256 in `data/map.json`; `bun server/scripts/get-map.ts` (which the Dockerfile runs) fetches them into `server/map/`:
+
+| Path | What |
+|---|---|
+| `copenhagen.pmtiles` | A Protomaps extract, zoom 0–15. |
+| `fonts/<font>/<range>.pbf` | The four Noto Sans fonts `@protomaps/basemaps` asks for. |
+| `sprites/<flavor>[@2x].{json,png}` | The sprites of the flavors `light`, `grayscale` and `white`. |
+| `LICENSES.txt` | Where they come from. |
+
+To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the command it prints (the release must not become the repo's Latest), then commit `data/map.json`. Keep the old release: an older commit's image needs it.
+
+**The page must show**, on the map:
+
+- `© OpenStreetMap`, linked to https://www.openstreetmap.org/copyright (the tiles, ODbL)
+- `Bydele: Københavns Kommune (CC BY)`. `Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)`.
+- with the `light` flavor, the one that draws landcover: `Landcover: ESA WorldCover (CC BY 4.0)`
+
 ## Environment
 
 | Variable | Meaning |
@@ -67,6 +89,7 @@ Read by modules the server does not start yet (the collector will):
 
 ```sh
 cd server && bun install
+bun scripts/get-map.ts   # the map data, into map/
 bun start
 bun test            # in server/, or `bun test server` from the repo root
 bun run typecheck
