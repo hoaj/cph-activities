@@ -185,6 +185,10 @@ describe("fields", () => {
   ] as const)("the description of %s: %s", (source, text, shown) => {
     expect(one({ source, extra: { description: text } })!.description).toBe(shown);
   });
+  test("whether a text was cut is its own source's matter, not the lead's", () => {
+    const text = "A whole text of KultuNaut's that is long and ends with no full stop i Operaens foyer";
+    expect(toEvents([same({ source: "billetto" }), same({ extra: { description: text } })], DAY)[0]!.description).toBe(text);
+  });
   test("a description is at most 300 characters", () => {
     const d = one({ page: { description: "ord ".repeat(500) } })!.description!;
     expect(d.length).toBeLessThanOrEqual(300);
