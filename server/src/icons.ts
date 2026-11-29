@@ -13,13 +13,3 @@ export const ICON_ROUTES: Record<string, Icon> = {
   "/icon-192.png": load("icon-192.png", "image/png"),
   "/favicon.ico": load("favicon.ico", "image/x-icon"),
 };
-
-/** The serverInfo icons for a public address, or none without one. */
-export function serverIcons(publicUrl?: string) {
-  const base = publicUrl?.replace(/\/+$/, "");
-  if (!base) return undefined;
-  return [
-    { src: `${base}/icon.png`, mimeType: "image/png", sizes: ["512x512"] },
-    { src: `${base}/icon.svg`, mimeType: "image/svg+xml", sizes: ["any"] },
-  ];
-}

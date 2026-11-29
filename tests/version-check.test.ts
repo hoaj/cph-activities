@@ -81,6 +81,63 @@ test("reads main's manifest from the plugin's folder when the plugin is not the 
   expect(versionCheck(plugin, "main")).toEqual({ ok: true, message: "version 0.3.1 is above main's 0.3.0" });
 });
 
+/** A repo with a skill and a server on main, and a PR branch at the same version that made `change`. */
+function unbumped(change: (root: string) => void): string {
+  const root = repo("0.2.0", "0.2.0");
+  git(root, "checkout", "-q", "main");
+  for (const [file, text] of [["skills/a/cli/src/day.ts", "export const day = 1;\n".repeat(20)], ["server/src/app.ts", "app\n"], ["GLOSSARY.md", "words\n"]] as const) {
+    mkdirSync(join(root, file, ".."), { recursive: true });
+    writeFileSync(join(root, file), text);
+  }
+  git(root, "add", ".");
+  git(root, "commit", "-q", "-m", "files");
+  git(root, "checkout", "-q", "-B", "pr");
+  change(root);
+  git(root, "add", "-A");
+  git(root, "commit", "-q", "--allow-empty", "-m", "change");
+  return root;
+}
+const write = (root: string, file: string) => {
+  mkdirSync(join(root, file, ".."), { recursive: true });
+  writeFileSync(join(root, file), "changed\n");
+};
+
+test("a PR that changes only server/, GLOSSARY.md or README.md needs no bump", () => {
+  const r = versionCheck(
+    unbumped((root) => ["server/src/app.ts", "server/data/områder.json", "GLOSSARY.md", "README.md"].forEach((f) => write(root, f))),
+    "main",
+  );
+  expect(r).toEqual({ ok: true, message: "only server/, GLOSSARY.md, README.md changed: version 0.2.0 needs no bump" });
+});
+
+test("one other file, a look-alike path or a nested README needs the bump", () => {
+  for (const file of ["skills/a/cli/src/day.ts", "scripts/x.ts", "serverless/x.ts", "server.ts", "skills/a/README.md", "GLOSSARY.md.bak", ".dockerignore"]) {
+    const r = versionCheck(unbumped((root) => ["server/src/app.ts", file].forEach((f) => write(root, f))), "main");
+    expect([file, r.ok]).toEqual([file, false]);
+  }
+});
+
+test("a file moved out of skills/ into server/ needs the bump", () => {
+  const root = unbumped((r) => {
+    git(r, "mv", "skills/a/cli/src/day.ts", "server/src/day.ts");
+  });
+  expect(versionCheck(root, "main").ok).toBe(false);
+});
+
+test("a PR that changes nothing needs the bump", () => {
+  expect(versionCheck(unbumped(() => {}), "main").ok).toBe(false);
+});
+
+test("what main changed after the branch left it does not count", () => {
+  const root = unbumped((r) => write(r, "server/src/app.ts"));
+  git(root, "checkout", "-q", "main");
+  write(root, "skills/a/cli/src/day.ts");
+  setManifest(root, "0.3.0");
+  git(root, "commit", "-q", "-am", "release");
+  git(root, "checkout", "-q", "pr");
+  expect(versionCheck(root, "main").ok).toBe(true);
+});
+
 test("CLI exits 0 or 1 with the message", () => {
   const ok = Bun.spawnSync([process.execPath, CHECK, "main", "--root", repo("0.1.0", "0.1.1")]);
   expect(ok.exitCode).toBe(0);

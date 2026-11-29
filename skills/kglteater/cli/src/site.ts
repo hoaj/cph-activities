@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "kglteater",
   repo: "hoaj/cph-activities",
-  version: "0.19.5",
+  version: "0.20.0",
   generatedWith: "0.23.0",
   origin: "https://www.kglteater.dk",
   graphqlPath: "/graphql",

@@ -2,7 +2,7 @@
 name: billetto
 description: Use when the user asks what is on in Copenhagen at small venues, culture houses, clubs, talks, workshops, courses or parties, or searches for an event by words, date, category or free entry. Searches Billetto (https://billetto.dk) around the city centre, soonest first, with a link to each event's page where the user buys tickets themselves. Needs Google Chrome, which it opens unseen to read the search settings billetto.dk's own page uses.
 ---
-<!-- version: 0.19.5 -->
+<!-- version: 0.20.0 -->
 
 # billetto
 
@@ -49,7 +49,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 - Free and cheap museum and culture events picked by hand: that is the `kulturkbh` skill; ask both when the user wants everything.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
-- Remote mode (`mcp --http` on a host from `cph-activities-deploy`): the container has no Chrome, which this skill needs to read billetto.dk's search settings. Run it on your own machine.
+- Remote mode (`mcp --http`) in a container without Chrome, which this skill needs to read billetto.dk's search settings. Run it on your own machine.
 - `area` comes from the event's coordinates and the districts of Københavns Kommune plus Frederiksberg Kommune, or from its postcode when it has no coordinates; events `outside` Copenhagen are left out unless `--include-outside`.
 <!-- never:start -->
 - Billetto's search index is Billetto's: the CLI only searches it. The CLI never sends `PUT /1/*`; the user does it on the site.
