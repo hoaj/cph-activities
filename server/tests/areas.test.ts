@@ -35,6 +35,8 @@ const PLACES: [string, Point, string[]][] = [
   ["Amager Strand", [12.6465, 55.656], ["9"]],
   ["Field's", [12.577, 55.63], ["10"]],
   ["Frederiksberg Rådhus", [12.5325, 55.6786], ["frederiksberg"]],
+  ["Trekroner", [12.6147, 55.7030], ["1"]],
+  ["Flakfortet", [12.7316, 55.7034], ["1"]],
   ["Gentofte", [12.55, 55.75], []],
   ["Roskilde", [12.0803, 55.6419], []],
 ];
@@ -58,12 +60,30 @@ describe.each([["areas.geojson", full], ["areas-simple.geojson", simple]] as con
     }
   });
 
+  test("each is framed by its largest part", () => {
+    for (const a of areas) {
+      const boxes = polygons(a).map(([outer]) => {
+        const xs = outer!.map((p) => p[0]);
+        const ys = outer!.map((p) => p[1]);
+        return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] as Area["properties"]["frame"];
+      });
+      const size = ([w, s, e, n]: number[]) => (e! - w!) * (n! - s!);
+      expect(a.properties.frame).toEqual(boxes.sort((x, y) => size(y) - size(x))[0]!);
+    }
+  });
+
   test("Indre By is framed without its sea forts", () => {
     const [west, south, east, north] = areas[0]!.properties.frame;
     expect(west).toBeGreaterThan(12.55);
     expect(east).toBeLessThan(12.64);
     expect(north - south).toBeLessThan(0.04);
   });
+});
+
+test("the full file has the municipality's detail, the simple one is for the browser", () => {
+  const points = (areas: Area[]) => areas.flatMap(polygons).flat(2).length;
+  expect(points(full)).toBeGreaterThan(8_000);
+  expect(points(simple)).toBeLessThan(2_000);
 });
 
 test("on a 100 m grid no point is in two areas, and the simplified areas agree for 99.5 % of the points in one", () => {

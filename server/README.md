@@ -57,13 +57,13 @@ On Drift the filer opens one GitHub issue, titled `collector: <Fingerprint>` and
 | `sprites/<flavor>[@2x].{json,png}` | The sprites of the flavors `light`, `grayscale` and `white`. |
 | `LICENSES.txt` | Where they come from. |
 
-To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the command it prints (the release must not become the repo's Latest), then commit `data/map.json`. Keep the old release: an older commit's image needs it.
+To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the command it prints (the release must not become the repo's Latest), then commit `data/map.json`. Never change or delete a published one, since an older commit's image needs it: to pack the same build again, give the script a new tag.
 
 **The page must show**, on the map (MapLibre adds none of it by itself from a PMTiles source):
 
 - `© OpenStreetMap`, linked to https://www.openstreetmap.org/copyright (the tiles, ODbL)
 - `Bydele: Københavns Kommune (CC BY)`. `Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)`.
-- with the `light` flavor, the one that draws landcover: `Landcover: ESA WorldCover (CC BY 4.0)`
+- only with the `light` flavor and only if the page can be zoomed out past 7 (the style fades landcover out there): the credit on https://esa-worldcover.org/en/data-access
 
 ## Environment
 

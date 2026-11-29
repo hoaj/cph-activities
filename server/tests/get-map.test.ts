@@ -44,6 +44,6 @@ test("a wrong SHA-256, a missing file and a broken archive fail and leave what w
 });
 
 test("the pin names a map-data release and a SHA-256", () => {
-  expect(pin.tag).toMatch(/^map-data-\d{4}-\d\d-\d\d$/);
+  expect(pin.tag).toMatch(/^map-data-\d{4}-\d\d-\d\d(-\d+)?$/);
   expect(pin.sha256).toMatch(/^[0-9a-f]{64}$/);
 });

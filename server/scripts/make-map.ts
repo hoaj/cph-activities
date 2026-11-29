@@ -1,7 +1,9 @@
 // Remakes the map data: the Protomaps extract of Copenhagen, with the fonts and sprites its styles use, packed as
 // dist/map.tar.gz, and data/map.json, which pins it (hoaj/cph-activities#68, #71). Needs go-pmtiles 1.31.2 on PATH
 // (brew install pmtiles). It uploads nothing: it prints the command that does.
-//   bun server/scripts/make-map.ts 20261129     (a build from https://build-metadata.protomaps.dev/builds.json)
+//   bun server/scripts/make-map.ts 20261129 [tag]     (a build from https://build-metadata.protomaps.dev/builds.json)
+// Give a tag (such as map-data-2026-11-29-2) to pack a build again: a published archive must not change, since older
+// commits pin it.
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
@@ -16,8 +18,8 @@ const FLAVORS = ["light", "grayscale", "white"];
 
 const build = process.argv[2] ?? "";
 const d = /^(\d{4})(\d\d)(\d\d)$/.exec(build);
-if (!d) throw new Error("usage: bun server/scripts/make-map.ts <YYYYMMDD>");
-const tag = `map-data-${d[1]}-${d[2]}-${d[3]}`;
+if (!d) throw new Error("usage: bun server/scripts/make-map.ts <YYYYMMDD> [tag]");
+const tag = process.argv[3] ?? `map-data-${d[1]}-${d[2]}-${d[3]}`;
 
 const server = join(import.meta.dir, "..");
 const dist = join(server, "dist");
@@ -46,7 +48,7 @@ for (const f of FLAVORS) for (const ext of [".json", ".png", "@2x.json", "@2x.pn
 await Bun.write(
   join(map, "LICENSES.txt"),
   `copenhagen.pmtiles: an extract of the Protomaps build ${build}, (c) OpenStreetMap contributors, ODbL (https://www.openstreetmap.org/copyright).
-Its landcover layer: ESA WorldCover, CC BY 4.0 (https://esa-worldcover.org/en/data-access).
+Its landcover layer: (c) ESA WorldCover project, contains modified Copernicus Sentinel data processed by the ESA WorldCover consortium, CC BY 4.0 (https://esa-worldcover.org/en/data-access).
 fonts: Noto Sans, SIL Open Font License, see fonts/OFL.txt.
 sprites: derived from https://github.com/tangrams/icons, under the MIT license below.
 
@@ -54,7 +56,9 @@ ${await (await download("https://raw.githubusercontent.com/tangrams/icons/master
 );
 
 const archive = join(dist, "map.tar.gz");
-run("tar", "-czf", archive, "-C", map, ".");
+// No local account name in a public archive. bsdtar (macOS) and GNU tar spell it differently.
+const owner = process.platform === "darwin" ? ["--uid", "0", "--gid", "0", "--uname", "root", "--gname", "root"] : ["--owner=root:0", "--group=root:0"];
+run("tar", ...owner, "-czf", archive, "-C", map, ".");
 const sha256 = new Bun.CryptoHasher("sha256").update(await Bun.file(archive).arrayBuffer()).digest("hex");
 await Bun.write(join(server, "data", "map.json"), JSON.stringify({ tag, sha256 }, null, 2) + "\n");
 console.log(`${archive}: ${Bun.file(archive).size} bytes, SHA-256 ${sha256}

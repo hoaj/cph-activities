@@ -18,8 +18,13 @@ export async function getMap(url: string, sha256: string, dest: string): Promise
     mkdirSync(join(tmp, "map"));
     const tar = Bun.spawnSync(["tar", "-xzf", join(tmp, "map.tar.gz"), "-C", join(tmp, "map")]);
     if (tar.exitCode !== 0) throw new Error(`tar: ${tar.stderr}`);
-    if (existsSync(dest)) rmSync(dest, { recursive: true });
-    renameSync(join(tmp, "map"), dest);
+    if (existsSync(dest)) renameSync(dest, join(tmp, "old"));
+    try {
+      renameSync(join(tmp, "map"), dest);
+    } catch (e) {
+      if (existsSync(join(tmp, "old"))) renameSync(join(tmp, "old"), dest);
+      throw e;
+    }
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
