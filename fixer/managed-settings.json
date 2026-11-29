@@ -1,0 +1,13 @@
+{
+  "model": "sonnet",
+  "availableModels": ["sonnet"],
+  "disableClaudeAiConnectors": true,
+  "allowManagedMcpServersOnly": true,
+  "allowedMcpServers": [],
+  "includeCoAuthoredBy": false,
+  "attribution": { "commit": "", "pr": "" },
+  "env": { "ENABLE_CLAUDEAI_MCP_SERVERS": "false", "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet" },
+  "permissions": {
+    "deny": ["RemoteTrigger", "CronCreate", "CronDelete", "CronList", "DesignSync", "PushNotification", "SendMessage", "ListAgents", "Workflow", "ScheduleWakeup", "Artifact", "SendToProject", "Read(~/.setup-token)"]
+  }
+}

@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""What a fix may change. Reads the diff main..HEAD of a repo as data, and runs nothing of it.
+
+  gate <repo> <skill> [<base>]
+
+Prints one line per finding: `refuse <why>` (no pull request) or `wait <why>` (a pull request, but the maintainer
+merges it). No output: it may be merged unattended.
+"""
+import re
+import subprocess
+import sys
+
+repo, skill = sys.argv[1], sys.argv[2]
+base = sys.argv[3] if len(sys.argv) > 3 else "origin/main"
+
+
+def git(*args):
+    return subprocess.run(["git", "-c", "core.quotePath=false", "-C", repo, *args], check=True, capture_output=True, text=True, errors="replace").stdout
+
+
+found = []
+refuse = lambda why: found.append(f"refuse {why}")
+wait = lambda why: found.append(f"wait {why}")
+
+PIN = re.compile(r'^(\s*"version": "\d+\.\d+\.\d+",?|\s*version: "\d+\.\d+\.\d+",|<!-- version: \d+\.\d+\.\d+ -->)$')
+CODE = re.compile(rf"^skills/{re.escape(skill)}/cli/src/(operations|commands|lib)/[\w.-]+\.ts$")
+CAPTURE = re.compile(rf"^skills/{re.escape(skill)}/captures/[\w./-]+\.json$")
+TEST = re.compile(rf"^skills/{re.escape(skill)}/cli/tests/[\w./-]+$")
+# Files of the skill that decide what is built, installed or sent where: never a fix's to change, beyond the version.
+FIXED = re.compile(rf"^skills/{re.escape(skill)}/(install\.sh|Dockerfile|\.dockerignore|\.gitignore|cli/(build\.ts|bun\.lock|package\.json|tsconfig\.json|bunfig\.toml|\.npmrc))$")
+REACH = re.compile(r"\bimport\b|\brequire\b|\bprocess\b|\bBun\b|\bfetch\b|\beval\b|\bFunction\b|\bglobalThis\b|\bconstructor\b|https?:|\bnode:|child_process|\bWebSocket\b|XMLHttpRequest", re.I)
+LOOSE = re.compile(r"\.(optional|nullish|nullable|partial|catch|default|passthrough|loose|or|transform|preprocess)\(|\bz\.(any|unknown|never|custom|union|preprocess)\b|\?\?|\?\.|\|\||\btry\b|\bas\s+any\b|@ts-")
+
+
+def lines(path):
+    """The added and removed lines of one file."""
+    added, removed, body = [], [], False
+    for line in git("diff", "--no-renames", "--no-ext-diff", "--no-textconv", "--text", "-U0", base, "HEAD", "--", path).split("\n"):
+        if line.startswith("@@"):
+            body = True
+        elif body and line.startswith("+"):
+            added.append(line[1:].rstrip("\r"))
+        elif body and line.startswith("-"):
+            removed.append(line[1:].rstrip("\r"))
+    return added, removed
+
+
+added_code = removed_code = loose = 0
+raw = [e for e in git("diff", "--raw", "-z", "--no-renames", base, "HEAD").split("\0") if e]
+for meta, path in zip(raw[0::2], raw[1::2]):
+    old_mode, new_mode, _, _, status = meta.lstrip(":").split(" ")
+    mine = path.startswith(f"skills/{skill}/")
+    name = re.sub(r"[^\w./ -]", "?", path)[:120]
+    if new_mode not in ("100644", "000000") and not (status == "M" and old_mode == new_mode == "100755") or old_mode not in ("100644", "100755", "000000"):
+        refuse(f"{name}: not an ordinary file ({old_mode} to {new_mode})")
+        continue
+    added, removed = lines(path)
+    pins_only = status == "M" and len(added) == len(removed) and all(PIN.match(x) for x in added + removed)
+    if pins_only:
+        continue
+    if not mine or FIXED.match(path):
+        refuse(f"{name}: outside what a fix may change")
+    elif status == "D":
+        wait(f"{name}: removed")
+    elif CODE.match(path):
+        added_code += len([x for x in added if x.strip()])
+        removed_code += len([x for x in removed if x.strip()])
+        loose += sum(len(LOOSE.findall(x)) for x in added) - sum(len(LOOSE.findall(x)) for x in removed)
+        new = sorted({m.lower() for x in added for m in REACH.findall(x)} - {m.lower() for x in removed for m in REACH.findall(x)})
+        if new:
+            wait(f"{name}: new reach ({', '.join(new)})")
+    elif CAPTURE.match(path):
+        pass
+    elif TEST.match(path):
+        if status == "M":
+            wait(f"{name}: changes a test")
+    else:
+        wait(f"{name}: more than a Contract and its mapping")
+if loose > 0:
+    wait("a looser Contract or a fallback value")
+if removed_code > added_code:
+    wait("less code than before")
+if not raw:
+    refuse("no change")
+print("\n".join(found), end="\n" if found else "")

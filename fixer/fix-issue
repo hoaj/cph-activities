@@ -1,0 +1,106 @@
+#!/bin/bash
+# Fixes one issue of the daily drift check, on the fixer's VM. Run as root by drift-check.yml's `fix` job over SSH:
+#   fix-issue <issue number>
+# Three users with one job each, so that text from a website or an issue has nothing to misuse:
+#   fixer    runs Claude, with the Claude token and no GitHub access (its `gh` is fixer/gh, a recorder)
+#   builder  runs the changed code to check it against the site, with no token at all
+#   keeper   holds the GitHub token, and only runs git and gh, never the repo's code
+# Prints progress without site data (the log is public), and one last line: RESULT <merged|open|gave-up|skipped> <why>.
+# Test mode: DRY=1 stops before GitHub; BASE (a git URL or path), ISSUE_JSON (a file) stand in for the repo and issue.
+set -uo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HERE="$(cd "$(dirname "$0")" && pwd)"
+REPO=hoaj/cph-activities
+BASE="${BASE:-https://github.com/$REPO}"
+N="${1:-}"
+[[ "$N" =~ ^[0-9]{1,6}$ ]] || { echo "usage: fix-issue <issue number>"; exit 2; }
+say() { echo "$(date -u +%T) #$N: $*"; }
+result() { echo "RESULT $1 $2"; case "$1" in merged|skipped) exit 0;; *) exit 1;; esac; }
+exec 9>/run/drift-fixer.lock
+flock -w 3600 9 || result gave-up "another fix was still running after an hour"
+# Tokens are read by the user that owns them, never passed as arguments: every user can read every process's arguments.
+keeper() { as-keeper bash -c 'export GH_TOKEN="$(cat ~/.gh-token)"; exec "$@"' _ "$@" </dev/null; }
+
+# 1. The issue: the daily check's own, open, of a kind fix mode can handle, and not already in a PR.
+if [ -n "${ISSUE_JSON:-}" ]; then issue="$(cat "$ISSUE_JSON")"; else issue="$(keeper gh issue view "$N" --repo $REPO --json title,body,author,state,labels)" || result gave-up "could not read the issue"; fi
+field() { jq -r "$1" <<<"$issue"; }
+title="$(field .title)"
+[ "$(field '.author.is_bot')" = true ] && [[ "$(field .author.login)" =~ ^(app/)?github-actions(\[bot\])?$ ]] || result skipped "not filed by the daily check"
+[ "$(field .state)" = OPEN ] || result skipped "already closed"
+fingerprint='^cph-activities:([a-z0-9-]+):[][A-Za-z0-9 ./_:{}$*?=,-]+$' # no quotes, backticks, parentheses, ; & | < >
+if [[ "$title" =~ $fingerprint ]] && [ "$(field '[.labels[].name]|index("drift")!=null')" = true ]; then kind=drift; skill="${BASH_REMATCH[1]}"
+elif [[ "$title" =~ ^check:\ cph-activities:([a-z0-9-]+):\ the\ daily\ check\ failed\ \(([a-z]+)\)$ ]]; then kind=check; skill="${BASH_REMATCH[1]}"; [ "${BASH_REMATCH[2]}" = blocked ] && result skipped "the site blocks GitHub's runner, which no fix changes"
+else result skipped "not an issue of the daily check"; fi
+if [ -z "${DRY:-}" ]; then
+  open="$(keeper gh pr list --repo $REPO --head "fix/$N" --state open --json number -q length)" || result gave-up "could not list pull requests"
+  [ "$open" = 0 ] || result skipped "pull request from fix/$N is already open"
+fi
+
+# 2. Claude, as fixer, on its own copy. Its origin is a folder and its gh a recorder.
+id="$N-$(date -u +%Y%m%dT%H%M%S)"
+F=/home/fixer/runs/$id
+as-fixer mkdir -p "$F/log" </dev/null
+field .title | as-fixer tee "$F/title" >/dev/null
+field .body | as-fixer tee "$F/body" >/dev/null
+as-fixer bash -c "cd $F && git clone -q --bare --single-branch --branch main '$BASE' origin.git && git clone -q origin.git work && cd work && git config user.name drift-fixer && git config user.email drift-fixer@users.noreply.github.com && for d in . skills/$skill/cli; do (cd \$d && bun install --frozen-lockfile >/dev/null 2>&1); done" </dev/null || result gave-up "could not prepare the copy"
+test -d "$F/work/skills/$skill/cli" || result gave-up "there is no CLI skill $skill"
+base="$(as-fixer git -C "$F/origin.git" rev-parse main </dev/null)"
+prompt="$(sed "s/__N__/$N/g; s/__SKILL__/$skill/g" "$HERE/prompt.txt")"
+# Railway's own agent listens on these ports; nothing here needs them.
+nft -f - <<'NFT' 2>/dev/null
+table inet drift_fixer
+delete table inet drift_fixer
+table inet drift_fixer {
+  chain output {
+    type filter hook output priority 0; policy accept;
+    meta skuid { fixer, builder, keeper } tcp dport { 8079, 8787, 8790 } drop
+  }
+}
+NFT
+for u in fixer builder; do
+  for p in 8079 8787 8790; do "as-$u" timeout 2 bash -c "exec 3<>/dev/tcp/127.0.0.1/$p" </dev/null 2>/dev/null && result gave-up "Claude's machine could reach Railway's own agent on port $p"; done
+  for f in /run/railway-agent/agent.sock /run/express-agent/agents.sock; do "as-$u" test -w "$f" </dev/null && result gave-up "Claude's machine could reach Railway's own agent through $f"; done
+done
+say "fixing $kind in $skill, from main $(cut -c1-7 <<<"$base")"
+as-fixer env FIX_RUN="$F" PATH="$HERE/bin:/home/fixer/.local/bin:/usr/local/bin:/usr/bin:/bin" \
+  SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bin/google-chrome \
+  bash -c "cd $F/work && claude plugin marketplace update hoaj >/dev/null 2>&1; claude plugin update site-cli-creator@hoaj >/dev/null 2>&1; G=\$(find ~/.claude/plugins/cache/hoaj -path '*skills/site-cli-creator/SKILL.md' | sort -V | tail -1); (cd \"\$(dirname \"\$G\")/../..\" && bun install --frozen-lockfile >/dev/null 2>&1); export CLAUDE_CODE_OAUTH_TOKEN=\"\$(cat ~/.setup-token)\"; exec timeout 2700 xvfb-run -a claude -p \"\$0\" --model sonnet --permission-mode auto --output-format stream-json --verbose" "$prompt" </dev/null >"$F.jsonl" 2>/dev/null
+code=$?
+pkill -KILL -u fixer 2>/dev/null # nothing Claude started may outlive it
+init="$(jq -r 'select(.type=="system" and .subtype=="init") | "\(.model) \(.mcp_servers|length)"' "$F.jsonl" 2>/dev/null | head -1)"
+[[ "$init" =~ ^claude-sonnet-[^\ ]+\ 0$ ]] || result gave-up "Claude did not start on Sonnet without connectors (exit $code)"
+say "Claude ended: exit $code, $(jq -r 'select(.type=="result") | "\(.subtype), \(.num_turns) turns, \((.duration_ms/1000)|floor) s"' "$F.jsonl" | tail -1)"
+as-fixer test -s "$F/log/pr-body.md" </dev/null && as-fixer git -C "$F/origin.git" rev-parse -q --verify "refs/heads/fix/$N" >/dev/null </dev/null || result gave-up "Claude opened no pull request from fix/$N (transcript on the VM: $F.jsonl)"
+
+# 3. keeper: take the change over as data, and allow only the skill's files and version pins.
+K=/home/keeper/runs/$id
+as-keeper mkdir -p "$K" </dev/null
+as-fixer git -C "$F/origin.git" bundle create -q - "refs/heads/main..refs/heads/fix/$N" </dev/null | as-keeper tee "$K/fix.bundle" >/dev/null
+as-keeper bash -c "cd $K && git clone -q '$BASE' repo && cd repo && git config user.name hoaj && git config user.email hoaj@users.noreply.github.com && git config core.hooksPath /dev/null && git fetch -q ../fix.bundle refs/heads/fix/$N:refs/heads/claude && git merge-base --is-ancestor $base claude && git switch -q -c fix/$N origin/main && git merge -q --squash claude >/dev/null && git commit -qm 'fix #$N'" </dev/null || result gave-up "the change does not apply to today's main"
+verdict="$(as-keeper python3 -I "$HERE/gate" "$K/repo" "$skill" </dev/null 2>/dev/null)" || result gave-up "the change could not be read"
+bad="$(sed -n 's/^refuse //p' <<<"$verdict")"; wait_for="$(sed -n 's/^wait //p' <<<"$verdict")"
+[ -z "$bad" ] || result gave-up "the change touches what a fix may not: $(paste -sd';' <<<"$bad" | cut -c1-200)"
+
+# 4. builder: the changed code against the live site, with no token in reach.
+B=/home/builder/runs/$id
+as-builder mkdir -p "$B" </dev/null
+as-keeper git -C "$K/repo" bundle create -q - "fix/$N" </dev/null | as-builder tee "$B/fix.bundle" >/dev/null
+as-builder env SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bin/google-chrome bash -c "cd $B && git clone -q -b fix/$N fix.bundle repo && cd repo && bun install --frozen-lockfile && cd skills/$skill/cli && bun install --frozen-lockfile && bun node_modules/typescript/bin/tsc --noEmit -p . && timeout 300 xvfb-run -a bun src/main.ts check --writes" </dev/null >"$B.log" 2>&1
+checked=$?
+pkill -KILL -u builder 2>/dev/null
+[ $checked = 0 ] || result gave-up "the fix does not pass check against the live site (exit $checked; log on the VM: $B.log)"
+say "the fix passes typecheck and check --writes against the live site"
+[ -z "${DRY:-}" ] || result merged "dry run: would open the pull request and $([ $kind = drift ] && [ -z "$wait_for" ] && echo "merge it" || echo "leave it open: $(paste -sd';' <<<"$wait_for")") ($(as-keeper git -C "$K/repo" diff --shortstat origin/main HEAD </dev/null))"
+
+# 5. keeper: the pull request, and the merge for a Drift fix. `@` is broken up, so the text notifies nobody.
+{ echo "Fixes #$N"; echo; as-fixer head -c 20000 "$F/log/pr-body.md" </dev/null | sed -E "s/@/@\xe2\x80\x8b/g; s/(clos|fix|resolv)(e|es|ed)? +#[0-9]+//Ig"; echo; echo "---"; echo "Made by the drift fixer (\`fixer/\`). Typecheck and \`check --writes\` pass against the live site."; } | as-keeper tee "$K/body.md" >/dev/null
+head="$(as-keeper git -C "$K/repo" rev-parse HEAD </dev/null)"
+keeper bash -c "cd $K/repo && git -c credential.helper='!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f' push -q origin fix/$N" || result gave-up "could not push fix/$N"
+pr="$(keeper gh pr create --repo $REPO --base main --head "fix/$N" --title "fix: $title" --body-file "$K/body.md")" || result gave-up "could not open the pull request from fix/$N"
+pr="${pr##*/}"; say "opened pull request #$pr"
+[ $kind = drift ] || result open "pull request #$pr is ready for you: only Drift fixes are merged unattended"
+[ -z "$wait_for" ] || result open "pull request #$pr is ready for you: it changes more than a Contract and its mapping ($(paste -sd';' <<<"$wait_for" | cut -c1-160))"
+for _ in $(seq 1 20); do keeper gh pr checks "$pr" --repo $REPO >/dev/null 2>&1; [ $? = 1 ] || break; sleep 15; done
+keeper timeout 3000 gh pr checks "$pr" --repo $REPO --watch --fail-fast --interval 30 >/dev/null 2>&1 || result open "pull request #$pr: its checks are not green"
+merge="$(keeper gh pr merge "$pr" --repo $REPO --squash --delete-branch --match-head-commit "$head" --subject "fix: $title (#$pr)" --body "Fixes #$N" 2>&1)" || result open "pull request #$pr is green, but could not be merged: $(tail -1 <<<"$merge" | cut -c1-160)"
+result merged "pull request #$pr"
