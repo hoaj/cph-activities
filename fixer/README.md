@@ -22,6 +22,6 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 3. **GitHub:** save a fine-grained token for this repo only (Contents, Issues and Pull requests: read and write) in `/etc/drift-fixer/gh-token`. Run `setup` again: it gives each token to the one user that may read it.
 4. **The way in:** an SSH key registered with Railway, as the secret `DRIFT_FIXER_SSH_KEY` of the environment `drift-fixer` (only `main` may use it), with `DRIFT_FIXER_SSH_TARGET` (`agent:<…>@ssh.railway.com`) and the variable `DRIFT_FIXER_KNOWN_HOSTS`. The key opens every service of the Railway account, and the VM's root holds the owner's Railway and GitHub tokens.
 
-Each run keeps its folder on the VM, `/var/lib/drift-fixer/<issue>-<time>`, with Claude's transcript in `log/`. Nothing removes them: the fixer stops when the disk is nearly full, and old runs are deleted by hand.
+Each run keeps its folder on the VM, `/var/lib/drift-fixer/<issue>-<time>`, with Claude's transcript in `log/`. When a run ends, only `log/` is kept, for two months.
 
-**What is left:** a service of the VM's root that starts listening on 127.0.0.1 during a run can be reached from the boxes: the firewall knows the ports that listened when it started. Claude's own commands can read its Claude token, so a tricked Claude could send it somewhere. That token can use the subscription and nothing else.
+**What is left:** Claude's own commands can read its Claude token, so a tricked Claude could send it somewhere. That token can use the subscription and nothing else.
