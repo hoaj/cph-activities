@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+"""What a fix may touch. Compares the files of main and HEAD as bytes, and runs nothing of them.
+
+  gate <repo> <skill> [<base>]
+
+Prints one line per finding; any finding means no pull request. A fix may change its skill's own code, tests, Captures and
+SKILL.md, and in every other file nothing but the version, one patch up. The maintainer reads and merges the rest.
+"""
+import re
+import subprocess
+import sys
+
+repo, skill = sys.argv[1], sys.argv[2]
+base = sys.argv[3] if len(sys.argv) > 3 else "origin/main"
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", repo, *args], check=True, capture_output=True).stdout
+
+
+def version(commit):
+    m = re.search(rb'"version": "(\d+)\.(\d+)\.(\d+)"', git("show", f"{commit}:.claude-plugin/plugin.json"))
+    return [int(x) for x in m.groups()]
+
+
+old, new = version(base), version("HEAD")
+found = [] if new == [old[0], old[1], old[2] + 1] else ["the version is not main's with the patch number one up"]
+pin = [b".".join(str(x).encode() for x in v) for v in (old, new)]
+# The three ways a file carries the version, as in scripts/versions.ts; the first one is the version's.
+PINS = [rb'("version"\s*:\s*")%s(")', rb"(?m)(^<!-- version: )%s( |-->)", rb"(?m)(^[ \t]*version:\s*[\"'])%s([\"'])"]
+
+
+def bumped(text):
+    return [re.sub(p % re.escape(pin[0]), lambda m: m[1] + pin[1] + m[2], text, count=1) for p in PINS]
+
+
+# The skill's files that decide what is built, installed, run or checked (cli/src/runtime), beside its own code.
+FIXED = re.compile(rf"^skills/{re.escape(skill)}/(?!SKILL\.md\Z|captures/[^\n]+\.json\Z|cli/src/(commands|operations|lib)/[^\n]+\.ts\Z|cli/src/(site|registry)\.ts\Z|cli/tests/[^\n]+\Z)".encode())
+
+raw = [e for e in git("diff", "--raw", "-z", "--no-renames", base, "HEAD").split(b"\0") if e]
+for meta, path in zip(raw[0::2], raw[1::2]):
+    modes = meta.lstrip(b":").split(b" ")
+    name = re.sub(r"[^\w./ -]", "?", path.decode("utf-8", "replace"))[:120]
+    same_file = modes[4] == b"M" and modes[0] == modes[1] and modes[0] in (b"100644", b"100755")
+    if not (same_file or modes[4] == b"A" and modes[1] == b"100644" or modes[4] == b"D" and modes[0] == b"100644"):
+        found.append(f"{name}: not an ordinary file ({modes[0].decode()} to {modes[1].decode()})")
+        continue
+    if same_file:
+        before, after = git("show", base.encode() + b":" + path), git("show", b"HEAD:" + path)
+        if after != before and after in bumped(before):
+            continue
+    if not path.startswith(f"skills/{skill}/".encode()) or FIXED.match(path) or b"node_modules" in path.split(b"/"):
+        found.append(f"{name}: outside what a fix may change")
+if not raw:
+    found.append("no change")
+print("\n".join(found), end="\n" if found else "")
