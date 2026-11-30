@@ -11,13 +11,17 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 | `managed-settings.json` | the policy Claude cannot change: Sonnet, no connectors, no attribution |
 | `setup` | makes the VM from scratch |
 
-**Merged unattended:** a Drift fix that passes `check` against the live site and CI, and changes only Contracts, commands and their helpers, Captures, tests and version pins, with no new import, request or URL, no Contract made looser, no test changed and nothing removed. **Left to the maintainer, with a comment and the label `fixer-stopped`:** every other fix, and every issue it gives up on. Remove the label to let it try again. Issues that users or agents file, and `blocked` ones, are never touched.
+**Merged unattended:** a Drift that reproduces on the VM, whose fix passes `check` against the live site and then CI, and only renames what a Contract reads: a field, a selector or an attribute, and the property a command reads it from. Every changed line is the line it replaces, but for that name. Captures and version pins may change too.
+
+**Left to the maintainer, with a comment and the label `fixer-stopped`:** every other fix, and every issue it gives up on. Remove the label to let it try again. **Never touched:** issues that users or agents file, and `blocked` ones.
 
 ## The VM
 
 1. Make a cloud agent in a Railway project of its own, copy this folder to it and run `setup` as root.
-2. **Claude:** as `fixer`, run `claude setup-token` and save the token in `/home/fixer/.setup-token` (mode 600). Never `/login`: it brings the owner's claude.ai connectors. It lasts a year.
-3. **GitHub:** save a fine-grained token for this repo only (Contents, Issues and Pull requests: read and write) in `/home/keeper/.gh-token` (mode 600).
+2. **Claude:** make a token with `claude setup-token` and save it in `/etc/drift-fixer/claude-token`. Never `/login` on the VM: it brings the owner's claude.ai connectors. It lasts a year.
+3. **GitHub:** save a fine-grained token for this repo only (Contents, Issues and Pull requests: read and write) in `/etc/drift-fixer/gh-token`. Run `setup` again: it gives each token to the one user that may read it.
 4. **The way in:** an SSH key registered with Railway, as the secret `DRIFT_FIXER_SSH_KEY` of the environment `drift-fixer` (only `main` may use it), with `DRIFT_FIXER_SSH_TARGET` (`agent:<…>@ssh.railway.com`) and the variable `DRIFT_FIXER_KNOWN_HOSTS`. The key opens every service of the Railway account, and the VM's root holds the owner's Railway and GitHub tokens.
 
-Each run's transcript stays on the VM, in `/home/fixer/runs/<issue>-<time>.jsonl`.
+Each run keeps its folder on the VM, `/var/lib/drift-fixer/<issue>-<time>`, with Claude's transcript in `log/`.
+
+**What is left:** a tricked Claude could still send its own Claude token somewhere. That token can use the subscription and nothing else.

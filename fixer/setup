@@ -5,22 +5,26 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
-apt-get install -y -qq xvfb unzip git jq nftables >/dev/null
+apt-get install -y -qq xvfb unzip git jq nftables python3 >/dev/null
 command -v google-chrome >/dev/null || { curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb; apt-get install -y -qq /tmp/chrome.deb >/dev/null; }
 command -v bun >/dev/null || { curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.3/bun-linux-x64.zip; unzip -qo /tmp/bun.zip -d /tmp; install -m 755 /tmp/bun-linux-x64/bun /usr/local/bin/bun; }
-# as-<user> runs a command as that user with a clean environment: none of root's tokens reach it.
+# High ids: the image has files owned by low ones (caddy, which Railway runs as root, belongs to 1001).
+id=64001
 for u in fixer builder keeper; do
-  id "$u" >/dev/null 2>&1 || useradd -m -s /bin/bash "$u"
-  chmod 700 "/home/$u"
-  cat >"/usr/local/sbin/as-$u" <<IN
-#!/bin/bash
-cd /home/$u
-[ \$# -gt 0 ] || set -- bash --noprofile --norc -i
-exec setpriv --reuid=$u --regid=$u --init-groups --no-new-privs env -i HOME=/home/$u USER=$u LOGNAME=$u SHELL=/bin/bash LANG=C.UTF-8 TERM="\${TERM:-xterm-256color}" PATH=/home/$u/.local/bin:/usr/local/bin:/usr/bin:/bin "\$@"
-IN
+  id "$u" >/dev/null 2>&1 || useradd -M -d "/home/$u" -s /bin/bash -u $id "$u"
+  [ "$(id -u "$u")" = $id ] || { echo "$u has the id $(id -u "$u") instead of $id" >&2; exit 1; }
+  install -d -m 700 -o "$u" -g "$u" "/home/$u"
+  # as-<user>: a shell or a command as that user with a clean environment, for a person setting the VM up.
+  printf '#!/bin/bash\ncd /home/%s\n[ $# -gt 0 ] || set -- bash --noprofile --norc -i\nexec setpriv --reuid=%s --regid=%s --clear-groups --no-new-privs env -i HOME=/home/%s USER=%s LOGNAME=%s SHELL=/bin/bash LANG=C.UTF-8 TERM="${TERM:-xterm-256color}" PATH=/usr/local/lib/drift-fixer-bin:/usr/local/bin:/usr/bin:/bin "$@"\n' "$u" "$u" "$u" "$u" "$u" "$u" >"/usr/local/sbin/as-$u"
   chmod 755 "/usr/local/sbin/as-$u"
+  id=$((id + 1))
 done
+install -d -m 755 /etc/drift-fixer /usr/local/lib/drift-fixer-bin /var/lib/drift-fixer
+chmod 700 /root
 install -D -m 644 "$HERE/managed-settings.json" /etc/claude-code/managed-settings.json
-as-fixer bash -c 'test -x ~/.local/bin/claude || curl -fsSL https://claude.ai/install.sh | bash >/dev/null; claude plugin marketplace add hoaj/plugins >/dev/null 2>&1 || true; claude plugin install site-cli-creator@hoaj >/dev/null' </dev/null
-echo "ready: $(bun --version), $(google-chrome --version), $(as-fixer claude --version </dev/null)"
-for f in /home/fixer/.setup-token /home/keeper/.gh-token; do test -s "$f" && echo "$f is there" || echo "$f is MISSING"; done
+# Claude Code, owned by root, so that nothing the fixer runs can change it.
+install -m 755 "$(readlink -f "$(command -v claude)")" /usr/local/lib/drift-fixer-bin/claude
+echo "ready: bun $(bun --version), $(google-chrome --version), $(as-fixer claude --version </dev/null)"
+for f in claude-token:fixer gh-token:keeper; do
+  if [ -s "/etc/drift-fixer/${f%:*}" ]; then chown "${f#*:}:${f#*:}" "/etc/drift-fixer/${f%:*}"; chmod 400 "/etc/drift-fixer/${f%:*}"; echo "${f%:*} is there"; else echo "${f%:*} is MISSING"; fi
+done

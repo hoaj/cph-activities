@@ -79,7 +79,7 @@ jobs:
           SSH_TARGET: ${{ secrets.DRIFT_FIXER_SSH_TARGET }}
           KNOWN_HOSTS: ${{ vars.DRIFT_FIXER_KNOWN_HOSTS }}
         run: |
-          issues="$(gh issue list --author app/github-actions --state open --limit 20 --json number,title,labels --jq '
+          issues="$(gh issue list --author 'github-actions[bot]' --state open --limit 20 --json number,title,labels --jq '
             sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") | not)
             | select((.title | startswith("cph-activities:")) or ((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)") | not)))
             | .number')"
