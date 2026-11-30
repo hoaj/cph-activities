@@ -6,8 +6,8 @@
 #   builder  runs the repo's code against the live site, with no token at all
 #   keeper   holds the GitHub token, and only runs git, gh and the gate, never the repo's code
 # Each step runs in a box (`box` below) that nothing outlives: no process, and no file outside the run's own folder.
-# Prints progress without site data (the log is public), and one last line: RESULT <merged|open|gave-up|skipped> <why>.
-# Test mode: DRY=1 stops before GitHub; BASE (a git URL or path), ISSUE_JSON (a file) stand in for the repo and issue.
+# Prints progress without site data (the log is public), and one last line: RESULT <opened|nothing|gave-up|skipped> <why>.
+# Test mode: DRY=1 stops before GitHub; KEEP=1 keeps the run's files until the next run; BASE (a git URL or path), ISSUE_JSON (a file) stand in for the repo and issue.
 # shellcheck disable=SC2016  # the single-quoted scripts are for the box's shell, with their values as arguments
 set -uo pipefail
 umask 022
@@ -18,9 +18,17 @@ BASE="${BASE:-https://github.com/$REPO}"
 N="${1:-}"
 [[ "$N" =~ ^[0-9]{1,6}$ ]] || { echo "usage: fix-issue <issue number>"; exit 2; }
 say() { echo "$(date -u +%T) #$N: $*"; }
-result() { echo "RESULT $1 $2"; case "$1" in merged|skipped) exit 0;; *) exit 1;; esac; }
+result() {
+  echo "RESULT $1 $2"
+  # Only the log of a run is kept.
+  [ -z "${D:-}" ] || [ -n "${KEEP:-}" ] || for u in fixer builder keeper; do rm -rf "/var/lib/drift-fixer/${D##*/}/$u"; done
+  case "$1" in opened|skipped) exit 0;; *) exit 1;; esac
+}
 exec 9>/run/drift-fixer.lock
 flock -w 3600 9 || result gave-up "another fix was still running after an hour"
+# A run that was cut off leaves its files, and a full disk stops the fixer: they go, and logs after two months.
+for u in fixer builder keeper; do rm -rf /var/lib/drift-fixer/*/"$u"; done
+find /var/lib/drift-fixer -mindepth 1 -maxdepth 1 -type d -mtime +60 -exec rm -rf {} +
 D="/var/lib/drift-fixer/$N-$(date -u +%Y%m%dT%H%M%S)"
 mkdir -p "$D/log" && chmod 711 /var/lib/drift-fixer "$D" && chmod 700 "$D/log" || result gave-up "no room for the run"
 for u in fixer builder keeper; do install -d -m 700 -o $u -g $u "$D/$u"; done
@@ -74,8 +82,8 @@ if [[ "$title" =~ $fingerprint ]] && [ "$(field '[.labels[].name]|index("drift")
 elif [[ "$title" =~ $failed ]]; then kind=check; skill="${BASH_REMATCH[1]}"; [ "${BASH_REMATCH[2]}" = blocked ] && result skipped "the site blocks GitHub's runner, which no fix changes"
 else result skipped "not an issue of the daily check"; fi
 if [ -z "${DRY:-}" ]; then
-  open="$(keeper gh pr list --repo $REPO --head "fix/$N" --state open --json number -q length)" || result gave-up "could not list pull requests"
-  [ "$open" = 0 ] || result skipped "a pull request from fix/$N is already open"
+  open="$(keeper gh pr list --repo $REPO --head "drift-fixer/$N" --state open --json number -q length)" || result gave-up "could not list pull requests"
+  [ "$open" = 0 ] || result skipped "a pull request from drift-fixer/$N is already open"
 fi
 
 # 2. builder: does it happen here too? A Drift that doesn't reproduce could not be told from a fixed one afterwards.
@@ -84,8 +92,8 @@ check_repo() { box builder env SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bi
 box builder git clone -q "$BASE" main </dev/null 2>/dev/null && box builder test -d "main/skills/$skill/cli" </dev/null || result gave-up "there is no CLI skill $skill"
 base="$(box builder git -C main rev-parse HEAD </dev/null)"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] || result gave-up "could not read main"
-check_repo main >"$D/log/before.json" 2>"$D/log/before.err" && result open "\`check\` passes on the fixer's machine, so there is nothing to fix from here: close the issue, or run the daily check again"
-if [ $kind = drift ]; then jq -e --arg t "$title" '[.. | .fingerprint? // empty] | index($t) != null' "$D/log/before.json" >/dev/null 2>&1 || result open "\`check\` fails on the fixer's machine, but not with this Fingerprint"; fi
+check_repo main >"$D/log/before.json" 2>"$D/log/before.err" && result nothing "\`check\` passes on the fixer's machine, so there is nothing to fix from here: close the issue, or run the daily check again"
+if [ $kind = drift ]; then jq -e --arg t "$title" '[.. | .fingerprint? // empty] | index($t) != null' "$D/log/before.json" >/dev/null 2>&1 || result nothing "\`check\` fails on the fixer's machine, but not with this Fingerprint"; fi
 
 # 3. Claude, as fixer, on its own copy. Its origin is a folder and its gh a recorder.
 field .title | box fixer bash -c 'mkdir log && cat > title'
@@ -108,8 +116,7 @@ box fixer bash -c 'grep -q "^gh pr create" log/gh-calls.log && git -C origin.git
 box fixer git -C origin.git bundle create -q - "refs/heads/fix/$N" </dev/null 2>/dev/null | box keeper bash -c 'cat > fix.bundle'
 keeper bash -c 'git clone -q "$1" repo && cd repo && git config user.name hoaj && git config user.email hoaj@users.noreply.github.com && git config core.hooksPath /dev/null && git fetch -q ../fix.bundle "refs/heads/fix/$2:refs/heads/claude" && git merge-base --is-ancestor "$3" claude && git switch -q -c "fix/$2" origin/main && git merge -q --squash claude >/dev/null && git commit -qm "fix #$2"' _ "$BASE" "$N" "$base" 2>/dev/null || result gave-up "the change does not apply to today's main"
 verdict="$(keeper python3 -I "$HERE/gate" /home/keeper/repo "$skill" 2>/dev/null)" || result gave-up "the change could not be read"
-bad="$(sed -n 's/^refuse //p' <<<"$verdict")"; wait_for="$(sed -n 's/^wait //p' <<<"$verdict")"
-[ -z "$bad" ] || result gave-up "the change touches what a fix may not: $(paste -sd';' <<<"$bad" | cut -c1-200)"
+[ -z "$verdict" ] || result gave-up "the change touches what a fix may not: $(paste -sd';' <<<"$verdict" | cut -c1-200)"
 # A token in a public pull request is a token for everyone. Patterns go in through files, never as arguments.
 python3 -I - /etc/drift-fixer/claude-token /etc/drift-fixer/gh-token >"$D/log/patterns" <<'PY' || result gave-up "could not read the tokens to look for"
 import base64, sys
@@ -128,20 +135,17 @@ grep -qE 'sk-ant-|github_pat_|gh[pousr]_[A-Za-z0-9]{20}' "$D/log/change.diff" &&
 keeper git -C repo bundle create -q - "fix/$N" 2>/dev/null | box builder bash -c 'cat > fix.bundle'
 box builder git clone -q -b "fix/$N" fix.bundle fixed </dev/null 2>/dev/null && check_repo fixed >"$D/log/after.json" 2>"$D/log/after.err"
 checked=$?
-[ $checked = 0 ] || result gave-up "the fix does not pass check against the live site (exit $checked; the log is on the VM, in $D/log)"
-say "the fix passes typecheck and check --writes against the live site"
-keeper bash -c 'cd repo && v() { git show "$1:.claude-plugin/plugin.json" | jq -r .version; }; a="$(v origin/main)"; b="$(v HEAD)"; [ "$a" != "$b" ] && [ "$(printf "%s\n%s\n" "$a" "$b" | sort -V | tail -1)" = "$b" ]' || result gave-up "the change has no version bump"
-[ -z "${DRY:-}" ] || result merged "dry run: would open the pull request and $([ $kind = drift ] && [ -z "$wait_for" ] && echo "merge it" || echo "leave it open: $(paste -sd';' <<<"$wait_for")")"
+# One site change can be several issues. This one is fixed when its Fingerprint is gone and no new one came.
+prints() { jq -c '[.. | .fingerprint? // empty] | unique' "$1" 2>/dev/null || echo null; }
+if [ $checked = 0 ]; then left="\`check --writes\` passes against the live site"
+elif [ $kind = drift ] && [ $checked = 3 ] && jq -en --argjson a "$(prints "$D/log/after.json")" --argjson b "$(prints "$D/log/before.json")" --arg t "$title" '($a|length) > 0 and ($a - ($b - [$t]) | length) == 0' >/dev/null 2>&1; then left="this Fingerprint is gone from \`check --writes\` against the live site; the skill's other Drifts have issues of their own"
+else result gave-up "the fix does not pass check against the live site (exit $checked; the log is on the VM, in $D/log)"; fi
+say "the fix passes typecheck, and $left"
+[ -z "${DRY:-}" ] || result opened "dry run: would open the pull request"
 
-# 6. keeper: the pull request, and the merge of a Drift fix. Nothing Claude wrote is published but the change itself.
-{ echo "Fixes #$N"; echo; echo "Made by the drift fixer (\`fixer/\`). \`check\` failed on main with this issue, and typecheck and \`check --writes\` pass against the live site with this change."; [ -z "$wait_for" ] || { echo; echo "Left to the maintainer:"; sed 's/^/- /; s/@//g' <<<"$wait_for"; }; } | box keeper bash -c 'cat > body.md'
-head="$(keeper git -C repo rev-parse HEAD)"
-keeper bash -c 'cd repo && p() { git -c credential.helper= -c credential.helper="!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f" push -q origin "$@"; }; if git ls-remote --exit-code --heads origin "fix/$1" >/dev/null; then p --delete "fix/$1" || exit 1; fi; p "fix/$1"' _ "$N" 2>/dev/null || result gave-up "could not push fix/$N"
-pr="$(keeper gh pr create --repo $REPO --base main --head "fix/$N" --title "fix: $title" --body-file /home/keeper/body.md 2>/dev/null)" || result gave-up "could not open the pull request from fix/$N"
-pr="${pr##*/}"; say "opened pull request #$pr"
-[ $kind = drift ] || result open "pull request #$pr is ready for you: only Drift fixes are merged unattended"
-[ -z "$wait_for" ] || result open "pull request #$pr is ready for you: $(paste -sd';' <<<"$wait_for" | cut -c1-200)"
-for _ in $(seq 1 20); do keeper gh pr checks "$pr" --repo $REPO --required >/dev/null 2>&1; [ $? = 1 ] || break; sleep 15; done
-keeper timeout 3000 gh pr checks "$pr" --repo $REPO --required --watch --fail-fast --interval 30 >/dev/null 2>&1 || result open "pull request #$pr: its checks are not green"
-merge="$(keeper gh pr merge "$pr" --repo $REPO --squash --delete-branch --match-head-commit "$head" --subject "fix: $title (#$pr)" --body "Fixes #$N" 2>&1)" || result open "pull request #$pr is green, but could not be merged: $(tail -1 <<<"$merge" | cut -c1-160)"
-result merged "pull request #$pr"
+# 6. keeper: the pull request, for the maintainer to merge. Nothing Claude wrote is published but the change itself.
+{ echo "Fixes #$N"; echo; echo "Made by the drift fixer (\`fixer/\`), on Sonnet, and read by nobody yet. \`check\` failed on main with this issue. With this change it typechecks, and $left."; echo; echo "Before merging, look for a field that means something else now, a Contract made looser, and anything that isn't this Drift."; } | box keeper bash -c 'cat > body.md'
+keeper bash -c 'cd repo && git -c credential.helper= -c credential.helper="!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f" push -q origin "+fix/$1:refs/heads/drift-fixer/$1"' _ "$N" 2>/dev/null || result gave-up "could not push drift-fixer/$N"
+pr="$(keeper gh pr create --repo $REPO --base main --head "drift-fixer/$N" --title "fix: $title" --body-file /home/keeper/body.md 2>/dev/null)" || result gave-up "could not open the pull request from drift-fixer/$N"
+[[ "${pr##*/}" =~ ^[0-9]+$ ]] || result gave-up "could not read the pull request's number"
+result opened "#${pr##*/}"

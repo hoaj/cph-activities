@@ -55,9 +55,9 @@ jobs:
         run: xvfb-run -a bun scripts/drift-check.ts --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL"
 
   # Hands the check's open issues to the drift fixer, a VM where Claude runs fix mode (fixer/README.md). SSH wakes the
-  # VM and stays connected, so it sleeps again after the last issue. An issue that ends any other way than merged gets
-  # a comment and the label fixer-stopped, and is not tried again until the label is removed; the run is then red, so
-  # GitHub tells the maintainer.
+  # VM and stays connected, so it sleeps again after the last issue. It opens a pull request and says so on the issue;
+  # the maintainer merges. An issue it stops at gets a comment and the label fixer-stopped, and is not tried again
+  # until the label is removed; the run is then red.
   fix:
     needs: check
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
@@ -93,9 +93,10 @@ jobs:
             vm "/usr/local/lib/drift-fixer/fix-issue $n" </dev/null | tee "$dir/out" || true
             result="$(grep '^RESULT ' "$dir/out" | tail -1)"; result="${result:-RESULT gave-up the connection to the VM was lost}"
             case "$result" in
-              "RESULT merged"*|"RESULT skipped"*) ;;
+              "RESULT opened #"*) echo "The drift fixer opened ${result#RESULT opened } for you to read and merge." | gh issue comment "$n" --body-file - >/dev/null;;
+              "RESULT skipped"*) ;;
               *) failed=1; gh issue edit "$n" --add-label fixer-stopped >/dev/null
-                 printf 'The drift fixer stopped: %s.\n\nRemove the label fixer-stopped to let it try again after the next daily check. Run: %s\n' "${result#RESULT }" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | gh issue comment "$n" --body-file - >/dev/null;;
+                 printf 'The drift fixer stopped: %s.\n\nRemove the label fixer-stopped to let it try again after the next daily check. Run: %s\n' "$(cut -d' ' -f2- <<<"$result")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | gh issue comment "$n" --body-file - >/dev/null;;
             esac
           done
           exit $failed

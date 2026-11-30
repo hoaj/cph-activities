@@ -4,16 +4,16 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 
 | File | What it does |
 |---|---|
-| `fix-issue` | one issue, from reading it to the merge; its header says which user does what |
-| `gate` | what a fix may change, and what waits for the maintainer; tested by `tests/fixer-gate.test.ts` |
+| `fix-issue` | one issue, from reading it to the pull request; its header says which user does what |
+| `gate` | which files a fix may change; tested by `tests/fixer-gate.test.ts` |
 | `prompt.txt` | what Claude is told |
 | `bin/gh` | Claude's `gh`: a recorder with no access to GitHub |
 | `managed-settings.json` | the policy Claude cannot change: Sonnet, no connectors, no attribution |
 | `setup` | makes the VM from scratch |
 
-**Merged unattended:** a Drift that reproduces on the VM, whose fix passes `check` against the live site and then CI, and only renames what a Contract reads: a field, a selector or an attribute, and the property a command reads it from. Every changed line is the line it replaces, but for that name. Captures and version pins may change too.
+**A pull request, with a comment on the issue,** when the issue reproduces on the VM and the fix passes typecheck and `check` against the live site. **The maintainer merges; the fixer never does.** It may change its skill's code, tests, Captures and SKILL.md, and elsewhere only the version.
 
-**Left to the maintainer, with a comment and the label `fixer-stopped`:** every other fix, and every issue it gives up on. Remove the label to let it try again. **Never touched:** issues that users or agents file, and `blocked` ones.
+**A comment and the label `fixer-stopped`** when it can't. Remove the label to let it try again. **Never touched:** issues that users or agents file, and `blocked` ones.
 
 ## The VM
 
