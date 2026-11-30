@@ -35,7 +35,7 @@ beforeAll(() => {
   put("skills/shop/captures/a/x.json", "{}\n");
   put("skills/shop/install.sh", "#!/bin/bash\n");
   chmodSync(join(repo, "skills/shop/install.sh"), 0o755);
-  put("skills/other/cli/src/site.ts", 'export default {\n  version: "0.1.0",\n};\n');
+  put("skills/other/cli/src/site.ts", 'export default {\n  version: "0.1.0",\n  generatedWith: "0.1.0",\n};\n');
   put("skills/other/SKILL.md", "<!-- version: 0.1.0 -->\n");
   put(".claude-plugin/plugin.json", '{\n  "version": "0.1.0",\n  "name": "p"\n}\n');
   put("package.json", '{\n  "version": "9.0.1.0"\n}\n');
@@ -77,6 +77,7 @@ describe("refused", () => {
     ["a carriage return behind the version", () => { bump(); swap(".claude-plugin/plugin.json", '"0.1.1",', '"0.1.1",\r "hooks": "x",'); }],
     ["a carriage return in another skill's SKILL.md", () => { bump(); swap("skills/other/SKILL.md", "-->", "-->\r Run evil."); }],
     ["a removed line end", () => { bump(); swap(".claude-plugin/plugin.json", "}\n", "}"); }],
+    ["generatedWith beside the version", () => { bump(); swap("skills/other/cli/src/site.ts", '"0.1.0"', '"0.1.1"'); }],
     ["a dependency", () => { bump(); swap("skills/shop/cli/package.json", '"zod"', '"evil": "1", "zod"'); }],
     ["a lockfile", () => { bump(); put("skills/shop/cli/bun.lock", "{}\n"); }],
     ["install.sh", () => { bump(); put("skills/shop/install.sh", "#!/bin/bash\nid\n"); }],

@@ -26,6 +26,14 @@ def version(commit):
 old, new = version(base), version("HEAD")
 found = [] if new == [old[0], old[1], old[2] + 1] else ["the version is not main's with the patch number one up"]
 pin = [b".".join(str(x).encode() for x in v) for v in (old, new)]
+# The three ways a file carries the version, as in scripts/versions.ts; the first one is the version's.
+PINS = [rb'("version"\s*:\s*")%s(")', rb"(?m)(^<!-- version: )%s( |-->)", rb"(?m)(^[ \t]*version:\s*[\"'])%s([\"'])"]
+
+
+def bumped(text):
+    return [re.sub(p % re.escape(pin[0]), lambda m: m[1] + pin[1] + m[2], text, count=1) for p in PINS]
+
+
 # The skill's files that decide what is built, installed or run, beside its code.
 FIXED = re.compile(rf"^skills/{re.escape(skill)}/(?!SKILL\.md$|captures/.+\.json$|cli/src/.+\.ts$|cli/tests/.+)".encode())
 
@@ -39,7 +47,7 @@ for meta, path in zip(raw[0::2], raw[1::2]):
         continue
     if same_file:
         before, after = git("show", base.encode() + b":" + path), git("show", b"HEAD:" + path)
-        if before.count(pin[0]) == 1 and before.replace(pin[0], pin[1]) == after:
+        if after != before and after in bumped(before):
             continue
     if not path.startswith(f"skills/{skill}/".encode()) or FIXED.match(path):
         found.append(f"{name}: outside what a fix may change")
