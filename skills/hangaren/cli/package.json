@@ -1,6 +1,10 @@
 {
   "name": "cph-activities-hangaren-cli",
+<<<<<<< HEAD
   "version": "0.20.2",
+=======
+  "version": "0.21.0",
+>>>>>>> origin/main
   "private": true,
   "type": "module",
   "scripts": {

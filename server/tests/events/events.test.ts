@@ -173,11 +173,11 @@ describe("fields", () => {
     expect(toEvents([same({}), same({ source: "brugbyen", title: "AFLYST - Planted Show" })], DAY)).toEqual([]);
   });
   test.each([
-    ["billetto", "A whole sentence that is long enough to have been cut off by the source it came from.", "A whole sentence that is long enough to have been cut off by the source it came from."],
-    ["billetto", "A text that Billetto cut in the middle of a word with no mark of it, uheldi", "A text that Billetto cut in the middle of a word with no mark of it..."],
+    ["absalon", "A whole sentence that is long enough to have been cut off by the source it came from.", "A whole sentence that is long enough to have been cut off by the source it came from."],
+    ["absalon", "A text that Absalon cut in the middle of a word with no mark of it, uheldi", "A text that Absalon cut in the middle of a word with no mark of it..."],
     ["absalon", "A text that Absalon cut in the middle of a word and marked itself, so you feel at ea...", "A text that Absalon cut in the middle of a word and marked itself, so you feel at..."],
-    ["billetto", "Short and whole, a line-up: DJ One, DJ Two, DJ Three and friends", "Short and whole, a line-up: DJ One, DJ Two, DJ Three and friends"],
-    ["billetto", "A text with an emoji last that is long enough to have been cut off by the source 🎄", "A text with an emoji last that is long enough to have been cut off by the source 🎄"],
+    ["absalon", "Short and whole, a line-up: DJ One, DJ Two, DJ Three and friends", "Short and whole, a line-up: DJ One, DJ Two, DJ Three and friends"],
+    ["absalon", "A text with an emoji last that is long enough to have been cut off by the source 🎄", "A text with an emoji last that is long enough to have been cut off by the source 🎄"],
     ["kglteater", "A whole text of another source that ends with no full stop i Operaens foyer", "A whole text of another source that ends with no full stop i Operaens foyer"],
     ["absalon", "Kort tekst...", "Kort tekst..."],
     ["absalon", "Vi elsker <3 at synge, og I kan komme -> syng med.", "Vi elsker <3 at synge, og I kan komme -> syng med."],
@@ -187,12 +187,15 @@ describe("fields", () => {
   });
   test("whether a text was cut is its own source's matter, not the lead's", () => {
     const text = "A whole text of KultuNaut's that is long and ends with no full stop i Operaens foyer";
-    expect(toEvents([same({ source: "billetto" }), same({ extra: { description: text } })], DAY)[0]!.description).toBe(text);
+    expect(toEvents([same({ source: "absalon" }), same({ extra: { description: text } })], DAY)[0]!.description).toBe(text);
   });
   test("a description is at most 300 characters", () => {
     const d = one({ page: { description: "ord ".repeat(500) } })!.description!;
     expect(d.length).toBeLessThanOrEqual(300);
     expect(d.endsWith("ord...")).toBe(true);
+    expect(one({ extra: { description: "x".repeat(400) } })!.description!.length).toBeLessThanOrEqual(300);
+    const marked = "ord ".repeat(74) + "or…";
+    expect(one({ extra: { description: marked } })!.description!.length).toBeLessThanOrEqual(300);
     const whole = "x".repeat(150) + " " + "y".repeat(148) + ".";
     expect(one({ extra: { description: whole } })!.description).toBe(whole);
     expect(one({ page: { description: "<p>From the page.</p>" } })!.description).toBe("From the page.");
@@ -208,9 +211,9 @@ describe("the recorded snapshot (18, 21 and 22 November)", () => {
   const days = ["2026-11-18", "2026-11-21", "2026-11-22"];
   const events = days.map((d) => toEvents(rows, d));
 
-  test("its rows become about 210 events a day", () => {
+  test("its rows become about 190 events a day", () => {
     expect(rows.filter(inScope)).toHaveLength(738);
-    expect(events.map((e) => e.length)).toEqual([222, 229, 161]);
+    expect(events.map((e) => e.length)).toEqual([206, 211, 153]);
   });
   test("every row in scope is in an event of its day, and in one only", () => {
     days.forEach((day, i) => {

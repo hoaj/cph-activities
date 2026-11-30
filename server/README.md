@@ -10,7 +10,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/events` | Rows to events: `toEvents(rows, day)`, pure. |
 | `public` | The logo. |
 | `data` | The eleven areas, and the pin of the map data (below). |
-| `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). |
+| `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
 A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs no version bump.
 
@@ -46,8 +46,8 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { fetch: counter.fet
 
 - Out of scope is KultuNaut's own genres for training, courses, church services and cinema, and class words in its titles (`scope.ts`). An event stays if any of its rows is in scope, and goes if a source lists it only as cancelled.
 - A row becomes one showing per start (`showings.ts`). A brugbyen row showing another date than the one it was found on gives none, unless `row.page.days` lists that date.
-- Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.point` and `row.page` (what an event's own page adds) are the collector's to fill; without them rows are joined on venue names alone, or on identical titles when one has no place.
-- Billetto's `onSale: false` means sold out, but some sold-out events say `true`: the CLI does not return Billetto's own availability yet, nor the days, point and whole text of an event.
+- Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.page` (what an event's own page adds), and `row.point` where the source gives none, are the collector's to fill; without them rows are joined on venue names alone, or on identical titles when one has no place.
+- Billetto gives nearly every event a point (not its placeholder) and the whole text. A series is on the days it lists, though its time may be another date's (`extra.timeMayDiffer`, which the merge takes as it is); its end is known only for its last day. One with only a period is ongoing once it has begun.
 - A text the source cut off ends with "..." after its last whole word.
 
 ## Drift issues

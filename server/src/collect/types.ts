@@ -19,16 +19,22 @@ export type Audience = (typeof AUDIENCES)[number];
 
 export type ItemKind = "event" | "show";
 
+export interface Point {
+  lat: number;
+  lng: number;
+}
+
 /** What a source adds beyond the common fields. Every key is optional. */
 export interface ItemExtra {
   description?: string;
   alsoAt?: unknown[];
-  /** false: sold out. Billetto has sold-out events where it is true. */
+  /** false: sold out. */
   onSale?: boolean | null;
   cancelled?: boolean;
   slots?: unknown;
   /** brugbyen: the date the row shows, when the source gives one. Another than `date` when the event recurs. */
   shownDate?: string;
+  /** The time is another date's of the same event. */
   timeMayDiffer?: boolean;
   recurring?: boolean;
   group?: string;
@@ -48,6 +54,8 @@ export interface Item {
   endTime: string | null;
   venue: string | null;
   address: string | null;
+  /** When the source gives one. */
+  point?: Point | null;
   area: string;
   priceText: string | null;
   priceMin: number | null;

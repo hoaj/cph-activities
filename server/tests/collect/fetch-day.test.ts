@@ -52,8 +52,9 @@ describe("fetchDay", () => {
     expect(r.errors.map((e) => e.kind)).toEqual(["timeout", "timeout"]);
   });
 
-  test("kglteater and hangaren are asked for what is cancelled too", async () => {
+  test("kglteater and hangaren are asked for what is cancelled too, and billetto for the whole text", async () => {
     const source = await Bun.file(new URL("../../src/collect/fetch-day.ts", import.meta.url)).text();
+    expect(source.split("\n").find((l) => /N\.billetto/.test(l))).toContain("--full-text");
     for (const call of [/N\.kglteater/, /N\.hangaren/]) expect(source.split("\n").find((l) => call.test(l))).toContain("--include-cancelled");
   });
 });
