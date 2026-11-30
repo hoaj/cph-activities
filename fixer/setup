@@ -19,6 +19,8 @@ for u in fixer builder keeper; do
   chmod 755 "/usr/local/sbin/as-$u"
   id=$((id + 1))
 done
+printf 'net.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = 1\nnet.ipv6.conf.eth0.accept_ra = 2\n' >/etc/sysctl.d/90-drift-fixer.conf
+sysctl -q -p /etc/sysctl.d/90-drift-fixer.conf
 install -d -m 755 /etc/drift-fixer /usr/local/lib/drift-fixer-bin /var/lib/drift-fixer
 chmod 700 /root
 install -D -m 644 "$HERE/managed-settings.json" /etc/claude-code/managed-settings.json

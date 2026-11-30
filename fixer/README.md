@@ -19,7 +19,7 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 
 1. Make a cloud agent in a Railway project of its own, copy this folder to it and run `setup` as root.
 2. **Claude:** make a token with `claude setup-token` and save it in `/etc/drift-fixer/claude-token`. Never `/login` on the VM: it brings the owner's claude.ai connectors. It lasts a year.
-3. **GitHub:** save a fine-grained token for this repo only (Contents, Issues and Pull requests: read and write) in `/etc/drift-fixer/gh-token`. Run `setup` again: it gives each token to the one user that may read it.
+3. **GitHub:** save a fine-grained token for this repo only (Contents and Pull requests: read and write, Issues: read) in `/etc/drift-fixer/gh-token`. Run `setup` again: it gives each token to the one user that may read it.
 4. **The way in:** an SSH key registered with Railway, as the secret `DRIFT_FIXER_SSH_KEY` of the environment `drift-fixer` (only `main` may use it), with `DRIFT_FIXER_SSH_TARGET` (`agent:<…>@ssh.railway.com`) and the variable `DRIFT_FIXER_KNOWN_HOSTS`. The key opens every service of the Railway account, and the VM's root holds the owner's Railway and GitHub tokens.
 
 Each run keeps its folder on the VM, `/var/lib/drift-fixer/<issue>-<time>`, with Claude's transcript in `log/`. When a run ends, only `log/` is kept, for two months.
