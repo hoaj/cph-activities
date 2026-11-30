@@ -2,11 +2,7 @@
 name: kglteater
 description: Use when the user asks for opera, ballet, plays, musicals, dance or concerts at Det Kongelige Teater (the Royal Danish Theatre: Operaen, Gamle Scene, Skuespilhuset) on a day or period, by genre, stage, time, price or the age it suits. Reads Det Kongelige Teater's calendar on kglteater.dk, soonest first, with the cheapest ticket price, whether tickets are running out, and a link where the user buys tickets themselves.
 ---
-<<<<<<< HEAD
-<!-- version: 0.20.2 -->
-=======
-<!-- version: 0.21.0 -->
->>>>>>> origin/main
+<!-- version: 0.21.1 -->
 
 # kglteater
 

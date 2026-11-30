@@ -2,11 +2,7 @@
 name: kultunaut
 description: Use when the user asks what is on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or in a period. KultuNaut is the broadest calendar (concerts, theatre, exhibitions, talks, sport, church, children), and every event links to its KultuNaut page. Gives no prices.
 ---
-<<<<<<< HEAD
-<!-- version: 0.20.2 -->
-=======
-<!-- version: 0.21.0 -->
->>>>>>> origin/main
+<!-- version: 0.21.1 -->
 
 # kultunaut
 

@@ -1,11 +1,7 @@
 {
   "name": "cph-activities",
   "description": "Find events and things to do in Copenhagen, with links to book them yourself.",
-<<<<<<< HEAD
-  "version": "0.20.2",
-=======
-  "version": "0.21.0",
->>>>>>> origin/main
+  "version": "0.21.1",
   "author": {
     "name": "hoaj"
   },
