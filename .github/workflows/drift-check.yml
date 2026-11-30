@@ -94,13 +94,13 @@ jobs:
             result="$(grep '^RESULT ' "$dir/out" | tail -1)"; result="${result:-RESULT retry the connection to the VM was lost}"
             case "$result" in
               # Labelled too, so that a pull request closed unmerged is not made again the next day.
-              "RESULT opened #"*) gh issue edit "$n" --add-label fixer-stopped >/dev/null
-                 echo "The drift fixer opened ${result#RESULT opened } for you to read and merge. If you close it instead, remove the label fixer-stopped to let the fixer try again." | gh issue comment "$n" --body-file - >/dev/null;;
+              "RESULT opened #"*) gh issue edit "$n" --add-label fixer-stopped >/dev/null || failed=1
+                 echo "The drift fixer opened ${result#RESULT opened } for you to read and merge. If you close it instead, remove the label fixer-stopped to let the fixer try again." | gh issue comment "$n" --body-file - >/dev/null || failed=1;;
               "RESULT skipped"*) ;;
               # Nothing to do with this issue: it is tried again after the next daily check, and so are the rest.
               "RESULT retry"*) failed=1;;
-              *) failed=1; gh issue edit "$n" --add-label fixer-stopped >/dev/null
-                 printf 'The drift fixer stopped: %s.\n\nRemove the label fixer-stopped to let it try again after the next daily check. Run: %s\n' "$(cut -d' ' -f3- <<<"$result")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | gh issue comment "$n" --body-file - >/dev/null;;
+              *) failed=1; gh issue edit "$n" --add-label fixer-stopped >/dev/null || true
+                 printf 'The drift fixer stopped: %s.\n\nRemove the label fixer-stopped to let it try again after the next daily check. Run: %s\n' "$(cut -d' ' -f3- <<<"$result")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | gh issue comment "$n" --body-file - >/dev/null || failed=1;;
             esac
           done
           exit $failed

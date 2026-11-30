@@ -1,23 +1,25 @@
 #!/bin/bash
 # Claude's `gh` on the fixer's VM: answers about the one issue from local files and notes the calls. It has no GitHub
 # access, and nothing Claude writes is published through it; fix-issue's keeper opens the real pull request.
-T="$(cat ~/title)"; N="$FIX_ISSUE"
+T="$(cat ~/title)"; N="$FIX_ISSUE"; L="$(cat ~/labels)"
 printf '%s\n' "gh $(printf '%q ' "$@" | cut -c1-400)" >>~/log/gh-calls.log
 has() { local w="$1"; shift; case " $* " in *" $w "*) return 0;; esac; return 1; }
 case "${1:-} ${2:-}" in
   "issue view")
-    if has --json "$@"; then jq -n --rawfile b ~/body --arg t "$T" --argjson n "$N" '{number:$n,title:$t,body:$b,state:"OPEN",labels:[{name:"drift"}],comments:[],author:{login:"github-actions[bot]"}}'
+    [ "${3:-}" = "$N" ] || [ "${3:-}" = "#$N" ] || { echo "only issue $N can be read here" >&2; exit 1; }
+    if has --json "$@"; then jq -n --rawfile b ~/body --arg t "$T" --argjson n "$N" --arg l "$L" '{number:$n,title:$t,body:$b,state:"OPEN",labels:($l|split(",")|map({name:.})),comments:[],author:{login:"github-actions[bot]"}}'
     else printf 'title:\t%s\nstate:\tOPEN\nauthor:\tgithub-actions[bot]\nnumber:\t%s\n--\n' "$T" "$N"; cat ~/body; fi;;
   "issue list")
     hit=1; prev=""
     for x in "$@"; do
       if [ "$prev" = --search ]; then q="$(sed -E 's/ in:title.*//; s/"//g; s/ *is:[a-z]+//g; s/^ +| +$//g' <<<"$x")"; [[ "$T" == *"$q"* ]] || hit=0; fi
       [ "$prev" = --state ] && [ "$x" = closed ] && hit=0
+      [ "$prev" = --label ] && [[ ",$L," != *",$x,"* ]] && hit=0
       prev="$x"
     done
-    if has --json "$@"; then if [ $hit = 1 ]; then jq -n --arg t "$T" --argjson n "$N" '[{number:$n,title:$t,state:"OPEN",labels:[{name:"drift"}]}]'; else echo '[]'; fi
-    elif [ $hit = 1 ]; then printf '%s\tOPEN\t%s\tdrift\n' "$N" "$T"; fi;;
-  "pr list") has --json "$@" && echo '[]';;
+    if has --json "$@"; then if [ $hit = 1 ]; then jq -n --arg t "$T" --argjson n "$N" --arg l "$L" '[{number:$n,title:$t,state:"OPEN",labels:($l|split(",")|map({name:.}))}]'; else echo '[]'; fi
+    elif [ $hit = 1 ]; then printf '%s\tOPEN\t%s\t%s\n' "$N" "$T" "$L"; fi;;
+  "pr list") if has --json "$@"; then echo '[]'; fi;;
   "pr create") echo "https://github.com/hoaj/cph-activities/pull/0";;
   "repo view") if [[ "$*" == *viewerPermission* ]]; then echo ADMIN; else echo hoaj/cph-activities; fi;;
   "auth status") echo "Logged in to github.com";;

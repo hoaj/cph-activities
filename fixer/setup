@@ -7,7 +7,7 @@ export DEBIAN_FRONTEND=noninteractive
 apt-get update -qq
 apt-get install -y -qq xvfb unzip git jq nftables python3 >/dev/null
 command -v google-chrome >/dev/null || { curl -fsSL -o /tmp/chrome.deb https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb; apt-get install -y -qq /tmp/chrome.deb >/dev/null; }
-command -v bun >/dev/null || { curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.3/bun-linux-x64.zip; unzip -qo /tmp/bun.zip -d /tmp; install -m 755 /tmp/bun-linux-x64/bun /usr/local/bin/bun; }
+[ -x /usr/local/bin/bun ] || { curl -fsSL -o /tmp/bun.zip https://github.com/oven-sh/bun/releases/download/bun-v1.4.3/bun-linux-x64.zip; unzip -qo /tmp/bun.zip -d /tmp; install -m 755 /tmp/bun-linux-x64/bun /usr/local/bin/bun; }
 # High ids: the image has files owned by low ones (caddy, which Railway runs as root, belongs to 1001).
 id=64001
 for u in fixer builder keeper; do
@@ -24,7 +24,7 @@ chmod 700 /root
 install -D -m 644 "$HERE/managed-settings.json" /etc/claude-code/managed-settings.json
 # Claude Code, owned by root, so that nothing the fixer runs can change it.
 install -m 755 "$(readlink -f "$(command -v claude)")" /usr/local/lib/drift-fixer-bin/claude
-echo "ready: bun $(bun --version), $(google-chrome --version), $(as-fixer claude --version </dev/null)"
+echo "ready: bun $(as-builder bun --version </dev/null), $(as-builder google-chrome --version </dev/null), $(as-keeper gh --version </dev/null | head -1), $(as-fixer claude --version </dev/null)"
 for f in claude-token:fixer gh-token:keeper; do
   if [ -s "/etc/drift-fixer/${f%:*}" ]; then chown "${f#*:}:${f#*:}" "/etc/drift-fixer/${f%:*}"; chmod 400 "/etc/drift-fixer/${f%:*}"; echo "${f%:*} is there"; else echo "${f%:*} is MISSING"; fi
 done

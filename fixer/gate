@@ -3,7 +3,7 @@
 
   gate <repo> <skill> [<base>]
 
-Prints one line per finding; any finding means no pull request. A fix may change its skill's code, tests, Captures and
+Prints one line per finding; any finding means no pull request. A fix may change its skill's own code, tests, Captures and
 SKILL.md, and in every other file nothing but the version, one patch up. The maintainer reads and merges the rest.
 """
 import re
@@ -34,8 +34,8 @@ def bumped(text):
     return [re.sub(p % re.escape(pin[0]), lambda m: m[1] + pin[1] + m[2], text, count=1) for p in PINS]
 
 
-# The skill's files that decide what is built, installed or run, beside its code.
-FIXED = re.compile(rf"^skills/{re.escape(skill)}/(?!SKILL\.md$|captures/.+\.json$|cli/src/.+\.ts$|cli/tests/.+)".encode())
+# The skill's files that decide what is built, installed, run or checked (cli/src/runtime), beside its own code.
+FIXED = re.compile(rf"^skills/{re.escape(skill)}/(?!SKILL\.md\Z|captures/[^\n]+\.json\Z|cli/src/(commands|operations|lib)/[^\n]+\.ts\Z|cli/src/(site|registry)\.ts\Z|cli/tests/[^\n]+\Z)".encode())
 
 raw = [e for e in git("diff", "--raw", "-z", "--no-renames", base, "HEAD").split(b"\0") if e]
 for meta, path in zip(raw[0::2], raw[1::2]):
@@ -49,7 +49,7 @@ for meta, path in zip(raw[0::2], raw[1::2]):
         before, after = git("show", base.encode() + b":" + path), git("show", b"HEAD:" + path)
         if after != before and after in bumped(before):
             continue
-    if not path.startswith(f"skills/{skill}/".encode()) or FIXED.match(path):
+    if not path.startswith(f"skills/{skill}/".encode()) or FIXED.match(path) or b"node_modules" in path.split(b"/"):
         found.append(f"{name}: outside what a fix may change")
 if not raw:
     found.append("no change")

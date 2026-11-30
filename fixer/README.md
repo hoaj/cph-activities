@@ -24,4 +24,4 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 
 Each run keeps its folder on the VM, `/var/lib/drift-fixer/<issue>-<time>`, with Claude's transcript in `log/`. Nothing removes them: the fixer stops when the disk is nearly full, and old runs are deleted by hand.
 
-**What is left:** Claude's own commands can read its Claude token, so a tricked Claude could send it somewhere. That token can use the subscription and nothing else.
+**What is left:** a service of the VM's root that starts listening on 127.0.0.1 during a run can be reached from the boxes: the firewall knows the ports that listened when it started. Claude's own commands can read its Claude token, so a tricked Claude could send it somewhere. That token can use the subscription and nothing else.

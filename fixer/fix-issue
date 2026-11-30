@@ -97,21 +97,24 @@ fi
 
 # 2. builder: does it happen here too? A Drift that doesn't reproduce could not be told from a fixed one afterwards.
 # check_repo <folder> <arguments of check>: installs (75 when that fails), typechecks and checks the skill there; prints check's envelope on stdout.
-check_repo() { local dir=$1; shift; box builder env SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bin/google-chrome bash -c 'cd "$1/skills/$2/cli" && { bun install --frozen-lockfile >&2 || exit 75; } && bun node_modules/typescript/bin/tsc --noEmit -p . >&2 && shift 2 && timeout 300 xvfb-run -a bun src/main.ts check "$@"' _ "$dir" "$skill" "$@" </dev/null; }
+check_repo() { local dir=$1; shift; box builder env SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bin/google-chrome bash -c 'cd "$1/skills/$2/cli" && { bun install --frozen-lockfile >&2 || exit 75; } && bun node_modules/typescript/bin/tsc --noEmit -p . >&2 && shift 2 && timeout -k 30 300 xvfb-run -a bun src/main.ts check "$@"' _ "$dir" "$skill" "$@" </dev/null; }
 box builder git clone -q "$BASE" main </dev/null 2>/dev/null || result retry "could not clone main"
 box builder test -d "main/skills/$skill/cli" </dev/null || result gave-up "there is no CLI skill $skill"
 base="$(box builder git -C main rev-parse HEAD </dev/null)"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] || result retry "could not read main"
 check_repo main --writes >"$D/log/before.json" 2>"$D/log/before.err"
 was=$?
+blocked() { jq -e '.error.blocked // empty' "$1" >/dev/null 2>&1 && result gave-up "the site blocks the fixer's machine, which no fix changes"; }
+blocked "$D/log/before.json"
 case $was in 5|75) result retry "main could not be installed, or the site did not answer (exit $was)";; esac
 [ $was != 0 ] || result gave-up "\`check\` passes on the fixer's machine, so there is nothing to fix from here: close the issue, or run the daily check again"
 if [ $kind = drift ]; then jq -e --arg t "$title" '[.. | .fingerprint? // empty] | index($t) != null' "$D/log/before.json" >/dev/null 2>&1
-elif [ "$failure" = timeout ]; then [ $was = 124 ]
+elif [ "$failure" = timeout ]; then [ $was = 124 ] || [ $was = 137 ]
 else jq -e --arg k "$failure" '.error.kind == $k and (.error.blocked | not)' "$D/log/before.json" >/dev/null 2>&1; fi || result gave-up "\`check\` fails on the fixer's machine, but not with this failure"
 
 # 3. Claude, as fixer, on its own copy. Its origin is a folder and its gh a recorder.
 field .title | box fixer bash -c 'mkdir log && cat > title'
+field '[.labels[].name]|join(",")' | box fixer bash -c 'cat > labels'
 field .body | box fixer bash -c 'cat > body'
 box fixer bash -c 'git clone -q --bare --single-branch --branch main "$1" origin.git && git clone -q origin.git work && cd work && git config user.name drift-fixer && git config user.email drift-fixer@users.noreply.github.com && for d in . "skills/$2/cli"; do (cd "$d" && bun install --frozen-lockfile >/dev/null 2>&1); done' _ "$BASE" "$skill" </dev/null 2>/dev/null || result retry "could not prepare the copy"
 say "fixing $kind in $skill, from main ${base:0:7}"
@@ -120,12 +123,12 @@ box fixer env FIX_ISSUE="$N" PATH="$HERE/bin:/usr/local/lib/drift-fixer-bin:/usr
   claude plugin marketplace add hoaj/plugins >/dev/null 2>&1 && claude plugin install site-cli-creator@hoaj >/dev/null 2>&1 || exit 90
   G="$(find ~/.claude/plugins/cache/hoaj -path "*skills/site-cli-creator/SKILL.md" 2>/dev/null | sort -V | tail -1)"; [ -z "$G" ] || (cd "$(dirname "$G")/../.." && bun install --frozen-lockfile >/dev/null 2>&1)
   export CLAUDE_CODE_OAUTH_TOKEN="$(cat /etc/drift-fixer/claude-token)"; cd ~/work
-  exec timeout 2700 xvfb-run -a claude -p "$1" --model sonnet --permission-mode auto --output-format stream-json --verbose' _ "$prompt" </dev/null >"$D/log/claude.jsonl" 2>"$D/log/claude.err"
+  exec timeout -k 60 2700 xvfb-run -a claude -p "$1" --model sonnet --permission-mode auto --output-format stream-json --verbose' _ "$prompt" </dev/null >"$D/log/claude.jsonl" 2>"$D/log/claude.err"
 code=$?
 init="$(jq -r 'select(.type=="system" and .subtype=="init") | "\(.model) \(.mcp_servers|length)"' "$D/log/claude.jsonl" 2>/dev/null | head -1)"
 [[ "$init" =~ ^claude-sonnet-[^\ ]+\ 0$ ]] || result retry "Claude did not start on Sonnet without connectors (exit $code)"
 say "Claude ended: exit $code, $(jq -r 'select(.type=="result") | "\(.subtype), \(.num_turns) turns, \((.duration_ms/1000)|floor) s"' "$D/log/claude.jsonl" 2>/dev/null | tail -1 | tr -cd 'A-Za-z0-9_, ')"
-[ $code != 124 ] || result gave-up "Claude did not finish in 45 minutes (its transcript is on the VM, in $D/log)"
+[ $code != 124 ] && [ $code != 137 ] || result gave-up "Claude did not finish in 45 minutes (its transcript is on the VM, in $D/log)"
 [ "$(jq -r 'select(.type=="result") | .is_error' "$D/log/claude.jsonl" 2>/dev/null | tail -1)" = false ] || result retry "Claude was cut off (exit $code): a usage limit or an outage"
 box fixer bash -c 'grep -q "^gh pr create" log/gh-calls.log && git -C origin.git rev-parse -q --verify "refs/heads/fix/$1" >/dev/null' _ "$N" </dev/null 2>/dev/null || result gave-up "Claude opened no pull request from fix/$N (its transcript is on the VM, in $D/log)"
 
@@ -156,7 +159,9 @@ keeper git -C repo bundle create -q - "fix/$N" 2>/dev/null | box builder bash -c
 box builder git clone -q -b "fix/$N" fix.bundle fixed </dev/null 2>/dev/null || result retry "could not hand the change over"
 check_repo fixed --writes >"$D/log/after.json" 2>"$D/log/after.err"
 checked=$?
-case $checked in 5|75) result retry "the fix could not be installed, or the site did not answer (exit $checked)";; esac
+blocked "$D/log/after.json"
+# Not a retry: Claude has run, and would run again every day.
+case $checked in 5|75) result gave-up "the fix could not be installed, or the site did not answer (exit $checked)";; esac
 # ran <file>: whether the Operation that drifted ran and passed (check may skip one and still pass).
 op="$(jq -r --arg t "$title" '[.error.drifts[]? | select(.fingerprint == $t) | .operation][0] // ""' "$D/log/before.json" 2>/dev/null)"
 ran() { [ $kind != drift ] || { [ -n "$op" ] && jq -e --arg o "$op" '.ok == true and any(.operations[]; .operation == $o and .status == "ok")' "$1" >/dev/null 2>&1; }; }
