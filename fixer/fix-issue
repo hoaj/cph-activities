@@ -27,6 +27,8 @@ D="/var/lib/drift-fixer/$N-$(date -u +%Y%m%dT%H%M%S)"
 mkdir -p "$D/log" && chmod 711 /var/lib/drift-fixer "$D" && chmod 700 "$D/log" || result retry "no room for the run"
 for u in fixer builder keeper; do install -d -m 700 -o $u -g $u "$D/$u"; done
 
+cmp -s "$HERE/managed-settings.json" /etc/claude-code/managed-settings.json || result retry "the policy on the VM is not the one in fixer/: run setup"
+
 # box <user> <command…>: the command as that user, with the run's folder as its home, a read-only system, a /tmp of its
 # own and no view of any process but its own, which are all killed when it ends.
 box() {
@@ -86,25 +88,23 @@ elif [[ "$title" =~ $failed ]]; then kind=check; skill="${BASH_REMATCH[1]}"; fai
 else result skipped "not an issue of the daily check"; fi
 if [ -z "${DRY:-}" ]; then
   # Only this repo's branches count: anyone may name a fork's branch like this one.
-  prs="$(keeper gh pr list --repo $REPO --state all --limit 1000 --json number,state,headRefName,isCrossRepository --jq '.[] | select((.isCrossRepository|not) and (.headRefName|startswith("drift-fixer/"))) | "\(.state) \(.headRefName) \(.number)"')" || result retry "could not list pull requests"
-  mine="$(grep " drift-fixer/$N " <<<"$prs" | head -1)"
-  case "$mine" in
-    "OPEN "*) result skipped "pull request #${mine##* } waits for the maintainer";;
-    ?*) result gave-up "pull request #${mine##* } was closed or merged without closing this issue";;
-  esac
+  prs="$(keeper gh pr list --repo $REPO --state open --limit 1000 --json number,state,headRefName,isCrossRepository --jq '.[] | select((.isCrossRepository|not) and (.headRefName|startswith("drift-fixer/"))) | "\(.state) \(.headRefName) \(.number)"')" || result retry "could not list pull requests"
+  mine="$(grep -E "^OPEN drift-fixer/$N-" <<<"$prs" | head -1)"
+  [ -z "$mine" ] || result skipped "pull request #${mine##* } waits for the maintainer"
   # Every fix takes the next version, so they are made one at a time.
   other="$(grep '^OPEN ' <<<"$prs" | head -1)"; [ -z "$other" ] || result skipped "pull request #${other##* } has to be merged or closed first"
 fi
 
 # 2. builder: does it happen here too? A Drift that doesn't reproduce could not be told from a fixed one afterwards.
-# check_repo <folder>: installs, typechecks and checks the skill there; prints check's envelope on stdout.
-check_repo() { box builder env SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bin/google-chrome bash -c 'cd "$1/skills/$2/cli" && { bun install --frozen-lockfile && bun node_modules/typescript/bin/tsc --noEmit -p .; } >&2 && timeout 300 xvfb-run -a bun src/main.ts check --writes' _ "$1" "$skill" </dev/null; }
+# check_repo <folder> <arguments of check>: installs (75 when that fails), typechecks and checks the skill there; prints check's envelope on stdout.
+check_repo() { local dir=$1; shift; box builder env SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bin/google-chrome bash -c 'cd "$1/skills/$2/cli" && { bun install --frozen-lockfile >&2 || exit 75; } && bun node_modules/typescript/bin/tsc --noEmit -p . >&2 && shift 2 && timeout 300 xvfb-run -a bun src/main.ts check "$@"' _ "$dir" "$skill" "$@" </dev/null; }
 box builder git clone -q "$BASE" main </dev/null 2>/dev/null || result retry "could not clone main"
 box builder test -d "main/skills/$skill/cli" </dev/null || result gave-up "there is no CLI skill $skill"
 base="$(box builder git -C main rev-parse HEAD </dev/null)"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] || result retry "could not read main"
-check_repo main >"$D/log/before.json" 2>"$D/log/before.err"
+check_repo main --writes >"$D/log/before.json" 2>"$D/log/before.err"
 was=$?
+case $was in 5|75) result retry "main could not be installed, or the site did not answer (exit $was)";; esac
 [ $was != 0 ] || result gave-up "\`check\` passes on the fixer's machine, so there is nothing to fix from here: close the issue, or run the daily check again"
 if [ $kind = drift ]; then jq -e --arg t "$title" '[.. | .fingerprint? // empty] | index($t) != null' "$D/log/before.json" >/dev/null 2>&1
 elif [ "$failure" = timeout ]; then [ $was = 124 ]
@@ -125,12 +125,15 @@ code=$?
 init="$(jq -r 'select(.type=="system" and .subtype=="init") | "\(.model) \(.mcp_servers|length)"' "$D/log/claude.jsonl" 2>/dev/null | head -1)"
 [[ "$init" =~ ^claude-sonnet-[^\ ]+\ 0$ ]] || result retry "Claude did not start on Sonnet without connectors (exit $code)"
 say "Claude ended: exit $code, $(jq -r 'select(.type=="result") | "\(.subtype), \(.num_turns) turns, \((.duration_ms/1000)|floor) s"' "$D/log/claude.jsonl" 2>/dev/null | tail -1 | tr -cd 'A-Za-z0-9_, ')"
-[ "$(jq -r 'select(.type=="result") | .is_error' "$D/log/claude.jsonl" 2>/dev/null | tail -1)" = false ] || result retry "Claude was cut off (exit $code): a usage limit, the time limit or an outage"
+[ $code != 124 ] || result gave-up "Claude did not finish in 45 minutes (its transcript is on the VM, in $D/log)"
+[ "$(jq -r 'select(.type=="result") | .is_error' "$D/log/claude.jsonl" 2>/dev/null | tail -1)" = false ] || result retry "Claude was cut off (exit $code): a usage limit or an outage"
 box fixer bash -c 'grep -q "^gh pr create" log/gh-calls.log && git -C origin.git rev-parse -q --verify "refs/heads/fix/$1" >/dev/null' _ "$N" </dev/null 2>/dev/null || result gave-up "Claude opened no pull request from fix/$N (its transcript is on the VM, in $D/log)"
 
 # 4. keeper: takes the change over as data, as one commit of its own, and asks the gate.
 box fixer git -C origin.git bundle create -q - "refs/heads/fix/$N" </dev/null 2>/dev/null | box keeper bash -c 'cat > fix.bundle'
-keeper bash -c 'git clone -q "$1" repo && cd repo && git config user.name hoaj && git config user.email hoaj@users.noreply.github.com && git config core.hooksPath /dev/null && git fetch -q ../fix.bundle "refs/heads/fix/$2:refs/heads/claude" && git merge-base --is-ancestor "$3" claude && git switch -q -c "fix/$2" origin/main && git merge -q --squash claude >/dev/null && git commit -qm "fix #$2"' _ "$BASE" "$N" "$base" 2>/dev/null || result gave-up "the change does not apply to today's main"
+keeper git clone -q "$BASE" repo 2>/dev/null || result retry "could not clone main"
+keeper bash -c 'cd repo && git config user.name hoaj && git config user.email hoaj@users.noreply.github.com && git config core.hooksPath /dev/null && git fetch -q ../fix.bundle "refs/heads/fix/$1:refs/heads/claude" && git merge-base --is-ancestor "$2" claude && git switch -q -c "fix/$1" origin/main' _ "$N" "$base" 2>/dev/null || result gave-up "the change could not be read"
+keeper bash -c 'cd repo && git merge -q --squash claude >/dev/null && git commit -qm "fix #$1"' _ "$N" 2>/dev/null || { [ "$(keeper git -C repo rev-parse origin/main)" = "$base" ] && result gave-up "the change does not apply to main"; result retry "main moved while Claude worked, and the change does not apply to it anymore"; }
 # A token in a public pull request is a token for everyone. Patterns go in through files, never as arguments.
 python3 -I - /etc/drift-fixer/claude-token /etc/drift-fixer/gh-token >"$D/log/patterns" <<'PY' || result gave-up "could not read the tokens to look for"
 import base64, sys
@@ -140,29 +143,35 @@ for f in sys.argv[1:]:
     shapes = [t, t[::-1], t.encode().hex(), *(t[i:i + 24] for i in range(16, len(t) - 24, 8)), *(base64.b64encode(t[i:].encode()).decode()[4:44] for i in range(3))]
     print("\n".join(s for s in shapes if len(s) >= 20))
 PY
-change="$(keeper git -C repo diff --text origin/main HEAD | cat - <(keeper git -C repo diff --name-only -z origin/main HEAD | tr "\0" "\n") | tee "$D/log/change.diff" | wc -l)"
-[ "$change" -gt 0 ] || result gave-up "the change could not be read"
-grep -qF -f "$D/log/patterns" "$D/log/change.diff" && result gave-up "the change holds a token of this machine"
-grep -qE 'sk-ant-|github_pat_|gh[pousr]_[A-Za-z0-9]{20}' "$D/log/change.diff" && result gave-up "the change holds something that looks like a token"
+# Only a search that read all of the change counts: each step is checked, and grep has to say "not found" (1).
+keeper git -C repo diff --text --no-ext-diff --no-textconv origin/main HEAD >"$D/log/change.diff" && [ -s "$D/log/change.diff" ] && keeper git -C repo diff --name-only -z origin/main HEAD >"$D/log/change.names" && [ -s "$D/log/change.names" ] && keeper git -C repo diff --text --no-ext-diff --no-textconv origin/main HEAD | cmp -s - "$D/log/change.diff" || result retry "the change could not be read in full"
+lookup() { grep -qa "$@" "$D/log/change.diff" "$D/log/change.names"; [ $? = 1 ]; }
+[ -s "$D/log/patterns" ] && lookup -F -f "$D/log/patterns" && lookup -E 'sk-ant-|github_pat_|gh[pousr]_[A-Za-z0-9]{20}' || result gave-up "the change holds a token of this machine, or could not be searched for one"
 verdict="$(keeper python3 -I "$HERE/gate" /home/keeper/repo "$skill" 2>/dev/null)" || result gave-up "the change could not be read"
 # The names are Claude's choice, so they are not published.
 [ -z "$verdict" ] || { echo "$verdict" >"$D/log/gate"; result gave-up "the change touches what a fix may not: $(wc -l <<<"$verdict") finding(s), in $D/log/gate on the VM"; }
 
 # 5. builder: the changed code against the live site.
 keeper git -C repo bundle create -q - "fix/$N" 2>/dev/null | box builder bash -c 'cat > fix.bundle'
-box builder git clone -q -b "fix/$N" fix.bundle fixed </dev/null 2>/dev/null && check_repo fixed >"$D/log/after.json" 2>"$D/log/after.err"
+box builder git clone -q -b "fix/$N" fix.bundle fixed </dev/null 2>/dev/null || result retry "could not hand the change over"
+check_repo fixed --writes >"$D/log/after.json" 2>"$D/log/after.err"
 checked=$?
-# One site change can be several issues. This one is fixed when its Fingerprint is gone and no new one came.
+case $checked in 5|75) result retry "the fix could not be installed, or the site did not answer (exit $checked)";; esac
+# ran <file>: whether the Operation that drifted ran and passed (check may skip one and still pass).
+op="$(jq -r --arg t "$title" '[.error.drifts[]? | select(.fingerprint == $t) | .operation][0] // ""' "$D/log/before.json" 2>/dev/null)"
+ran() { [ $kind != drift ] || { [ -n "$op" ] && jq -e --arg o "$op" '.ok == true and any(.operations[]; .operation == $o and .status == "ok")' "$1" >/dev/null 2>&1; }; }
 prints() { jq -c '[.. | .fingerprint? // empty] | unique' "$1" 2>/dev/null || echo null; }
-if [ $checked = 0 ]; then left="\`check --writes\` passes against the live site"
-elif [ $kind = drift ] && [ $checked = 3 ] && jq -en --argjson a "$(prints "$D/log/after.json")" --argjson b "$(prints "$D/log/before.json")" --arg t "$title" '($a|length) > 0 and ($a - ($b - [$t]) | length) == 0' >/dev/null 2>&1; then left="this Fingerprint is gone from \`check --writes\` against the live site; other Drifts of the skill remain, so \`check\` may not have reached this Operation"
-else result gave-up "the fix does not pass check against the live site (exit $checked; the log is on the VM, in $D/log)"; fi
+if [ $checked = 0 ] && ran "$D/log/after.json"; then left="\`check --writes\` passes against the live site"
+# One site change can be several issues. Then this one's Operation has to pass alone, with no new Fingerprint.
+elif [ $kind = drift ] && [ $checked = 3 ] && jq -en --argjson a "$(prints "$D/log/after.json")" --argjson b "$(prints "$D/log/before.json")" --arg t "$title" '($a|length) > 0 and ($a - ($b - [$t]) | length) == 0' >/dev/null 2>&1 && check_repo fixed --op "$op" >"$D/log/op.json" 2>"$D/log/op.err" && ran "$D/log/op.json"; then left="this Operation passes \`check --op\` against the live site; other Drifts of the skill remain"
+else result gave-up "the fix does not pass check against the live site, or its Operation did not run (exit $checked; the log is on the VM, in $D/log)"; fi
 say "the fix passes typecheck, and $left"
 [ -z "${DRY:-}" ] || result opened "dry run: would open the pull request"
 
 # 6. keeper: the pull request, for the maintainer to merge. Nothing Claude wrote is published but the change itself.
-{ echo "Fixes #$N"; echo; echo "Made by the drift fixer (\`fixer/\`), on Sonnet, and read by nobody yet. \`check\` failed on main with this issue. With this change it typechecks, and $left."; echo; echo "Before merging, look for a field that means something else now, a Contract made looser, and anything that isn't this Drift."; } | box keeper bash -c 'cat > body.md'
-keeper bash -c 'cd repo && git -c credential.helper= -c credential.helper="!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f" push -q origin "fix/$1:refs/heads/drift-fixer/$1"' _ "$N" 2>/dev/null || result gave-up "could not push drift-fixer/$N (a branch of that name may be left from before)"
-pr="$(keeper gh pr create --repo $REPO --base main --head "drift-fixer/$N" --title "fix: $title" --body-file /home/keeper/body.md 2>/dev/null)" || result gave-up "could not open the pull request from drift-fixer/$N"
+branch="${D##*/}" # a name of its own for every try, so that nothing on GitHub is overwritten
+{ echo "Fixes #$N"; echo; echo "Made by the drift fixer (\`fixer/\`) and read by nobody yet. \`check\` failed on main with this issue. With this change it typechecks, and $left."; echo; echo "Before merging, look for a field that means something else now, a Contract made looser, and anything that isn't this Drift."; } | box keeper bash -c 'cat > body.md'
+keeper bash -c 'cd repo && git -c credential.helper= -c credential.helper="!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f" push -q origin "fix/$1:refs/heads/drift-fixer/$2"' _ "$N" "$branch" 2>/dev/null || result retry "could not push drift-fixer/$branch"
+pr="$(keeper gh pr create --repo $REPO --base main --head "drift-fixer/$branch" --title "fix: $title" --body-file /home/keeper/body.md 2>/dev/null)" || result retry "could not open the pull request from drift-fixer/$branch"
 [[ "${pr##*/}" =~ ^[0-9]+$ ]] || result gave-up "could not read the pull request's number"
 result opened "#${pr##*/}"

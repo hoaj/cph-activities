@@ -13,7 +13,7 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 
 **A pull request, with a comment on the issue,** when the issue reproduces on the VM and the fix passes typecheck and `check` against the live site. **The maintainer merges; the fixer never does.** It may change its skill's code, tests, Captures and SKILL.md, and elsewhere only the version.
 
-**A comment and the label `fixer-stopped`** when it can't. Remove the label to let it try again. An outage (the VM, GitHub, a usage limit) labels nothing: the run is red, and the next daily run tries again. One pull request is open at a time, since each takes the next version. **Never touched:** issues that users or agents file, and `blocked` ones.
+**A comment and the label `fixer-stopped`** on the issue in both cases, when it opened one and when it can't. Remove the label to let it try again. An outage (the VM, GitHub, a usage limit) labels nothing: the run is red, and the next daily run tries again. One pull request is open at a time, since each takes the next version. **Never touched:** issues that users or agents file, and `blocked` ones.
 
 ## The VM
 

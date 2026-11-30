@@ -79,7 +79,7 @@ jobs:
           SSH_TARGET: ${{ secrets.DRIFT_FIXER_SSH_TARGET }}
           KNOWN_HOSTS: ${{ vars.DRIFT_FIXER_KNOWN_HOSTS }}
         run: |
-          issues="$(gh issue list --author 'github-actions[bot]' --state open --limit 20 --json number,title,labels --jq '
+          issues="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
             sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") | not)
             | select((.title | startswith("cph-activities:")) or ((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)") | not)))
             | .number')"
@@ -93,12 +93,14 @@ jobs:
             vm "/usr/local/lib/drift-fixer/fix-issue $n" </dev/null | tee "$dir/out" || true
             result="$(grep '^RESULT ' "$dir/out" | tail -1)"; result="${result:-RESULT retry the connection to the VM was lost}"
             case "$result" in
-              "RESULT opened #"*) echo "The drift fixer opened ${result#RESULT opened } for you to read and merge." | gh issue comment "$n" --body-file - >/dev/null;;
+              # Labelled too, so that a pull request closed unmerged is not made again the next day.
+              "RESULT opened #"*) gh issue edit "$n" --add-label fixer-stopped >/dev/null
+                 echo "The drift fixer opened ${result#RESULT opened } for you to read and merge. If you close it instead, remove the label fixer-stopped to let the fixer try again." | gh issue comment "$n" --body-file - >/dev/null;;
               "RESULT skipped"*) ;;
               # Nothing to do with this issue: it is tried again after the next daily check, and so are the rest.
-              "RESULT retry"*) failed=1; break;;
+              "RESULT retry"*) failed=1;;
               *) failed=1; gh issue edit "$n" --add-label fixer-stopped >/dev/null
-                 printf 'The drift fixer stopped: %s.\n\nRemove the label fixer-stopped to let it try again after the next daily check. Run: %s\n' "$(cut -d' ' -f2- <<<"$result")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | gh issue comment "$n" --body-file - >/dev/null;;
+                 printf 'The drift fixer stopped: %s.\n\nRemove the label fixer-stopped to let it try again after the next daily check. Run: %s\n' "$(cut -d' ' -f3- <<<"$result")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | gh issue comment "$n" --body-file - >/dev/null;;
             esac
           done
           exit $failed
