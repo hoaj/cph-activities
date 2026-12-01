@@ -65,6 +65,12 @@ describe("showings", () => {
     const events = toEvents([row({ source: "billetto", time: "13:00", endTime: "17:10", times: ["13:00", "16:00"] })], DAY);
     expect(events.map((e) => [e.start, e.end])).toEqual([[`${DAY}T13:00`, null], [`${DAY}T16:00`, `${DAY}T17:10`]]);
   });
+  test("brugbyen's page gives the day's other times, unless the list has a newer one", () => {
+    const days = [{ date: DAY, time: "10:30", endTime: "11:00" }, { date: DAY, time: "11:30", endTime: "12:00" }];
+    const starts = (time: string) => toEvents([row({ source: "brugbyen", time, page: { days }, extra: { shownDate: DAY } })], DAY).map((e) => e.start!.slice(11));
+    expect(starts("10:30")).toEqual(["10:30", "11:30"]);
+    expect(starts("12:00")).toEqual(["12:00"]);
+  });
   test("several showings with an end each keep it", () => {
     const events = toEvents([row({ time: "15:30", endTime: "22:30", times: ["15:30", "19:30"], endTimes: ["18:30", "22:30"] })], DAY);
     expect(events.map((e) => [e.start, e.end])).toEqual([[`${DAY}T15:30`, `${DAY}T18:30`], [`${DAY}T19:30`, `${DAY}T22:30`]]);

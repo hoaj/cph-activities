@@ -1,0 +1,94 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Store } from "../../src/store";
+import { DAY, row } from "../events/helpers";
+
+const NEXT = "2026-12-06";
+const AT = "2026-12-01T03:00:00.000Z";
+let dir: string;
+let store: Store;
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), "store-test-"));
+  store = new Store(join(dir, "events.sqlite"));
+});
+afterEach(() => {
+  store.close();
+  rmSync(dir, { recursive: true, force: true });
+});
+const ids = (day = DAY) => store.rows(day).map((r) => r.id);
+
+describe("rows", () => {
+  test("a day's rows are its date's and the next one's, as they were handed in", () => {
+    const a = row({ id: "a", categories: ["Musik"], ageFrom: 15, extra: { text: "Whole." } });
+    const b = row({ id: "b", date: NEXT, time: "01:00" });
+    store.saveDay("kultunaut", DAY, [a], AT);
+    store.saveDay("kultunaut", NEXT, [b], AT);
+    store.saveDay("kultunaut", "2026-12-07", [row({ id: "c" })], AT);
+    expect(store.rows(DAY)).toEqual([{ ...a, point: null }, { ...b, point: null }]);
+  });
+  test("an event gone from a fetch that succeeded is gone; other sources' and dates' stay", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" }), row({ id: "b" })], AT);
+    store.saveDay("billetto", DAY, [row({ id: "x", source: "billetto" })], AT);
+    store.saveDay("kultunaut", NEXT, [row({ id: "a" })], AT);
+    store.saveDay("kultunaut", DAY, [row({ id: "b" })], AT);
+    expect(ids().sort()).toEqual(["a", "b", "x"]);
+  });
+  test("two rows of one id are both kept", () => {
+    store.saveDay("billetto", DAY, [row({ id: "a", time: "10:00" }), row({ id: "a", time: "12:00" })], AT);
+    expect(store.rows(DAY).map((r) => r.time)).toEqual(["10:00", "12:00"]);
+  });
+  test("a failed fetch keeps the rows and their age", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.failDay("kultunaut", DAY, "network", "2026-12-01T07:00:00.000Z");
+    expect(ids()).toEqual(["a"]);
+    expect(store.states(DAY, DAY)).toEqual([{ source: "kultunaut", date: DAY, okAt: AT, triedAt: "2026-12-01T07:00:00.000Z", error: "network" }]);
+    store.saveDay("kultunaut", DAY, [], "2026-12-01T10:00:00.000Z");
+    expect(store.states(DAY, DAY)[0]).toMatchObject({ okAt: "2026-12-01T10:00:00.000Z", error: null });
+  });
+  test("a date that never succeeded has no age", () => {
+    store.failDay("kultunaut", DAY, "drift", AT);
+    expect(store.states(DAY, NEXT)).toEqual([{ source: "kultunaut", date: DAY, okAt: null, triedAt: AT, error: "drift" }]);
+  });
+  test("it is all there when the file is opened again", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.savePage("a", { page: { priceMin: 50 }, point: { lat: 55.6, lng: 12.5 } }, AT);
+    store.close();
+    store = new Store(join(dir, "events.sqlite"));
+    expect(store.rows(DAY)[0]).toMatchObject({ id: "a", page: { priceMin: 50 }, point: { lat: 55.6, lng: 12.5 } });
+  });
+});
+
+describe("pages", () => {
+  test("a page's point is the row's only when the source gives none", () => {
+    const own = { lat: 1, lng: 2 };
+    store.saveDay("kultunaut", DAY, [row({ id: "a" }), row({ id: "b", point: own })], AT);
+    for (const id of ["a", "b"]) store.savePage(id, { page: {}, point: { lat: 3, lng: 4 } }, AT);
+    expect(store.rows(DAY).map((r) => r.point)).toEqual([{ lat: 3, lng: 4 }, own]);
+  });
+  test("unread: each event of the source once, the earliest date first, from a date on", () => {
+    store.saveDay("brugbyen", DAY, [row({ id: "b", source: "brugbyen" }), row({ id: "read", source: "brugbyen" })], AT);
+    store.saveDay("brugbyen", NEXT, [row({ id: "b", source: "brugbyen", date: NEXT }), row({ id: "a", source: "brugbyen", date: NEXT })], AT);
+    store.saveDay("brugbyen", "2026-12-04", [row({ id: "old", source: "brugbyen" })], AT);
+    store.saveDay("billetto", DAY, [row({ id: "x", source: "billetto" })], AT);
+    store.savePage("read", { page: null, point: null }, AT);
+    expect(store.unread("brugbyen", DAY, "2026-01-01").map((r) => [r.id, r.date])).toEqual([["b", DAY], ["a", NEXT]]);
+  });
+  test("a page that is gone is read, and adds nothing", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.savePage("a", { page: null, point: null }, AT);
+    expect(store.unread("kultunaut", DAY, "2026-01-01")).toEqual([]);
+    expect(store.rows(DAY)[0]).not.toHaveProperty("page");
+  });
+});
+
+test("prune drops past dates, and old pages no row is of any more", () => {
+  store.saveDay("kultunaut", "2026-12-04", [row({ id: "a" })], AT);
+  store.saveDay("kultunaut", DAY, [row({ id: "b" })], AT);
+  for (const [id, at] of [["a", AT], ["b", "2026-10-01T03:00:00.000Z"], ["c", "2026-10-01T03:00:00.000Z"]] as const) store.savePage(id, { page: {}, point: null }, at);
+  store.prune(DAY);
+  expect(store.states("2026-01-01", "2027-01-01").map((s) => s.date)).toEqual([DAY]);
+  store.saveDay("kultunaut", DAY, ["a", "b", "c"].map((id) => row({ id })), AT);
+  expect(store.unread("kultunaut", DAY, "2026-01-01").map((r) => r.id)).toEqual(["c"]);
+});

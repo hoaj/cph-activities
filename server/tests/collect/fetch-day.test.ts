@@ -52,13 +52,13 @@ describe("fetchDay", () => {
     expect(r.errors.map((e) => e.kind)).toEqual(["timeout"]);
   });
 
-  test("kultunaut: a day that does not end is not ok", async () => {
+  test("a day that does not end is not complete", async () => {
     let n = 0;
     const card = () => `<div class="product" data-arrnr="${++n}"><a class="product-content" href="/x?ArrNr=${n}"></a><h3><strong>T</strong></h3><time>Lør. 21. nov. 2026 kl. 20, <b>Huset</b></time></div>`;
     const { fake, urls } = counting(() => new Response(`<!doctype html><html><body><div id="nautcontent">${Array.from({ length: 12 }, card).join("")}</div></body></html>`, { headers: { "content-type": "text/html" } }));
     const r = await fetchDay("kultunaut", "2026-11-21", { deps: { fetch: fake, stateRoot, retryDelays: [] } });
     expect(urls).toHaveLength(120);
-    expect(r.ok).toBe(false);
+    expect(r).toMatchObject({ ok: true, complete: false });
   });
 
   test("kglteater and hangaren are asked for what is cancelled too, and billetto for the whole text", async () => {

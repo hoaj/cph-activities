@@ -1,0 +1,264 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { createCollector, type CollectorOptions } from "../../src/collect/collector";
+import type { DayFetch, SourceError } from "../../src/collect/fetch-day";
+import type { DriftReport } from "../../src/collect/issues";
+import { DAYS } from "../../src/collect/schedule";
+import type { Item, Source } from "../../src/collect/types";
+import { Store } from "../../src/store";
+import { row } from "../events/helpers";
+
+const START = Date.parse("2026-12-01T12:00:00+01:00");
+const FP = "cph-activities:kultunaut:GET /x:zod:a:invalid_type";
+let store: Store;
+let time: number;
+let logs: [string, any][];
+let filed: DriftReport[];
+beforeEach(() => {
+  store = new Store(":memory:");
+  time = START;
+  logs = [];
+  filed = [];
+});
+afterEach(() => store.close());
+
+const result = (source: Source, date: string, items: Item[], errors: SourceError[] = []): DayFetch => ({ source, date, ok: !errors.length, complete: true, items, errors, rawCount: items.length, calls: 1 });
+const drift = (fingerprint = FP): SourceError => ({ kind: "drift", code: 3, message: "no longer matches", command: "event list", fingerprint });
+const network: SourceError = { kind: "network", code: 5, message: "no answer", command: "event list" };
+const unread = () => store.unread("kultunaut", "2026-12-01", "2026-01-01");
+const collector = (o: Partial<CollectorOptions>) =>
+  createCollector({
+    store, log: (e, f) => void logs.push([e, f]), stateRoot: "/nowhere", now: () => time, pagePauseMs: 0, tickMs: 0, sources: ["kultunaut"],
+    filer: { file: async (r) => (filed.push(r), "created") },
+    fetchDay: async (s, d) => result(s, d, []),
+    runSkill: async () => ({ ok: true, output: {} }),
+    ...o,
+  });
+
+describe("days", () => {
+  test("a round fetches what is due, one date of a source at a time, the sources side by side", async () => {
+    const now = new Map<Source, number>();
+    let most = 0, together = 0;
+    const seen: string[] = [];
+    await collector({
+      sources: ["kultunaut", "absalon"],
+      fetchDay: async (s, d) => {
+        now.set(s, (now.get(s) ?? 0) + 1);
+        most = Math.max(most, now.get(s)!);
+        together = Math.max(together, [...now.values()].reduce((a, b) => a + b, 0));
+        await Bun.sleep(1);
+        now.set(s, now.get(s)! - 1);
+        seen.push(`${s} ${d}`);
+        return result(s, d, [row({ id: `${s}-${d}`, source: s, date: d })]);
+      },
+    }).round();
+    expect(seen).toHaveLength(2 * (DAYS + 1));
+    expect([most, together]).toEqual([1, 2]);
+    expect(store.rows("2026-12-14").map((r) => r.id).sort()).toEqual(["absalon-2026-12-14", "absalon-2026-12-15", "kultunaut-2026-12-14", "kultunaut-2026-12-15"]);
+  });
+  test("a second round under way is the first one", async () => {
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => (n++, result(s, d, [])) });
+    await Promise.all([c.round(), c.round()]);
+    expect(n).toBe(DAYS + 1);
+    await c.round();
+    expect(n).toBe(DAYS + 1);
+  });
+  test("a failed fetch keeps the last good rows, even when it brought some", async () => {
+    let fail = false;
+    const c = collector({ fetchDay: async (s, d) => (fail ? result(s, d, [row({ id: "half", date: d })], [network]) : result(s, d, [row({ id: `a-${d}`, date: d })])) });
+    await c.round();
+    fail = true;
+    time = START + 2 * 3600_000; // 14:00: the 13 o'clock round
+    await c.round();
+    expect(store.rows("2026-12-01").map((r) => r.id)).toEqual(["a-2026-12-01", "a-2026-12-02"]);
+    expect(store.states("2026-12-01", "2026-12-01")[0]).toMatchObject({ okAt: new Date(START).toISOString(), error: "network" });
+    expect(filed).toEqual([]);
+  });
+  test("an answer that is not complete removes nothing, and is asked for again at the next hour", async () => {
+    let part = false;
+    const c = collector({ fetchDay: async (s, d) => (part ? { ...result(s, d, [row({ id: `b-${d}`, date: d })]), complete: false } : result(s, d, [row({ id: `a-${d}`, date: d }), row({ id: `b-${d}`, date: d, time: "21:00" })])) });
+    await c.round();
+    part = true;
+    time = Date.parse("2026-12-01T13:00:00+01:00");
+    await c.round();
+    expect(store.rows("2026-12-01").filter((r) => r.date === "2026-12-01").map((r) => [r.id, r.time])).toEqual([["b-2026-12-01", "19:00"], ["a-2026-12-01", "19:00"]]);
+    expect(store.states("2026-12-01", "2026-12-01")[0]).toMatchObject({ okAt: new Date(time).toISOString(), error: "incomplete" });
+  });
+  test("a fetch is dated by its start", async () => {
+    await collector({ fetchDay: async (s, d) => ((time += 1000), result(s, d, [])) }).round();
+    expect(store.states("2026-12-01", "2026-12-01")[0]!.triedAt).toBe(new Date(START).toISOString());
+  });
+  test("one source's fault stops no other, and no date after it", async () => {
+    await collector({ sources: ["kultunaut", "absalon"], fetchDay: async (s, d) => result(s, d, [], s === "absalon" ? [network] : []) }).round();
+    const states = store.states("2026-12-01", "2026-12-15");
+    expect(states.filter((s) => s.source === "kultunaut" && !s.error)).toHaveLength(DAYS + 1);
+    expect(states.filter((s) => s.source === "absalon" && s.error)).toHaveLength(DAYS + 1);
+  });
+  test("the requests are counted and logged", async () => {
+    await collector({ fetch: (async () => new Response("x")) as unknown as typeof fetch, fetchDay: async (s, d, o) => (await o!.deps!.fetch!("https://x"), await o!.deps!.fetch!("https://x"), result(s, d, [])) }).round();
+    expect(logs.filter(([e]) => e === "day_collected")).toHaveLength(DAYS + 1);
+    expect(logs[0]![1]).toMatchObject({ source: "kultunaut", date: "2026-12-01", rows: 0, requests: 2 });
+  });
+});
+
+describe("Drift", () => {
+  test("14 days of one Fingerprint are one report, filed one at a time and with the skill's version", async () => {
+    let filing = 0;
+    const file = async (r: DriftReport) => {
+      expect(++filing).toBe(1);
+      await Bun.sleep(1);
+      filing--;
+      filed.push(r);
+      return "created" as const;
+    };
+    const c = collector({ filer: { file }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
+    await c.round();
+    expect(filed.map((r) => r.fingerprint)).toEqual([FP, FP + "2"]);
+    expect(filed[0]).toMatchObject({ source: "kultunaut", at: new Date(START).toISOString() });
+    expect(filed[0]!.skillVersion).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+  test("again only after an hour", async () => {
+    const c = collector({ fetchDay: async (s, d) => result(s, d, [], [drift()]) });
+    await c.round();
+    time = Date.parse("2026-12-01T13:00:00+01:00") - 1;
+    await c.round();
+    expect(filed).toHaveLength(1);
+    time = Date.parse("2026-12-01T13:00:00+01:00");
+    await c.round();
+    expect(filed).toHaveLength(2);
+  });
+});
+
+describe("pages", () => {
+  const page = { price: { text: "50 kr", minDKK: 50, maxDKK: 50, free: false }, address: "Planted Gade 1", point: { lat: 55.6, lng: 12.5 }, text: "Whole text." };
+  const days = (rows: Item[]) => async (s: Source, d: string) => result(s, d, rows.filter((r) => r.date === d));
+  const A = row({ id: "a", date: "2026-12-03" });
+  const B = row({ id: "b", date: "2026-12-02" });
+
+  test("each event in scope is read once, the earliest first", async () => {
+    const asked: string[][] = [];
+    const out = row({ id: "out", date: "2026-12-02", categories: ["Yoga"] });
+    const c = collector({ fetchDay: days([A, B, out]), runSkill: async (_s, argv) => (asked.push(argv), { ok: true, output: page }) });
+    await c.round();
+    await c.round();
+    expect(asked).toEqual([["event", "show", "--url", B.url!], ["event", "show", "--url", A.url!]]);
+    expect(store.rows("2026-12-03")[0]).toMatchObject({
+      id: "a", point: { lat: 55.6, lng: 12.5 }, page: { priceText: "50 kr", priceMin: 50, priceMax: 50, free: false, description: "Whole text.", text: "Whole text.", address: "Planted Gade 1" },
+    });
+  });
+  test("brugbyen's short text and days are kept too", async () => {
+    const r = row({ id: "b", source: "brugbyen", date: "2026-12-03" });
+    const listed = [{ date: "2026-12-03", time: "10:00", endTime: null }];
+    await collector({ sources: ["brugbyen"], fetchDay: days([r]), runSkill: async () => ({ ok: true, output: { ...page, description: "Short.", days: listed } }) }).round();
+    expect(store.rows("2026-12-03")[0]!.page).toMatchObject({ description: "Short.", text: "Whole text.", days: listed });
+  });
+  test("other sources have none to read", async () => {
+    let n = 0;
+    await collector({ sources: ["absalon"], fetchDay: days([row({ id: "x", source: "absalon", date: "2026-12-02" })]), runSkill: async () => (n++, { ok: true, output: page }) }).round();
+    expect(n).toBe(0);
+  });
+  test("a page taken down is no Drift, and is asked for again after a day", async () => {
+    const errors: SourceError[] = [{ ...drift("cph-activities:brugbyen:GET /det-sker/{slug}:http::404") }, { kind: "input", code: 2, message: "has no event", command: "event show" }];
+    let n = 0;
+    const c = collector({ fetchDay: days([A, B]), runSkill: async () => (n < 2 ? { ok: false, error: errors[n++]! } : (n++, { ok: true, output: page })) });
+    await c.round();
+    time += 23 * 3600_000;
+    await c.round();
+    expect(n).toBe(2);
+    expect(filed).toEqual([]);
+    expect(logs.find(([e]) => e === "pages_read")![1]).toMatchObject({ read: 0, gone: 2, failed: 0 });
+    time += 3600_000;
+    await c.round();
+    expect(n).toBe(4);
+    expect(store.rows("2026-12-03")[0]!.page).toMatchObject({ priceMin: 50 });
+  });
+  test("a page that drifts is reported, and asked for again after a day", async () => {
+    let bad = true;
+    const c = collector({ fetchDay: days([A]), runSkill: async () => (bad ? { ok: false, error: drift() } : { ok: true, output: page }) });
+    await c.round();
+    expect(filed).toHaveLength(1);
+    expect(unread()).toHaveLength(1);
+    bad = false;
+    await c.round();
+    expect(unread()).toHaveLength(1);
+    time += 23 * 3600_000;
+    await c.round();
+    expect(unread()).toHaveLength(1);
+    time += 3600_000;
+    await c.round();
+    expect(unread()).toHaveLength(0);
+  });
+  test("three in a row that cannot be read end the source's reading for an hour, and others come first then", async () => {
+    const asked: string[] = [];
+    const many = Array.from({ length: 5 }, (_, i) => row({ id: `p${i}`, url: `https://example.test/p${i}`, date: "2026-12-02" }));
+    const c = collector({ fetchDay: days(many), runSkill: async (_s, argv) => (asked.push(argv[3]!.slice(-2)), asked.at(-1)! < "p3" ? { ok: false, error: { ...network, command: "event show" } } : { ok: true, output: page }) });
+    await c.round();
+    await c.round();
+    expect(asked).toEqual(["p0", "p1", "p2"]);
+    time += 3600_000;
+    await c.round();
+    expect(asked).toEqual(["p0", "p1", "p2", "p3", "p4"]);
+  });
+  test("days that are due interrupt the reading", async () => {
+    const many = Array.from({ length: 5 }, (_, i) => row({ id: `p${i}`, date: "2026-12-02" }));
+    let n = 0;
+    const c = collector({ fetchDay: days(many), runSkill: async () => (++n === 2 && (time = Date.parse("2026-12-01T13:00:00+01:00")), { ok: true, output: page }) });
+    await c.round();
+    expect(n).toBe(2);
+    await c.round();
+    expect(n).toBe(5);
+    expect(logs.filter(([e]) => e === "day_collected")).toHaveLength(DAYS + 1 + 2);
+  });
+  test("a restart in the middle goes on with the pages left", async () => {
+    const many = Array.from({ length: 5 }, (_, i) => row({ id: `p${i}`, date: "2026-12-02" }));
+    let n = 0;
+    const first = collector({ fetchDay: days(many), runSkill: async () => (++n === 2 && first.stop(), { ok: true, output: page }) });
+    await first.round();
+    expect(n).toBe(2);
+    await collector({ fetchDay: days(many), runSkill: async () => (n++, { ok: true, output: page }) }).round();
+    expect(n).toBe(5);
+  });
+});
+
+describe("run", () => {
+  test("a source that threw waits an hour, the others go on, and it ends when stopped", async () => {
+    const n = { kultunaut: 0, absalon: 0 } as Record<string, number>;
+    const c = collector({
+      sources: ["kultunaut", "absalon"],
+      fetchDay: async (s, d) => {
+        n[s]!++;
+        if (s === "kultunaut" && n[s] === 1) throw new Error("planted");
+        return result(s, d, []);
+      },
+      tickMs: 1,
+    });
+    const running = c.run();
+    await Bun.sleep(30);
+    expect(n).toEqual({ kultunaut: 1, absalon: DAYS + 1 });
+    expect(logs.find(([e]) => e === "source_failed")![1]).toEqual({ source: "kultunaut", message: "planted" });
+    time += 3600_000 - 1;
+    await Bun.sleep(30);
+    expect(n.kultunaut).toBe(1);
+    time += 1;
+    await Bun.sleep(30);
+    expect(n.kultunaut).toBe(1 + DAYS + 1);
+    c.stop();
+    await running;
+  });
+  test("a slow source holds back no other", async () => {
+    let absalon = 0;
+    const c = collector({ sources: ["kultunaut", "absalon"], fetchDay: (s, d) => (s === "kultunaut" ? new Promise(() => {}) : (absalon++, Promise.resolve(result(s, d, [])))), tickMs: 1 });
+    void c.run();
+    await Bun.sleep(20);
+    time = Date.parse("2026-12-01T13:00:00+01:00");
+    await Bun.sleep(20);
+    expect(absalon).toBe(DAYS + 1 + 2);
+    c.stop();
+  });
+  test("a filer that fails stops no later report", async () => {
+    let n = 0;
+    const c = collector({ filer: { file: async (r) => { if (++n === 1) throw new Error("planted"); filed.push(r); return "created"; } }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
+    await c.round();
+    expect(filed.map((r) => r.fingerprint)).toEqual([FP + "2"]);
+  });
+});

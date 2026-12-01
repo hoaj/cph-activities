@@ -1,4 +1,5 @@
 /** Row -> showings: one title at one place at one start. A day runs from 05:00 to 05:00 the next morning. */
+import { addDays } from "../clock";
 import type { Item } from "../collect/types";
 
 export type { Point } from "../collect/types";
@@ -10,8 +11,10 @@ export interface RowPage {
   priceMax?: number | null;
   free?: boolean | null;
   description?: string | null;
+  /** The whole text. Kept, not served. */
+  text?: string | null;
   address?: string | null;
-  /** The days the page lists, for a brugbyen row that shows another day than the one it was found on. */
+  /** The days the page lists (brugbyen): for a row that shows another day than the one it was found on, or only the first of a day's times. */
   days?: { date: string; time: string | null; endTime: string | null }[];
 }
 export type Row = Item & { page?: RowPage };
@@ -29,7 +32,6 @@ export interface Showing {
   end: string | null;
 }
 
-const addDays = (date: string, n: number): string => new Date(Date.parse(date + "T12:00:00Z") + n * 86400_000).toISOString().slice(0, 10);
 /** The day a clock time of a calendar date belongs to: 04:59 is still the evening before. */
 export const dayOf = (date: string, time: string | null): string => (time !== null && time < "05:00" ? addDays(date, -1) : date);
 
@@ -39,10 +41,11 @@ function showing(row: Row, date: string, time: string | null, endTime: string | 
 }
 
 export function showings(row: Row): Showing[] {
-  // brugbyen answers a search for a day with the date a recurring event shows first: only its page knows the others
-  if (row.extra.shownDate && row.extra.shownDate !== row.date) {
-    return (row.page?.days ?? []).filter((d) => d.date === row.date).map((d) => showing(row, d.date, d.time, d.endTime));
-  }
+  // brugbyen answers a search for a day with the date a recurring event shows first, and one time: only its page knows the others.
+  // The page was read once, so a time of the day's own that it does not list is newer.
+  const listed = (row.page?.days ?? []).filter((d) => d.date === row.date);
+  const otherDate = !!row.extra.shownDate && row.extra.shownDate !== row.date;
+  if (otherDate || (listed.length > 1 && listed.some((d) => d.time === row.time))) return listed.map((d) => showing(row, d.date, d.time, d.endTime));
   const times = [...new Set(row.times?.length ? row.times : [row.time])];
   let next = false;
   return times.map((t, i) => {
