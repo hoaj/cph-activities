@@ -74,15 +74,15 @@ describe("days", () => {
     expect(store.states("2026-12-01", "2026-12-01")[0]).toMatchObject({ okAt: new Date(START).toISOString(), error: "network" });
     expect(filed).toEqual([]);
   });
-  test("an answer that is not complete removes nothing, and is asked for again at the next hour", async () => {
+  test("an answer that is not complete removes nothing, and leaves the rows their age", async () => {
     let part = false;
-    const c = collector({ fetchDay: async (s, d) => (part ? { ...result(s, d, [row({ id: `b-${d}`, date: d })]), complete: false } : result(s, d, [row({ id: `a-${d}`, date: d }), row({ id: `b-${d}`, date: d, time: "21:00" })])) });
+    const c = collector({ fetchDay: async (s, d) => (part ? { ...result(s, d, [row({ id: `b-${d}`, date: d, title: "B" })]), complete: false } : result(s, d, [row({ id: `a-${d}`, date: d }), row({ id: `b-${d}`, date: d, title: "B", time: "21:00" })])) });
     await c.round();
     part = true;
     time = Date.parse("2026-12-01T13:00:00+01:00");
     await c.round();
     expect(store.rows("2026-12-01").filter((r) => r.date === "2026-12-01").map((r) => [r.id, r.time])).toEqual([["b-2026-12-01", "19:00"], ["a-2026-12-01", "19:00"]]);
-    expect(store.states("2026-12-01", "2026-12-01")[0]).toMatchObject({ okAt: new Date(time).toISOString(), error: "incomplete" });
+    expect(store.states("2026-12-01", "2026-12-01")[0]).toEqual({ source: "kultunaut", date: "2026-12-01", okAt: new Date(START).toISOString(), triedAt: new Date(time).toISOString(), error: "incomplete" });
   });
   test("a fetch is dated by its start", async () => {
     await collector({ fetchDay: async (s, d) => ((time += 1000), result(s, d, [])) }).round();

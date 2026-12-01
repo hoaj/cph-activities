@@ -47,6 +47,18 @@ describe("rows", () => {
     store.saveDay("kultunaut", DAY, [], "2026-12-01T10:00:00.000Z");
     expect(store.states(DAY, DAY)[0]).toMatchObject({ okAt: "2026-12-01T10:00:00.000Z", error: null });
   });
+  test("an incomplete answer keeps what it lacks, but not the same event with another time", () => {
+    const at = (id: string, time: string, title: string) => row({ id, time, title, venue: "Planted Teater", source: "kglteater" });
+    store.saveDay("kglteater", DAY, [at("a-19", "19:00", "A"), at("b-19", "19:00", "B")], AT);
+    store.saveDay("kglteater", DAY, [at("a-20", "20:00", "A")], "2026-12-01T07:00:00.000Z", false);
+    expect(ids()).toEqual(["a-20", "b-19"]);
+    store.saveDay("kglteater", DAY, [at("a-20", "20:00", "A")], "2026-12-01T10:00:00.000Z");
+    expect(ids()).toEqual(["a-20"]);
+  });
+  test("the first answer is the rows' age, complete or not", () => {
+    store.saveDay("kultunaut", DAY, [], AT, false);
+    expect(store.states(DAY, DAY)[0]).toMatchObject({ okAt: AT, error: "incomplete" });
+  });
   test("a date that never succeeded has no age", () => {
     store.failDay("kultunaut", DAY, "drift", AT);
     expect(store.states(DAY, NEXT)).toEqual([{ source: "kultunaut", date: DAY, okAt: null, triedAt: AT, error: "drift" }]);

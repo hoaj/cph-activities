@@ -13,7 +13,7 @@ export interface StoredPage {
 export interface FetchState {
   source: Source;
   date: string;
-  /** The last fetch that succeeded (ISO), whose rows are kept; null when none has. */
+  /** The last fetch that succeeded and was complete (ISO), or the first that was not: how old the rows may be. Null when none has. */
   okAt: string | null;
   triedAt: string;
   /** How the last try failed, or "incomplete"; null when it succeeded. */
@@ -42,17 +42,19 @@ export class Store {
 
   /**
    * A fetch that succeeded: its rows replace the date's, so an event gone from the source is gone here. With `complete`
-   * false the date's rows that it lacks stay.
+   * false the date's rows that it lacks stay, with the age they have; not one of the same title and venue as a row that
+   * was fetched, since that may be the same event with another time or cancelled.
    */
   saveDay(source: Source, date: string, fetched: Item[], at: string, complete = true): void {
     this.db.transaction(() => {
-      const ids = new Set(fetched.map((i) => i.id));
-      const kept = complete ? [] : (this.db.query("SELECT item FROM rows WHERE source = ? AND date = ? ORDER BY n").all(source, date) as { item: string }[]).map((r) => JSON.parse(r.item) as Item).filter((i) => !ids.has(i.id));
+      const same = (i: Item) => [i.id, `${i.title}\n${i.venue}`];
+      const known = new Set(fetched.flatMap(same));
+      const kept = complete ? [] : (this.db.query("SELECT item FROM rows WHERE source = ? AND date = ? ORDER BY n").all(source, date) as { item: string }[]).map((r) => JSON.parse(r.item) as Item).filter((i) => !same(i).some((k) => known.has(k)));
       const items = [...fetched, ...kept];
       this.db.query("DELETE FROM rows WHERE source = ? AND date = ?").run(source, date);
       const insert = this.db.query("INSERT INTO rows (source, date, n, id, item) VALUES (?, ?, ?, ?, ?)");
       for (const [n, i] of items.entries()) insert.run(source, date, n, i.id, JSON.stringify(i));
-      this.db.query("INSERT OR REPLACE INTO fetches (source, date, ok_at, tried_at, error) VALUES (?, ?, ?, ?, ?)").run(source, date, at, at, complete ? null : "incomplete");
+      this.db.query("INSERT INTO fetches (source, date, ok_at, tried_at, error) VALUES (?1, ?2, ?3, ?3, ?4) ON CONFLICT DO UPDATE SET ok_at = CASE WHEN ?4 IS NULL THEN ?3 ELSE COALESCE(ok_at, ?3) END, tried_at = ?3, error = ?4").run(source, date, at, complete ? null : "incomplete");
     })();
   }
 

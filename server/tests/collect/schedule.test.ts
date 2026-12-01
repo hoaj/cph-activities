@@ -50,6 +50,11 @@ describe("due", () => {
     expect(dates(states, "2026-12-01T12:59")).toEqual([]);
     expect(dates(states, "2026-12-01T13:00")).toEqual(["2026-12-01", "2026-12-02", "2026-12-09"]);
   });
+  test("an answer that was not complete is asked for again as one that was", () => {
+    const states = all(1, "2026-12-01T10:01");
+    states[8] = state("2026-12-09", "2026-12-01T10:01", "incomplete");
+    expect(dates(states, "2026-12-01T13:00")).toEqual(["2026-12-01", "2026-12-02"]);
+  });
   test("a server that was off over an hour catches up", () => {
     expect(dates(all(1, "2026-12-01T03:01"), "2026-12-01T14:30")).toEqual(["2026-12-01", "2026-12-02"]);
   });

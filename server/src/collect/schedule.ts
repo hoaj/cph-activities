@@ -32,7 +32,7 @@ export function due(states: FetchState[], now: number, sources: readonly Source[
     sources
       .filter((source) => {
         const s = known.get(`${source} ${date}`);
-        return !s || copenhagen(s.triedAt) < (i < 2 || s.error !== null ? often : nightly);
+        return !s || copenhagen(s.triedAt) < (i < 2 || (s.error !== null && s.error !== "incomplete") ? often : nightly);
       })
       .map((source) => ({ source, date })),
   );
