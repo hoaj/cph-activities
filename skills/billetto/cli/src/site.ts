@@ -16,7 +16,7 @@ const site: Site = defineSite({
   plugin: "cph-activities",
   skill: "billetto",
   repo: "hoaj/cph-activities",
-  version: "0.23.1",
+  version: "0.24.1",
   generatedWith: "0.23.0",
   origin: "https://yneuy03z8q-dsn.algolia.net",
   graphqlPath: "/graphql",

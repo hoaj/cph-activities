@@ -9,6 +9,10 @@ import { isForKids } from "../lib/kids";
 const AREA = "Kbh. og Frederiksberg"; // Copenhagen here means Københavns + Frederiksberg Kommune
 const PAGE_SIZE = 12;
 const MAX_REQUESTS = 30; // probes and pages together
+// A day is up to about 100 pages, ordered by end date (then by start date, the latest first): what happens on it comes
+// first, then what ends the next day, and so on through hundreds of ongoing rows. --all reads what ends by the next day.
+const MAX_REQUESTS_ALL = 120;
+const nextDay = (iso: string) => new Date(Date.parse(iso + "T12:00:00Z") + 86400_000).toISOString().slice(0, 10);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "use HH:MM");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -25,6 +29,7 @@ export default defineCommand({
     toTime: clock.optional().describe("latest start time, HH:MM; events with no start time are left out"),
     excludeKids: z.boolean().default(false).describe("leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)"),
     includeOngoing: z.boolean().default(false).describe("also exhibitions and courses that started before --from"),
+    all: z.boolean().default(false).describe("every event of one day, whatever --limit says: 20 to 50 requests, so only when the whole day is needed. Leaves out what lasts three days or more. `complete` is false when the list did not go on as expected, and rows may then be missing"),
     limit: z.coerce.number().int().min(1).max(200).default(40).describe("most events to return (default 40)"),
   }),
   uses: [listEvents],
@@ -33,6 +38,7 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
     if (args.fromTime && args.toTime && args.toTime < args.fromTime) inputFailure("--to-time is before --from-time.");
+    if (args.all && (to !== from || args.includeOngoing || args.fromTime !== undefined || args.toTime !== undefined)) inputFailure("--all reads one whole day: leave out --to, --include-ongoing, --from-time and --to-time.");
     const timed = args.fromTime !== undefined || args.toTime !== undefined;
     const base = { Area: AREA, ArrStartdato: kn(from), ArrSlutdato: kn(to) };
 
@@ -66,11 +72,27 @@ export default defineCommand({
       startPage = found.page;
       cache = found.cache;
     }
-    for (let page = startPage; requests < MAX_REQUESTS || cache.has(page); page++) {
+    const maxRequests = args.all ? MAX_REQUESTS_ALL : MAX_REQUESTS;
+    const seen = new Set<string>();
+    const lastEnd = args.all ? nextDay(from) : "";
+    let sofar = "";
+    let inOrder = true;
+    for (let page = startPage; requests < maxRequests || cache.has(page); page++) {
       const r = cache.get(page) ?? (await fetchPage(page));
+      let beyond = args.all && r.events.length > 0;
+      const ends: string[] = [];
       for (const e of r.events) {
         const w = parseWhen(e.when, e.venue);
         const ongoing = w.multiDay && w.startDate !== null && w.startDate < from;
+        if (args.all) {
+          if (w.endDate === null || w.endDate <= lastEnd) beyond = false;
+          if (w.endDate !== null) {
+            ends.push(w.endDate);
+            if (w.endDate > lastEnd) continue;
+          }
+          if (seen.has(e.id)) continue;
+          seen.add(e.id);
+        }
         if (ongoing && !args.includeOngoing) continue;
         if (args.excludeKids && isForKids(e.genre)) continue;
         if (timed) {
@@ -95,17 +117,28 @@ export default defineCommand({
           url: new URL(e.url, site.origin).toString(),
         });
       }
-      if (r.events.length < PAGE_SIZE) {
-        complete = true;
+      // the page's median: one row whose text holds another date says nothing of the list's order
+      const middle = ends.sort()[ends.length >> 1];
+      if (middle !== undefined) {
+        inOrder &&= middle >= sofar;
+        sofar = middle;
+      }
+      if (beyond) {
+        complete = inOrder;
         break;
       }
-      if (events.length >= args.limit) break;
+      if (r.events.length < PAGE_SIZE) {
+        // a whole day's list always goes on to its ongoing rows: one that stops before them was cut short
+        complete = !args.all || genre !== undefined;
+        break;
+      }
+      if (!args.all && events.length >= args.limit) break;
     }
     note(`${requests} requests`);
     // KultuNaut orders a day by end date, so its timed rows come in more than one run: sort by
     // date and time (no time last) before cutting to --limit.
     const key = (e: Record<string, unknown>) => `${e.date ?? "9999-99-99"} ${e.time ?? "99:99"}`;
     events.sort((a, b) => key(a).localeCompare(key(b)));
-    return { total: events.length, complete, events: events.slice(0, args.limit) };
+    return { total: events.length, complete, events: args.all ? events : events.slice(0, args.limit) };
   },
 });

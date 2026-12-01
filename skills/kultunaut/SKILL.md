@@ -2,7 +2,7 @@
 name: kultunaut
 description: Use when the user asks what is on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or in a period. KultuNaut is the broadest calendar (concerts, theatre, exhibitions, talks, sport, church, children), and every event links to its KultuNaut page. Its list gives no prices; `event show` reads one event's, with its address and whole text.
 ---
-<!-- version: 0.23.1 -->
+<!-- version: 0.24.1 -->
 
 # kultunaut
 
@@ -16,7 +16,7 @@ description: Use when the user asks what is on in Copenhagen (Københavns and Fr
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `kultunaut event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--genre <genre>]` one genre from `genre list` (any case), e.g. musik, jazz, teater<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--exclude-kids]` leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--limit <n>]` most events to return (default 40) | Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's) |
+| `kultunaut event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--genre <genre>]` one genre from `genre list` (any case), e.g. musik, jazz, teater<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--exclude-kids]` leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--all]` every event of one day, whatever --limit says: 20 to 50 requests, so only when the whole day is needed. Leaves out what lasts three days or more. `complete` is false when the list did not go on as expected, and rows may then be missing<br>`[--limit <n>]` most events to return (default 40) | Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's) |
 | `kultunaut event show` | `--url <url>` the event's page: a `url` from `event list`, or the number in it (exactly one event) | One event's own page on KultuNaut: what `event list` lacks. Its address, coordinates, every showing that day, the price (only from the page's price line; a price in the text is not read) and the whole text, with e-mail addresses and phone numbers replaced by [e-mail] and [telefon] |
 | `kultunaut genre list` |  | The genres KultuNaut sorts events into, for `event list --genre` |
 <!-- commands:end -->
@@ -26,6 +26,7 @@ Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` print
 Run the command the user's question needs. There is no setup step; recover only on failure.
 
 - `event list` takes `--from`/`--to` (YYYY-MM-DD, default today), `--genre` (from `genre list`, any case), `--from-time`/`--to-time` (start times; events with no time are left out), `--limit`. Exhibitions and courses already running are left out unless `--include-ongoing`.
+- `--all` is for a whole day's list only, when the answer needs every event of it. If `complete` is then false, say that some may be missing.
 - `date`/`time`/`endTime` are parsed from `when`, the page's own text: if they look wrong, read `when`.
 
 ## When it fails
@@ -52,7 +53,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 - Booking or buying: never. Give the user the event's `url` (its KultuNaut page, which links on to the organiser).
 - Prices of many events: KultuNaut's list shows none, and `event show` reads one event's page, for the few the answer needs. Use `billetto` or `kulturkbh` for prices in a list.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
-- Bulk scraping or automated polling of the site. A day can hold 600+ events: narrow with `--genre`, `--from-time`/`--to-time` and `--limit` instead of reading them all.
+- Bulk scraping or automated polling of the site. A day can hold 600+ events: narrow with `--genre`, `--from-time`/`--to-time` and `--limit` instead of reading them all (`--all` only when the answer needs every event of the day).
 <!-- never:start -->
 - Liking, rating (POST /nautlog) or submitting events is the user's own, on the site. The CLI never sends `POST /*`; the user does it on the site.
 - Liking, rating (POST /nautlog) or submitting events is the user's own, on the site. The CLI never sends `PUT /*`; the user does it on the site.
