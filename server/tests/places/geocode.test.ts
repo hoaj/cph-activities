@@ -16,7 +16,8 @@ function net(nominatim: unknown[] | number, photon: unknown[] | number = []) {
   }) as unknown as typeof fetch;
   return { f, calls };
 }
-const HOUSE = addressQuery("Valgårdsvej 4, 2500 Valby")!;
+const house = (address: string) => addressQuery({ address, source: "kulturkbh" })!;
+const HOUSE = house("Valgårdsvej 4, 2500 Valby");
 const NAME = nameQuery("Valby Kulturhus")!;
 
 describe("an address", () => {
@@ -33,6 +34,11 @@ describe("an address", () => {
   test("a range and a letter hold the number", async () => {
     for (const house_number of ["4-8", "4 A", "2;4"]) expect((await geocode(HOUSE, net([nom(IN, { road: "Valgårdsvej", house_number })]).f))?.by).toBe("nominatim");
   });
+  test("another letter or another postcode is another house", async () => {
+    const at = async (asked: string, house_number: string, postcode?: string) => (await geocode(house(asked), net([{ ...nom(IN, {}), address: { road: "Planted Gade", house_number, postcode } }]).f)) !== null;
+    expect(await Promise.all([at("Planted Gade 10A", "10A"), at("Planted Gade 10A", "10 a"), at("Planted Gade 10A", "10"), at("Planted Gade 10A", "10K"), at("Planted Gade 10", "10K")])).toEqual([true, true, true, false, true]);
+    expect(await Promise.all([at("Planted Gade 5, 2500 Valby", "5", "2500"), at("Planted Gade 5, 2500 Valby", "5", "2700"), at("Planted Gade 5, 2500 Valby", "5"), at("Planted Gade 5", "5", "2700")])).toEqual([true, false, true, true]);
+  });
   test("one outside the two municipalities is passed over for the next", async () => {
     expect(await geocode(HOUSE, net([nom(OUT, { road: "Valgårdsvej", house_number: "4" }), nom(IN, { road: "Valgårdsvej", house_number: "4" })]).f)).toEqual({ point: IN, by: "nominatim" });
   });
@@ -44,9 +50,9 @@ describe("an address", () => {
 });
 
 describe("a name", () => {
-  test("only one that is the same, or names the other whole", async () => {
+  test("only the same, or one that says more after it", async () => {
     for (const name of ["Valby Kulturhus", "Valby Kulturhus og Bibliotek"]) expect(await geocode(NAME, net([], [pho(IN, { name })]).f)).toEqual({ point: IN, by: "photon" });
-    for (const name of ["Valby Hallen", "Kulturhuset", ""]) expect(await geocode(NAME, net([nom(IN, { name })], [pho(IN, { name })]).f)).toBeNull();
+    for (const name of ["Valby Hallen", "Kulturhuset", "", "Valby", "Gamle Valby Kulturhus"]) expect(await geocode(NAME, net([nom(IN, { name })], [pho(IN, { name })]).f)).toBeNull();
   });
 });
 

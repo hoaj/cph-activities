@@ -241,14 +241,27 @@ describe("places", () => {
   });
   test("a geocoder that cannot be asked is left alone for an hour", async () => {
     let n = 0;
-    const c = collector({ sources: ["absalon"], fetchDay: days([at("Planted Gade 1")]), geocode: async () => { if (++n === 1) throw new Error("planted 429"); return { point: POINT, by: "nominatim" }; } });
+    const c = collector({ sources: ["absalon"], fetchDay: days([1, 2, 3].map((k) => ({ ...at(`Planted Gade ${k}`), source: "absalon" as const }))), geocode: async () => { if (++n <= 3) throw new Error("planted 429"); return { point: POINT, by: "nominatim" }; } });
     await c.round();
     await c.round();
-    expect(n).toBe(1);
+    expect(n).toBe(3);
     expect(logs.find(([e]) => e === "places_failed")![1]).toEqual({ message: "planted 429" });
     time += 3600_000;
     await c.round();
-    expect(n).toBe(2);
+    expect(n).toBe(6);
+  });
+  test("the pause holds from one looking to the next", async () => {
+    const asked: number[] = [];
+    let n = 1;
+    const c = collector({ sources: ["absalon"], geocodePauseMs: 40, fetchDay: (s, d) => days(Array.from({ length: n }, (_, k) => at(`Planted Gade ${k + 1}`)))(s, d), geocode: async () => (asked.push(performance.now()), null) });
+    await c.round();
+    for (const hour of ["13", "16"]) {
+      n++;
+      time = Date.parse(`2026-12-01T${hour}:00:00+01:00`);
+      await c.round();
+    }
+    expect(asked).toHaveLength(3);
+    for (const i of [1, 2]) expect(asked[i]! - asked[i - 1]!).toBeGreaterThanOrEqual(38);
   });
   test("a slow geocoder holds back no source", async () => {
     let days = 0;

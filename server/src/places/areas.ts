@@ -45,7 +45,7 @@ export function areaOf(p: Point): AreaId | null {
     for (const ring of a.polygons.flat()) {
       for (let i = 1; i < ring.length; i++) {
         const d = toSegment(p, ring[i - 1]!, ring[i]!);
-        if (d <= best) [best, nearest] = [d, a.id];
+        if (d < best || (nearest === null && d === best)) [best, nearest] = [d, a.id];
       }
     }
   }

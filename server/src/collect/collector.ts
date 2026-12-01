@@ -124,6 +124,7 @@ export function createCollector(o: CollectorOptions) {
       } else if (r.error.kind === "input" || r.error.fingerprint?.endsWith("::404")) {
         // taken down since it was listed: no Drift, and asked for again after a day. The daily check notices if every page's address has changed.
         store.savePage(row.id, { page: null, point: null }, iso());
+        changed = true;
         gone++;
         inARow = 0;
       } else {
@@ -166,13 +167,20 @@ export function createCollector(o: CollectorOptions) {
   let changed = true;
   let placesBroken = 0;
   let placing: Promise<void> | undefined;
+  /** Between two requests of any time, not only of one looking. */
+  let geocodedAt = 0;
+  const geocodePause = async () => {
+    const wait = geocodedAt + (o.geocodePauseMs ?? 15_000) - performance.now();
+    if (geocodedAt && wait > 0) await sleep(wait);
+    geocodedAt = performance.now();
+  };
   /** When no source is at work: the sources' own points come first. A second call joins the one under way. */
   const places = (): Promise<void> =>
     (placing ??= (async () => {
       if (!changed || flights.size || now() < placesBroken) return;
       changed = false;
       try {
-        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: () => sleep(o.geocodePauseMs ?? 15_000), ...(o.geocode && { geocode: o.geocode }) });
+        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, ...(o.geocode && { geocode: o.geocode }) });
       } catch (e) {
         changed = true;
         placesBroken = now() + HOUR;

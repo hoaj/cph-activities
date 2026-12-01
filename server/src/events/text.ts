@@ -20,6 +20,13 @@ export const norm = (s: unknown): string =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** Names many houses share, or that name a part of town: they say nothing about which place it is. */
+export const COMMON = new Set(
+  ("københavn|københavn k|københavn n|københavn s|københavn v|københavn ø|københavn nv|københavn sv|frederiksberg|indre by|østerbro|nørrebro|vesterbro|" +
+    "kongens enghave|valby|vanløse|brønshøj|husum|brønshøj husum|bispebjerg|nordvest|amager|amager øst|amager vest|islands brygge|sydhavnen|nordhavn|ørestad|christianshavn|" +
+    "biblioteket|børnebiblioteket|kulturhuset|kirken|teatret|værkstedet|salen|store sal|lille sal|glassalen|caféen|cafeen|scenen|store scene|lille scene|foyeren").split("|"),
+);
+
 /** Whole words only: "rose" is not in "primrose". Both sides are normalised. */
 export const containsWords = (long: string, short: string): boolean => ` ${long} `.includes(` ${short} `);
 

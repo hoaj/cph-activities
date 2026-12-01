@@ -107,6 +107,11 @@ describe("place", () => {
     expect(pair(tivoli, { ...other, page: { address: "Vesterbrogade 3, København V" } })).toBe(1);
     expect(pair(tivoli, { ...other, address: "Vesterbrogade 33, København V" })).toBe(2);
     expect(pair(tivoli, other)).toBe(2);
+    // points that far apart are of two houses, whatever the text says
+    expect(pair(tivoli, { ...other, point: { lat: 55.69, lng: 12.5711 }, address: "Vesterbrogade 3, 1630" })).toBe(2);
+    // a room is no house
+    const room = { address: "Værkstedet 3. sal, København" };
+    expect(pair({ ...room, source: "kulturkbh", venue: "Alfa Bibliotek", point: { lat: 55.68, lng: 12.57 } }, { ...room, venue: "Beta Bibliotek", point: { lat: 55.69, lng: 12.5 } })).toBe(2);
   });
   test("points within 300 m agree when the names do not", () => {
     const at = (m: number) => ({ lat: 55.68 + m / 111_195, lng: 12.57 });

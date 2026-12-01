@@ -6,25 +6,33 @@ import { readFileSync } from "node:fs";
 import { PAGED } from "../collect/pages";
 import type { Point, Source } from "../collect/types";
 import { toEvents, type Event, type Row } from "../events";
-import { metres } from "../events/merge";
+import { HOUSE_METRES, metres } from "../events/merge";
 import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
 import { areaOf, type AreaId } from "./areas";
 import { geocode, type Found } from "./geocode";
-import { nameQuery, placeQuery, type PlaceQuery } from "./query";
+import { addressQuery, maySend, nameQuery, placeQuery, type PlaceQuery } from "./query";
 
-/** Houses the geocoders do not know or get wrong, and the fixed venues: key -> point. Checked by hand. */
+interface Entry {
+  key: string;
+  /** Only for this source's rows: a name that another house has too. */
+  source?: Source;
+  lat: number;
+  lng: number;
+}
+/** Houses the geocoders do not know or get wrong, and the fixed venues. Checked by hand. */
 const TABLE = new Map<string, Point>(
-  (JSON.parse(readFileSync(new URL("../../data/places.json", import.meta.url), "utf8")) as { key: string; lat: number; lng: number }[]).map((p) => [p.key, { lat: p.lat, lng: p.lng }]),
+  (JSON.parse(readFileSync(new URL("../../data/places.json", import.meta.url), "utf8")) as Entry[]).map((p) => [`${p.source ?? ""} ${p.key}`, { lat: p.lat, lng: p.lng }]),
 );
+const inTable = (row: Row, q: PlaceQuery): Point | undefined => TABLE.get(`${row.source} ${q.key}`) ?? TABLE.get(` ${q.key}`);
 
 /** The rows with the point of their house, where their source gives none. */
 export function placed(rows: Row[], known: Map<string, Point | null>): Row[] {
   return rows.map((r) => {
     if (r.point) return r;
     const q = placeQuery(r);
-    const point = q && (TABLE.get(q.key) ?? known.get(q.key));
+    const point = q && (inTable(r, q) ?? known.get(q.key));
     return point ? { ...r, point } : r;
   });
 }
@@ -40,13 +48,18 @@ function middle(points: Point[]): Point {
 export interface FindOptions {
   now?: () => number;
   geocode?: (q: PlaceQuery) => Promise<Found | null>;
-  /** Waits between two geocodings. Default 15 seconds: Nominatim allows a scheduled job 4 requests a minute. */
-  pause?: () => Promise<void>;
+  /** Waits until the geocoders may be asked again. */
+  pause: () => Promise<void>;
   stopped?: () => boolean;
 }
+/** So many houses in a row that could not be asked for end the looking: the geocoder is down, not the house odd. */
+const FAILURES = 3;
 
-/** Finds a point for every house of a row in scope that has none: another row's own point there, else the geocoders. */
-export async function findPlaces(store: Store, from: string, log: Log, o: FindOptions = {}): Promise<void> {
+/**
+ * Finds a point for every house of a row in scope that has none: another row's own point there, else the geocoders.
+ * A house that cannot be asked for is passed over until the next time; three in a row throw.
+ */
+export async function findPlaces(store: Store, from: string, log: Log, o: FindOptions): Promise<void> {
   const at = () => new Date((o.now ?? Date.now)()).toISOString();
   const rows = store.rowsFrom(from);
   const known = store.places();
@@ -55,15 +68,15 @@ export async function findPlaces(store: Store, from: string, log: Log, o: FindOp
     if (!r.point || areaOf(r.point) === null) continue;
     for (const key of new Set([placeQuery(r)?.key, r.venue ? nameQuery(r.venue)?.key : undefined])) if (key) own.set(key, [...(own.get(key) ?? []), r.point]);
   }
-  const missing = new Map<string, PlaceQuery>();
+  const missing = new Map<string, { q: PlaceQuery; send: boolean }>();
   for (const r of rows) {
     // a row whose page is still to be read may get its point or its address from it
     const waits = (PAGED as readonly Source[]).includes(r.source) && !r.pageRead;
     const q = r.point || waits || !inScope(r) ? null : placeQuery(r);
-    if (q && !TABLE.has(q.key) && !known.get(q.key)) missing.set(q.key, q);
+    if (q && !inTable(r, q) && !known.get(q.key)) missing.set(q.key, { q, send: maySend(r) || missing.get(q.key)?.send === true });
   }
-  let asked = false;
-  for (const q of missing.values()) {
+  let failures = 0;
+  for (const { q, send } of missing.values()) {
     const points = own.get(q.key);
     const point = points && middle(points);
     // a name is one house only when its points are together: "Operaen" is two
@@ -71,13 +84,18 @@ export async function findPlaces(store: Store, from: string, log: Log, o: FindOp
       store.savePlace(q.key, q.text, point, "own", at());
       continue;
     }
-    if (known.has(q.key)) continue; // asked before, and nobody knew
-    if (asked) await (o.pause ?? (() => Bun.sleep(15_000)))();
+    if (!send || known.has(q.key)) continue; // an organiser's own text, or asked before and nobody knew
+    await o.pause();
     if (o.stopped?.()) return;
-    asked = true;
-    const found = await (o.geocode ?? geocode)(q);
-    store.savePlace(q.key, q.text, found?.point ?? null, found?.by ?? "none", at());
-    log(found ? "place_found" : "place_missed", { key: q.key, text: q.text, ...(found && { by: found.by }) });
+    try {
+      const found = await (o.geocode ?? geocode)(q);
+      store.savePlace(q.key, q.text, found?.point ?? null, found?.by ?? "none", at());
+      log(found ? "place_found" : "place_missed", { key: q.key, text: q.text, ...(found && { by: found.by }) });
+      failures = 0;
+    } catch (e) {
+      log("place_failed", { key: q.key, message: (e as Error).message.slice(0, 200) });
+      if (++failures === FAILURES) throw e;
+    }
   }
 }
 
@@ -94,7 +112,7 @@ export function placedDay(store: Store, day: string): PlacedDay {
 }
 
 export interface Place {
-  /** Its house's, the same from one collection to the next. */
+  /** Its house's. Of one day: another day's rows may say more of the same house. */
   id: string;
   name: string;
   address: string | null;
@@ -104,51 +122,68 @@ export interface Place {
 
 /** Two places of one name this far apart are two. */
 const ONE_PLACE_METRES = 300;
+/** Which area a postcode is, where it is one: for a place with an address and no point. */
+const areaOfPostcode = (postcode: string | undefined): AreaId | null =>
+  !postcode ? null : /^(?:1[89]|20)\d\d$/.test(postcode) && postcode <= "2000" ? "frederiksberg" : ({ "2500": "5", "2700": "7", "2720": "6" }[postcode] ?? null);
 
 /** The places of a day's events, and for each event the id of its own; null when its rows say nothing of where it is. */
 export function placesOf(events: Event[]): { places: Place[]; placeIds: (string | null)[] } {
   const parent = events.map((_, i) => i);
   const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i]!)));
   const join = (i: number, j: number) => void (parent[Math.max(root(i), root(j))] = Math.min(root(i), root(j)));
-  const at = events.map((e) => ({ own: placeQuery({ venue: e.venue, address: e.address }), name: e.venue ? nameQuery(e.venue) : null, point: e.point }));
-  const byAddress = new Map<string, number>();
-  at.forEach((a, i) => {
-    if (a.own?.kind !== "address") return;
-    const first = byAddress.get(a.own.key);
-    if (first === undefined) byAddress.set(a.own.key, i);
-    else join(i, first);
+  const at = events.map((e) => {
+    const where = { venue: e.venue, address: e.address, source: e.rows[0]!.source };
+    return { address: addressQuery(where), name: e.venue ? nameQuery(e.venue) : nameQuery(e.address ?? ""), point: e.point };
   });
-  const byName = new Map<string, number[]>();
-  at.forEach((a, i) => a.name && byName.set(a.name.key, [...(byName.get(a.name.key) ?? []), i]));
-  for (const same of byName.values()) {
+  const by = (key: (a: (typeof at)[number]) => string | undefined) => {
+    const groups = new Map<string, number[]>();
+    at.forEach((a, i) => {
+      const k = key(a);
+      if (k !== undefined) groups.set(k, [...(groups.get(k) ?? []), i]);
+    });
+    return groups.values();
+  };
+  const near = (i: number, j: number, m: number) => metres(at[i]!.point!, at[j]!.point!) <= m;
+  /** Those with a point are joined when near; one without is there too, when there is only one such place. */
+  const joinAll = (same: number[], within: number, pointless: (i: number) => boolean) => {
     const placed = same.filter((i) => at[i]!.point);
-    for (const i of placed) for (const j of placed) if (i < j && metres(at[i]!.point!, at[j]!.point!) <= ONE_PLACE_METRES) join(i, j);
-    // one that has no point is there too, when there is only one such place
-    const roots = new Set(placed.map(root));
-    for (const i of same) if (!at[i]!.point && roots.size <= 1) join(i, placed[0] ?? same[0]!);
-  }
+    for (const i of placed) for (const j of placed) if (i < j && near(i, j, within)) join(i, j);
+    const one = new Set(placed.map(root)).size <= 1;
+    const without = same.filter((i) => !at[i]!.point && pointless(i));
+    if (one) for (const i of without) join(i, placed[0] ?? without[0]!);
+  };
+  for (const same of by((a) => a.address?.key)) joinAll(same, HOUSE_METRES, () => true);
+  // an address that is another's says that the name is another house's
+  for (const same of by((a) => a.name?.key)) joinAll(same, ONE_PLACE_METRES, (i) => !at[i]!.address);
+  for (const same of by((a) => (a.point && !a.address && !a.name ? pin(a.point) : undefined))) joinAll(same, ONE_PLACE_METRES, () => true);
+
   const groups = new Map<number, number[]>();
-  at.forEach((a, i) => (a.own || a.point) && groups.set(root(i), [...(groups.get(root(i)) ?? []), i]));
-  const most = <T>(values: T[], key: (v: T) => string): T | undefined => {
+  at.forEach((a, i) => (a.address || a.name || a.point) && groups.set(root(i), [...(groups.get(root(i)) ?? []), i]));
+  const most = (of: number[], key: (i: number) => string): number | undefined => {
     const n = new Map<string, number>();
-    for (const v of values) n.set(key(v), (n.get(key(v)) ?? 0) + 1);
-    return values.toSorted((a, b) => n.get(key(b))! - n.get(key(a))! || (key(a) < key(b) ? -1 : 1))[0];
+    for (const i of of) n.set(key(i), (n.get(key(i)) ?? 0) + 1);
+    return of.toSorted((a, b) => n.get(key(b))! - n.get(key(a))! || (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0))[0];
   };
   const placeIds: (string | null)[] = events.map(() => null);
-  const places = [...groups.values()].map((g): Place => {
-    const points = g.flatMap((i) => at[i]!.point ?? []);
+  const found = [...groups.values()].map((group) => {
+    const points = group.flatMap((i) => at[i]!.point ?? []).sort((a, b) => a.lat - b.lat || a.lng - b.lng);
     const point = points.length ? middle(points) : null;
-    const address = most(g.filter((i) => at[i]!.own?.kind === "address"), (i) => at[i]!.own!.key);
-    const named = most(g.filter((i) => at[i]!.name), (i) => at[i]!.name!.key);
-    const id = address !== undefined ? at[address]!.own!.key : named !== undefined ? at[named]!.name!.key : `p:${point!.lat},${point!.lng}`;
-    for (const i of g) placeIds[i] = id;
-    return {
-      id,
-      name: named !== undefined ? at[named]!.name!.text : address !== undefined ? events[address]!.address! : (events[g[0]!]!.venue ?? events[g[0]!]!.address ?? ""),
-      address: address !== undefined ? events[address]!.address : null,
-      point,
-      area: point && areaOf(point),
-    };
+    const address = most(group.filter((i) => at[i]!.address), (i) => at[i]!.address!.key);
+    const named = most(group.filter((i) => at[i]!.name), (i) => at[i]!.name!.key);
+    const id = address !== undefined ? at[address]!.address!.key : named !== undefined ? at[named]!.name!.key : `p:${pin(point!)}`;
+    const texts = group.flatMap((i) => events[i]!.venue ?? events[i]!.address ?? []).sort();
+    const name = named !== undefined ? at[named]!.name!.text : (texts[0] ?? "");
+    const full = address === undefined ? null : group.filter((i) => at[i]!.address?.key === id).map((i) => events[i]!.address!).sort()[0]!;
+    return { group, place: { id, name, address: full, point, area: point ? areaOf(point) : address === undefined ? null : areaOfPostcode(at[address]!.address!.postcode) } satisfies Place };
+  });
+  // two houses of one name or address on one day: the point says which
+  const count = new Map<string, number>();
+  for (const { place } of found) count.set(place.id, (count.get(place.id) ?? 0) + 1);
+  const places = found.map(({ group, place }): Place => {
+    const id = count.get(place.id)! > 1 && place.point ? `${place.id}@${pin(place.point)}` : place.id;
+    for (const i of group) placeIds[i] = id;
+    return { ...place, id };
   });
   return { places, placeIds };
 }
+const pin = (p: Point): string => `${p.lat.toFixed(4)},${p.lng.toFixed(4)}`;
