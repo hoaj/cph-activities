@@ -22,6 +22,8 @@ export interface FetchState {
 
 export class Store {
   private db: Database;
+  /** Another number after each write. */
+  version = 0;
 
   constructor(path: string) {
     this.db = new Database(path, { create: true, strict: true });
@@ -49,6 +51,7 @@ export class Store {
    * was fetched, since that may be the same event with another time or cancelled.
    */
   saveDay(source: Source, date: string, fetched: Item[], at: string, complete = true): void {
+    this.version++;
     this.db.transaction(() => {
       const same = (i: Item) => [i.id, `${i.title}\n${i.venue}`];
       const known = new Set(fetched.flatMap(same));
@@ -63,6 +66,7 @@ export class Store {
 
   /** A fetch that failed: the date's rows stay, with the age they have. */
   failDay(source: Source, date: string, error: string, at: string): void {
+    this.version++;
     this.db
       .query("INSERT INTO fetches (source, date, ok_at, tried_at, error) VALUES (?1, ?2, NULL, ?3, ?4) ON CONFLICT DO UPDATE SET tried_at = ?3, error = ?4")
       .run(source, date, at, error);
@@ -109,16 +113,19 @@ export class Store {
 
   /** `by`: which source or geocoder knew the point; "none" when none did. */
   savePlace(key: string, text: string, point: Point | null, by: string, at: string): void {
+    this.version++;
     this.db.query("INSERT OR REPLACE INTO places (key, text, lat, lng, by, at) VALUES (?, ?, ?, ?, ?, ?)").run(key, text, point?.lat ?? null, point?.lng ?? null, by, at);
   }
 
   savePage(id: string, p: StoredPage, at: string): void {
+    this.version++;
     const json = (v: unknown) => (v === null ? null : JSON.stringify(v));
     this.db.query("INSERT OR REPLACE INTO pages (id, read_at, page, point) VALUES (?, ?, ?, ?)").run(id, at, json(p.page), json(p.point));
   }
 
   /** Drops the dates before `before`, and the pages read 30 days before it that no row is of any more. */
   prune(before: string): void {
+    this.version++;
     this.db.transaction(() => {
       this.db.query("DELETE FROM rows WHERE date < ?").run(before);
       this.db.query("DELETE FROM fetches WHERE date < ?").run(before);

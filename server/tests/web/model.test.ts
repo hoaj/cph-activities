@@ -1,0 +1,139 @@
+import { describe, expect, test } from "bun:test";
+import { SOURCES } from "../../src/collect/types";
+import { AREAS, byStart, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, price, reachable, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+
+const DAY = "2026-12-05";
+const NOW = `${DAY}T13:12`;
+const NIGHT = "2026-12-06T02:00";
+const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", start: `${DAY}T19:00`, end: null, placeId: "p", price: { kind: "unknown", min: null, max: null, text: null }, soldOut: false, description: null, links: [{ source: "kultunaut", url: "https://www.example.test/1" }], ...o });
+const pl = (o: Partial<Place> = {}): Place => ({ id: "p", name: "Planted Hus", address: "Planted Gade 1, 2500 Valby", point: { lat: 55.66, lng: 12.51 }, area: "5", ...o });
+const of = (...p: Place[]) => new Map(p.map((x) => [x.id, x]));
+const cost = (kind: "free" | "known" | "unknown", min: number | null = null, max: number | null = null, text: string | null = null) => price(ev({ price: { kind, min, max, text } }));
+
+describe("the day", () => {
+  test("until 05:00 it is the day before, and a night", () => {
+    expect([todayOf(NOW), todayOf("2026-12-06T04:59"), todayOf("2026-12-06T05:00")]).toEqual([DAY, DAY, "2026-12-06"]);
+    expect([isNight(NOW), isNight(NIGHT)]).toEqual([false, true]);
+  });
+  test("its heading is short", () => {
+    expect(heading(DAY, NOW)).toBe("Lørdag 5. dec.");
+    expect(heading("2026-12-07", NOW)).toBe("Mandag 7. dec.");
+    expect(heading(DAY, NIGHT)).toBe("Natten til søndag");
+    expect(heading("2026-12-06", NIGHT)).toBe("Søndag 6. dec.");
+  });
+  test("in the choice of days, tomorrow is named after midnight", () => {
+    expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["I morgen", "Mandag 7. december"]);
+    expect(dayLabel("2026-12-06", 1, NIGHT)).toBe("Søndag 6. december");
+  });
+});
+
+describe("the time now", () => {
+  test("an event with no end is over when it has begun", () => {
+    const at = (start: string | null, end: string | null = null) => stateOf(ev({ start, end }), NOW);
+    expect([at(`${DAY}T13:13`), at(`${DAY}T13:12`), at(`${DAY}T10:00`, `${DAY}T13:13`), at(`${DAY}T10:00`, `${DAY}T13:12`), at("2026-12-06T01:00"), at(null)]).toEqual(["later", "over", "going", "over", "later", "untimed"]);
+  });
+  test("on another day nothing has begun", () => {
+    expect(stateOf(ev({ start: `${DAY}T05:00` }), null)).toBe("later");
+  });
+});
+
+describe("the list", () => {
+  test("one start, one group; those without come as they are", () => {
+    expect(byStart([ev({ start: "a" }), ev({ start: "a" }), ev({ start: "b" }), ev({ start: null }), ev({ start: null })]).map((g) => [g.start, g.events.length])).toEqual([["a", 2], ["b", 1], [null, 2]]);
+  });
+  test("where it is, always", () => {
+    expect(where(pl())).toBe("Planted Hus, Planted Gade 1");
+    expect(where(pl({ address: null }))).toBe("Planted Hus, Valby");
+    expect(where(pl({ address: "Planted Hus, Planted Gade 1, 2500 Valby" }))).toBe("Planted Hus, Planted Gade 1");
+    expect(where(pl({ name: "Planted Gade 1", address: "Planted Gade 1" }))).toBe("Planted Gade 1, Valby");
+    expect(where(pl({ name: "", address: "Planted Gade 1, 2500 Valby" }))).toBe("Planted Gade 1");
+    expect(where(pl({ name: "Planted Hus", address: null, area: null }))).toBe("Planted Hus");
+    expect(where(undefined)).toBe("Sted ikke oplyst");
+  });
+  test("a name is not taken out of the middle of an address", () => {
+    expect(where(pl({ name: "Edison", address: "Edisonsvej 10, Frederiksberg C" }))).toBe("Edison, Edisonsvej 10, Frederiksberg C");
+    expect(where(pl({ name: "Kongens Nytorv", address: "Kongens Nytorv 1, 1050 København K" }))).toBe("Kongens Nytorv 1");
+    expect(where(pl({ name: "Absalon", address: "Absalon Planted Boulevard 73, 1720 København V" }))).toBe("Absalon Planted Boulevard 73");
+    for (const between of [", ", " , ", "\n"]) expect(where(pl({ address: `Planted Hus${between}Planted Gade 1` }))).toBe("Planted Hus, Planted Gade 1");
+    expect(whereMore(pl({ name: "Vesterbro", address: "Vesterbrogade 3, 1620 København V" }))).toBe("Vesterbrogade 3, 1620 København V · Valby");
+  });
+  test("in grey: the end, the price, sold out, not on the map", () => {
+    expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "known", min: 50, max: 50, text: null }, soldOut: true }), pl({ point: null }))).toBe("til 21:00 · 50 kr. · udsolgt · ikke på kortet");
+    expect(meta(ev(), pl())).toBe("");
+    expect(meta(ev(), undefined)).toBe("ikke på kortet");
+    expect(meta(ev({ price: { kind: "known", min: 1, max: 2, text: "9 kr. ".repeat(40) } }), pl()).length).toBeLessThanOrEqual(60);
+  });
+  test("a price: the source's words, unless they hold no number", () => {
+    expect([cost("free", 0, 0, "Gratis"), cost("known", 100, 100, "100 DKK"), cost("known", 3, 210, "Voksne fra 210 kr.; Børn 3-7 115 kr."), cost("unknown", null, null, "Fra 349")]).toEqual(["gratis", "100 kr.", "Voksne fra 210 kr.; Børn 3-7 115 kr.", "Fra 349"]);
+    expect([cost("known", 40, 135), cost("known", 40, 40), cost("known", 40, null), cost("unknown", null, null, "Se billetsiden"), cost("unknown")]).toEqual(["40–135 kr.", "40 kr.", "40 kr.", null, null]);
+  });
+  test("an area has its own events only", () => {
+    const places = of(pl(), pl({ id: "q", area: "1" }), pl({ id: "r", area: null }));
+    const events = [ev(), ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: "r" }), ev({ id: "d", placeId: null })];
+    expect(inArea(events, places, "all")).toHaveLength(4);
+    expect(inArea(events, places, "5").map((e) => e.id)).toEqual(["a"]);
+  });
+});
+
+describe("the pins", () => {
+  const over = ev({ id: "over", start: `${DAY}T10:00` });
+  const going = ev({ id: "going", start: `${DAY}T10:00`, end: `${DAY}T15:00` });
+  const ids = (by: Map<string, Event[]>) => [...by].map(([p, at]) => [p, at.map((e) => e.id)]);
+  test("today: what has not begun or goes on, and what is pressed", () => {
+    expect(ids(pins([over, going, ev(), ev({ id: "untimed", start: null })], of(pl()), NOW, null))).toEqual([["p", ["going", "a", "untimed"]]]);
+    expect(ids(pins([over], of(pl()), NOW, null))).toEqual([]);
+    expect(ids(pins([over], of(pl()), NOW, "over"))).toEqual([["p", ["over"]]]);
+  });
+  test("another day: all of them, but only those with a point", () => {
+    expect(ids(pins([over, ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: null })], of(pl(), pl({ id: "q", point: null })), null, null))).toEqual([["p", ["over"]]]);
+  });
+});
+
+test("a point the map cannot be moved to is none", () => {
+  const at = (lat: number, lng: number) => reachable({ day: DAY, collectedAt: [], events: [], places: [pl({ point: { lat, lng } })] }).places[0]!.point;
+  expect([at(55.66, 12.51), at(0, 0), at(12.51, 55.66), at(56.15, 10.2)]).toEqual([{ lat: 55.66, lng: 12.51 }, null, null, null]);
+});
+
+describe("a pressed event", () => {
+  test("has it all", () => {
+    expect(detail(ev({ start: `${DAY}T10:00`, end: `${DAY}T15:00`, description: "Planted text.", soldOut: true, links: [{ source: "billetto", url: "https://www.example.test/1" }, { source: "kultunaut", url: "https://other.test/" }, { source: "kultunaut", url: "https://other.test/2" }] }), pl(), DAY, NOW)).toEqual({
+      title: "Planted", time: "10:00–15:00", timeNote: "Lørdag 5. december, i gang nu", place: "Planted Hus", address: "Planted Gade 1, 2500 Valby · Valby", price: "Pris ikke oplyst", soldOut: true,
+      text: "Planted text.", link: { url: "https://www.example.test/1", label: "Læs mere på example.test" }, from: "Fundet hos Billetto og KultuNaut",
+    });
+  });
+  test("its time", () => {
+    const time = (o: Partial<Event>, now: string | null = NOW) => { const d = detail(ev(o), pl(), DAY, now); return [d.time, d.timeNote]; };
+    expect(time({})).toEqual(["Kl. 19:00", "Lørdag 5. december"]);
+    expect(time({ start: null })).toEqual(["Tid: se siden", "Lørdag 5. december"]);
+    expect(time({ start: `${DAY}T10:00`, end: `${DAY}T11:00` })).toEqual(["10:00–11:00", "Lørdag 5. december, er slut"]);
+    expect(time({ start: `${DAY}T10:00`, end: `${DAY}T11:00` }, null)).toEqual(["10:00–11:00", "Lørdag 5. december"]);
+    // after midnight it is the next date
+    expect(time({ start: "2026-12-06T01:00" })).toEqual(["Kl. 01:00", "Søndag 6. december"]);
+  });
+  test("says what is not known", () => {
+    expect(detail(ev({ links: [] }), undefined, DAY, NOW)).toMatchObject({ place: "Sted ikke oplyst", address: "Ikke på kortet", link: null, from: "" });
+    expect(detail(ev(), pl({ point: null }), DAY, NOW).address).toBe("Planted Gade 1, 2500 Valby · Valby · ikke på kortet");
+    expect(detail(ev({ price: { kind: "free", min: 0, max: 0, text: null } }), pl(), DAY, NOW).price).toBe("Gratis");
+  });
+  test("the area alone, when there is no address", () => expect(whereMore(pl({ address: null }))).toBe("Valby"));
+});
+
+describe("the sources", () => {
+  const now = Date.parse("2026-12-05T12:12:00Z");
+  test("one that is old is named with when it was last fetched", () => {
+    expect(notes([{ source: "kultunaut", at: "2026-12-05T02:00:00Z" }, { source: "billetto", at: "2026-12-04T10:00:00Z" }, { source: "absalon", at: "2026-12-01T22:10:00Z" }], now)).toEqual([
+      { sources: "Billetto", text: " er sidst hentet i går kl. 11.00, så nye begivenheder derfra kan mangle." },
+      { sources: "Absalon", text: " er sidst hentet tirsdag 1. december kl. 23.10, så nye begivenheder derfra kan mangle." },
+    ]);
+  });
+  test("a night's fetch is not old before the next one is done", () => {
+    expect(notes([{ source: "kultunaut", at: "2026-12-04T11:00:00Z" }], now)).toEqual([]);
+  });
+  test("those that are missing share a note", () => {
+    expect(notes([{ source: "billetto", at: null }, { source: "brugbyen", at: null }, { source: "absalon", at: null }], now)).toEqual([{ sources: "Billetto, Brug Byen og Absalon", text: " kunne ikke hentes for denne dag." }]);
+  });
+  test("each has a name, and there are eleven areas", () => {
+    for (const s of SOURCES) expect(SOURCE_NAMES[s]).toBeTruthy();
+    expect(AREAS).toHaveLength(11);
+  });
+});
