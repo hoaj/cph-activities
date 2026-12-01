@@ -37,7 +37,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { fetch: counter.fet
 - Each skill is imported from `skills/<skill>/cli/src/{main,site,registry}.ts` and called as `run(argv, { site, operations, commands, deps })` with fixed broad arguments. Nothing in a skill changes. The skills keep their own `node_modules`; run `bun install` in each `skills/*/cli`.
 - `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/cph-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`; its Chrome start is no `fetch`, so the collector counts it with `counter.record("billetto")`.
 - It never throws for a source. A failing call becomes an entry in `errors` with the envelope's `kind` (never `instanceof`: each skill has its own runtime copy): `drift` (exit 3, with `fingerprint`), `network` (5), `input` (2: a missing Chrome, not Drift), `session` (4), `bug` (1) and `timeout` (the call took longer than `opts.timeoutMs`, default 120 s). Calls that did succeed still return their items.
-- brugbyen filters on the site by audience: `opts.audience` makes one call for one group (børn, unge, voksne); without it all three are asked and merged. kultunaut reads the whole day (`--all`, 25 to 50 requests); one that does not end is not `ok`.
+- brugbyen filters on the site by audience: `opts.audience` makes one call for one group (børn, unge, voksne); without it all three are asked and merged. kultunaut reads the whole day (`--all`, 20 to 50 requests), without what lasts three days or more; one that does not go on to its end is not `ok`.
 - `runSkill(source, argv, deps)` runs one other command of a skill, such as an event's page.
 
 ## toEvents

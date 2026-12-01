@@ -13,13 +13,12 @@ const DAY = "Lør. 5. dec. 2026 kl. 20, Huset";
 const ONGOING = "Tir. 1. dec. til søn. 20. dec. 2026 kl. 10-17, Huset";
 const card = (id: string, when: string) =>
   `<div class="product" data-arrnr="${id}"><a class="product-content" href="/perl/arrmore/type-nynaut?ArrNr=${id}"></a><span class="genre_cat">Musik</span><h3><strong>T${id}</strong></h3><div class="arr-description"><span>x</span></div><time>${when.replace(", Huset", "")}, <b>Huset</b></time></div>`;
-/** A list of pages, "d" a page of the day's rows, "o" a page of ongoing ones, "m" one of both; ids count up. */
+const ENDS = { d: DAY, t: "Fre. 4. og lør. 5. dec. 2026 kl. 20, Huset", n: "Lør. 5. og søn. 6. dec. 2026 kl. 20, Huset", s: "Lør. 5. til man. 7. dec. 2026 kl. 20, Huset", o: ONGOING };
+/** Pages of 12 rows, a letter (ENDS) for each kind of row: "d" a whole page, or 12 letters between spaces. */
 function site12(pages: string, last = 12) {
   let id = 0;
-  return [...pages].map((p, i) => {
-    const n = i === pages.length - 1 ? last : 12;
-    return Array.from({ length: n }, (_, k) => card(String(++id), p === "d" || (p === "m" && k === 5) ? DAY : ONGOING)).join("");
-  });
+  const list = pages.split(" ").flatMap((p) => (p.length === 12 && new Set(p).size > 1 ? [p] : [...p].map((c) => c.repeat(12))));
+  return list.map((p, i) => [...p].slice(0, i === list.length - 1 ? last : 12).map((c) => card(String(++id), ENDS[c as keyof typeof ENDS])).join(""));
 }
 async function run(pages: string[], args: Record<string, unknown>) {
   const f = fakeFetch((req) => {
@@ -33,21 +32,31 @@ async function run(pages: string[], args: Record<string, unknown>) {
 
 describe("event list --all", () => {
   const args = { from: "2026-12-05", all: true };
-  test("reads a day past 30 pages and 200 rows", async () => {
-    const { out, requests } = await run(site12("d".repeat(40), 3), args);
-    expect(out).toMatchObject({ total: 39 * 12 + 3, complete: true });
-    expect(out.events).toHaveLength(39 * 12 + 3);
-    expect(requests).toBe(40);
+  test("reads a day past 30 pages and 200 rows, until a page of what ends later than the next day", async () => {
+    const { out, requests } = await run(site12("d".repeat(40) + " " + "o".repeat(20)), args);
+    expect(out).toMatchObject({ total: 480, complete: true });
+    expect(out.events).toHaveLength(480);
+    expect(requests).toBe(41);
   });
-  test("stops at three pages in a row of ongoing rows only, and is complete", async () => {
-    const { out, requests } = await run(site12("ddo" + "o".repeat(50)), args);
+  test("what ends that day and began before is ongoing; two days from that day on are in, three are not, wherever the pages break", async () => {
+    for (const mixed of ["dddttttnnnss", "dttnsooooooo", "dddddddddddn"]) {
+      const { out } = await run(site12(`d ${mixed} ooo`), args);
+      expect(out).toMatchObject({ total: 12 + [...mixed].filter((c) => c === "d" || c === "n").length, complete: true });
+    }
+  });
+  test("pages of only ongoing rows that end by the next day do not stop it", async () => {
+    const { out, requests } = await run(site12("dttttnoo"), args);
     expect(out).toMatchObject({ total: 24, complete: true });
-    expect(requests).toBe(5);
-  });
-  test("one or two such pages do not stop it", async () => {
-    const { out, requests } = await run(site12("doomooo" + "o".repeat(9)), args);
-    expect(out).toMatchObject({ total: 13, complete: true });
     expect(requests).toBe(7);
+  });
+  for (const [what, pages] of [["an empty page", ["", ""]], ["a short page", site12("d", 11)], ["an empty first page", [] as string[]]] as const) {
+    test(`a list that stops at ${what} before its ongoing rows is not complete`, async () => {
+      const { out } = await run([...(what === "an empty first page" ? [] : site12("dd")), ...pages], args);
+      expect(out.complete).toBe(false);
+    });
+  }
+  test("a list that is no longer ordered by end date is not complete", async () => {
+    expect((await run(site12("dndooo"), args)).out.complete).toBe(false);
   });
   test("a list that has not ended after 120 pages is not complete", async () => {
     const { out, requests } = await run(site12("d".repeat(130)), args);
@@ -56,7 +65,8 @@ describe("event list --all", () => {
   });
   test("a row met twice (the list moved between two pages) is returned once", async () => {
     const pages = site12("dd", 5);
-    const { out } = await run([pages[0]!, card("12", DAY) + pages[1]!], args);
+    const { out } = await run([pages[0]!, card("12", DAY) + pages[1]! + card("90", ONGOING).repeat(6), card("91", ONGOING).repeat(12)], args);
+    expect(out).toMatchObject({ complete: true });
     expect(out.events.map((e: any) => e.id)).toHaveLength(17);
     expect(new Set(out.events.map((e: any) => e.id)).size).toBe(17);
   });

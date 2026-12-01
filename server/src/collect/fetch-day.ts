@@ -76,7 +76,7 @@ export interface SourceError {
 export interface DayFetch {
   source: Source;
   date: string;
-  /** true when every call of this fetch succeeded. */
+  /** true when every call of this fetch succeeded, and gave the whole day. */
   ok: boolean;
   items: Item[];
   errors: SourceError[];
@@ -115,7 +115,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     case "kultunaut":
       calls.push({ argv: ["event", "list", "--from", D, "--all"], into: (o) => {
         // what a day cut short lacks is not gone from the source
-        if (!o.complete) result.errors.push({ kind: "bug", code: 1, command: "event list", message: "kultunaut's day did not end within the command's requests" });
+        if (!o.complete) result.errors.push({ kind: "bug", code: 1, command: "event list", message: "kultunaut's list did not go on to the end of the day" });
         raw(o, "events"); collected.push(...N.kultunaut(o, D));
       } });
       break;
