@@ -65,6 +65,14 @@ describe("showings", () => {
     const events = toEvents([row({ source: "billetto", time: "13:00", endTime: "17:10", times: ["13:00", "16:00"] })], DAY);
     expect(events.map((e) => [e.start, e.end])).toEqual([[`${DAY}T13:00`, null], [`${DAY}T16:00`, `${DAY}T17:10`]]);
   });
+  test("several showings with an end each keep it", () => {
+    const events = toEvents([row({ time: "15:30", endTime: "22:30", times: ["15:30", "19:30"], endTimes: ["18:30", "22:30"] })], DAY);
+    expect(events.map((e) => [e.start, e.end])).toEqual([[`${DAY}T15:30`, `${DAY}T18:30`], [`${DAY}T19:30`, `${DAY}T22:30`]]);
+  });
+  test("a showing after midnight, listed after an evening one, is the same night's", () => {
+    const events = toEvents([row({ time: "22:00", times: ["22:00", "00:30"], endTimes: [null, "02:00"] })], DAY);
+    expect(events.map((e) => [e.day, e.start, e.end])).toEqual([[DAY, `${DAY}T22:00`, null], [DAY, "2026-12-06T00:30", "2026-12-06T02:00"]]);
+  });
   test("a brugbyen row showing another date is dropped unless its page lists the date, with the page's time", () => {
     const b = (page?: Row["page"]) => row({ source: "brugbyen", time: "09:00", extra: { shownDate: "2026-12-02" }, ...(page ? { page } : {}) });
     expect(toEvents([b()], DAY)).toEqual([]);

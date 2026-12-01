@@ -19,6 +19,7 @@ export default defineOperation({
       address: "div.event-place p",
       when: "div.event-date p",
       text: { css: "article.event-description > div", lines: true },
+      paragraphs: { css: "article.event-description p", all: true },
       group: { css: "article.event-description section.event-group", lines: true },
       lonlat: { css: "div.lonlat", lines: true },
     },
@@ -33,12 +34,15 @@ export default defineOperation({
       venue: z.string().nullable(),
       address: z.string().nullable(),
       when: z.string().nullable(),
-      text: z.array(z.string()),
-      group: z.array(z.string()),
-      lonlat: z.array(z.string()),
+      text: z.array(z.string()).nullable(),
+      paragraphs: z.array(z.string()),
+      group: z.array(z.string()).nullable(),
+      lonlat: z.array(z.string()).nullable(),
     })
     // only the page for an unknown number may lack them
     .refine((p) => !!p.id || p.content.startsWith(NOT_FOUND), { path: ["id"] })
-    .refine((p) => !!p.title || p.content.startsWith(NOT_FOUND), { path: ["title"] }),
+    .refine((p) => !!p.title || p.content.startsWith(NOT_FOUND), { path: ["title"] })
+    .refine((p) => !!p.when || p.content.startsWith(NOT_FOUND), { path: ["when"] })
+    .refine((p) => p.paragraphs.length > 0 || p.content.startsWith(NOT_FOUND), { path: ["paragraphs"] }),
   needs: { ArrNr: { from: "GET /perl/arrlist/type-nynaut", pick: (r: { events: { id: string }[] }) => r.events[0]?.id } },
 });

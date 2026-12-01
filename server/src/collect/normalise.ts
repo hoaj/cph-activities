@@ -103,7 +103,7 @@ export function kultunaut(raw: Raw, date: string, tag = "all"): Item[] {
       const times = (e.times ?? []) as { time: string; endTime: string | null }[];
       return base({
         id: `kultunaut:${e.id}`, source: "kultunaut", title: e.title, date: e.date ?? date, time: hhmm(e.time), endTime: hhmm(times.length > 1 ? times.at(-1)!.endTime : e.endTime),
-        ...(times.length > 1 && { times: times.map((t) => t.time) }),
+        ...(times.length > 1 && { times: times.map((t) => t.time), endTimes: times.map((t) => t.endTime) }),
         venue: e.venue ?? null, area: e.area ?? "cph", categories: genres, audience: genres.some((g) => /børn/i.test(g)) ? ["børn"] : [],
         indoor: genres.some((g) => /biograf|film|teater|udstilling|foredrag/i.test(g)) ? true : null,
         url: e.url ?? null, extra: { ...describe(e.description), fetch: tag },
