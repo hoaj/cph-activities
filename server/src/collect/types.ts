@@ -67,7 +67,9 @@ export interface Item {
   /** true indoors, false outdoors, null unknown. */
   indoor: boolean | null;
   url: string | null;
-  /** The several start times of one Billetto event. */
+  /** The several start times of one Billetto or KultuNaut event; `endTime` is then the last one's. */
   times?: string[];
+  /** KultuNaut: the end of each of `times`. */
+  endTimes?: (string | null)[];
   extra: ItemExtra;
 }

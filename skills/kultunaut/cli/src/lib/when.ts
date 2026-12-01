@@ -15,9 +15,8 @@ const DATE = /(\d{1,2})\.(?!\d)(?:\s*(jan|feb|mar|apr|maj|jun|jul|aug|sep|okt|no
 const CLOCK_KL = /(\d{1,2})(?:[.:](\d{2}))?(?:\s*-\s*(\d{1,2})(?:[.:-](\d{2}))?)?/;
 const CLOCK_MIN = /(\d{1,2})[.:](\d{2})(?:\s*-\s*(\d{1,2})[.:-](\d{2}))?/;
 
-export function parseWhen(text: string | null, venue: string | null): When {
-  const none: When = { startDate: null, endDate: null, startTime: null, endTime: null, multiDay: false };
-  if (!text) return none;
+/** The text up to its dates' end, and what follows; the venue at the text's end is neither. */
+function split(text: string, venue: string | null): { head: string; tail: string } {
   let t = text.trim();
   if (venue && t.endsWith(`, ${venue}`)) t = t.slice(0, -(venue.length + 2));
 
@@ -25,8 +24,38 @@ export function parseWhen(text: string | null, venue: string | null): When {
   const years = [...t.matchAll(/\b\d{4}\b/g)];
   const lastYear = years[years.length - 1];
   const dateEnd = lastYear ? lastYear.index! + 4 : (t.search(/\bkl\./i) >= 0 ? t.search(/\bkl\./i) : t.length);
-  const head = t.slice(0, dateEnd);
-  const tail = t.slice(dateEnd);
+  return { head: t.slice(0, dateEnd), tail: t.slice(dateEnd) };
+}
+
+export type Showing = { time: string; endTime: string | null };
+
+/** A further time after "&", "og" or ",": not a number that a word or an ordinal's point follows ("3. sal"). */
+const NEXT = /^\s*(?:&|,|og\b)\s*(?:kl\.\s*)?(\d{1,2})(?:[.:](\d{2}))?(?:\s*-\s*(\d{1,2})(?:[.:-](\d{2}))?)?(?![\d:-]|\.\s*\S|\s*(?!og\b)\p{L})/iu;
+
+/** The showings in the text after the dates, in its order. */
+function clocks(tail: string): Showing[] {
+  const kl = tail.match(/\bkl\.\s*/i);
+  const from = kl ? tail.slice(kl.index! + kl[0].length) : tail;
+  const out: Showing[] = [];
+  let m = from.match(kl ? CLOCK_KL : CLOCK_MIN);
+  let rest = from;
+  while (m) {
+    const time = hhmm(m[1], m[2]);
+    if (!time) break;
+    out.push({ time, endTime: hhmm(m[3], m[4]) });
+    rest = rest.slice(m.index! + m[0].length);
+    m = rest.match(NEXT);
+  }
+  return out;
+}
+
+/** Every showing in a date text ("kl. 15.30-18.30 & 19.30-22.30"), the list's or the event page's. */
+export const parseTimes = (text: string | null, venue: string | null): Showing[] => (text ? clocks(split(text, venue).tail) : []);
+
+export function parseWhen(text: string | null, venue: string | null): When {
+  const none: When = { startDate: null, endDate: null, startTime: null, endTime: null, multiDay: false };
+  if (!text) return none;
+  const { head, tail } = split(text, venue);
 
   const dates: { d: number; m?: number; y?: number; inheritedY?: boolean }[] = [];
   for (const m of head.matchAll(DATE)) {
@@ -46,12 +75,9 @@ export function parseWhen(text: string | null, venue: string | null): When {
   const startDate = iso(dates[0]);
   const endDate = iso(dates[dates.length - 1]);
 
-  let c: RegExpMatchArray | null = null;
-  const kl = tail.match(/\bkl\.\s*/i);
-  if (kl) c = tail.slice(kl.index! + kl[0].length).match(CLOCK_KL);
-  else c = tail.match(CLOCK_MIN);
-  const startTime = c ? hhmm(c[1], c[2]) : null;
-  const endTime = c && startTime ? hhmm(c[3], c[4]) : null;
+  const first = clocks(tail)[0];
+  const startTime = first?.time ?? null;
+  const endTime = first?.endTime ?? null;
 
   return { startDate, endDate, startTime, endTime, multiDay: startDate !== null && endDate !== startDate };
 }

@@ -44,6 +44,12 @@ export function showings(row: Row): Showing[] {
     return (row.page?.days ?? []).filter((d) => d.date === row.date).map((d) => showing(row, d.date, d.time, d.endTime));
   }
   const times = [...new Set(row.times?.length ? row.times : [row.time])];
-  // the end of a row with several times is its last showing's
-  return times.map((t, i) => showing(row, row.date, t, i === times.length - 1 ? row.endTime : null));
+  let next = false;
+  return times.map((t, i) => {
+    // without their own ends, only the last of several showings has the row's
+    const end = row.endTimes ? (row.endTimes.find((e, k) => e !== null && row.times![k] === t) ?? null) : i === times.length - 1 ? row.endTime : null;
+    // "22 & 00.30": listed after an evening showing, the early ones are the next morning's
+    next ||= i > 0 && t !== null && t < "05:00" && times[i - 1]! >= "05:00";
+    return showing(row, next && t! < "05:00" ? addDays(row.date, 1) : row.date, t, end);
+  });
 }
