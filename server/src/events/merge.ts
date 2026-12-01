@@ -1,6 +1,7 @@
 /** Showings of one event, from several sources: grouped around a lead, which every one of them must match. */
 import type { Source } from "../collect/types";
-import { byStart, type Point, type Showing } from "./showings";
+import { addressQuery } from "../places/query";
+import { byStart, type Point, type Row, type Showing } from "./showings";
 import { containsWords, memo, norm, plainTitle } from "./text";
 
 /** Starting values from hoaj/cph-activities#70, measured in #86. */
@@ -73,18 +74,20 @@ export function metres(a: Point, b: Point): number {
   return Math.hypot(x, y) * 6_371_000;
 }
 
-type Placed = { title: string; venue: string | null; point?: Point | null };
+type Placed = Pick<Row, "title" | "venue" | "point" | "address" | "page">;
+/** The street and the number. */
+const house = (p: Placed): string | null => [p.address, p.page?.address].reduce<string | null>((k, a) => k ?? (a ? (addressQuery(a)?.key ?? null) : null), null);
 function alike(a: Placed, b: Placed, limits: Limits): Likeness {
   const like = likeness(a.title, b.title, limits);
   const missing = (p: Placed) => !p.venue && !p.point;
   if (missing(a) || missing(b)) return like === 3 ? 3 : 0;
-  return sameVenue(a.venue, b.venue) || (!!a.point && !!b.point && metres(a.point, b.point) <= limits.pointMetres) ? like : 0;
+  return sameVenue(a.venue, b.venue) || (house(a) !== null && house(a) === house(b)) || (!!a.point && !!b.point && metres(a.point, b.point) <= limits.pointMetres) ? like : 0;
 }
 
 /** The lead's title at the group's place, which is the lead's unless it has none. */
 const asPlaced = (g: Group): Placed => {
   const placed = g.find((s) => s.row.venue || s.row.point)?.row;
-  return { title: g[0]!.row.title, venue: placed?.venue ?? null, point: placed?.point ?? null };
+  return { title: g[0]!.row.title, venue: placed?.venue ?? null, point: placed?.point ?? null, address: placed?.address ?? null, page: placed?.page };
 };
 const minutes = (start: string): number => Date.parse(start + "Z") / 60_000;
 const startOf = (g: Group): string | null => g.find((s) => s.start)?.start ?? null;

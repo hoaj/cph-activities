@@ -5,5 +5,10 @@
   { "key": "n:operaen", "name": "Det Kongelige Teater, Operaen", "lat": 55.68211, "lng": 12.60007 },
   { "key": "n:skuespilhuset", "name": "Det Kongelige Teater, Skuespilhuset", "lat": 55.68045, "lng": 12.59465 },
   { "key": "n:gamle scene", "name": "Det Kongelige Teater, Gamle Scene", "lat": 55.68023, "lng": 12.58686 },
-  { "key": "n:stærekassen", "name": "Det Kongelige Teater, Stærekassen", "lat": 55.6792, "lng": 12.58685 }
+  { "key": "n:stærekassen", "name": "Det Kongelige Teater, Stærekassen", "lat": 55.6792, "lng": 12.58685 },
+  { "key": "n:julemarked nytorv", "name": "Nytorv", "lat": 55.67749, "lng": 12.57312 },
+  { "key": "n:københavns rådhusplads", "name": "Rådhuspladsen", "lat": 55.6758, "lng": 12.569 },
+  { "key": "a:slagterhusgade 10a", "name": "Slagtehusgade 10A, misspelled", "lat": 55.66886, "lng": 12.56022 },
+  { "key": "a:festsalen på sundbygårdsvej 1", "name": "Sundbygårdsvej 1", "lat": 55.64879, "lng": 12.59144 },
+  { "key": "a:dag hammerskjölds allé 19", "name": "Dag Hammarskjölds Allé 19, misspelled", "lat": 55.69457, "lng": 12.58175 }
 ]
