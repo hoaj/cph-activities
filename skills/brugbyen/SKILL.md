@@ -1,8 +1,8 @@
 ---
 name: brugbyen
-description: Use when the user asks what is on at Københavns Kommune's own culture houses, libraries and halls (HUSET, Krudttønden, BRØK, Kulturhuset Islands Brygge ...), on a day or period, optionally only free, for an audience (børn, unge, voksne, seniorer), a category or a district. Every event links to its page on brugbyen.kk.dk. Gives no prices.
+description: Use when the user asks what is on at Københavns Kommune's own culture houses, libraries and halls (HUSET, Krudttønden, BRØK, Kulturhuset Islands Brygge ...), on a day or period, optionally only free, for an audience (børn, unge, voksne, seniorer), a category or a district. Every event links to its page on brugbyen.kk.dk. Its list gives no prices; `event show` reads one event's, with its address, days and whole text.
 ---
-<!-- version: 0.22.0 -->
+<!-- version: 0.23.0 -->
 
 # brugbyen
 
@@ -16,8 +16,8 @@ description: Use when the user asks what is on at Københavns Kommune's own cult
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `brugbyen event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--category <category>]...` category name or id from `filter list` (any case); repeat or comma-separate for several<br>`[--group <group>]...` audience: børn (kids), unge (youth), voksne (adults), seniorer (seniors); repeat or comma-separate for several<br>`[--district <district>]...` district name or id from `filter list` (any case); repeat or comma-separate for several<br>`[--free]` only free events<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--limit <n>]` most events to return (default 40) | What is on at Københavns Kommune's own culture houses, libraries and halls (brugbyen.kk.dk) on a day or period, optionally only free, for an audience, category or district, with a link to each event's page; no prices and no descriptions (`event show --url <url>` reads one event's description). `date` is the day the event occurs within the search (on a one-day search always the searched day, by brugbyen's own filter; in a period `shownDate` when it lies in it, else null). A recurring event (`recurring`, `otherDates` > 0) shows its first upcoming date as `shownDate` and that date's time: `timeMayDiffer` says the time may be another day's |
-| `brugbyen event show` | `--url <url>` the event's page: a `url` from `event list`, or its path /det-sker/<slug> (exactly one event, on brugbyen.kk.dk) | One event's description from its own page on brugbyen.kk.dk: `event list` rows carry none. Returns `{ title, url, description }`; `description` is the page's teaser (else its body) as plain text, at most 500 characters, or null when the page has no text |
+| `brugbyen event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--category <category>]...` category name or id from `filter list` (any case); repeat or comma-separate for several<br>`[--group <group>]...` audience: børn (kids), unge (youth), voksne (adults), seniorer (seniors); repeat or comma-separate for several<br>`[--district <district>]...` district name or id from `filter list` (any case); repeat or comma-separate for several<br>`[--free]` only free events<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--limit <n>]` most events to return (default 40) | What is on at Københavns Kommune's own culture houses, libraries and halls (brugbyen.kk.dk) on a day or period, optionally only free, for an audience, category or district, with a link to each event's page; no prices and no descriptions (`event show --url <url>` reads one event's). `date` is the day the event occurs within the search (on a one-day search always the searched day, by brugbyen's own filter; in a period `shownDate` when it lies in it, else null). A recurring event (`recurring`, `otherDates` > 0) shows its first upcoming date as `shownDate` and that date's time: `timeMayDiffer` says the time may be another day's |
+| `brugbyen event show` | `--url <url>` the event's page: a `url` from `event list`, or its path /det-sker/<slug> (exactly one event, on brugbyen.kk.dk) | One event's own page on brugbyen.kk.dk: what `event list` lacks. Its price, venue and address, every day and time the page lists (`days`; none when it only gives a period), whether it is cancelled, `description` (the page's teaser, else its body, as plain text, at most 500 characters) and the whole `text`, both with e-mail addresses and phone numbers replaced by [e-mail] and [telefon] |
 | `brugbyen filter list` |  | The categories, audiences (groups) and districts `event list` can filter on, with their ids |
 <!-- commands:end -->
 
@@ -51,7 +51,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Booking or buying: never. Give the user the event's `url` (its brugbyen page, which links on to the organiser).
-- Prices: the list shows none. `--free` only filters to free events. Use `billetto` or `kulturkbh` for prices.
+- Prices of many events: the list shows none, `--free` only filters to free events, and `event show` reads one event's page, for the few the answer needs. Use `billetto` or `kulturkbh` for prices.
 - Events outside the municipality's own venues: use `kultunaut` for the broadest calendar.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.

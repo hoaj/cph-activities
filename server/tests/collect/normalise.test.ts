@@ -122,6 +122,13 @@ describe("descriptions", () => {
     expect(one!.times).toBeUndefined();
   });
 
+  test("brugbyen: the ribbon says cancelled or sold out", () => {
+    const extra = (ribbon: string | null) => N.brugbyen({ events: [{ id: "1", title: "T", date: D, ribbon }] }, D, "voksne")[0]!.extra;
+    expect(extra("Aflyst").cancelled).toBe(true);
+    expect(extra("Udsolgt").onSale).toBe(false);
+    for (const other of ["Få billetter", null]) expect(extra(other)).not.toContainAnyKeys(["cancelled", "onSale"]);
+  });
+
   test("absalon: description, categories, venue, price", () => {
     const [r] = N.absalon({ events: [{ title: "Yoga", date: D, time: "09:30", categories: ["Bevægelse", "Yoga"], price: "75 kr.", free: false, venue: "Folkehuset Absalon", description: "Alle niveauer." }] }, D);
     expect(r).toMatchObject({ categories: ["Bevægelse", "Yoga"], venue: "Folkehuset Absalon", priceText: "75 kr.", extra: { description: "Alle niveauer." } });

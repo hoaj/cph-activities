@@ -1,5 +1,6 @@
 // An event page's description: what `event show` returns from the page's teaser and body.
 import site from "../site";
+import { withoutContacts } from "./contacts";
 
 /** Longest description returned, in characters (the cut `…` counts). */
 export const MAX_DESCRIPTION = 500;
@@ -11,7 +12,7 @@ const clean = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g
  * tags removed and entities decoded); at most MAX_DESCRIPTION characters, cut at a word boundary with `…`. Null when both are empty.
  */
 export function describe(teaser: string | null | undefined, body: string | null | undefined): string | null {
-  const text = clean(teaser) || clean(body);
+  const text = withoutContacts(clean(teaser) || clean(body));
   if (!text) return null;
   if (text.length <= MAX_DESCRIPTION) return text;
   const room = text.slice(0, MAX_DESCRIPTION - 1);

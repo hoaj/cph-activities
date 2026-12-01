@@ -1,9 +1,9 @@
 // Reads what an event's own page adds: its price line, point and text.
 import site from "../site";
+import { withoutContacts } from "./contacts";
 
 export type Price = { text: string; minDKK: number | null; maxDKK: number | null; free: boolean | null };
 
-const EMAIL = /[\p{L}\p{N}._+-]{1,64}@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
 /** The page's price line: labelled, or a short one that says it is free. */
 const LABELLED = /^Entré(?::\s*(.*))?$/;
 const SAYS_FREE = /^(?:fri entré|gratis|free(?: entry)?)(?!\p{L}).{0,40}$/iu;
@@ -25,7 +25,7 @@ const priceLine = (paragraphs: string[]) => paragraphs.findLast(isPrice);
 /** Null when the page has no price line, or an empty one. Numbers only where every part of it is understood. */
 export function parsePrice(paragraphs: string[]): Price | null {
   const line = priceLine(paragraphs);
-  const text = (line && (LABELLED.exec(line) ? LABELLED.exec(line)![1] : line))?.replace(EMAIL, "[e-mail]").trim();
+  const text = withoutContacts((line && (LABELLED.exec(line) ? LABELLED.exec(line)![1] : line)) ?? "").trim();
   if (!text) return null;
   if (FREE.test(text)) return { text, minDKK: 0, maxDKK: 0, free: true };
   const unknown = { text, minDKK: null, maxDKK: null, free: null };
@@ -46,12 +46,12 @@ export function parsePrice(paragraphs: string[]): Price | null {
   return { text, minDKK: Math.min(...amounts), maxDKK: max, free: max === 0 };
 }
 
-/** The event's whole text without the price line and the other dates (`group`, the last lines of `lines`); e-mail addresses removed. */
+/** The event's whole text without the price line and the other dates (`group`, the last lines of `lines`); e-mail addresses and phone numbers removed. */
 export function pageText(lines: string[], group: string[], paragraphs: string[]): string | null {
   const own = group.length && lines.slice(-group.length).join("\n") === group.join("\n") ? lines.slice(0, -group.length) : [...lines];
   const price = own.lastIndexOf(priceLine(paragraphs) ?? "");
   if (price >= 0) own.splice(price, 1);
-  return own.join("\n").replace(EMAIL, "[e-mail]") || null;
+  return withoutContacts(own.join("\n")) || null;
 }
 
 /** "Lat: 55.6734", "Lon: 12.5827". Null when a number is missing or 0. */
