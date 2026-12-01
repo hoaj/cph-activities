@@ -78,17 +78,16 @@ jobs:
           SSH_TARGET: ${{ secrets.DRIFT_FIXER_SSH_TARGET }}
           KNOWN_HOSTS: ${{ vars.DRIFT_FIXER_KNOWN_HOSTS }}
         run: |
-          issues="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
+          open="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
             sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") | not)
-            | select((.title | startswith("cph-activities:")) or ((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)") | not)))
-            | .number')"
+            | select(.title | startswith("cph-activities:") or startswith("check: cph-activities:"))
+            | (if .title | startswith("check:") and endswith("(blocked)") then "blocked" else "fix" end) + " \(.number)"')"
           failed=0
           fixer/report labels # without them no issue can be marked as done, so the job ends here
           # Issues of a site that blocks this runner go to the maintainer, without the VM.
-          blocked="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
-            .[] | select([.labels[].name] | index("fixer-stopped") | not)
-            | select((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)"))) | .number')"
-          for n in $blocked; do fixer/report "$n" "RESULT blocked" || [ $? = 1 ] || failed=1; done
+          blocked="$(sed -n 's/^blocked //p' <<<"$open")"
+          for n in $blocked; do fixer/report "$n" "RESULT blocked" || failed=1; done
+          issues="$(sed -n 's/^fix //p' <<<"$open")"
           [ -n "$issues" ] || { echo "nothing to fix"; exit $failed; }
           umask 077; dir="$(mktemp -d)"; printf '%s\n' "$SSH_KEY" >"$dir/key"; printf '%s\n' "$KNOWN_HOSTS" >"$dir/hosts"
           vm() { ssh -F /dev/null -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" -o ConnectTimeout=90 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 "$SSH_TARGET" "$@"; }

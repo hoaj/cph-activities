@@ -11,14 +11,13 @@ beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "fixer-report-"));
   writeFileSync(join(dir, "gh"), `#!/bin/bash
 cd "${dir}"
-[ "$1 $2 $4" = "\${FAIL:-}" ] && exit 1
+case "\${FAIL:-}" in "$1 $2"|"$1 $2 $3"|"$1 $2 $4") exit 1;; esac
 if [ -n "\${FLAKY:-}" ] && [ "$(cat flaky 2>/dev/null | wc -l)" -lt 2 ]; then echo x >> flaky; exit 1; fi
-[ "$1 $2" = "\${FAIL:-}" ] && exit 1
-if [ "$1 $2" = "issue view" ]; then cat labels; exit; fi
-if [ "$1 $2" = "label list" ]; then cat labels; exit; fi
-[ "$1 $2 $3" = "\${FAIL:-}" ] && exit 1
-if [ "$1 $2" = "label create" ]; then echo "$3" >> labels; exit; fi
-if [ "$1 $2" = "issue comment" ]; then echo "$5" >> comments; exit; fi
+case "$1 $2" in
+  "issue view"|"label list") cat labels; exit;;
+  "label create") echo "$3" >> labels; exit;;
+  "issue comment") echo "$5" >> comments; exit;;
+esac
 shift 3
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -34,7 +33,10 @@ exit 0
   chmodSync(join(dir, "gh"), 0o755);
 });
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
-beforeEach(() => { for (const f of ["labels", "comments", "assigned"]) writeFileSync(join(dir, f), f === "labels" ? "drift\n" : ""); });
+beforeEach(() => {
+  writeFileSync(join(dir, "labels"), "drift\n");
+  for (const f of ["comments", "assigned"]) writeFileSync(join(dir, f), "");
+});
 
 const read = (f: string) => readFileSync(join(dir, f), "utf8");
 const labels = () => read("labels").trim().split("\n").sort().join(" ");
@@ -111,7 +113,7 @@ describe("report", () => {
     expect([labels(), read("assigned")]).toEqual(["drift fixer-stopped", "-owner\n+owner\n"]);
   });
   test("a site that blocks GitHub", () => {
-    expect(report("RESULT blocked")).toBe(1);
+    expect(report("RESULT blocked")).toBe(0);
     expect(labels()).toBe("drift fixer-stopped needs-you");
     expect(read("comments")).toContain("dailyCheck: false");
     expect(read("comments")).not.toContain("try again");

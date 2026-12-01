@@ -9,7 +9,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "dmi",
   repo: "hoaj/cph-activities",
-  version: "0.24.2",
+  version: "0.24.3",
   generatedWith: "0.23.0",
   origin: "https://www.dmi.dk",
   graphqlPath: "/graphql",
