@@ -15,6 +15,7 @@ cd "${dir}"
 [ "$1 $2" = "\${FAIL:-}" ] && exit 1
 if [ "$1 $2" = "issue view" ]; then cat labels; exit; fi
 if [ "$1 $2" = "label list" ]; then cat labels; exit; fi
+[ "$1 $2 $3" = "\${FAIL:-}" ] && exit 1
 if [ "$1 $2" = "label create" ]; then echo "$3" >> labels; exit; fi
 if [ "$1 $2" = "issue comment" ]; then cat >> comments; exit; fi
 shift 3
@@ -95,7 +96,7 @@ describe("report", () => {
     expect(report("RESULT retry down", { FAIL: "issue view" })).toBe(3);
     expect(labels()).toBe("drift");
   });
-  for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --remove-label"])
+  for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --add-label"])
     for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT blocked", "RESULT gave-up x"])
       test(`${line}, when ${call} fails: told apart, and done again by the next run`, () => {
         expect(report(line, { FAIL: call })).toBe(3);
@@ -114,6 +115,27 @@ describe("report", () => {
     expect(report("RESULT skipped a pull request is open")).toBe(0);
     expect(labels()).toBe("drift");
   });
+  test("a third outage that can't be told is still the third one in the next run", () => {
+    for (const _ of [1, 2]) report("RESULT retry down");
+    for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --add-label"]) {
+      expect(report("RESULT retry down", { FAIL: call })).toBe(3);
+      expect(labels()).toBe("drift fixer-retry-2");
+    }
+    report("RESULT retry down");
+    expect(labels()).toBe("drift fixer-stopped needs-you");
+  });
+  for (const line of ["RESULT skipped x", "RESULT retry down"])
+    test(`${line}: an issue being tried again says nothing of how it ended before`, () => {
+      writeFileSync(join(dir, "labels"), "drift\nneeds-you\nsite-cli-creator\n");
+      report(line);
+      expect(labels()).not.toMatch(/needs-you|site-cli-creator/);
+    });
+  test("a pull request's comment says when to remove the label", () => {
+    report("RESULT opened #12");
+    expect(read("comments")).toContain("If you close it instead, remove the label fixer-stopped");
+  });
+  for (const l of ["fixer-stopped", "needs-you", "site-cli-creator", "fixer-retry-1", "fixer-retry-2"])
+    test(`says so when the label ${l} can't be made`, () => expect(run(["labels"], { FAIL: `label create ${l}` })).not.toBe(0));
   test("the comment links to the run", () => {
     report("RESULT gave-up x", { GITHUB_SERVER_URL: "https://g", GITHUB_REPOSITORY: "o/r", GITHUB_RUN_ID: "5" });
     expect(read("comments")).toContain("Run: https://g/o/r/actions/runs/5");
