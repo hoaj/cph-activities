@@ -2,7 +2,7 @@
 name: kultunaut
 description: Use when the user asks what is on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or in a period. KultuNaut is the broadest calendar (concerts, theatre, exhibitions, talks, sport, church, children), and every event links to its KultuNaut page. Its list gives no prices; `event show` reads one event's, with its address and whole text.
 ---
-<!-- version: 0.23.0 -->
+<!-- version: 0.24.0 -->
 
 # kultunaut
 
@@ -16,7 +16,7 @@ description: Use when the user asks what is on in Copenhagen (Københavns and Fr
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `kultunaut event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--genre <genre>]` one genre from `genre list` (any case), e.g. musik, jazz, teater<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--exclude-kids]` leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--limit <n>]` most events to return (default 40) | Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's) |
+| `kultunaut event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--genre <genre>]` one genre from `genre list` (any case), e.g. musik, jazz, teater<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--exclude-kids]` leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--all]` every event of one day, whatever --limit says: 25 to 50 requests, so only when the whole day is needed (leaves out the few that start on it and last several days, when they are listed after the ongoing ones)<br>`[--limit <n>]` most events to return (default 40) | Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's) |
 | `kultunaut event show` | `--url <url>` the event's page: a `url` from `event list`, or the number in it (exactly one event) | One event's own page on KultuNaut: what `event list` lacks. Its address, coordinates, every showing that day, the price (only from the page's price line; a price in the text is not read) and the whole text, with e-mail addresses and phone numbers replaced by [e-mail] and [telefon] |
 | `kultunaut genre list` |  | The genres KultuNaut sorts events into, for `event list --genre` |
 <!-- commands:end -->

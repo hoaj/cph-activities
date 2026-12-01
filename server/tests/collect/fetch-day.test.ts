@@ -23,11 +23,11 @@ describe("fetchDay", () => {
     const r = await fetchDay("kultunaut", "2026-11-21", { deps: { fetch: fake, stateRoot, retryDelays: [] } });
     expect(r.ok).toBe(false);
     expect(r.items).toEqual([]);
-    expect(r.calls).toBe(2); // the day, and from 17:00
-    expect(r.errors).toHaveLength(2);
+    expect(r.calls).toBe(1);
+    expect(r.errors).toHaveLength(1);
     expect(r.errors[0]).toMatchObject({ kind: "drift", code: 3 });
     expect(r.errors[0]!.fingerprint).toMatch(/:kultunaut:/);
-    expect(urls.length).toBeGreaterThanOrEqual(2);
+    expect(urls.length).toBeGreaterThanOrEqual(1);
   });
 
   test("a 503 is network, not Drift, and carries no Fingerprint", async () => {
@@ -49,7 +49,16 @@ describe("fetchDay", () => {
   test("a call that takes too long is a timeout error, not a hang", async () => {
     const slow = (() => new Promise<Response>(() => {})) as unknown as typeof fetch;
     const r = await fetchDay("kultunaut", "2026-11-21", { timeoutMs: 50, deps: { fetch: slow, stateRoot } });
-    expect(r.errors.map((e) => e.kind)).toEqual(["timeout", "timeout"]);
+    expect(r.errors.map((e) => e.kind)).toEqual(["timeout"]);
+  });
+
+  test("kultunaut: a day that does not end is not ok", async () => {
+    let n = 0;
+    const card = () => `<div class="product" data-arrnr="${++n}"><a class="product-content" href="/x?ArrNr=${n}"></a><h3><strong>T</strong></h3><time>Lør. 21. nov. 2026 kl. 20, <b>Huset</b></time></div>`;
+    const { fake, urls } = counting(() => new Response(`<!doctype html><html><body><div id="nautcontent">${Array.from({ length: 12 }, card).join("")}</div></body></html>`, { headers: { "content-type": "text/html" } }));
+    const r = await fetchDay("kultunaut", "2026-11-21", { deps: { fetch: fake, stateRoot, retryDelays: [] } });
+    expect(urls).toHaveLength(120);
+    expect(r.ok).toBe(false);
   });
 
   test("kglteater and hangaren are asked for what is cancelled too, and billetto for the whole text", async () => {

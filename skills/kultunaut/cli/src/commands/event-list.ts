@@ -9,6 +9,9 @@ import { isForKids } from "../lib/kids";
 const AREA = "Kbh. og Frederiksberg"; // Copenhagen here means Københavns + Frederiksberg Kommune
 const PAGE_SIZE = 12;
 const MAX_REQUESTS = 30; // probes and pages together
+// A day holds up to about 100 pages, ordered by end date: its own rows fill the first 25 to 45, the rest are ongoing.
+const MAX_REQUESTS_ALL = 120;
+const ONGOING_PAGES = 3; // with --all: so many pages in a row of ongoing rows only end the day
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "use HH:MM");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -25,6 +28,7 @@ export default defineCommand({
     toTime: clock.optional().describe("latest start time, HH:MM; events with no start time are left out"),
     excludeKids: z.boolean().default(false).describe("leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)"),
     includeOngoing: z.boolean().default(false).describe("also exhibitions and courses that started before --from"),
+    all: z.boolean().default(false).describe("every event of one day, whatever --limit says: 25 to 50 requests, so only when the whole day is needed (leaves out the few that start on it and last several days, when they are listed after the ongoing ones)"),
     limit: z.coerce.number().int().min(1).max(200).default(40).describe("most events to return (default 40)"),
   }),
   uses: [listEvents],
@@ -33,6 +37,7 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
     if (args.fromTime && args.toTime && args.toTime < args.fromTime) inputFailure("--to-time is before --from-time.");
+    if (args.all && (to !== from || args.includeOngoing || args.fromTime !== undefined || args.toTime !== undefined)) inputFailure("--all reads one whole day: leave out --to, --include-ongoing, --from-time and --to-time.");
     const timed = args.fromTime !== undefined || args.toTime !== undefined;
     const base = { Area: AREA, ArrStartdato: kn(from), ArrSlutdato: kn(to) };
 
@@ -66,12 +71,19 @@ export default defineCommand({
       startPage = found.page;
       cache = found.cache;
     }
-    for (let page = startPage; requests < MAX_REQUESTS || cache.has(page); page++) {
+    const maxRequests = args.all ? MAX_REQUESTS_ALL : MAX_REQUESTS;
+    const seen = new Set<string>();
+    let ongoingPages = 0;
+    for (let page = startPage; requests < maxRequests || cache.has(page); page++) {
+      let onlyOngoing = true;
       const r = cache.get(page) ?? (await fetchPage(page));
       for (const e of r.events) {
         const w = parseWhen(e.when, e.venue);
         const ongoing = w.multiDay && w.startDate !== null && w.startDate < from;
+        if (!ongoing) onlyOngoing = false;
         if (ongoing && !args.includeOngoing) continue;
+        if (args.all && seen.has(e.id)) continue;
+        seen.add(e.id);
         if (args.excludeKids && isForKids(e.genre)) continue;
         if (timed) {
           if (!w.startTime) continue;
@@ -99,13 +111,18 @@ export default defineCommand({
         complete = true;
         break;
       }
-      if (events.length >= args.limit) break;
+      ongoingPages = onlyOngoing ? ongoingPages + 1 : 0;
+      if (args.all && ongoingPages === ONGOING_PAGES) {
+        complete = true;
+        break;
+      }
+      if (!args.all && events.length >= args.limit) break;
     }
     note(`${requests} requests`);
     // KultuNaut orders a day by end date, so its timed rows come in more than one run: sort by
     // date and time (no time last) before cutting to --limit.
     const key = (e: Record<string, unknown>) => `${e.date ?? "9999-99-99"} ${e.time ?? "99:99"}`;
     events.sort((a, b) => key(a).localeCompare(key(b)));
-    return { total: events.length, complete, events: events.slice(0, args.limit) };
+    return { total: events.length, complete, events: args.all ? events : events.slice(0, args.limit) };
   },
 });

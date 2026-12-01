@@ -113,9 +113,11 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       calls.push({ argv: ["event", "search", "--from", D, "--to", D, "--limit", "300", "--full-text"], into: (o) => { raw(o, "events"); collected.push(...N.billetto(o, D)); } });
       break;
     case "kultunaut":
-      // 200 rows is the command's ceiling and a day can hold more: a second call from 17:00 keeps the evening whole
-      calls.push({ argv: ["event", "list", "--from", D, "--limit", "200"], into: (o) => { raw(o, "events"); collected.push(...N.kultunaut(o, D, "all")); } });
-      calls.push({ argv: ["event", "list", "--from", D, "--limit", "200", "--from-time", "17:00"], into: (o) => { raw(o, "events"); collected.push(...N.kultunaut(o, D, "evening")); } });
+      calls.push({ argv: ["event", "list", "--from", D, "--all"], into: (o) => {
+        // what a day cut short lacks is not gone from the source
+        if (!o.complete) result.errors.push({ kind: "bug", code: 1, command: "event list", message: "kultunaut's day did not end within the command's requests" });
+        raw(o, "events"); collected.push(...N.kultunaut(o, D));
+      } });
       break;
     case "brugbyen":
       for (const g of opts.audience ? [opts.audience] : AUDIENCES) {
