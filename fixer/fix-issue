@@ -160,7 +160,7 @@ else jq -e --arg k "$failure" '.error.kind == $k' "$D/log/before.json" >/dev/nul
 put() { box "$1" bash -c 'cat >"$1"' _ "$2"; }
 box fixer mkdir log
 jq --argjson n "$N" '{number: $n, title, body, state, labels: [.labels[] | {name}], comments: [], author: {login: "github-actions[bot]"}}' <<<"$issue" | put fixer issue.json
-box fixer bash -c 'git clone -q --bare --single-branch --branch main "$1" origin.git && git clone -q origin.git work && cd work && git config user.name drift-fixer && git config user.email drift-fixer@users.noreply.github.com && cd "skills/$2/cli" && bun install --frozen-lockfile >/dev/null 2>&1' _ "$BASE" "$skill" 2>/dev/null || result retry "could not prepare the copy"
+box fixer bash -c 'git clone -q --bare --single-branch --branch main "$1" origin.git && git clone -q origin.git work && cd work && git config user.name drift-fixer && git config user.email drift-fixer@users.noreply.github.com && for d in . "skills/$2/cli"; do (cd "$d" && bun install --frozen-lockfile >/dev/null 2>&1); done' _ "$BASE" "$skill" 2>/dev/null || result retry "could not prepare the copy"
 say "fixing $kind in $skill, from main ${base:0:7}"
 prompt="$(sed "s/__N__/$N/g; s/__SKILL__/$skill/g" "$HERE/prompt.txt")"
 LIMIT=3600 box fixer env PATH="$HERE/bin:/usr/local/lib/drift-fixer-bin:/usr/local/bin:/usr/bin:/bin" DISABLE_AUTOUPDATER=1 SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/bin/google-chrome bash -c '
@@ -202,15 +202,18 @@ change >"$D/log/change.diff" && [ -s "$D/log/change.diff" ] &&
   keeper git -C repo diff --name-only -z origin/main HEAD >"$D/log/change.names" && [ -s "$D/log/change.names" ] &&
   change | cmp -s - "$D/log/change.diff" || result retry "the change could not be read in full"
 python3 -I - "$D/log/change.diff" "$D/log/change.names" <<'PY' || result gave-up "the change holds a token of this machine, or could not be searched for one"
-import base64, re, sys
-change = b"\n".join(open(f, "rb").read() for f in sys.argv[1:])
+import base64, mmap, re, sys
+# Mapped, not read: Claude decides how big the change is.
+files = [open(f, "rb") for f in sys.argv[1:]]
+changes = [mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) for f in files]
+assert len(changes) == 2
 for f in ("/etc/drift-fixer/claude-token", "/etc/drift-fixer/gh-token"):
     t = open(f).read().strip()
     assert len(t) > 60
     shapes = [t, t[::-1], t.encode().hex(), *(t[i:i + 24] for i in range(16, len(t) - 24, 8)), *(base64.b64encode(t[i:].encode()).decode()[4:44] for i in range(3))]
-    if any(s.encode() in change for s in shapes):
+    if any(c.find(s.encode()) >= 0 for s in shapes for c in changes):
         sys.exit(1)
-sys.exit(1 if re.search(rb"sk-ant-|github_pat_|gh[pousr]_[A-Za-z0-9]{20}", change) else 0)
+sys.exit(1 if any(re.search(rb"sk-ant-|github_pat_|gh[pousr]_[A-Za-z0-9]{20}", c) for c in changes) else 0)
 PY
 verdict="$(keeper python3 -I "$HERE/gate" /home/keeper/repo "$skill" 2>/dev/null)" || result gave-up "the change could not be read"
 if [ -n "$verdict" ]; then
