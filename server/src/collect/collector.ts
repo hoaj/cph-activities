@@ -167,6 +167,7 @@ export function createCollector(o: CollectorOptions) {
   let changed = true;
   let placesBroken = 0;
   let placing: Promise<void> | undefined;
+  const unasked = new Set<string>();
   /** Between two requests of any time, not only of one looking. */
   let geocodedAt = 0;
   const geocodePause = async () => {
@@ -180,7 +181,7 @@ export function createCollector(o: CollectorOptions) {
       if (!changed || flights.size || now() < placesBroken) return;
       changed = false;
       try {
-        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, ...(o.geocode && { geocode: o.geocode }) });
+        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, ...(o.geocode && { geocode: o.geocode }) });
       } catch (e) {
         changed = true;
         placesBroken = now() + HOUR;

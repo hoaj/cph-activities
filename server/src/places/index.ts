@@ -12,7 +12,7 @@ import type { Log } from "../log";
 import type { Store } from "../store";
 import { areaOf, type AreaId } from "./areas";
 import { geocode, type Found } from "./geocode";
-import { addressQuery, maySend, nameQuery, placeQuery, type PlaceQuery } from "./query";
+import { maySend, nameQuery, placeQuery, readAddress, type PlaceQuery } from "./query";
 
 interface Entry {
   key: string;
@@ -50,6 +50,8 @@ export interface FindOptions {
   geocode?: (q: PlaceQuery) => Promise<Found | null>;
   /** Waits until the geocoders may be asked again. */
   pause: () => Promise<void>;
+  /** Houses that could not be asked for, kept from one looking to the next: they come last. */
+  failed?: Set<string>;
   stopped?: () => boolean;
 }
 /** So many houses in a row that could not be asked for end the looking: the geocoder is down, not the house odd. */
@@ -73,14 +75,17 @@ export async function findPlaces(store: Store, from: string, log: Log, o: FindOp
     // a row whose page is still to be read may get its point or its address from it
     const waits = (PAGED as readonly Source[]).includes(r.source) && !r.pageRead;
     const q = r.point || waits || !inScope(r) ? null : placeQuery(r);
-    if (q && !inTable(r, q) && !known.get(q.key)) missing.set(q.key, { q, send: maySend(r) || missing.get(q.key)?.send === true });
+    // of a house that several rows are of, a row whose text may be sent
+    if (q && !inTable(r, q) && !known.get(q.key) && !missing.get(q.key)?.send) missing.set(q.key, { q, send: maySend(r) });
   }
   let failures = 0;
-  for (const { q, send } of missing.values()) {
+  const failed = o.failed ?? new Set<string>();
+  for (const { q, send } of [...missing.values()].sort((a, b) => Number(failed.has(a.q.key)) - Number(failed.has(b.q.key)))) {
     const points = own.get(q.key);
     const point = points && middle(points);
-    // a name is one house only when its points are together: "Operaen" is two
-    if (point && (q.kind === "address" || points.every((p) => metres(p, point) <= ONE_HOUSE_METRES))) {
+    // a name is one house only when its points are together: "Operaen" is two. An address is, but for a point that is off.
+    const near = (p: Point) => metres(p, point!) <= (q.kind === "address" ? HOUSE_METRES : ONE_HOUSE_METRES);
+    if (point && (q.kind === "address" ? points.filter(near).length * 2 > points.length : points.every(near))) {
       store.savePlace(q.key, q.text, point, "own", at());
       continue;
     }
@@ -92,7 +97,9 @@ export async function findPlaces(store: Store, from: string, log: Log, o: FindOp
       store.savePlace(q.key, q.text, found?.point ?? null, found?.by ?? "none", at());
       log(found ? "place_found" : "place_missed", { key: q.key, text: q.text, ...(found && { by: found.by }) });
       failures = 0;
+      failed.delete(q.key);
     } catch (e) {
+      failed.add(q.key);
       log("place_failed", { key: q.key, message: (e as Error).message.slice(0, 200) });
       if (++failures === FAILURES) throw e;
     }
@@ -132,8 +139,9 @@ export function placesOf(events: Event[]): { places: Place[]; placeIds: (string 
   const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i]!)));
   const join = (i: number, j: number) => void (parent[Math.max(root(i), root(j))] = Math.min(root(i), root(j)));
   const at = events.map((e) => {
-    const where = { venue: e.venue, address: e.address, source: e.rows[0]!.source };
-    return { address: addressQuery(where), name: e.venue ? nameQuery(e.venue) : nameQuery(e.address ?? ""), point: e.point };
+    // each row's address is read as its own source writes them
+    const read = e.rows.map(readAddress).find((a) => a !== null);
+    return { address: read?.q ?? null, text: read?.text ?? null, name: e.venue ? nameQuery(e.venue) : nameQuery(e.address ?? ""), point: e.point };
   });
   const by = (key: (a: (typeof at)[number]) => string | undefined) => {
     const groups = new Map<string, number[]>();
@@ -150,7 +158,7 @@ export function placesOf(events: Event[]): { places: Place[]; placeIds: (string 
     for (const i of placed) for (const j of placed) if (i < j && near(i, j, within)) join(i, j);
     const one = new Set(placed.map(root)).size <= 1;
     const without = same.filter((i) => !at[i]!.point && pointless(i));
-    if (one) for (const i of without) join(i, placed[0] ?? without[0]!);
+    for (const i of without) join(i, one ? (placed[0] ?? without[0]!) : without[0]!);
   };
   for (const same of by((a) => a.address?.key)) joinAll(same, HOUSE_METRES, () => true);
   // an address that is another's says that the name is another house's
@@ -173,7 +181,7 @@ export function placesOf(events: Event[]): { places: Place[]; placeIds: (string 
     const id = address !== undefined ? at[address]!.address!.key : named !== undefined ? at[named]!.name!.key : `p:${pin(point!)}`;
     const texts = group.flatMap((i) => events[i]!.venue ?? events[i]!.address ?? []).sort();
     const name = named !== undefined ? at[named]!.name!.text : (texts[0] ?? "");
-    const full = address === undefined ? null : group.filter((i) => at[i]!.address?.key === id).map((i) => events[i]!.address!).sort()[0]!;
+    const full = address === undefined ? null : group.filter((i) => at[i]!.address?.key === id).map((i) => at[i]!.text!).sort()[0]!;
     return { group, place: { id, name, address: full, point, area: point ? areaOf(point) : address === undefined ? null : areaOfPostcode(at[address]!.address!.postcode) } satisfies Place };
   });
   // two houses of one name or address on one day: the point says which

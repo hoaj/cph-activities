@@ -72,6 +72,15 @@ describe("findPlaces", () => {
     await find((q) => { if (q.number === "1") throw new Error("429"); return VALBY; });
     expect([...store.places().keys()]).toEqual(["a:planted gade 2", "a:planted gade 3"]);
   });
+  test("those that could not be asked for come last the next time", async () => {
+    const failed = new Set<string>();
+    save(...[1, 2, 3, 4, 5].map((n) => row({ source: "kulturkbh", address: `Planted Gade ${n}` })));
+    const answer = (q: PlaceQuery) => { if (Number(q.number) <= 3) throw new Error("403"); return VALBY; };
+    await expect(find(answer, { failed })).rejects.toThrow("403");
+    expect(asked).toHaveLength(3);
+    await expect(find(answer, { failed })).rejects.toThrow("403");
+    expect([...store.places().keys()]).toEqual(["a:planted gade 4", "a:planted gade 5"]);
+  });
   test("three in a row end it", async () => {
     save(...[1, 2, 3, 4].map((n) => row({ source: "kulturkbh", address: `Planted Gade ${n}` })));
     await expect(find(() => { throw new Error("429"); })).rejects.toThrow("429");
@@ -85,6 +94,21 @@ describe("findPlaces", () => {
     expect([asked, store.places().size, logs]).toEqual([[], 0, []]);
     save(row({ source: "kulturkbh", address: "Planted Gade 1, 1000 København K" }));
     await find(() => VALBY);
+    expect(asked).toEqual(["a:planted gade 1"]);
+  });
+  test("of two rows of one house, the one that may be sent is", async () => {
+    let text = "";
+    save(row({ source: "kulturkbh", address: "Planted Gade 1, 2500 Valby" }), row({ source: "billetto", address: "PLANTED GADE 1, Copenhagen" }));
+    await find((q) => (text = q.text, VALBY));
+    expect(text).toBe("Planted Gade 1, 2500 Valby");
+    store.saveDay("kulturkbh", DAY, [row({ source: "kulturkbh", address: "Anden Gade 2, 2500 Valby" })], AT);
+    store.saveDay("billetto", "2026-12-06", [row({ source: "billetto", date: "2026-12-06", address: "ANDEN GADE 2, Copenhagen" })], AT);
+    await find((q) => (text = q.text, VALBY));
+    expect(text).toBe("Anden Gade 2, 2500 Valby");
+  });
+  test("an address whose points are of several houses takes none of them", async () => {
+    save(row({ source: "billetto", address: "Planted Gade 1", point: VALBY }), row({ source: "teaterbilletter", address: "Planted Gade 1", point: near(VALBY, 4000) }), row({ source: "kulturkbh", address: "Planted Gade 1" }));
+    await find();
     expect(asked).toEqual(["a:planted gade 1"]);
   });
   test("a text that is no street spreads no point", async () => {
@@ -140,6 +164,17 @@ describe("placesOf", () => {
   test("one with an address of its own is not at another house of its name, though it has no point", () => {
     expect(of(hall({}), hall({ address: "Anden Gade 9", point: null, time: "12:00" })).placeIds.toSorted()).toEqual(["a:anden gade 9", "a:planted gade 1"]);
     expect(of(hall({ point: null }), hall({ address: "Anden Gade 9", point: null, time: "12:00" })).places).toHaveLength(2);
+  });
+  test("the name is shown as it is written", () => expect(of(row({ venue: "Alle Tiders", point: VALBY })).places[0]!.name).toBe("Alle Tiders"));
+  test("an address is read as its own source writes them, whoever leads", () => {
+    const at = { title: "Planted Concert Night", time: "20:00", venue: "Lygten Station", point: VALBY };
+    const { places } = of(row({ ...at, source: "billetto", address: "Lygten Station, Copenhagen" }), row({ ...at, page: { address: "Lygten 2, København NV" } }));
+    expect(places).toMatchObject([{ id: "a:lygten 2", address: "Lygten 2, København NV" }]);
+  });
+  test("two that have no point are one place, also beside two that have", () => {
+    const { places } = of(hall({}), hall({ point: near(VALBY, 4000), time: "12:00" }), hall({ point: null, time: "14:00" }), hall({ point: null, time: "16:00" }));
+    expect(places).toHaveLength(3);
+    expect(new Set(places.map((p) => p.id)).size).toBe(3);
   });
   test("no two places have one id", () => {
     const two = [hall({ address: null }), hall({ address: null, point: near(VALBY, 2000), time: "12:00" })];

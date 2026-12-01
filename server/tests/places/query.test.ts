@@ -21,12 +21,17 @@ describe("addressQuery: the street and the number, however the address is writte
     ["a:sankt annæ plads 36", ["Skt. Annæ Plads 36", "Sankt Annæ Plads 36, København K"]],
     ["a:nyhavn 26", ["Nyhavn 26, København K"]],
     ["a:lygten 2", ["Lygten 2, 2400 København NV"]],
+    ["a:sankt hans torv 30", ["St. Hans Torv 30, København N", "Sankt Hans Torv 30", "Skt. Hans Torv 30"]],
+    ["a:landgreven 3", ["Landgreven 3 3. sal, København K", "Landgreven 3, 1301 København K"]],
+    ["a:lygten 2", ["Lygten 2, 2400 København NV.", "Lygten 2, Nørrebro"]],
+    ["a:rådhuspladsen 59", ["Rådhuspladsen 59", "Gloria Biograf, Rådhuspladsen 59, 1550 København V"]],
     ["a:alfagade 1", ["Hal 2, Alfagade 1, København", "Sal 2, Alfagade 1", "Bygning 11, Alfagade 1, 2300 København S", "Lokale 1, Alfagade 1"]],
   ];
   for (const [want, texts] of same) for (const t of texts) test(t, () => expect(key(t)).toBe(want));
   const none = [
     "Københavns Museum", "Højbro Plads", "Herman Bangs Plads, 2500 Valby", "2500 Valby", "3. sal", "Online", "", "Shared 24-48 hours before event date, Copenhagen", "Shared 24 hours before event date",
-    "Husum Bibliotek, arrangementslokalet på 2. sal", "Værkstedet 3. sal, København", "Hal 2, København", "Sal 2, København", "Terminal 13, København", "Lokale 1", "Bygning 11, 2300 København S", "Kl. 19",
+    "Husum Bibliotek, arrangementslokalet på 2. sal", "Værkstedet 3. sal, København", "Hal 2, København", "Sal 2, København", "Terminal 13, København", "Lokale 1", "Bygning 11, 2300 København S", "Kl. 19", "Scenen 2, København K", "Pakhus 11, 2100 København Ø", "Ankomst 19, København", "Åbent 10-16, København K",
+    "Hos Planted Person Søndergade 5, 1950 Frederiksberg C", "Privat adresse Rosenvej 12, 2700 Brønshøj",
   ];
   for (const t of none) test(`"${t}" names no house`, () => expect(key(t)).toBeNull());
   test("Billetto's text is an address only when it ends as streets do", () => {
@@ -45,6 +50,7 @@ describe("addressQuery: the street and the number, however the address is writte
 
 describe("nameQuery: the house, not its rooms", () => {
   for (const t of ["Thorvaldsens Museum", "Thorvaldsens Museum, Store Sal", "Thorvaldsens Museum | kælderen"]) test(t, () => expect(nameQuery(t)).toMatchObject({ key: "n:thorvaldsens museum", text: "Thorvaldsens Museum" }));
+  for (const t of ["Alle Tiders", "St. Petri Kirke", "Hospitalshaven", "Hostel Copenhagen", "Privatteatret", "Zen1 @ KU.BE", "Teatret ved Sorte Hest"]) test(`"${t}" is a name, shown as it is written`, () => expect(nameQuery(t)?.text).toBe(t));
   const vague = ["København K", "Biblioteket, 1. sal", "Online", "BIBLIOTEKET", "", "Salen", "Store Sal", "Foyeren", "Værkstedet", "Christianshavn", "Nordhavn", "Ørestad", "Copenhagen", "Webinar", "Online event", "TBA", "Haven", "Hemmelig lokation"];
   for (const t of vague) test(`"${t}" says nothing`, () => expect(nameQuery(t)).toBeNull());
   for (const t of ["Hos Planted Person tlf 22334455", "Planted Klinik v/Planted Person", "planted@example.dk", "Planted Person 22 33 44 55", "Hos Planted Person", "Planted c/o Person"]) test(`"${t}" is a person's`, () => expect(nameQuery(t)).toBeNull());
