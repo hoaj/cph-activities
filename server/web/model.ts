@@ -40,9 +40,6 @@ export function stateOf(e: Event, now: Time | null): State {
   if (now === null || e.start > now) return "later";
   return e.end !== null && e.end > now ? "going" : "over";
 }
-/** Above the line of the time now. */
-export const started = (e: Event, now: Time | null): boolean => now !== null && e.start !== null && e.start <= now;
-
 /** The events of one start, in the order they have. */
 export function byStart(events: Event[]): { start: Time | null; events: Event[] }[] {
   const groups: { start: Time | null; events: Event[] }[] = [];
@@ -75,15 +72,17 @@ export function price(e: Event): string | null {
   return max !== null && max !== min ? `${min}–${max} kr.` : `${min} kr.`;
 }
 
-/** Its address, without the place's own name before it. */
+/** Its address, without the place's own name before a comma: "Planted Hus, Planted Gade 1". */
 const addressOf = (p: Place): string => {
   const a = p.address ?? "";
-  return p.name && a.startsWith(p.name) ? a.slice(p.name.length).replace(/^[\s,]+/, "") : a;
+  return a === p.name ? "" : p.name && a.startsWith(`${p.name},`) ? a.slice(p.name.length + 1).trim() : a;
 };
+/** A name that is only the address's street: "Kongens Nytorv" of "Kongens Nytorv 1". */
+const inAddress = (p: Place): boolean => !!p.name && /^\s+\d/.test(addressOf(p).startsWith(p.name) ? addressOf(p).slice(p.name.length) : "");
 /** In the list: the place and its address, else its area. */
 export function where(p: Place | undefined): string {
   if (!p) return "Sted ikke oplyst";
-  return [p.name, addressOf(p).replace(/,? *\d{4}.*$/, "") || areaName(p.area)].filter(Boolean).join(", ");
+  return [inAddress(p) ? "" : p.name, addressOf(p).replace(/,? *\d{4}.*$/, "") || areaName(p.area)].filter(Boolean).join(", ");
 }
 /** Under the place's name: its address and its area. */
 export const whereMore = (p: Place | undefined): string => (p ? [addressOf(p), areaName(p.area)].filter(Boolean).join(" · ") : "");
@@ -93,6 +92,14 @@ export function meta(e: Event, p: Place | undefined): string {
   const cost = price(e);
   return [e.end && `til ${clock(e.end)}`, cost && (cost.length > 60 ? cost.slice(0, 59).trimEnd() + "…" : cost), e.soldOut && "udsolgt", !p?.point && "ikke på kortet"].filter(Boolean).join(" · ");
 }
+
+/** What there are tiles for: west, south, east, north. */
+export const BOX: [number, number, number, number] = [12.42, 55.58, 12.77, 55.75];
+/** A point that the map cannot be moved to is none. */
+export const reachable = (day: Day): Day => ({
+  ...day,
+  places: day.places.map((p) => (p.point && (p.point.lng <= BOX[0] || p.point.lng >= BOX[2] || p.point.lat <= BOX[1] || p.point.lat >= BOX[3]) ? { ...p, point: null } : p)),
+});
 
 export interface Detail {
   title: string;

@@ -4,7 +4,7 @@ import maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import areas from "../data/areas-simple.geojson" with { type: "json" };
 import { tag } from "../data/map.json";
-import { AREAS, type Place } from "./model";
+import { AREAS, BOX, type Place } from "./model";
 
 const CITY = AREAS.reduce((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
 const CARD = 440;
@@ -34,7 +34,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
     },
     bounds: bounds(CITY),
     fitBoundsOptions: { padding: o.padding() },
-    maxBounds: [12.42, 55.58, 12.77, 55.75], // outside it the tiles are empty
+    maxBounds: BOX,
     attributionControl: false, // index.html has it
     dragRotate: false,
     pitchWithRotate: false,
@@ -51,6 +51,8 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
 
   const markers = new Map<string, maplibregl.Marker>();
   let popup: maplibregl.Popup | null = null;
+  map.on("moveend", () => fit());
+  map.on("resize", () => fit());
   /** On the side of the pin with most room, and no higher than that. */
   function fit(): void {
     if (!popup) return;
@@ -72,6 +74,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
         if (!m) {
           const el = document.createElement("button");
           el.type = "button";
+          el.dataset.place = place.id;
           el.addEventListener("click", (e) => (e.stopPropagation(), o.onPin(place.id)));
           m = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
           markers.set(place.id, m);
@@ -96,7 +99,6 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
     /** Moves the place to the middle of what is seen of the map; `down`: so far below it, for the card above the pin. */
     show(place: Place, closer: boolean, down: number): void {
       const p = o.padding();
-      map.once("moveend", fit);
       map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset: [0, down + (p.top - p.bottom) / 2], duration: still.matches ? 0 : 350 });
     },
     resize: (): void => void map.resize(),

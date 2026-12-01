@@ -51,8 +51,11 @@ describe("a day", () => {
     expect(get().events.map((e) => e.id).sort()).toEqual(["kultunaut:1@2026-12-05T19:00", "kultunaut:1@2026-12-05T19:00#2"]);
   });
   test("a link is a web address or none", () => {
-    save(row({ title: "Planted A", url: "javascript:alert(1)" }));
-    expect(get().events[0]!.links).toEqual([]);
+    for (const url of ["javascript:alert(1)", "https://", "http://planted side.dk/", "https://x:port/", "/a"]) {
+      save(row({ title: "Planted A", url }));
+      now += 60_000;
+      expect([url, get().events[0]!.links]).toEqual([url, []]);
+    }
   });
 });
 

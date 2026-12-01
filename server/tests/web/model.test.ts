@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
-import { AREAS, byStart, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, price, SOURCE_NAMES, started, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, byStart, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, price, reachable, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -34,7 +34,6 @@ describe("the time now", () => {
   });
   test("on another day nothing has begun", () => {
     expect(stateOf(ev({ start: `${DAY}T05:00` }), null)).toBe("later");
-    expect([started(ev({ start: `${DAY}T05:00` }), null), started(ev({ start: `${DAY}T05:00` }), NOW), started(ev({ start: null }), NOW)]).toEqual([false, true, false]);
   });
 });
 
@@ -50,6 +49,11 @@ describe("the list", () => {
     expect(where(pl({ name: "", address: "Planted Gade 1, 2500 Valby" }))).toBe("Planted Gade 1");
     expect(where(pl({ name: "Planted Hus", address: null, area: null }))).toBe("Planted Hus");
     expect(where(undefined)).toBe("Sted ikke oplyst");
+  });
+  test("a name is not taken out of the middle of an address", () => {
+    expect(where(pl({ name: "Edison", address: "Edisonsvej 10, Frederiksberg C" }))).toBe("Edison, Edisonsvej 10, Frederiksberg C");
+    expect(where(pl({ name: "Kongens Nytorv", address: "Kongens Nytorv 1, 1050 København K" }))).toBe("Kongens Nytorv 1");
+    expect(whereMore(pl({ name: "Vesterbro", address: "Vesterbrogade 3, 1620 København V" }))).toBe("Vesterbrogade 3, 1620 København V · Valby");
   });
   test("in grey: the end, the price, sold out, not on the map", () => {
     expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "known", min: 50, max: 50, text: null }, soldOut: true }), pl({ point: null }))).toBe("til 21:00 · 50 kr. · udsolgt · ikke på kortet");
@@ -81,6 +85,11 @@ describe("the pins", () => {
   test("another day: all of them, but only those with a point", () => {
     expect(ids(pins([over, ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: null })], of(pl(), pl({ id: "q", point: null })), null, null))).toEqual([["p", ["over"]]]);
   });
+});
+
+test("a point the map cannot be moved to is none", () => {
+  const at = (lat: number, lng: number) => reachable({ day: DAY, collectedAt: [], events: [], places: [pl({ point: { lat, lng } })] }).places[0]!.point;
+  expect([at(55.66, 12.51), at(0, 0), at(12.51, 55.66), at(56.15, 10.2)]).toEqual([{ lat: 55.66, lng: 12.51 }, null, null, null]);
 });
 
 describe("a pressed event", () => {

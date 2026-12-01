@@ -1,7 +1,7 @@
 /** The page (hoaj/cph-activities#89): the day and area filters, the list, the map and the pressed event. */
 import { addDays } from "../src/clock";
 import { createMap, type CityMap } from "./map";
-import { AREAS, byStart, clock, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, SOURCE_NAMES, started, stateOf, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
+import { AREAS, byStart, clock, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, reachable, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
 
 const DAYS = 14;
 const REFRESH_MS = 10 * 60_000;
@@ -53,9 +53,11 @@ const listed = () => (data ? inArea(data.events, places(), area) : []);
 // --- what is collected
 
 let loading = 0;
+/** The day that is being asked for. */
+let asked: string | null = null;
 async function load(): Promise<void> {
   const n = ++loading;
-  const wanted = day();
+  const wanted = (asked = day());
   if (data?.day !== wanted) {
     data = null;
     failed = false;
@@ -64,7 +66,7 @@ async function load(): Promise<void> {
   try {
     const res = await fetch(`/api/days/${wanted}`, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(String(res.status));
-    const got: Day = await res.json();
+    const got = reachable(await res.json());
     if (n !== loading) return;
     loadedAt = Date.now();
     const same = data?.day === wanted && etag !== null && etag === res.headers.get("etag");
@@ -77,10 +79,13 @@ async function load(): Promise<void> {
     if (first) toLine(false);
   } catch {
     if (n !== loading) return;
-    // what is shown stays; only a day with nothing to show says so
     loadedAt = Date.now();
-    failed = data === null;
+    // what is shown stays; only a day with nothing to show says so
+    if (data) return;
+    failed = true;
     render();
+  } finally {
+    if (n === loading) asked = null;
   }
 }
 
@@ -99,8 +104,12 @@ function renderFilters(): void {
 }
 function choose(d: string | null): void {
   chosen = d;
-  eventId = placeId = opener = null;
+  clear();
   renderFilters();
+  if (data?.day === day()) {
+    render();
+    toLine(false);
+  }
   void load();
 }
 $("today").onclick = () => choose(null);
@@ -108,7 +117,7 @@ $("day").onchange = (e) => choose((e.target as HTMLSelectElement).value || null)
 $("area").append(h("option", { value: "all" }, "Hele byen"), ...[...AREAS].sort((a, b) => a.name.localeCompare(b.name, "da")).map((a) => h("option", { value: a.id }, a.name)));
 $("area").onchange = (e) => {
   area = (e.target as HTMLSelectElement).value;
-  eventId = placeId = opener = null;
+  clear();
   render();
   toLine(false);
   map?.area(area);
@@ -203,11 +212,15 @@ function open(p: Place | undefined, closer: boolean): void {
   if (p?.point) map?.show(p, closer, PHONE.matches ? 0 : 210);
   cardOf()?.querySelector("button")?.focus({ preventScroll: true });
 }
+/** Nothing is pressed. */
+function clear(): void {
+  eventId = placeId = opener = null;
+  if (sheet === "open") setSheet("mid");
+}
 function close(): void {
   if (!eventId && !placeId) return;
   const back = opener;
-  eventId = placeId = opener = null;
-  if (sheet === "open") setSheet("mid");
+  clear();
   render();
   const el = back?.event ? row(back.event) : back?.place ? pinElement(back.place) : null;
   el?.focus({ preventScroll: !PHONE.matches });
@@ -267,12 +280,24 @@ function renderCard(): void {
   if (eventId && !e) eventId = null;
   const card = e ? eventCard(e, at) : placeId && p ? placeCard(p, at) : null;
   const onMap = !PHONE.matches && !!p?.point && !!map;
+  const host = !card ? "" : PHONE.matches ? "panel" : onMap ? "map" : "corner";
+  const old = cardOf();
+  card?.setAttribute("data-of", `${host} ${e ? `e ${e.id}` : `p ${placeId}`} ${p?.point?.lng},${p?.point?.lat}`);
+  // left as it is, with what is focused and how far it is scrolled, when it would say the same
+  if (card && old?.isEqualNode(card)) return;
+  const same = !!card && old?.dataset.of === card.dataset.of;
+  const top = old?.querySelector(".body, ul")?.scrollTop ?? 0;
+  const presses = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("button, a")];
+  const focused = old ? presses(old).indexOf(document.activeElement as HTMLElement) : -1;
   $("panel").replaceChildren(...(card && PHONE.matches ? [card] : []));
   $("panel").hidden = !(card && PHONE.matches);
   $("listing").inert = !$("panel").hidden;
   $("corner").replaceChildren(...(card && !PHONE.matches && !onMap ? [card] : []));
   $("corner").hidden = !(card && !PHONE.matches && !onMap);
   map?.card(card && onMap ? card : null, p);
+  if (!same) return;
+  card.querySelector(".body, ul")!.scrollTop = top;
+  if (focused >= 0) (presses(card)[focused] ?? presses(card)[0])?.focus({ preventScroll: true });
 }
 function renderPins(): void {
   map?.pins([...pinned()].map(([id, at]) => ({ place: places().get(id)!, n: at.length, on: id === (placeOf(eventOf(eventId))?.id ?? placeId) })));
@@ -354,13 +379,22 @@ function tick(): void {
     today = todayOf(now);
     if (chosen !== null && chosen <= today) chosen = null;
     if (newDay || isNight(now) !== isNight(before)) renderFilters();
-    if (newDay) eventId = placeId = opener = null;
-    if (day() !== data?.day) return void load();
+    if (newDay) clear();
+    if (day() !== data?.day) {
+      if (asked !== day()) void load();
+      return;
+    }
+    if (newDay) {
+      // a day that was chosen, or the one that now is today
+      render();
+      return toLine(false);
+    }
     $("heading").textContent = heading(day(), now);
     placeLine();
+    renderCard();
     renderPins();
   }
-  if (Date.now() - loadedAt > REFRESH_MS) void load();
+  if (!asked && Date.now() - loadedAt > REFRESH_MS) void load();
 }
 setInterval(tick, 5_000);
 document.addEventListener("visibilitychange", tick);
