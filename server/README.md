@@ -1,6 +1,6 @@
 # cph-activities server
 
-The public map website of Copenhagen events, under construction ([the map](https://github.com/hoaj/cph-activities/issues/65)). For now it collects the sources into a store, and has an HTTP server that answers the health check and the icons. Where things go is decided on [Where does the code live](https://github.com/hoaj/cph-activities/issues/71).
+The public map website of Copenhagen events, under construction ([the map](https://github.com/hoaj/cph-activities/issues/65)). It collects the sources into a store, and serves the page, the days' events and the map from it. It is not deployed yet. Where things go is decided on [Where does the code live](https://github.com/hoaj/cph-activities/issues/71).
 
 The server that was here before, and the planner, are at the tag [`mcp-server-last`](https://github.com/hoaj/cph-activities/tree/mcp-server-last).
 
@@ -10,6 +10,9 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/store` | What has been collected, in SQLite. |
 | `src/events` | Rows to events: `toEvents(rows, day)`, pure. |
 | `src/places` | Each house's point and area, and the places of a day. |
+| `src/api` | A day as the page gets it. |
+| `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
+| `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
 | `public` | The logo. |
 | `data` | The eleven areas, the hand-made table of places, and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
@@ -21,10 +24,27 @@ A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs 
 | Route | What |
 |---|---|
 | `GET`/`HEAD /healthz` | `200 ok`. Starts no Chrome and calls no source; not logged. |
+| `GET`/`HEAD /`, `/assets/*`, `/fonts/*` | The page. Its files' names change with their content, so they are kept for good; the two fonts' do not. A Content-Security-Policy lets the page load and run nothing but what is here. |
+| `GET`/`HEAD /api/days/<YYYY-MM-DD>` | One of the 14 days from today's (which begins at 05:00), whole, as `Day` in `src/api`; else `404`. `503` without `DATA_DIR`. |
+| `GET`/`HEAD /map/<tag>/*` | The map data, with Range requests. Kept for good, since the tag changes with it. Not logged: one visit makes many. |
 | `GET`/`HEAD /icon.svg`, `/icon.png` (512x512), `/icon-192.png`, `/favicon.ico` | The compass logo from `public/`, read once at start. `Cache-Control: public, max-age=86400`. |
 | anything else | a bare `404`. |
 
 Logs are JSON lines on stderr. Every line passes through a redactor that hides bearer tokens and the secret in an address of the retired server.
+
+No limits on requests ([decided](https://github.com/hoaj/cph-activities/issues/84)).
+
+## The page
+
+From the [approved design](https://claude.ai/artifact/6tgqiBsYRqCVgWzVtfQFNN), described in the last comment on [#85](https://github.com/hoaj/cph-activities/issues/85). No framework: `Bun.build` bundles `web/` at start, in about half a second.
+
+- **A day** (`src/api`) is made when it is asked for and kept until the store changes, and then for a minute more: it takes about 0.1 s, and the store changes twice a second while pages are read. An event's id is its lead row's and its start; nothing of `Event.rows` is sent, and only links to `http(s)` are.
+- **The page** asks again every 10 minutes while it is seen. It compares times as Copenhagen's text ("2026-12-05T13:12"), so a visitor's own time zone does not matter.
+- **A price** is the source's own words when they hold a number: a lowest price read out of them may be an age ("Børn 3-7 115 kr.").
+- **Old or missing:** a source whose last whole fetch of that date is more than 26 hours ago is named with the time, and one never fetched is named as missing.
+- **On a phone** (760 px or narrower) the map ends under the list's sheet, as nothing can be drawn outside the tiles and a place behind the sheet could not be moved out. The sheet has three heights, and one more while an event is shown.
+- **Without WebGL** the list is the page.
+- Text from a source is only ever set as text, never as HTML.
 
 ## The collector and the store
 

@@ -1,17 +1,31 @@
-// The HTTP side: /healthz and the icons. Anything else is a bare 404.
+// The HTTP side: /healthz, the website, its events and its map. Anything else is a bare 404.
+import { send, type Asset } from "./assets";
 import { ICON_ROUTES } from "./icons";
 import type { Log } from "./log";
+import { PAGE_HEADERS, sendMap, type Site } from "./site";
 
 export type AppConfig = {
   log: Log;
   /** Take the client address from the proxy's X-Forwarded-For (its last entry), not the socket. */
   trustProxy?: boolean;
   now?: () => number;
+  site?: Site;
+  /** Without it nothing is collected here, and the events are unavailable. */
+  days?: (day: string) => Asset | null;
 };
 
 export type Handler = (req: Request, socketIp?: string) => Promise<Response>;
 
 const bare = (status: number, headers?: Record<string, string>) => new Response(null, { status, headers });
+
+/** A font's name has spaces in it. */
+function decode(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
 
 export function createApp(cfg: AppConfig): Handler {
   const now = cfg.now ?? Date.now;
@@ -44,6 +58,16 @@ export function createApp(cfg: AppConfig): Handler {
       return done(new Response(req.method === "HEAD" ? null : icon.body, { status: 200, headers: { "content-type": icon.type, "content-length": String(icon.body.length), "cache-control": "public, max-age=86400" } }));
     }
 
-    return done(bare(404));
+    const map = cfg.site?.map.get(decode(path));
+    const file = cfg.site?.files.get(path);
+    const day = path.startsWith("/api/days/") ? path.slice("/api/days/".length) : null;
+    if (!map && !file && day === null) return done(bare(404));
+    if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));
+    // one visit makes many of these
+    if (map) return sendMap(map);
+    if (file) return done(send(req, file, path === "/" ? PAGE_HEADERS : {}));
+    if (!cfg.days) return done(bare(503));
+    const events = cfg.days(day!);
+    return done(events ? send(req, events) : bare(404));
   };
 }

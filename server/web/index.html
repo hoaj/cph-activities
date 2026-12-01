@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hvad sker der i København</title>
+<meta name="description" content="Dagens begivenheder i København og på Frederiksberg, på et kort og efter starttidspunkt.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/favicon.ico" sizes="64x64">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header>
+<div class="brand">
+<svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><circle cx="256" cy="256" r="172" fill="none" stroke="#fff" stroke-width="22"/><g transform="rotate(38 256 256)"><polygon points="256,112 296,256 216,256" fill="#fff"/><polygon points="256,400 296,256 216,256" fill="#93c5fd"/></g></svg>
+<h1>Hvad sker der i København</h1>
+</div>
+<div class="day" role="group" aria-label="Dag">
+<button type="button" id="today" class="chip">I dag</button>
+<label for="day" class="sr">Vælg dag</label>
+<select id="day" class="chip"></select>
+</div>
+<div class="area">
+<label for="area">Område</label>
+<select id="area"></select>
+</div>
+</header>
+<main>
+<aside id="side" aria-label="Begivenheder">
+<button type="button" id="grip" aria-label="Gør listen større eller mindre"></button>
+<div id="listing">
+<h2 id="heading"></h2>
+<div id="notes" role="status"></div>
+<div class="scroll">
+<div id="list" tabindex="-1"></div>
+<button type="button" id="now" hidden></button>
+</div>
+</div>
+<div id="panel" hidden></div>
+</aside>
+<div id="stage">
+<div id="map"></div>
+<div id="corner" hidden></div>
+<details id="credit" open>
+<summary>© OpenStreetMap m.fl.</summary>
+<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · Bydele: Københavns Kommune (CC BY) · Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)</p>
+</details>
+</div>
+</main>
+<noscript>Siden skal bruge JavaScript.</noscript>
+<script type="module" src="./app.ts"></script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "ESNext", "module": "ESNext", "moduleResolution": "bundler", "strict": true,
-    "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "types": ["bun"]
+    "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "lib": ["ESNext", "DOM", "DOM.Iterable"], "types": ["bun"]
   },
-  "include": ["src", "tests", "scripts"]
+  "include": ["src", "tests", "scripts", "web"]
 }

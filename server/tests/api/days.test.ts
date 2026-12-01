@@ -1,0 +1,99 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { createDays, type Day } from "../../src/api";
+import { SOURCES } from "../../src/collect/types";
+import type { Row } from "../../src/events";
+import { Store } from "../../src/store";
+import { DAY, row } from "../events/helpers";
+
+const AT = "2026-12-05T09:00:00.000Z";
+const NOON = Date.parse("2026-12-05T11:00:00Z");
+const VALBY = { lat: 55.6642, lng: 12.5118 };
+let store: Store;
+let now = NOON;
+let days: ReturnType<typeof createDays>;
+beforeEach(() => {
+  store = new Store(":memory:");
+  now = NOON;
+  days = createDays(store, () => now);
+});
+afterEach(() => store.close());
+const save = (...rows: Row[]) => rows.forEach((r) => store.saveDay(r.source, DAY, rows.filter((o) => o.source === r.source), AT));
+const get = (day = DAY): Day => JSON.parse(new TextDecoder().decode(days(day)!.body));
+
+describe("a day", () => {
+  test("has its events with their places, and how old each source is", () => {
+    save(row({ id: "kultunaut:1", title: "Planted concert", venue: "Planted Hus", address: "Planted Gade 1, 2500 Valby", point: VALBY, time: "19:00", endTime: "21:00", priceMin: 50, priceMax: 100, url: "https://example.test/1", extra: { description: "Planted text." } }));
+    const day = get();
+    expect(day.day).toBe(DAY);
+    expect(day.places).toEqual([{ id: "a:planted gade 1", name: "Planted Hus", address: expect.stringContaining("Planted Gade 1"), point: VALBY, area: "5" }]);
+    expect(day.events).toEqual([
+      { id: "kultunaut:1@2026-12-05T19:00", title: "Planted concert", start: "2026-12-05T19:00", end: "2026-12-05T21:00", placeId: "a:planted gade 1", price: { kind: "known", min: 50, max: 100, text: null }, soldOut: false, description: "Planted text.", links: [{ source: "kultunaut", url: "https://example.test/1" }] },
+    ]);
+    expect(day.collectedAt.map((c) => c.source)).toEqual([...SOURCES]);
+    expect(day.collectedAt.filter((c) => c.at)).toEqual([{ source: "kultunaut", at: AT }]);
+  });
+  test("nothing of a row that is kept but not served", () => {
+    save(row({ title: "Planted concert", categories: ["PLANTED-CATEGORY"], audience: ["PLANTED-AUDIENCE"], ageFrom: 4711, extra: { description: "Shown.", text: "PLANTED-TEXT" } }), row({ title: "Planted yoga", categories: ["Yoga"] }));
+    const text = JSON.stringify(get());
+    for (const secret of ["PLANTED-", "4711", "yoga", "rows"]) expect(text).not.toContain(secret);
+  });
+  test("an event's id is the same from one collection to the next, and no other's", () => {
+    const rows = [row({ id: "billetto:1", source: "billetto", time: "10:00", venue: "Planted Hus", title: "Planted A", times: ["10:00", "14:00"] }), row({ id: "kultunaut:9", title: "Planted B", venue: "Planted Sal" })];
+    save(...rows);
+    const ids = get().events.map((e) => e.id);
+    expect(new Set(ids).size).toBe(3);
+    save(...[...rows, row({ id: "kultunaut:8", title: "Planted C", time: "08:00" })]);
+    now += 3600_000;
+    expect(get().events.map((e) => e.id)).toEqual(expect.arrayContaining(ids));
+  });
+  test("two events of one row and start have an id each", () => {
+    save(row({ id: "kultunaut:1", title: "Planted A", venue: "Planted Hus" }), row({ id: "kultunaut:1", title: "Other words", venue: "Planted Sal" }));
+    expect(get().events.map((e) => e.id).sort()).toEqual(["kultunaut:1@2026-12-05T19:00", "kultunaut:1@2026-12-05T19:00#2"]);
+  });
+  test("a link is a web address or none", () => {
+    save(row({ title: "Planted A", url: "javascript:alert(1)" }));
+    expect(get().events[0]!.links).toEqual([]);
+  });
+});
+
+describe("which days", () => {
+  test("today and the 13 after it, nothing else", () => {
+    for (const ok of [DAY, "2026-12-18"]) expect(days(ok)).not.toBeNull();
+    for (const no of ["2026-12-04", "2026-12-19", "2026-12-5", "", "today", "2026-12-05T19:00", "__proto__"]) expect(days(no)).toBeNull();
+  });
+  test("until 05:00 the day before is today's", () => {
+    now = Date.parse("2026-12-06T03:59:00Z"); // 04:59 in Copenhagen
+    expect(days(DAY)).not.toBeNull();
+    now += 60_000;
+    expect(days(DAY)).toBeNull();
+  });
+});
+
+describe("kept", () => {
+  test("a day is made once for as long as the store is the same", () => {
+    const first = days(DAY);
+    now += 3600_000;
+    expect(days(DAY)).toBe(first);
+  });
+  test("when the store has changed, at most once a minute", () => {
+    const first = days(DAY);
+    save(row({ title: "Planted A" }));
+    expect(days(DAY)).toBe(first);
+    now += 60_000;
+    expect(get().events).toHaveLength(1);
+    store.savePlace("n:x", "x", VALBY, "own", AT);
+    const second = days(DAY);
+    now += 60_000;
+    expect(days(DAY)).not.toBe(second);
+    // what says the same has the same tag, so that the browser is not sent it again
+    expect(days(DAY)!.etag).toBe(second!.etag);
+  });
+  test("every way of writing to the store is a change", () => {
+    const writes: (() => void)[] = [() => save(row()), () => store.failDay("billetto", DAY, "drift", AT), () => store.savePlace("n:x", "x", null, "none", AT), () => store.savePage("a", { page: null, point: null }, AT), () => store.prune("2026-12-01")];
+    for (const write of writes) {
+      const before = store.version;
+      write();
+      expect(store.version).toBeGreaterThan(before);
+    }
+  });
+});
