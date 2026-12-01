@@ -3,10 +3,10 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { MANIFESTS, pinFiles, writePin } from "../scripts/versions";
 
 const GATE = join(import.meta.dir, "../fixer/gate");
 const S = "skills/shop/cli/src";
-const PINS = [`${S}/site.ts`, "skills/other/cli/src/site.ts", ".claude-plugin/plugin.json", "skills/shop/cli/package.json", "skills/shop/SKILL.md", "skills/other/SKILL.md"];
 let repo: string;
 
 const git = (...a: string[]) => {
@@ -22,7 +22,7 @@ const swap = (path: string, a: string, b: string) => {
   if (!t.includes(a)) throw new Error(`${path} has no ${a}`);
   put(path, t.replace(a, b));
 };
-const bump = (to = "0.1.1") => PINS.forEach((f) => swap(f, "0.1.0", to));
+const bump = (to = "0.1.1") => pinFiles(repo).forEach(({ file, kind }) => put(file, writePin(readFileSync(join(repo, file), "utf8"), kind, to)));
 
 beforeAll(() => {
   repo = mkdtempSync(join(tmpdir(), "fixer-gate-"));
@@ -37,7 +37,8 @@ beforeAll(() => {
   chmodSync(join(repo, "skills/shop/install.sh"), 0o755);
   put("skills/other/cli/src/site.ts", 'export default {\n  version: "0.1.0",\n  generatedWith: "0.1.0",\n};\n');
   put("skills/other/SKILL.md", "<!-- version: 0.1.0 -->\n");
-  put(".claude-plugin/plugin.json", '{\n  "version": "0.1.0",\n  "name": "p"\n}\n');
+  put("skills/other/cli/package.json", '{\n  "version": "0.1.0"\n}\n');
+  for (const f of MANIFESTS) put(f, '{\n  "version": "0.1.0",\n  "name": "p"\n}\n');
   put("package.json", '{\n  "version": "9.0.1.0"\n}\n');
   put(".github/workflows/ci.yml", "name: ci\n");
   git("add", "-A");
