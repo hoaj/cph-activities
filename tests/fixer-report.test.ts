@@ -1,6 +1,6 @@
 // fixer/report: what an issue says about how the drift fixer ended, with a stand-in for gh.
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -12,12 +12,13 @@ beforeAll(() => {
   writeFileSync(join(dir, "gh"), `#!/bin/bash
 cd "${dir}"
 [ "$1 $2 $4" = "\${FAIL:-}" ] && exit 1
+if [ -n "\${FLAKY:-}" ] && [ "$(cat flaky 2>/dev/null | wc -l)" -lt 2 ]; then echo x >> flaky; exit 1; fi
 [ "$1 $2" = "\${FAIL:-}" ] && exit 1
 if [ "$1 $2" = "issue view" ]; then cat labels; exit; fi
 if [ "$1 $2" = "label list" ]; then cat labels; exit; fi
 [ "$1 $2 $3" = "\${FAIL:-}" ] && exit 1
 if [ "$1 $2" = "label create" ]; then echo "$3" >> labels; exit; fi
-if [ "$1 $2" = "issue comment" ]; then cat >> comments; exit; fi
+if [ "$1 $2" = "issue comment" ]; then echo "$5" >> comments; exit; fi
 shift 3
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -38,7 +39,7 @@ beforeEach(() => { for (const f of ["labels", "comments", "assigned"]) writeFile
 const read = (f: string) => readFileSync(join(dir, f), "utf8");
 const labels = () => read("labels").trim().split("\n").sort().join(" ");
 const run = (args: string[], env: Record<string, string> = {}) =>
-  Bun.spawnSync([join(FIXER, "report"), ...args], { env: { PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY_OWNER: "owner", ...env } }).exitCode;
+  Bun.spawnSync([join(FIXER, "report"), ...args], { env: { PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY_OWNER: "owner", PAUSE: "0", ...env } }).exitCode;
 const report = (line: string, env?: Record<string, string>) => run(["7", line], env);
 
 describe("report", () => {
@@ -96,12 +97,18 @@ describe("report", () => {
     expect(report("RESULT retry down", { FAIL: "issue view" })).toBe(3);
     expect(labels()).toBe("drift");
   });
-  for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --add-label"])
+  for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --remove-assignee", "issue edit --remove-label"])
     for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT blocked", "RESULT gave-up x"])
-      test(`${line}, when ${call} fails: told apart, and done again by the next run`, () => {
+      test(`${line}, when ${call} keeps failing: told apart, and still one try`, () => {
         expect(report(line, { FAIL: call })).toBe(3);
-        expect(labels()).not.toContain("fixer-stopped");
+        expect(labels()).toContain("fixer-stopped");
       });
+  test("a label that can't be put on is told apart", () => expect(report("RESULT gave-up x", { FAIL: "issue edit --add-label" })).toBe(3));
+  test("a call that fails twice is tried again", () => {
+    rmSync(join(dir, "flaky"), { force: true });
+    expect(report("RESULT opened #12", { FLAKY: "1" })).toBe(0);
+    expect([labels(), read("assigned")]).toEqual(["drift fixer-stopped", "-owner\n+owner\n"]);
+  });
   test("a site that blocks GitHub", () => {
     expect(report("RESULT blocked")).toBe(1);
     expect(labels()).toBe("drift fixer-stopped needs-you");
@@ -115,13 +122,9 @@ describe("report", () => {
     expect(report("RESULT skipped a pull request is open")).toBe(0);
     expect(labels()).toBe("drift");
   });
-  test("a third outage that can't be told is still the third one in the next run", () => {
+  test("a third outage that can't be told ends it all the same", () => {
     for (const _ of [1, 2]) report("RESULT retry down");
-    for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --add-label"]) {
-      expect(report("RESULT retry down", { FAIL: call })).toBe(3);
-      expect(labels()).toBe("drift fixer-retry-2");
-    }
-    report("RESULT retry down");
+    expect(report("RESULT retry down", { FAIL: "issue comment" })).toBe(3);
     expect(labels()).toBe("drift fixer-stopped needs-you");
   });
   for (const line of ["RESULT skipped x", "RESULT retry down"])
@@ -151,8 +154,9 @@ describe("stopped", () => {
   const stopped = (word: string) => Bun.spawnSync([join(FIXER, "bin/stopped"), word], { env: { PATH: process.env.PATH!, HOME: dir } }).exitCode;
   test("takes the words of its list, and nothing else", () => {
     for (const w of ["site-cli-creator", "decision", "login", "captcha"]) { expect(stopped(w)).toBe(0); expect(read("reason")).toBe(`${w}\n`); }
-    rmSync(join(dir, "reason"));
+    expect(stopped("none")).toBe(0);
+    expect(read("reason")).toBe("");
     for (const w of ["", "other", "decision; id", "sk-ant-x"]) expect(stopped(w)).toBe(2);
-    expect(existsSync(join(dir, "reason"))).toBe(false);
+    expect(read("reason")).toBe("");
   });
 });

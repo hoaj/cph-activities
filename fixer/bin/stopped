@@ -2,5 +2,6 @@
 # How Claude says why it stops without a pull request: one word of a fixed list, since nothing it writes is published.
 case "${1:-}" in
   site-cli-creator|decision|login|captcha) echo "$1" >~/reason; echo "noted: $1";;
-  *) echo "usage: stopped <site-cli-creator|decision|login|captcha>" >&2; exit 2;;
+  none) : >~/reason; echo "noted: none of them";;
+  *) echo "usage: stopped <site-cli-creator|decision|login|captcha|none>" >&2; exit 2;;
 esac

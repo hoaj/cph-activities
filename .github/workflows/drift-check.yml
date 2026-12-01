@@ -83,7 +83,7 @@ jobs:
             | select((.title | startswith("cph-activities:")) or ((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)") | not)))
             | .number')"
           failed=0
-          fixer/report labels # without them nothing could be marked as done, so the job ends here
+          fixer/report labels # without them no issue can be marked as done, so the job ends here
           # Issues of a site that blocks this runner go to the maintainer, without the VM.
           blocked="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
             .[] | select([.labels[].name] | index("fixer-stopped") | not)
