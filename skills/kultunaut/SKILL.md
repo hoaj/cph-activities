@@ -1,8 +1,8 @@
 ---
 name: kultunaut
-description: Use when the user asks what is on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or in a period. KultuNaut is the broadest calendar (concerts, theatre, exhibitions, talks, sport, church, children), and every event links to its KultuNaut page. Gives no prices.
+description: Use when the user asks what is on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or in a period. KultuNaut is the broadest calendar (concerts, theatre, exhibitions, talks, sport, church, children), and every event links to its KultuNaut page. Its list gives no prices; `event show` reads one event's, with its address and whole text.
 ---
-<!-- version: 0.21.2 -->
+<!-- version: 0.22.0 -->
 
 # kultunaut
 
@@ -16,7 +16,8 @@ description: Use when the user asks what is on in Copenhagen (Københavns and Fr
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `kultunaut event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--genre <genre>]` one genre from `genre list` (any case), e.g. musik, jazz, teater<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--exclude-kids]` leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--limit <n>]` most events to return (default 40) | Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; no prices |
+| `kultunaut event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--genre <genre>]` one genre from `genre list` (any case), e.g. musik, jazz, teater<br>`[--from-time <from-time>]` earliest start time, HH:MM; events with no start time are left out<br>`[--to-time <to-time>]` latest start time, HH:MM; events with no start time are left out<br>`[--exclude-kids]` leave out events KultuNaut tags for children (For børn, Børneteater, Baby/Barsel, Familiefilm, … Børn)<br>`[--include-ongoing]` also exhibitions and courses that started before --from<br>`[--limit <n>]` most events to return (default 40) | Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's) |
+| `kultunaut event show` | `--url <url>` the event's page: a `url` from `event list`, or the number in it (exactly one event) | One event's own page on KultuNaut: what `event list` lacks. Its address, coordinates, every showing that day, the price (only from the page's price line; a price in the text is not read) and the whole text, with e-mail addresses replaced by [e-mail] |
 | `kultunaut genre list` |  | The genres KultuNaut sorts events into, for `event list --genre` |
 <!-- commands:end -->
 
@@ -49,7 +50,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Booking or buying: never. Give the user the event's `url` (its KultuNaut page, which links on to the organiser).
-- Prices: KultuNaut's list shows none. Use `billetto` or `kulturkbh` for prices.
+- Prices of many events: KultuNaut's list shows none, and `event show` reads one event's page, for the few the answer needs. Use `billetto` or `kulturkbh` for prices in a list.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site. A day can hold 600+ events: narrow with `--genre`, `--from-time`/`--to-time` and `--limit` instead of reading them all.
 <!-- never:start -->

@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listEvents from "../operations/listEvents";
 import site from "../site";
-import { parseWhen } from "../lib/when";
+import { parseTimes, parseWhen } from "../lib/when";
 import { firstPageAtOrAfter } from "../lib/paging";
 import { isForKids } from "../lib/kids";
 
@@ -16,7 +16,7 @@ const kn = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(
 
 export default defineCommand({
   name: "event list",
-  summary: "Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; no prices",
+  summary: "Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's)",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: --from)"),
@@ -88,6 +88,7 @@ export default defineCommand({
           endDate: w.endDate,
           time: w.startTime,
           endTime: w.endTime,
+          times: parseTimes(e.when, e.venue),
           venue: e.venue,
           area: "cph",
           ongoing,

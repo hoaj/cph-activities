@@ -112,6 +112,16 @@ describe("descriptions", () => {
     expect(r).toMatchObject({ categories: ["Andet motionstilbud", "Børn"], audience: ["børn"], venue: "Skatepark", extra: { description: "Begynder 3-6 år." } });
   });
 
+  test("kultunaut: several showings are kept as times, with the last one's end", () => {
+    const row = { id: "3", title: "T", date: D, time: "15:30", endTime: "18:30" };
+    const times = [{ time: "15:30", endTime: "18:30" }, { time: "19:30", endTime: "22:30" }];
+    const [two] = N.kultunaut({ events: [{ ...row, times }] }, D);
+    expect(two).toMatchObject({ time: "15:30", times: ["15:30", "19:30"], endTime: "22:30" });
+    const [one] = N.kultunaut({ events: [{ ...row, times: times.slice(0, 1) }] }, D);
+    expect(one).toMatchObject({ time: "15:30", endTime: "18:30" });
+    expect(one!.times).toBeUndefined();
+  });
+
   test("absalon: description, categories, venue, price", () => {
     const [r] = N.absalon({ events: [{ title: "Yoga", date: D, time: "09:30", categories: ["Bevægelse", "Yoga"], price: "75 kr.", free: false, venue: "Folkehuset Absalon", description: "Alle niveauer." }] }, D);
     expect(r).toMatchObject({ categories: ["Bevægelse", "Yoga"], venue: "Folkehuset Absalon", priceText: "75 kr.", extra: { description: "Alle niveauer." } });

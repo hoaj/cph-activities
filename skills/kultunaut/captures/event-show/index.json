@@ -1,0 +1,37 @@
+{
+  "task": "event-show",
+  "startPath": "/perl/arrmore/type-nynaut",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /perl/arrmore/type-nynaut",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.kultunaut.dk",
+      "path": "/perl/arrmore/type-nynaut",
+      "file": "GET-perl-arrmore-type-nynaut.shape.json",
+      "pages": [
+        "/perl/arrmore/type-nynaut"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /nautlog",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "www.kultunaut.dk",
+      "path": "/nautlog",
+      "file": "POST-nautlog.shape.json",
+      "pages": [
+        "/perl/arrmore/type-nynaut"
+      ],
+      "seen": 1,
+      "aborted": 1
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 name: cph-activities
 description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.21.2 -->
+<!-- version: 0.22.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -53,7 +53,7 @@ Merge the duplicates (see *Merging* below), then cut everything that does not fi
 - **Age:** nothing 18+ (club nights, bars, natfest, wine tastings) when someone is under 18; nothing for small children when the youngest is a teenager or older (`ageFrom` far below the youngest's age, "For børn", baby and family events, and in sources without an age, such as Billetto, a title or text that addresses children); for small children, events made for them first, and cut what is adult, 18+ or has an age limit above the child; an event that says nothing about age is *unknown*, not a no (see *Missing information* below).
 - **Fit:** judge each event from its `description`, `categories`, audience and `ageFrom`, not from its title, and cut those whose description shows they do not fit the brief (a course when the user wants a one-off evening, an event for professionals, a children's activity for adults). Without a description (brugbyen's list has none; teaterbilletter and kglteater give none today), say you do not know what it is: read its page through the link, or keep it out of the main suggestions. For brugbyen, read the description of the 2-3 events you are about to suggest with `brugbyen event show --url <the event's url>` (never for a whole day's list: it is one request per event).
 - **Time:** inside the window, and with time to get from one stop to the next.
-- **Budget:** inside it; free first for a free brief. wannasport prices are per court per booking: divide by the players. Where a source gives no price (KultuNaut, brugbyen, most of Absalon), keep the item only if it fits otherwise, and write "pris ikke oplyst".
+- **Budget:** inside it; free first for a free brief. wannasport prices are per court per booking: divide by the players. Where a source gives no price (KultuNaut's list, brugbyen, most of Absalon; `kultunaut event show` reads one event's), keep the item only if it fits otherwise, and write "pris ikke oplyst".
 - **Missing information:** a filter never removes an event only because the field it looks at is missing. With no category, price, start time or age, the event is *unknown*: keep it, rank it after the ones that surely fit, say what is missing ("pris ikke oplyst", "tid: se siden") and judge it from its description. Cut an event only when the data contradicts the brief (a known price above the budget, 18+ for a minor, a start outside the window).
 - **Weather:** outdoor items only when `verdict.outdoor` allows them.
 - **Mood:** what matches the mood; drop courses, season passes and Billetto rows with `ongoing: true` unless asked (a weekly course is not `ongoing`: go by its title and the number of `days`).
@@ -84,7 +84,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 |---|---|---|---|
 | kulturKBH | `kulturkbh event list` | Hand-picked, mostly free or cheap culture: talks, exhibitions, music, film, theatre, food, runs; merges its own duplicates (`alsoAt`) | Link to the organiser's page |
 | Billetto | `billetto event search` | Small venues, culture houses, libraries, clubs, comedy, workshops, courses, church concerts; prices; slots grouped (`times`, `slots`) | Link to the ticket page |
-| KultuNaut | `kultunaut event list` (`genre list`) | The broadest calendar: concerts, theatre, cinema, exhibitions, talks, church, sport, children; no prices; can return hundreds a day | Link to the event's KultuNaut page |
+| KultuNaut | `kultunaut event list` (`genre list`; `event show --url <url>` for one event's price, address and text) | The broadest calendar: concerts, theatre, cinema, exhibitions, talks, church, sport, children; no prices in the list; can return hundreds a day | Link to the event's KultuNaut page |
 | brugbyen | `brugbyen event list` (`filter list`; `event show --url <url>` for one event's description) | The municipality's culture houses, libraries and halls; filters on the site for audience, free, category and district; no prices; sometimes slow | Link to the event's brugbyen page |
 | teaterbilletter | `teaterbilletter show list` (`category list`) | Theatre, revue, stand-up, musicals, opera, ballet, children's theatre, new circus at 100+ theatres; price range and age limit (`ageFrom`) | The seller's ticket page (`bookingUrl`) |
 | kglteater | `kglteater show list` (`genre list`, `stage list`) | Det Kongelige Teater (Operaen, Gamle Scene, Skuespilhuset): opera, ballet, plays, musicals, dance, concerts; cheapest price and availability, top price and age with `--details`; not part of teaterbilletter | The performance's page on kglteater.dk (`url`) or the ticket link (`bookingUrl`) |
@@ -118,7 +118,7 @@ The sources often list the same event; one may be more current or say more. Merg
 | Field | Keep |
 |---|---|
 | time | an exact time over none |
-| price | a number or range over a pointer ("Se billetsiden"); "free" from either; teaterbilletter's `priceMinDKK`–`priceMaxDKK` for theatre, kglteater's for Det Kongelige Teater (it is not in teaterbilletter, so its price replaces KultuNaut's missing one); KultuNaut and brugbyen have none |
+| price | a number or range over a pointer ("Se billetsiden"); "free" from either; teaterbilletter's `priceMinDKK`–`priceMaxDKK` for theatre, kglteater's for Det Kongelige Teater (it is not in teaterbilletter, so its price replaces KultuNaut's missing one); KultuNaut's list and brugbyen have none (`kultunaut event show` may) |
 | age limit | teaterbilletter's or kglteater's `ageFrom` |
 | description | the longer one |
 | venue and address | the one with a street and postcode |
