@@ -30,7 +30,7 @@ function makeDay(store: Store, day: string): Day {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
-      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, links: links.filter((l) => /^https?:$/.test(URL.parse(l.url)?.protocol ?? "")) };
+      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, links: links.filter((l) => /^https?:\/\//i.test(l.url) && URL.canParse(l.url)) };
     }),
   };
 }

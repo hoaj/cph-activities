@@ -63,30 +63,29 @@ async function load(): Promise<void> {
     failed = false;
     render();
   }
+  let got: Day | null = null;
+  let tag: string | null = null;
   try {
     const res = await fetch(`/api/days/${wanted}`, { signal: AbortSignal.timeout(30_000) });
     if (!res.ok) throw new Error(String(res.status));
-    const got = reachable(await res.json());
-    if (n !== loading) return;
-    loadedAt = Date.now();
-    const same = data?.day === wanted && etag !== null && etag === res.headers.get("etag");
-    etag = res.headers.get("etag");
-    failed = false;
-    if (same) return renderNotes();
-    const first = data === null;
-    data = got;
-    render();
-    if (first) toLine(false);
-  } catch {
-    if (n !== loading) return;
-    loadedAt = Date.now();
+    tag = res.headers.get("etag");
+    got = reachable(await res.json());
+  } catch {}
+  if (n !== loading) return;
+  asked = null;
+  loadedAt = Date.now();
+  if (!got) {
     // what is shown stays; only a day with nothing to show says so
-    if (data) return;
-    failed = true;
-    render();
-  } finally {
-    if (n === loading) asked = null;
+    failed = data === null;
+    return failed ? render() : renderNotes();
   }
+  failed = false;
+  const first = data === null;
+  if (!first && tag !== null && tag === etag) return renderNotes();
+  etag = tag;
+  data = got;
+  render();
+  if (first) toLine(false);
 }
 
 // --- the filters
@@ -287,17 +286,23 @@ function renderCard(): void {
   if (card && old?.isEqualNode(card)) return;
   const same = !!card && old?.dataset.of === card.dataset.of;
   const top = old?.querySelector(".body, ul")?.scrollTop ?? 0;
-  const presses = (c: HTMLElement) => [...c.querySelectorAll<HTMLElement>("button, a")];
-  const focused = old ? presses(old).indexOf(document.activeElement as HTMLElement) : -1;
+  const nameOf = (el: Element) => (el as HTMLElement).dataset.in ?? el.className;
+  const focused = old?.contains(document.activeElement) ? nameOf(document.activeElement!) : null;
   $("panel").replaceChildren(...(card && PHONE.matches ? [card] : []));
   $("panel").hidden = !(card && PHONE.matches);
   $("listing").inert = !$("panel").hidden;
   $("corner").replaceChildren(...(card && !PHONE.matches && !onMap ? [card] : []));
   $("corner").hidden = !(card && !PHONE.matches && !onMap);
   map?.card(card && onMap ? card : null, p);
-  if (!same) return;
-  card.querySelector(".body, ul")!.scrollTop = top;
-  if (focused >= 0) (presses(card)[focused] ?? presses(card)[0])?.focus({ preventScroll: true });
+  if (!card) {
+    // what was pressed is over or gone
+    clear();
+    if (focused !== null) list.focus({ preventScroll: true });
+  } else if (same) {
+    card.querySelector(".body, ul")!.scrollTop = top;
+    const presses = [...card.querySelectorAll<HTMLElement>("button, a")];
+    if (focused !== null) (presses.find((el) => nameOf(el) === focused) ?? presses[0])?.focus({ preventScroll: true });
+  }
 }
 function renderPins(): void {
   map?.pins([...pinned()].map(([id, at]) => ({ place: places().get(id)!, n: at.length, on: id === (placeOf(eventOf(eventId))?.id ?? placeId) })));
@@ -379,13 +384,14 @@ function tick(): void {
     today = todayOf(now);
     if (chosen !== null && chosen <= today) chosen = null;
     if (newDay || isNight(now) !== isNight(before)) renderFilters();
-    if (newDay) clear();
+    const turned = newDay && day() === today;
+    if (turned) clear();
     if (day() !== data?.day) {
       if (asked !== day()) void load();
       return;
     }
-    if (newDay) {
-      // a day that was chosen, or the one that now is today
+    if (turned) {
+      // the day that was chosen is today now
       render();
       return toLine(false);
     }

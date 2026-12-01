@@ -53,6 +53,8 @@ describe("the list", () => {
   test("a name is not taken out of the middle of an address", () => {
     expect(where(pl({ name: "Edison", address: "Edisonsvej 10, Frederiksberg C" }))).toBe("Edison, Edisonsvej 10, Frederiksberg C");
     expect(where(pl({ name: "Kongens Nytorv", address: "Kongens Nytorv 1, 1050 København K" }))).toBe("Kongens Nytorv 1");
+    expect(where(pl({ name: "Absalon", address: "Absalon Planted Boulevard 73, 1720 København V" }))).toBe("Absalon Planted Boulevard 73");
+    for (const between of [", ", " , ", "\n"]) expect(where(pl({ address: `Planted Hus${between}Planted Gade 1` }))).toBe("Planted Hus, Planted Gade 1");
     expect(whereMore(pl({ name: "Vesterbro", address: "Vesterbrogade 3, 1620 København V" }))).toBe("Vesterbrogade 3, 1620 København V · Valby");
   });
   test("in grey: the end, the price, sold out, not on the map", () => {

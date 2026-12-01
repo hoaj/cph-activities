@@ -72,13 +72,15 @@ export function price(e: Event): string | null {
   return max !== null && max !== min ? `${min}–${max} kr.` : `${min} kr.`;
 }
 
-/** Its address, without the place's own name before a comma: "Planted Hus, Planted Gade 1". */
+/** Its address, without the place's own name before a comma or on a line of its own: "Planted Hus, Planted Gade 1". */
 const addressOf = (p: Place): string => {
   const a = p.address ?? "";
-  return a === p.name ? "" : p.name && a.startsWith(`${p.name},`) ? a.slice(p.name.length + 1).trim() : a;
+  if (!p.name || !a.startsWith(p.name)) return a;
+  const rest = a.slice(p.name.length);
+  return rest === "" || /^\s*[,\n]/.test(rest) ? rest.replace(/^[\s,]+/, "") : a;
 };
-/** A name that is only the address's street: "Kongens Nytorv" of "Kongens Nytorv 1". */
-const inAddress = (p: Place): boolean => !!p.name && /^\s+\d/.test(addressOf(p).startsWith(p.name) ? addressOf(p).slice(p.name.length) : "");
+/** The address begins with the name, so the name is not said again: "Kongens Nytorv" of "Kongens Nytorv 1". */
+const inAddress = (p: Place): boolean => !!p.name && /^\s/.test(addressOf(p).startsWith(p.name) ? addressOf(p).slice(p.name.length) : "");
 /** In the list: the place and its address, else its area. */
 export function where(p: Place | undefined): string {
   if (!p) return "Sted ikke oplyst";
