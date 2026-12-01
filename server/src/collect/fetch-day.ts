@@ -76,8 +76,10 @@ export interface SourceError {
 export interface DayFetch {
   source: Source;
   date: string;
-  /** true when every call of this fetch succeeded, and gave the whole day. */
+  /** true when every call of this fetch succeeded. */
   ok: boolean;
+  /** false when the source's answer says that rows are missing, so what it lacks is not gone. */
+  complete: boolean;
   items: Item[];
   errors: SourceError[];
   /** Rows before dedupe, summed over the calls. */
@@ -97,7 +99,7 @@ interface Call {
 
 export async function fetchDay(source: Source, date: string, opts: FetchDayOptions = {}): Promise<DayFetch> {
   const deps = opts.deps ?? {};
-  const result: DayFetch = { source, date, ok: true, items: [], errors: [], rawCount: 0, calls: 0 };
+  const result: DayFetch = { source, date, ok: true, complete: true, items: [], errors: [], rawCount: 0, calls: 0 };
   const collected: Item[] = [];
   const raw = (output: any, ...lists: string[]) => {
     result.rawCount += lists.reduce((n, k) => n + (Array.isArray(output?.[k]) ? output[k].length : 0), 0);
@@ -113,11 +115,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       calls.push({ argv: ["event", "search", "--from", D, "--to", D, "--limit", "300", "--full-text"], into: (o) => { raw(o, "events"); collected.push(...N.billetto(o, D)); } });
       break;
     case "kultunaut":
-      calls.push({ argv: ["event", "list", "--from", D, "--all"], into: (o) => {
-        // what a day cut short lacks is not gone from the source
-        if (!o.complete) result.errors.push({ kind: "bug", code: 1, command: "event list", message: "kultunaut's list did not go on to the end of the day" });
-        raw(o, "events"); collected.push(...N.kultunaut(o, D));
-      } });
+      calls.push({ argv: ["event", "list", "--from", D, "--all"], into: (o) => { raw(o, "events"); collected.push(...N.kultunaut(o, D)); } });
       break;
     case "brugbyen":
       for (const g of opts.audience ? [opts.audience] : AUDIENCES) {
@@ -177,6 +175,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
           const e = r.output?.error ?? {};
           result.errors.push({ kind: ERROR_KINDS[r.code] ?? "bug", code: r.code, command, message: String(e.message ?? "no message"), ...(e.fingerprint ? { fingerprint: String(e.fingerprint) } : {}) });
         } else {
+          if (r.output?.complete === false) result.complete = false;
           c.into(r.output);
         }
       } catch (e) {

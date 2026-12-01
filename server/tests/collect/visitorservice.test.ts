@@ -3,7 +3,6 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { DEFAULT_CAPS } from "../../src/collect/config";
 import { fetchDay } from "../../src/collect/fetch-day";
 import * as N from "../../src/collect/normalise";
 import { SOURCES } from "../../src/collect/types";
@@ -21,9 +20,8 @@ const row = (over: Record<string, unknown> = {}) => ({
 const market = (over: Record<string, unknown> = {}, date = DATE) => N.visitorservice({ markets: [row(over)] }, date);
 
 describe("visitorservice", () => {
-  test("is a source with room in the hourly cap for one page per market", () => {
+  test("is a source", () => {
     expect(SOURCES).toContain("visitorservice");
-    expect(DEFAULT_CAPS.visitorservice).toBe(60);
   });
 
   test("a row becomes a market with that day's hours, place, price and link", () => {

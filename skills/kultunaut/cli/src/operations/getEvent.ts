@@ -2,8 +2,8 @@
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 
-/** What the page says, with status 200, for a number no event has. */
-export const NOT_FOUND = "KultuNaut kender desværre ingen arrangementer";
+/** How the page begins, with status 200, for a number no event has ("… desværre ingen arrangementer"; the encoding may be wrong). */
+export const NOT_FOUND = "KultuNaut kender desv";
 
 export default defineOperation({
   name: "GET /perl/arrmore/type-nynaut",

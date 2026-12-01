@@ -2,6 +2,7 @@ import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
 import getEvent from "../operations/getEvent";
 import site from "../site";
+import { allRepaired } from "../lib/encoding";
 import { eventId, pageText, parsePrice, pointOf } from "../lib/page";
 import { parseTimes } from "../lib/when";
 
@@ -31,7 +32,7 @@ export default defineCommand({
   run: async (args, { call }) => {
     const id = eventId(args.url);
     if (id === null) inputFailure("--url must be one event's page on kultunaut.dk (/perl/arrmore/…?ArrNr=<number>) or its number; take it from `event list`.");
-    const page = await call(getEvent, { ArrNr: id });
+    const page = allRepaired(await call(getEvent, { ArrNr: id }));
     if (!page.id) inputFailure(`KultuNaut has no event ${id}.`);
     return {
       id: page.id,

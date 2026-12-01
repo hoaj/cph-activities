@@ -35,9 +35,10 @@ export function cleanText(s: unknown, max = DESCRIPTION_MAX): string {
   return base.replace(/[\s,;:.\-–—]+$/, "") + "…";
 }
 /** extra.description: the cleaned text of the first non-empty parts, joined; undefined when there is none. */
-const describe = (...parts: unknown[]): { description?: string } => {
+const describe = (...parts: unknown[]): { description?: string; text?: string } => {
   const d = cleanText(parts.map((p) => cleanText(p, 1000)).filter(Boolean).join(" "));
-  return d ? { description: d } : {};
+  const text = parts.map((p) => cleanText(p, Infinity)).filter(Boolean).join(" ");
+  return d ? { description: d, ...(text !== d && { text }) } : {};
 };
 const num = (x: unknown): number | null => (typeof x === "number" ? x : null);
 const hhmm = (s: unknown): string | null => (typeof s === "string" && /^\d\d:\d\d/.test(s) ? s.slice(0, 5) : null);

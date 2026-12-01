@@ -27,6 +27,8 @@ export interface Point {
 /** What a source adds beyond the common fields. Every key is optional. */
 export interface ItemExtra {
   description?: string;
+  /** The whole text, when it is longer than the description. Kept, not served. */
+  text?: string;
   alsoAt?: unknown[];
   /** false: sold out. */
   onSale?: boolean | null;

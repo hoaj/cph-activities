@@ -1,12 +1,13 @@
 # cph-activities server
 
-The public map website of Copenhagen events, under construction ([the map](https://github.com/hoaj/cph-activities/issues/65)). For now it holds what the collector is built from, and an HTTP server that answers the health check and the icons. Where things go is decided on [Where does the code live](https://github.com/hoaj/cph-activities/issues/71).
+The public map website of Copenhagen events, under construction ([the map](https://github.com/hoaj/cph-activities/issues/65)). For now it collects the sources into a store, and has an HTTP server that answers the health check and the icons. Where things go is decided on [Where does the code live](https://github.com/hoaj/cph-activities/issues/71).
 
 The server that was here before, and the planner, are at the tag [`mcp-server-last`](https://github.com/hoaj/cph-activities/tree/mcp-server-last).
 
 | Folder | What |
 |---|---|
-| `src/collect` | `fetchDay` (one source, one day), normalising, the per-source caps, the Drift filer. |
+| `src/collect` | The collector and its schedule, `fetchDay` (one source, one day), normalising, event pages, the Drift filer. |
+| `src/store` | What has been collected, in SQLite. |
 | `src/events` | Rows to events: `toEvents(rows, day)`, pure. |
 | `public` | The logo. |
 | `data` | The eleven areas, and the pin of the map data (below). |
@@ -24,20 +25,31 @@ A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs 
 
 Logs are JSON lines on stderr. Every line passes through a redactor that hides bearer tokens and the secret in an address of the retired server.
 
+## The collector and the store
+
+With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it was decided](https://github.com/hoaj/cph-activities/issues/69)); the skills keep their own state in `DATA_DIR/state`.
+
+- **When** (`src/collect/schedule.ts`): today and tomorrow at 3, 7, 10, 13, 16, 19 and 22 o'clock, the rest of the 14 days and the date after them at 3, counted from the calendar's date. What is due is read from the store, so a restart goes on where it stopped and a server that was off catches up. A date that failed is tried again at the next of the hours.
+- **How:** one date at a time per source, each source at its own pace. A source whose fetch throws (a store that cannot write) waits an hour. No limits on requests; they are counted in the log (`day_collected`, `pages_read`), without Billetto's Chrome start.
+- **A fetch that succeeded** replaces its source's rows of that date, so an event gone from the source is gone. **One that failed** leaves them, with the age they have (`okAt`). One the source calls incomplete updates and adds rows but removes none, and leaves the age.
+- **Event pages** (`src/collect/pages.ts`): each KultuNaut and brugbyen event in scope has its own page read once, when it is first seen, for price, point, address, text and days. A page that has been taken down, or cannot be read, is asked for again after a day; three in a row that cannot be read end the source's reading for an hour. Days that are due come before pages.
+- **Kept but not served:** rows out of scope, categories, audience, age limit, and the whole text (`extra.text`, `page.text`). Past dates are dropped.
+- **KultuNaut's text** on the website is the list's excerpt, and the page's only when the list has none.
+
 ## fetchDay
 
 ```ts
 import { fetchDay } from "./src/collect/fetch-day";
 
-const r = await fetchDay("kultunaut", "2026-11-28", { deps: { fetch: counter.fetchFor("kultunaut"), stateRoot: "/data" } });
+const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data" } });
 // r = { source, date, ok, items: Item[], errors: SourceError[], rawCount, calls }
 ```
 
 - Sources: kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, visitorservice (Christmas markets), culturebox and hangaren (club nights).
 - Each skill is imported from `skills/<skill>/cli/src/{main,site,registry}.ts` and called as `run(argv, { site, operations, commands, deps })` with fixed broad arguments. Nothing in a skill changes. The skills keep their own `node_modules`; run `bun install` in each `skills/*/cli`.
-- `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/cph-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`; its Chrome start is no `fetch`, so the collector counts it with `counter.record("billetto")`.
+- `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/cph-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`.
 - It never throws for a source. A failing call becomes an entry in `errors` with the envelope's `kind` (never `instanceof`: each skill has its own runtime copy): `drift` (exit 3, with `fingerprint`), `network` (5), `input` (2: a missing Chrome, not Drift), `session` (4), `bug` (1) and `timeout` (the call took longer than `opts.timeoutMs`, default 120 s). Calls that did succeed still return their items.
-- brugbyen filters on the site by audience: `opts.audience` makes one call for one group (børn, unge, voksne); without it all three are asked and merged. kultunaut reads the whole day (`--all`, 20 to 50 requests), without what lasts three days or more; one that does not go on to its end is not `ok`.
+- brugbyen filters on the site by audience: `opts.audience` makes one call for one group (børn, unge, voksne); without it all three are asked and merged. kultunaut reads the whole day (`--all`, 20 to 50 requests), without what lasts three days or more; one that does not go on to its end is not `complete`.
 - `runSkill(source, argv, deps)` runs one other command of a skill, such as an event's page.
 
 ## toEvents
@@ -45,8 +57,8 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { fetch: counter.fet
 `toEvents(rows, day)` makes the events of one day (05:00 to 05:00) from the rows of any sources; hand in the next date's rows too. The rules are in [What is an event in the API?](https://github.com/hoaj/cph-activities/issues/70).
 
 - Out of scope is KultuNaut's own genres for training, courses, church services and cinema, and class words in its titles (`scope.ts`). An event stays if any of its rows is in scope, and goes if a source lists it only as cancelled.
-- A row becomes one showing per start (`showings.ts`). A brugbyen row showing another date than the one it was found on gives none, unless `row.page.days` lists that date.
-- Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.page` (what an event's own page adds), and `row.point` where the source gives none, are the collector's to fill; without them rows are joined on venue names alone, or on identical titles when one has no place.
+- A row becomes one showing per start (`showings.ts`). A brugbyen row showing another date than the one it was found on gives none, unless `row.page.days` lists that date; one whose page lists several times that date gives one per time.
+- Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.page` (what an event's own page adds), and `row.point` where the source gives none, come from the store; without them rows are joined on venue names alone, or on identical titles when one has no place.
 - Billetto gives nearly every event a point (not its placeholder) and the whole text. A series is on the days it lists, though its time may be another date's (`extra.timeMayDiffer`, which the merge takes as it is); its end is known only for its last day. One with only a period is ongoing once it has begun.
 - A text the source cut off ends with "..." after its last whole word.
 
@@ -82,12 +94,7 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 | `PORT` | Port to listen on. Default 8080 (Railway sets it). |
 | `TRUST_PROXY` | Default on: the client address in the log is the last entry of `X-Forwarded-For` (what Railway's proxy appends). Set `0` to use the socket address. |
 | `SITE_CLI_CHROME` | Path to Chrome for the Billetto skill. The image sets `/opt/google/chrome/chrome`. |
-
-Read by modules the server does not start yet (the collector will):
-
-| Variable | Meaning |
-|---|---|
-| `SOURCE_CAP_PER_HOUR` | Upstream requests one source may make in a sliding hour (`counterFromEnv`). Defaults per source: kultunaut 150, visitorservice 60, every other source 30. This variable sets the default for sources without their own entry; `SOURCE_CAP_PER_HOUR_<SOURCE>` (e.g. `SOURCE_CAP_PER_HOUR_KULTUNAUT=300`) overrides any one source. Counted by a wrapper around each skill's `fetch`, retries and pages included. |
+| `DATA_DIR` | The collector's folder, on the volume. Unset: nothing is collected. |
 | `GITHUB_TOKEN` | Secret. A fine-grained personal access token for the repository `hoaj/cph-activities` only, with the single permission **Issues: read and write** (and nothing else). It files Drift issues (`filerFromEnv`). Without it the issue is logged instead (`drift_issue_would_file`). |
 | `GITHUB_REPO` | The repository for those issues. Default `hoaj/cph-activities`. |
 
