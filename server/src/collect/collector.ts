@@ -12,6 +12,8 @@ import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
 import { SOURCES, type Source } from "./types";
 import { addDays } from "../clock";
+import { findPlaces } from "../places";
+import type { geocode } from "../places/geocode";
 
 export interface CollectorOptions {
   store: Store;
@@ -27,6 +29,9 @@ export interface CollectorOptions {
   runSkill?: typeof runSkill;
   /** Between two event pages of one source. Default 500 ms. */
   pagePauseMs?: number;
+  geocode?: typeof geocode;
+  /** Between two geocodings. Default 15 seconds: Nominatim allows a scheduled job 4 requests a minute. */
+  geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
   tickMs?: number;
 }
@@ -81,8 +86,10 @@ export function createCollector(o: CollectorOptions) {
     const started = now();
     const at = iso();
     const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsOf(c.fetch) });
-    if (r.ok) store.saveDay(source, date, r.items, at, r.complete);
-    else {
+    if (r.ok) {
+      store.saveDay(source, date, r.items, at, r.complete);
+      changed = true;
+    } else {
       store.failDay(source, date, r.errors[0]?.kind ?? "bug", at);
       report(source, r.errors);
     }
@@ -111,11 +118,13 @@ export function createCollector(o: CollectorOptions) {
       const r = await (o.runSkill ?? runSkill)(source, pageArgs(row), depsOf(c.fetch));
       if (r.ok) {
         store.savePage(row.id, toPage(r.output), iso());
+        changed = true;
         read++;
         inARow = 0;
       } else if (r.error.kind === "input" || r.error.fingerprint?.endsWith("::404")) {
         // taken down since it was listed: no Drift, and asked for again after a day. The daily check notices if every page's address has changed.
         store.savePage(row.id, { page: null, point: null }, iso());
+        changed = true;
         gone++;
         inARow = 0;
       } else {
@@ -154,6 +163,31 @@ export function createCollector(o: CollectorOptions) {
     if (!flights.has(source)) flights.set(source, work(source).finally(() => flights.delete(source)));
     return flights.get(source)!;
   };
+  /** The store has rows or pages whose places have not been looked for. */
+  let changed = true;
+  let placesBroken = 0;
+  let placing: Promise<void> | undefined;
+  const unasked = new Set<string>();
+  /** Between two requests of any time, not only of one looking. */
+  let geocodedAt = 0;
+  const geocodePause = async () => {
+    const wait = geocodedAt + (o.geocodePauseMs ?? 15_000) - performance.now();
+    if (geocodedAt && wait > 0) await sleep(wait);
+    geocodedAt = performance.now();
+  };
+  /** When no source is at work: the sources' own points come first. A second call joins the one under way. */
+  const places = (): Promise<void> =>
+    (placing ??= (async () => {
+      if (!changed || flights.size || now() < placesBroken) return;
+      changed = false;
+      try {
+        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, ...(o.geocode && { geocode: o.geocode }) });
+      } catch (e) {
+        changed = true;
+        placesBroken = now() + HOUR;
+        log("places_failed", { message: (e as Error).message.slice(0, 300) });
+      }
+    })().finally(() => (placing = undefined)));
   const prune = () => {
     try {
       store.prune(today(now()));
@@ -167,6 +201,7 @@ export function createCollector(o: CollectorOptions) {
     async round(): Promise<void> {
       prune();
       await Promise.all(sources.map(visit));
+      await places();
       await filing;
     },
     /** Visits every source, each at its own pace, until it is stopped. */
@@ -176,6 +211,7 @@ export function createCollector(o: CollectorOptions) {
           while (!abort.signal.aborted) {
             if (i === 0) prune();
             await visit(source);
+            void places();
             await sleep(o.tickMs ?? 60_000);
           }
         }),

@@ -31,6 +31,7 @@ const collector = (o: Partial<CollectorOptions>) =>
     filer: { file: async (r) => (filed.push(r), "created") },
     fetchDay: async (s, d) => result(s, d, []),
     runSkill: async () => ({ ok: true, output: {} }),
+    geocode: async () => null, geocodePauseMs: 0,
     ...o,
   });
 
@@ -217,6 +218,60 @@ describe("pages", () => {
     expect(n).toBe(2);
     await collector({ fetchDay: days(many), runSkill: async () => (n++, { ok: true, output: page }) }).round();
     expect(n).toBe(5);
+  });
+});
+
+describe("places", () => {
+  const at = (address: string) => row({ source: "absalon", date: "2026-12-02", address });
+  const days = (rows: Item[]) => async (s: Source, d: string) => result(s, d, rows.filter((r) => r.date === d));
+  const POINT = { lat: 55.6642, lng: 12.5118 };
+
+  test("are looked for once the sources are done, and again only when something has changed", async () => {
+    const asked: string[] = [];
+    let rows = [at("Planted Gade 1")];
+    const c = collector({ sources: ["absalon"], fetchDay: (s, d) => days(rows)(s, d), geocode: async (q) => (asked.push(q.key), { point: POINT, by: "nominatim" }) });
+    await c.round();
+    await c.round();
+    expect(asked).toEqual(["a:planted gade 1"]);
+    rows = [at("Planted Gade 1"), at("Planted Gade 2")];
+    time = Date.parse("2026-12-01T13:00:00+01:00");
+    await c.round();
+    expect(asked).toEqual(["a:planted gade 1", "a:planted gade 2"]);
+    expect(store.places().get("a:planted gade 2")).toEqual(POINT);
+  });
+  test("a geocoder that cannot be asked is left alone for an hour", async () => {
+    let n = 0;
+    const c = collector({ sources: ["absalon"], fetchDay: days([1, 2, 3].map((k) => ({ ...at(`Planted Gade ${k}`), source: "absalon" as const }))), geocode: async () => { if (++n <= 3) throw new Error("planted 429"); return { point: POINT, by: "nominatim" }; } });
+    await c.round();
+    await c.round();
+    expect(n).toBe(3);
+    expect(logs.find(([e]) => e === "places_failed")![1]).toEqual({ message: "planted 429" });
+    time += 3600_000;
+    await c.round();
+    expect(n).toBe(6);
+  });
+  test("the pause holds from one looking to the next", async () => {
+    const asked: number[] = [];
+    let n = 1;
+    const c = collector({ sources: ["absalon"], geocodePauseMs: 40, fetchDay: (s, d) => days(Array.from({ length: n }, (_, k) => at(`Planted Gade ${k + 1}`)))(s, d), geocode: async () => (asked.push(performance.now()), null) });
+    await c.round();
+    for (const hour of ["13", "16"]) {
+      n++;
+      time = Date.parse(`2026-12-01T${hour}:00:00+01:00`);
+      await c.round();
+    }
+    expect(asked).toHaveLength(3);
+    for (const i of [1, 2]) expect(asked[i]! - asked[i - 1]!).toBeGreaterThanOrEqual(38);
+  });
+  test("a slow geocoder holds back no source", async () => {
+    let days = 0;
+    const c = collector({ sources: ["absalon"], fetchDay: async (s, d) => (days++, result(s, d, d === "2026-12-02" ? [at("Planted Gade 1")] : [])), geocode: () => new Promise(() => {}), tickMs: 1 });
+    void c.run();
+    await Bun.sleep(30);
+    time = Date.parse("2026-12-01T13:00:00+01:00");
+    await Bun.sleep(30);
+    expect(days).toBe(DAYS + 1 + 2);
+    c.stop();
   });
 });
 

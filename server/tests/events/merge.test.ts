@@ -100,6 +100,19 @@ describe("place", () => {
     expect(pair({ venue: a }, { venue: b })).toBe(events);
   });
 
+  test("the same street address agrees, when neither the names nor the points do", () => {
+    const tivoli = { address: "Vesterbrogade 3, København V", venue: "Tivoli - Koncertsalen", point: { lat: 55.6731, lng: 12.5711 } };
+    const other = { venue: "Koncerthuset", point: { lat: 55.6765, lng: 12.5711 } };
+    expect(pair(tivoli, { ...other, address: "Vesterbrogade 3, 1630" })).toBe(1);
+    expect(pair(tivoli, { ...other, page: { address: "Vesterbrogade 3, København V" } })).toBe(1);
+    expect(pair(tivoli, { ...other, address: "Vesterbrogade 33, København V" })).toBe(2);
+    expect(pair(tivoli, other)).toBe(2);
+    // points that far apart are of two houses, whatever the text says
+    expect(pair(tivoli, { ...other, point: { lat: 55.69, lng: 12.5711 }, address: "Vesterbrogade 3, 1630" })).toBe(2);
+    // a room is no house
+    const room = { address: "Værkstedet 3. sal, København" };
+    expect(pair({ ...room, source: "kulturkbh", venue: "Alfa Bibliotek", point: { lat: 55.68, lng: 12.57 } }, { ...room, venue: "Beta Bibliotek", point: { lat: 55.69, lng: 12.5 } })).toBe(2);
+  });
   test("points within 300 m agree when the names do not", () => {
     const at = (m: number) => ({ lat: 55.68 + m / 111_195, lng: 12.57 });
     expect(metres(at(0), at(300))).toBeCloseTo(300, 0);

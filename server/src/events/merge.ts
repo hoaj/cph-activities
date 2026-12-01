@@ -1,7 +1,8 @@
 /** Showings of one event, from several sources: grouped around a lead, which every one of them must match. */
 import type { Source } from "../collect/types";
-import { byStart, type Point, type Showing } from "./showings";
-import { containsWords, memo, norm, plainTitle } from "./text";
+import { addressQuery } from "../places/query";
+import { byStart, type Point, type Row, type Showing } from "./showings";
+import { COMMON, containsWords, memo, norm, plainTitle } from "./text";
 
 /** Starting values from hoaj/cph-activities#70, measured in #86. */
 export const LIMITS = { startMinutes: 30, pointMetres: 300, wordShare: 0.5 };
@@ -35,12 +36,6 @@ export function likeness(a: string, b: string, limits: Limits = LIMITS): Likenes
   return shared >= 2 && shared > Math.min(f.size, m.size) * limits.wordShare ? 1 : 0;
 }
 
-/** Names many houses share, or that name a part of town: they say nothing about which place it is. */
-const COMMON = new Set(
-  ("københavn|københavn k|københavn n|københavn s|københavn v|københavn ø|københavn nv|københavn sv|frederiksberg|indre by|østerbro|nørrebro|vesterbro|" +
-    "kongens enghave|valby|vanløse|brønshøj|husum|brønshøj husum|bispebjerg|nordvest|amager|amager øst|amager vest|islands brygge|sydhavnen|nordhavn|ørestad|christianshavn|" +
-    "biblioteket|børnebiblioteket|kulturhuset|kirken|teatret|værkstedet|salen|store sal|lille sal|glassalen|caféen|cafeen|scenen|store scene|lille scene|foyeren").split("|"),
-);
 /** Houses of several houses: when the text names more, it is the more that says which. */
 const INSTITUTIONS = new Set(["det kongelige teater", "tivoli", "nordisk film biografer", "københavns universitet"]);
 /** The house first, then what else the text names: its room, its institution or its street. */
@@ -73,18 +68,25 @@ export function metres(a: Point, b: Point): number {
   return Math.hypot(x, y) * 6_371_000;
 }
 
-type Placed = { title: string; venue: string | null; point?: Point | null };
+type Placed = Pick<Row, "title" | "venue" | "point" | "address" | "page" | "source">;
+/** The same street and number, unless the points say that it is two houses. */
+function sameHouse(a: Placed, b: Placed): boolean {
+  const key = addressQuery(a)?.key;
+  return key !== undefined && key === addressQuery(b)?.key && !(a.point && b.point && metres(a.point, b.point) > HOUSE_METRES);
+}
+/** Points of one address this far apart are of two houses: a garden as large as Tivoli is one. */
+export const HOUSE_METRES = 1000;
 function alike(a: Placed, b: Placed, limits: Limits): Likeness {
   const like = likeness(a.title, b.title, limits);
   const missing = (p: Placed) => !p.venue && !p.point;
   if (missing(a) || missing(b)) return like === 3 ? 3 : 0;
-  return sameVenue(a.venue, b.venue) || (!!a.point && !!b.point && metres(a.point, b.point) <= limits.pointMetres) ? like : 0;
+  return sameVenue(a.venue, b.venue) || sameHouse(a, b) || (!!a.point && !!b.point && metres(a.point, b.point) <= limits.pointMetres) ? like : 0;
 }
 
 /** The lead's title at the group's place, which is the lead's unless it has none. */
 const asPlaced = (g: Group): Placed => {
   const placed = g.find((s) => s.row.venue || s.row.point)?.row;
-  return { title: g[0]!.row.title, venue: placed?.venue ?? null, point: placed?.point ?? null };
+  return { title: g[0]!.row.title, venue: placed?.venue ?? null, point: placed?.point ?? null, address: placed?.address ?? null, page: placed?.page, source: (placed ?? g[0]!.row).source };
 };
 const minutes = (start: string): number => Date.parse(start + "Z") / 60_000;
 const startOf = (g: Group): string | null => g.find((s) => s.start)?.start ?? null;

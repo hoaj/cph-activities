@@ -129,6 +129,12 @@ describe("descriptions", () => {
     for (const other of ["Få billetter", null]) expect(extra(other)).not.toContainAnyKeys(["cancelled", "onSale"]);
   });
 
+  test("teaterbilletter: the venue's point, or none", () => {
+    const show = { title: "Peter Pan", date: D, time: "14:00", venue: "Teatret" };
+    const points = N.teaterbilletter({ shows: [{ ...show, point: { lat: 55.68, lng: 12.57 } }, { ...show, point: null }, show] }, D).map((r) => r.point);
+    expect(points).toEqual([{ lat: 55.68, lng: 12.57 }, null, null]);
+  });
+
   test("absalon: description, categories, venue, price", () => {
     const [r] = N.absalon({ events: [{ title: "Yoga", date: D, time: "09:30", categories: ["Bevægelse", "Yoga"], price: "75 kr.", free: false, venue: "Folkehuset Absalon", description: "Alle niveauer." }] }, D);
     expect(r).toMatchObject({ categories: ["Bevægelse", "Yoga"], venue: "Folkehuset Absalon", priceText: "75 kr.", extra: { description: "Alle niveauer." } });

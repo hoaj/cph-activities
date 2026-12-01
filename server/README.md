@@ -9,8 +9,9 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/collect` | The collector and its schedule, `fetchDay` (one source, one day), normalising, event pages, the Drift filer. |
 | `src/store` | What has been collected, in SQLite. |
 | `src/events` | Rows to events: `toEvents(rows, day)`, pure. |
+| `src/places` | Each house's point and area, and the places of a day. |
 | `public` | The logo. |
-| `data` | The eleven areas, and the pin of the map data (below). |
+| `data` | The eleven areas, the hand-made table of places, and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
 A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs no version bump.
@@ -35,6 +36,18 @@ With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it w
 - **Event pages** (`src/collect/pages.ts`): each KultuNaut and brugbyen event in scope has its own page read once, when it is first seen, for price, point, address, text and days. A page that has been taken down, or cannot be read, is asked for again after a day; three in a row that cannot be read end the source's reading for an hour. Days that are due come before pages.
 - **Kept but not served:** rows out of scope, categories, audience, age limit, and the whole text (`extra.text`, `page.text`). Past dates are dropped.
 - **KultuNaut's text** on the website is the list's excerpt, and the page's only when the list has none.
+
+## Places
+
+`placedDay(store, day)` is a day as the website shows it: its events, its places, and each event's place ([how it was decided](https://github.com/hoaj/cph-activities/issues/88)). Its `Event`s have `rows`, which must not leave the server.
+
+- **A house** (`src/places/query.ts`) is a street and a number, however the address is written, else a venue's name up to its first comma. Rooms and floors are no part of it, and text that has a number but is no street ("Sal 2", "Shared 24 hours before") is none.
+- **A row's point** is its source's own, else the hand-made table's (`data/places.json`), else what the store has for its house.
+- **The store's points** are found by the collector when no source is at work, one house at a time and kept for good: another row's own point at the same house (the one the others are closest to; a name only when its points are within 150 m), else Nominatim, else Photon. Asked with an address, an answer must have the street and the number, and no other letter or postcode; asked with a name, it must be the same or say more after it; both must be in the two municipalities. One nobody knows is logged (`place_missed`) and never asked for again, but takes a point a source gives later. A house that cannot be asked for is passed over until the next time; three in a row wait an hour. At most 4 requests a minute to Nominatim, whatever starts them.
+- **What is sent** is a street, a number and a town, or a venue's name; never Billetto's or KultuNaut's text, which is the organisers' own and may hold a private address or a person's name, and no name that looks like a person's or has a phone number.
+- **To place a missed or wrong one:** add its key (in the log) to `data/places.json`, with a point you have looked up on a map, and a `source` when the name is another house's too.
+- **A place of a day** (`placesOf`) is what shares an address, or a name within 300 m. Its area is the one its point is in, or the nearest within 100 m; with an address and no point, a postcode's that is one area (2000 and 18xx–19xx, 2500, 2700, 2720). Its id is one day's: another day's rows may say more of the same house.
+- The answers' use asks for the credit `© OpenStreetMap`, which the map shows anyway (below).
 
 ## fetchDay
 

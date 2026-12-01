@@ -35,6 +35,9 @@ export class Store {
       source TEXT NOT NULL, date TEXT NOT NULL, n INTEGER NOT NULL, id TEXT NOT NULL, item TEXT NOT NULL, PRIMARY KEY (source, date, n)
     ) WITHOUT ROWID`);
     this.db.run("CREATE INDEX IF NOT EXISTS rows_id ON rows (id)");
+    this.db.run(`CREATE TABLE IF NOT EXISTS places (
+      key TEXT PRIMARY KEY, text TEXT NOT NULL, lat REAL, lng REAL, by TEXT NOT NULL, at TEXT NOT NULL
+    ) WITHOUT ROWID`);
     this.db.run(`CREATE TABLE IF NOT EXISTS pages (
       id TEXT PRIMARY KEY, read_at TEXT NOT NULL, page TEXT, point TEXT
     ) WITHOUT ROWID`);
@@ -72,12 +75,16 @@ export class Store {
 
   /** What `toEvents` makes a day of: the rows of its date and of the next, whose early hours are the day's, with what their pages add. */
   rows(day: string): Row[] {
+    return this.select("r.date IN (?, ?)", day, addDays(day, 1)).map(({ pageRead: _, ...row }) => row);
+  }
+
+  private select(where: string, ...values: string[]): (Row & { pageRead: boolean })[] {
     const found = this.db
-      .query("SELECT r.item, p.page, p.point FROM rows r LEFT JOIN pages p ON p.id = r.id WHERE r.date IN (?, ?) ORDER BY r.date, r.source, r.n")
-      .all(day, addDays(day, 1)) as { item: string; page: string | null; point: string | null }[];
+      .query(`SELECT r.item, p.page, p.point, p.id IS NOT NULL AS read FROM rows r LEFT JOIN pages p ON p.id = r.id WHERE ${where} ORDER BY r.date, r.source, r.n`)
+      .all(...values) as { item: string; page: string | null; point: string | null; read: number }[];
     return found.map((r) => {
       const item = JSON.parse(r.item) as Item;
-      return { ...item, point: item.point ?? (r.point ? JSON.parse(r.point) : null), ...(r.page && { page: JSON.parse(r.page) as RowPage }) };
+      return { ...item, point: item.point ?? (r.point ? JSON.parse(r.point) : null), ...(r.page && { page: JSON.parse(r.page) as RowPage }), pageRead: r.read === 1 };
     });
   }
 
@@ -87,6 +94,22 @@ export class Store {
       .query("SELECT r.item, MIN(r.date) FROM rows r LEFT JOIN pages p ON p.id = r.id WHERE r.source = ? AND r.date >= ? AND (p.id IS NULL OR (p.page IS NULL AND p.read_at <= ?)) GROUP BY r.id ORDER BY MIN(r.date), r.id")
       .all(source, from, goneBefore) as { item: string }[];
     return found.map((r) => JSON.parse(r.item));
+  }
+
+  /** Every row from `from` on, with what its page adds, and whether its page has been asked for. */
+  rowsFrom(from: string): (Row & { pageRead: boolean })[] {
+    return this.select("r.date >= ?", from);
+  }
+
+  /** The points that have been found, kept for good; null for a house nobody knew. */
+  places(): Map<string, Point | null> {
+    const found = this.db.query("SELECT key, lat, lng FROM places").all() as { key: string; lat: number | null; lng: number | null }[];
+    return new Map(found.map((p) => [p.key, p.lat === null || p.lng === null ? null : { lat: p.lat, lng: p.lng }]));
+  }
+
+  /** `by`: which source or geocoder knew the point; "none" when none did. */
+  savePlace(key: string, text: string, point: Point | null, by: string, at: string): void {
+    this.db.query("INSERT OR REPLACE INTO places (key, text, lat, lng, by, at) VALUES (?, ?, ?, ?, ?, ?)").run(key, text, point?.lat ?? null, point?.lng ?? null, by, at);
   }
 
   savePage(id: string, p: StoredPage, at: string): void {
