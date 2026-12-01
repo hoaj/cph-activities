@@ -70,8 +70,8 @@ describe("showings", () => {
     expect(events.map((e) => [e.start, e.end])).toEqual([[`${DAY}T15:30`, `${DAY}T18:30`], [`${DAY}T19:30`, `${DAY}T22:30`]]);
   });
   test("a showing after midnight, listed after an evening one, is the same night's", () => {
-    const events = toEvents([row({ time: "22:00", times: ["22:00", "00:30"], endTimes: [null, "02:00"] })], DAY);
-    expect(events.map((e) => [e.day, e.start, e.end])).toEqual([[DAY, `${DAY}T22:00`, null], [DAY, "2026-12-06T00:30", "2026-12-06T02:00"]]);
+    const events = toEvents([row({ time: "22:00", times: ["22:00", "00:30", "01:30"], endTimes: [null, "02:00", null] })], DAY);
+    expect(events.map((e) => [e.day, e.start, e.end])).toEqual([[DAY, `${DAY}T22:00`, null], [DAY, "2026-12-06T00:30", "2026-12-06T02:00"], [DAY, "2026-12-06T01:30", null]]);
   });
   test("a brugbyen row showing another date is dropped unless its page lists the date, with the page's time", () => {
     const b = (page?: Row["page"]) => row({ source: "brugbyen", time: "09:00", extra: { shownDate: "2026-12-02" }, ...(page ? { page } : {}) });
