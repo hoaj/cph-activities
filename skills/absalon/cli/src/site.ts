@@ -7,12 +7,14 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "absalon",
   repo: "hoaj/cph-activities",
-  version: "0.21.1",
+  version: "0.21.2",
   generatedWith: "0.23.0",
   origin: "https://absaloncph.dk",
   graphqlPath: "/graphql",
   auth: "none" as Auth,
   needsChrome: false,
+  // Cloudflare refuses GitHub's runners (not the maintainer's machine or the fixer's), so the daily check can't see this site (#60).
+  dailyCheck: false,
   // When the site refuses plain fetch but answers a browser (a 403 or a challenge page where the
   // Capture saw JSON), send every request from a Chrome tab on the site instead. Slower: Chrome
   // starts once per run. browserWindow: true when it also refuses headless Chrome.
