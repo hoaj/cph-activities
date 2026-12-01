@@ -1,0 +1,39 @@
+#!/bin/bash
+# Says on the issue how a run of the fixer ended, and assigns it to the maintainer, so that GitHub tells them. Run by
+# drift-check.yml, with GH_TOKEN, GH_REPO and GITHUB_REPOSITORY_OWNER; exits 1 when the run should be red.
+#   report labels                  makes sure the labels exist
+#   report <issue> <RESULT line>   the last line of fix-issue
+set -uo pipefail
+STOPPED=fixer-stopped; YOU=needs-you; GENERATOR=site-cli-creator; R1=fixer-retry-1; R2=fixer-retry-2
+if [ "${1:-}" = labels ]; then
+  have="$(gh label list --limit 500 --json name --jq '.[].name')" || exit 1
+  add() { grep -qxF "$1" <<<"$have" || gh label create "$1" --color "$2" --description "$3" >/dev/null; }
+  add $STOPPED cfd3d7 "The drift fixer is done here; remove the label to let it try again"
+  add $YOU fbca04 "The drift fixer needs something only the maintainer can do or decide"
+  add $GENERATOR 5319e7 "The fault is in the code that site-cli-creator generates"
+  add $R1 ededed "The drift fixer met an outage here in its last run"
+  add $R2 ededed "The drift fixer met an outage here in its last two runs"
+  exit
+fi
+n="$1"; line="$2"; kind="$(cut -d' ' -f2 <<<"$line")"; why="$(cut -d' ' -f3- <<<"$line")"; red=1
+# finish <label or nothing> <text>: labelled as done, with a comment, and assigned (anew, or GitHub says nothing).
+finish() {
+  gh issue edit "$n" --remove-label "$YOU,$GENERATOR,$R1,$R2" >/dev/null
+  gh issue edit "$n" --add-label "$STOPPED${1:+,$1}" >/dev/null || red=1
+  printf '%s\n\nRemove the label %s to let the fixer try again.\n' "$2" "$STOPPED" | gh issue comment "$n" --body-file - >/dev/null || red=1
+  gh issue edit "$n" --remove-assignee "$GITHUB_REPOSITORY_OWNER" >/dev/null
+  gh issue edit "$n" --add-assignee "$GITHUB_REPOSITORY_OWNER" >/dev/null || red=1
+}
+case "$kind" in
+  opened) red=0; finish "" "The drift fixer opened $why for you to read and merge.";;
+  skipped) red=0;;
+  needs-you) finish $YOU "The drift fixer needs you: $why.";;
+  generator) finish $GENERATOR "The drift fixer stopped: $why.";;
+  gave-up) finish "" "The drift fixer stopped: $why.";;
+  *) # an outage: tried again after the next daily check, three times in a row at most
+    if ! has="$(gh issue view "$n" --json labels --jq '.labels[].name')"; then :
+    elif grep -qxF $R2 <<<"$has"; then finish $YOU "The drift fixer needs you: it could not run three times in a row. The last time: ${why:-no answer}."
+    elif grep -qxF $R1 <<<"$has"; then gh issue edit "$n" --add-label $R2 >/dev/null; gh issue edit "$n" --remove-label $R1 >/dev/null
+    else gh issue edit "$n" --add-label $R1 >/dev/null; fi;;
+esac
+exit $red

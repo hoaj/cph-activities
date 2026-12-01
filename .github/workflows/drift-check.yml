@@ -55,9 +55,8 @@ jobs:
         run: xvfb-run -a bun scripts/drift-check.ts --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL"
 
   # Hands the check's open issues to the drift fixer, a VM where Claude runs fix mode (fixer/README.md). SSH wakes the
-  # VM and stays connected, so it sleeps again after the last issue. It opens a pull request and says so on the issue;
-  # the maintainer merges. An issue it stops at gets a comment and the label fixer-stopped, and is not tried again
-  # until the label is removed; the run is then red.
+  # VM and stays connected, so it sleeps again after the last issue. It opens a pull request, which the
+  # maintainer merges. fixer/report says on the issue how it ended and assigns the maintainer.
   fix:
     needs: check
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
@@ -83,24 +82,22 @@ jobs:
             sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") | not)
             | select((.title | startswith("cph-activities:")) or ((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)") | not)))
             | .number')"
+          fixer/report labels
+          # Issues of a site that blocks this runner go to the maintainer, without the VM.
+          for n in $(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
+            .[] | select([.labels[].name] | index("fixer-stopped") | not)
+            | select((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)"))) | .number'); do
+            fixer/report "$n" "RESULT needs-you the site blocks GitHub's machine, which no fix changes: leave the skill out with dailyCheck: false in its site.ts, or leave this open" || true
+          done
           [ -n "$issues" ] || { echo "nothing to fix"; exit 0; }
           umask 077; dir="$(mktemp -d)"; printf '%s\n' "$SSH_KEY" >"$dir/key"; printf '%s\n' "$KNOWN_HOSTS" >"$dir/hosts"
           vm() { ssh -F /dev/null -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" -o ConnectTimeout=90 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 "$SSH_TARGET" "$@"; }
-          tar -C fixer -cf - . | vm 'mkdir -p /usr/local/lib/drift-fixer && tar -C /usr/local/lib/drift-fixer --no-same-owner -xf -'
-          gh label create fixer-stopped --color cfd3d7 --description "The drift fixer stopped here; remove the label to let it try again" 2>/dev/null || true
+          tar -C fixer -cf - . | vm 'mkdir -p /usr/local/lib/drift-fixer && tar -C /usr/local/lib/drift-fixer --no-same-owner -xf -' || down=1
           failed=0
           for n in $issues; do
+            [ -z "${down:-}" ] || { fixer/report "$n" "RESULT retry the VM could not be reached" || failed=1; continue; }
             vm "/usr/local/lib/drift-fixer/fix-issue $n" </dev/null | tee "$dir/out" || true
             result="$(grep '^RESULT ' "$dir/out" | tail -1)"; result="${result:-RESULT retry the connection to the VM was lost}"
-            case "$result" in
-              # Labelled too, so that a pull request closed unmerged is not made again the next day.
-              "RESULT opened #"*) gh issue edit "$n" --add-label fixer-stopped >/dev/null || failed=1
-                 echo "The drift fixer opened ${result#RESULT opened } for you to read and merge. If you close it instead, remove the label fixer-stopped to let the fixer try again." | gh issue comment "$n" --body-file - >/dev/null || failed=1;;
-              "RESULT skipped"*) ;;
-              # Nothing to do with this issue: it is tried again after the next daily check, and so are the rest.
-              "RESULT retry"*) failed=1;;
-              *) failed=1; gh issue edit "$n" --add-label fixer-stopped >/dev/null || true
-                 printf 'The drift fixer stopped: %s.\n\nRemove the label fixer-stopped to let it try again after the next daily check. Run: %s\n' "$(cut -d' ' -f3- <<<"$result")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" | gh issue comment "$n" --body-file - >/dev/null || failed=1;;
-            esac
+            fixer/report "$n" "$result" || failed=1
           done
           exit $failed
