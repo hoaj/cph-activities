@@ -32,6 +32,8 @@ const item = z.object({
       postCode: z.string().nullish(),
       city: z.string().nullish(),
       municipality: z.string().nullish(),
+      geoLat: z.number().nullish(),
+      geoLon: z.number().nullish(),
     })
     .nullish(),
   scheduledShows: z.array(show).nullish(),

@@ -1,0 +1,56 @@
+import { describe, expect, test } from "bun:test";
+import { geocode, USER_AGENT } from "../../src/places/geocode";
+import { addressQuery, nameQuery } from "../../src/places/query";
+
+const IN = { lat: 55.6642, lng: 12.5118 }; // Valby
+const OUT = { lat: 55.77, lng: 12.5 };
+const nom = (p: typeof IN, o: { name?: string; road?: string; house_number?: string }) => ({ lat: String(p.lat), lon: String(p.lng), name: o.name ?? "", address: { road: o.road, house_number: o.house_number } });
+const pho = (p: typeof IN, o: { name?: string; street?: string; housenumber?: string }) => ({ geometry: { coordinates: [p.lng, p.lat] }, properties: o });
+function net(nominatim: unknown[] | number, photon: unknown[] | number = []) {
+  const calls: { url: URL; headers: Record<string, string> }[] = [];
+  const f = (async (u: string, init: any) => {
+    const url = new URL(u);
+    calls.push({ url, headers: init.headers });
+    const a = url.host.startsWith("nominatim") ? nominatim : photon;
+    return typeof a === "number" ? new Response("no", { status: a }) : Response.json(url.host.startsWith("nominatim") ? a : { features: a });
+  }) as unknown as typeof fetch;
+  return { f, calls };
+}
+const HOUSE = addressQuery("Valgårdsvej 4, 2500 Valby")!;
+const NAME = nameQuery("Valby Kulturhus")!;
+
+describe("an address", () => {
+  test("Nominatim's house is the point, and it is asked as the policy wants", async () => {
+    const { f, calls } = net([nom(IN, { road: "Valgårdsvej", house_number: "4" })]);
+    expect(await geocode(HOUSE, f)).toEqual({ point: IN, by: "nominatim" });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.headers["user-agent"]).toBe(USER_AGENT);
+    expect(calls[0]!.url.searchParams.get("q")).toBe("Valgårdsvej 4, 2500 Valby");
+  });
+  test("a street without the number, another number and another street are no answer", async () => {
+    for (const o of [{ road: "Valgårdsvej" }, { road: "Valgårdsvej", house_number: "14" }, { road: "Valgade", house_number: "4" }]) expect(await geocode(HOUSE, net([nom(IN, o)]).f)).toBeNull();
+  });
+  test("a range and a letter hold the number", async () => {
+    for (const house_number of ["4-8", "4 A", "2;4"]) expect((await geocode(HOUSE, net([nom(IN, { road: "Valgårdsvej", house_number })]).f))?.by).toBe("nominatim");
+  });
+  test("one outside the two municipalities is passed over for the next", async () => {
+    expect(await geocode(HOUSE, net([nom(OUT, { road: "Valgårdsvej", house_number: "4" }), nom(IN, { road: "Valgårdsvej", house_number: "4" })]).f)).toEqual({ point: IN, by: "nominatim" });
+  });
+  test("Photon when Nominatim has none", async () => {
+    const { f, calls } = net([], [pho(IN, { street: "Valgårdsvej", housenumber: "4" })]);
+    expect(await geocode(HOUSE, f)).toEqual({ point: IN, by: "photon" });
+    expect(calls.map((c) => c.headers["user-agent"])).toEqual([USER_AGENT, USER_AGENT]);
+  });
+});
+
+describe("a name", () => {
+  test("only one that is the same, or names the other whole", async () => {
+    for (const name of ["Valby Kulturhus", "Valby Kulturhus og Bibliotek"]) expect(await geocode(NAME, net([], [pho(IN, { name })]).f)).toEqual({ point: IN, by: "photon" });
+    for (const name of ["Valby Hallen", "Kulturhuset", ""]) expect(await geocode(NAME, net([nom(IN, { name })], [pho(IN, { name })]).f)).toBeNull();
+  });
+});
+
+test("one that cannot be asked is no answer: nothing is kept for good", async () => {
+  expect(geocode(HOUSE, net(429).f)).rejects.toThrow("nominatim.openstreetmap.org answered 429");
+  expect(geocode(HOUSE, net([], 503).f)).rejects.toThrow("photon.komoot.io answered 503");
+});

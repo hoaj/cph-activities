@@ -89,6 +89,7 @@ export default defineCommand({
             venue: orNull(v?.name),
             address: address || null,
             postcode: orNull(v?.postCode),
+            point: v?.geoLat && v.geoLon ? { lat: v.geoLat, lng: v.geoLon } : null,
             municipality: orNull(municipality),
             area,
             priceMinDKK: item.ticketPriceMin ?? null,
