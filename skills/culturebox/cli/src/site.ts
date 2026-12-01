@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "culturebox",
   repo: "hoaj/cph-activities",
-  version: "0.24.0",
+  version: "0.24.1",
   generatedWith: "0.23.0",
   origin: "https://culture-box.com",
   graphqlPath: "/graphql",

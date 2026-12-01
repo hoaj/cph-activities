@@ -6,7 +6,7 @@
 #   builder  runs the repo's code against the live site, with no token at all
 #   keeper   holds the GitHub token, and only runs git, gh and the gate, never the repo's code
 # Each step runs in a box (`box` below) that nothing outlives: no process, and no file outside the run's own folder.
-# Prints progress without site data (the log is public), and one last line: RESULT <opened|gave-up|retry|skipped> <why>.
+# Prints progress without site data (the log is public), and one last line: RESULT <opened|needs-you|generator|gave-up|retry|skipped> <why>.
 # Test mode: DRY=1 stops before GitHub; BASE (a git URL or path), ISSUE_JSON (a file) stand in for the repo and issue; KEEP=1 keeps the run's files.
 # shellcheck disable=SC2016  # the single-quoted scripts are for the box's shell, with their values as arguments
 set -uo pipefail
@@ -107,12 +107,12 @@ fingerprint='^cph-activities:([a-z0-9-]+):[][A-Za-z0-9 ./_:{}$*?=,-]+$' # no quo
 failed='^check: cph-activities:([a-z0-9-]+): the daily check failed \(([a-z]+)\)$'
 if [[ "$title" =~ $fingerprint ]] && [ "$(field '[.labels[].name]|index("drift")!=null')" = true ]; then kind=drift; [[ "$title" =~ $fingerprint ]]; skill="${BASH_REMATCH[1]}"
 elif [[ "$title" =~ $failed ]]; then kind=check; skill="${BASH_REMATCH[1]}"; failure="${BASH_REMATCH[2]}"; [ "$failure" = blocked ] && result skipped "the site blocks GitHub's runner, which no fix changes"
-else result skipped "not an issue of the daily check"; fi
+else result gave-up "its title or label is not one the fixer takes"; fi
 if [ -z "${DRY:-}" ]; then
   # Only this repo's branches count: anyone may name a fork's branch like this one.
   prs="$(keeper gh pr list --repo $REPO --state open --limit 1000 --json number,state,headRefName,isCrossRepository --jq '.[] | select((.isCrossRepository|not) and (.headRefName|startswith("drift-fixer/"))) | "\(.state) \(.headRefName) \(.number)"')" || result retry "could not list pull requests"
   mine="$(grep -E "^OPEN drift-fixer/$N-" <<<"$prs" | head -1)"
-  [ -z "$mine" ] || result skipped "pull request #${mine##* } waits for the maintainer"
+  [ -z "$mine" ] || result opened "#${mine##* }" # again, for what the last run could not say
   # Every fix takes the next version, so they are made one at a time.
   other="$(grep '^OPEN ' <<<"$prs" | head -1)"; [ -z "$other" ] || result skipped "pull request #${other##* } has to be merged or closed first"
 fi
@@ -126,7 +126,7 @@ base="$(box builder git -C main rev-parse HEAD </dev/null)"
 [[ "$base" =~ ^[0-9a-f]{40}$ ]] || result retry "could not read main"
 check_repo main --writes >"$D/log/before.json" 2>"$D/log/before.err"
 was=$?
-blocked() { jq -e '.error.blocked // empty' "$1" >/dev/null 2>&1 && result gave-up "the site blocks the fixer's machine, which no fix changes"; }
+blocked() { jq -e '.error.blocked // empty' "$1" >/dev/null 2>&1 && result needs-you "the site blocks the fixer's machine, which no fix changes"; }
 blocked "$D/log/before.json"
 case $was in 5|75) result retry "main could not be installed, or the site did not answer (exit $was)";; esac
 [ $was != 0 ] || result gave-up "\`check\` passes on the fixer's machine, so there is nothing to fix from here: close the issue, or run the daily check again"
@@ -152,7 +152,13 @@ init="$(jq -r 'select(.type=="system" and .subtype=="init") | "\(.model) \(.mcp_
 say "Claude ended: exit $code, $(jq -r 'select(.type=="result") | "\(.subtype), \(.num_turns) turns, \((.duration_ms/1000)|floor) s"' "$D/log/claude.jsonl" 2>/dev/null | tail -1 | tr -cd 'A-Za-z0-9_, ')"
 [ $code != 124 ] && [ $code != 137 ] || result gave-up "Claude did not finish in 45 minutes (its transcript is on the VM, in $D/log)"
 [ "$(jq -r 'select(.type=="result") | .is_error' "$D/log/claude.jsonl" 2>/dev/null | tail -1)" = false ] || result retry "Claude was cut off (exit $code): a usage limit or an outage"
-box fixer bash -c 'grep -q "^gh pr create" log/gh-calls.log && git -C origin.git rev-parse -q --verify "refs/heads/fix/$1" >/dev/null' _ "$N" </dev/null 2>/dev/null || result gave-up "Claude opened no pull request from fix/$N (its transcript is on the VM, in $D/log)"
+box fixer bash -c 'grep -q "^gh pr create" log/gh-calls.log && git -C origin.git rev-parse -q --verify "refs/heads/fix/$1" >/dev/null' _ "$N" </dev/null 2>/dev/null || case "$(box fixer head -c 20 reason </dev/null 2>/dev/null)" in
+  site-cli-creator) result generator "the fault is in the code that site-cli-creator generates, which the fixer does not change (the explanation is on the VM, in $D/log)";;
+  decision) result needs-you "the fix needs a decision from you (the explanation is on the VM, in $D/log)";;
+  login) result needs-you "the fix needs a sign-in on the site (the explanation is on the VM, in $D/log)";;
+  captcha) result needs-you "the site asks for a captcha (the explanation is on the VM, in $D/log)";;
+  *) result gave-up "Claude opened no pull request from fix/$N (its transcript is on the VM, in $D/log)";;
+esac
 
 # 4. keeper: takes the change over as data, as one commit of its own, and asks the gate.
 box fixer git -C origin.git bundle create -q - "refs/heads/fix/$N" </dev/null 2>/dev/null | box keeper bash -c 'cat > fix.bundle'
@@ -177,14 +183,14 @@ lookup() { grep -qa "$@" "$D/log/change.diff" "$D/log/change.names"; [ $? = 1 ];
 verdict="$(keeper python3 -I "$HERE/gate" /home/keeper/repo "$skill" 2>/dev/null)" || result gave-up "the change could not be read"
 # The names are Claude's choice, so they are not published.
 [ -z "$verdict" ] || [ "$(keeper git -C repo rev-parse origin/main)" = "$base" ] || result retry "main moved while Claude worked"
-[ -z "$verdict" ] || { echo "$verdict" >"$D/log/gate"; result gave-up "the change touches what a fix may not: $(wc -l <<<"$verdict") finding(s), in $D/log/gate on the VM"; }
+[ -z "$verdict" ] || { echo "$verdict" >"$D/log/gate"; grep -vqE "^(skills/$skill/(cli/(src/runtime/[^ ]+|src/main\.ts|build\.ts)|install\.sh)|scripts/[^ ]+|\.github/workflows/[^ ]+): outside" <<<"$verdict" || result generator "the fix would change the code that site-cli-creator generates, which the fixer does not (which files: $D/log/gate on the VM)"; result gave-up "the change touches what a fix may not: $(wc -l <<<"$verdict") finding(s), in $D/log/gate on the VM"; }
 
 # 5. builder: the changed code against the live site.
 keeper git -C repo bundle create -q - "fix/$N" 2>/dev/null | box builder bash -c 'cat > fix.bundle'
 box builder git clone -q -b "fix/$N" fix.bundle fixed </dev/null 2>/dev/null || result retry "could not hand the change over"
 check_repo fixed --writes >"$D/log/after.json" 2>"$D/log/after.err"
 checked=$?
-blocked "$D/log/after.json"
+jq -e '.error.blocked // empty' "$D/log/after.json" >/dev/null 2>&1 && result gave-up "the site blocked the changed code, after it had answered main's from the same machine"
 # Not a retry: Claude has run, and would run again every day.
 case $checked in 5|75) result gave-up "the fix could not be installed, or the site did not answer (exit $checked)";; esac
 # ran <file>: whether the Operation that drifted ran and passed (check may skip one and still pass).

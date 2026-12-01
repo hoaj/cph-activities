@@ -7,13 +7,25 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 | `fix-issue` | one issue, from reading it to the pull request; its header says which user does what |
 | `gate` | which files a fix may change; tested by `tests/fixer-gate.test.ts` |
 | `prompt.txt` | what Claude is told |
+| `report` | what the issue says about how it ended; run by the workflow, tested by `tests/fixer-report.test.ts` |
 | `bin/gh` | Claude's `gh`: a recorder with no access to GitHub |
+| `bin/stopped` | how Claude says why it stopped |
 | `managed-settings.json` | the policy Claude cannot change: Sonnet, no connectors, no attribution |
 | `setup` | makes the VM from scratch |
 
 **A pull request, with a comment on the issue,** when the issue reproduces on the VM and the fix passes typecheck and `check` against the live site. **The maintainer merges; the fixer never does.** It may change its skill's code, tests, Captures and SKILL.md, and elsewhere only the version.
 
-**A comment and the label `fixer-stopped`** on the issue in both cases, when it opened one and when it can't. Remove the label to let it try again. An outage (the VM, GitHub, a usage limit) labels nothing: the run is red, and the next daily run tries again. One pull request is open at a time, since each takes the next version. **Never touched:** issues that users or agents file, and `blocked` ones.
+**How it ends** (`report`). The issue gets a comment, the label `fixer-stopped`, and the maintainer as assignee, so that GitHub tells them. Remove the label to let it try again.
+
+| It ends with | Extra label | Run |
+|---|---|---|
+| a pull request to merge | | green |
+| a fault in the code that site-cli-creator generates: fix it there, then upgrade this plugin. The fixer works in this repo only | `site-cli-creator` | red |
+| something only the maintainer can do: a decision, a sign-in, a captcha, a site that blocks the VM or GitHub | `needs-you` | red (green when it blocks GitHub) |
+| no fix, after one try | | red |
+| an outage (the VM, GitHub, a usage limit): tried again after the next daily check, without a comment | `fixer-retry-1`, `fixer-retry-2`, and the third time `needs-you` | red |
+
+Claude picks its reason with `bin/stopped` from a fixed list. Nothing it writes is published: its explanation is in the run's log on the VM. One pull request is open at a time, since each takes the next version. **Never touched:** issues that users or agents file.
 
 ## The VM
 
