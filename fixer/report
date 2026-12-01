@@ -10,13 +10,13 @@ STOPPED=fixer-stopped; YOU=needs-you; GENERATOR=site-cli-creator; R1=fixer-retry
 try() { gh "$@" || { sleep "${PAUSE:-5}"; gh "$@"; } || { sleep "${PAUSE:-5}"; gh "$@"; }; }
 if [ "${1:-}" = labels ]; then
   have="$(try label list --limit 500 --json name --jq '.[].name')" || exit 1
-  add() { grep -qxF "$1" <<<"$have" || try label create "$1" --color "$2" --description "$3" >/dev/null; }
-  add $STOPPED cfd3d7 "The drift fixer is done here; remove the label to let it try again" || bad=1
-  add $YOU fbca04 "The drift fixer needs something only the maintainer can do or decide" || bad=1
-  add $GENERATOR 5319e7 "The fault is in the code that site-cli-creator generates" || bad=1
-  add $R1 ededed "The drift fixer met an outage here in its last run" || bad=1
-  add $R2 ededed "The drift fixer met an outage here in its last two runs" || bad=1
-  exit ${bad:-0}
+  bad=0; add() { grep -qxF "$1" <<<"$have" || try label create "$1" --color "$2" --description "$3" >/dev/null || bad=1; }
+  add $STOPPED cfd3d7 "The drift fixer is done here; remove the label to let it try again"
+  add $YOU fbca04 "The drift fixer needs something only the maintainer can do or decide"
+  add $GENERATOR 5319e7 "The fault is in the code that site-cli-creator generates"
+  add $R1 ededed "The drift fixer met an outage here in its last run"
+  add $R2 ededed "The drift fixer met an outage here in its last two runs"
+  exit $bad
 fi
 n="$1"; line="$2"; kind="$(cut -d' ' -f2 <<<"$line")"; why="$(cut -d' ' -f3- <<<"$line")"; red=1
 failed() { red=3; }
@@ -33,7 +33,7 @@ finish() {
 case "$kind" in
   opened) red=0; finish "" "The drift fixer opened $why for you to read and merge." "If you close it instead, remove the label $STOPPED to let the fixer try again.";;
   skipped) red=0; edit --remove-label "$YOU,$GENERATOR,$R1,$R2";;
-  blocked) finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no fix changes." "Leave the skill out of the daily check with \`dailyCheck: false\` in its \`site.ts\`, or leave this issue open. The fixer does not try it.";;
+  blocked) red=0; finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no fix changes." "Leave the skill out of the daily check with \`dailyCheck: false\` in its \`site.ts\`, or leave this issue open. The fixer does not try it.";;
   needs-you) finish $YOU "The drift fixer needs you: $why." "It cannot read an answer here: fix it yourself, or with an agent you work with. Remove the label $STOPPED only when the fixer would now end differently.";;
   generator) finish $GENERATOR "The drift fixer stopped: $why.";;
   gave-up) finish "" "The drift fixer stopped: $why.";;
