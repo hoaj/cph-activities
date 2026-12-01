@@ -25,3 +25,5 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 Each run keeps its folder on the VM, `/var/lib/drift-fixer/<issue>-<time>`, with Claude's transcript in `log/`. When a run ends, only `log/` is kept, for two months.
 
 **What is left:** Claude's own commands can read its Claude token, so a tricked Claude could send it somewhere. That token can use the subscription and nothing else.
+
+<!-- a test of the drift fixer, never merged -->
