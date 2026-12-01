@@ -58,6 +58,7 @@ describe("report", () => {
     expect(report("RESULT needs-you a decision")).toBe(1);
     expect(labels()).toBe("drift fixer-stopped needs-you");
     expect(read("comments")).toContain("needs you: a decision.");
+    expect(read("comments")).toContain("It cannot read an answer here");
     expect(read("assigned")).toContain("+owner");
   });
   test("no fix, after one try", () => {

@@ -34,7 +34,7 @@ case "$kind" in
   opened) red=0; finish "" "The drift fixer opened $why for you to read and merge." "If you close it instead, remove the label $STOPPED to let the fixer try again.";;
   skipped) red=0; edit --remove-label "$YOU,$GENERATOR,$R1,$R2";;
   blocked) finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no fix changes." "Leave the skill out of the daily check with \`dailyCheck: false\` in its \`site.ts\`, or leave this issue open. The fixer does not try it.";;
-  needs-you) finish $YOU "The drift fixer needs you: $why.";;
+  needs-you) finish $YOU "The drift fixer needs you: $why." "It cannot read an answer here: fix it yourself, or with an agent you work with. Remove the label $STOPPED only when the fixer would now end differently.";;
   generator) finish $GENERATOR "The drift fixer stopped: $why.";;
   gave-up) finish "" "The drift fixer stopped: $why.";;
   *) # an outage: tried again after the next daily check, three times in a row at most
