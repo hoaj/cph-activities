@@ -97,6 +97,30 @@ describe("event show", () => {
     const noAddress = PAGE.replace('<p class="kk-contact__line1">Jernbane Allé 38</p>', "").replace(/<div class="kontact__postal-city">.*?<\/div>/, "");
     expect((await run({ url: "/det-sker/x" }, noAddress)).out).toMatchObject({ address: null, venue: "Kulturstationen Vanløse" });
   });
+  for (const [what, from, to] of [
+    ["has a postcode too", '<p class="kk-contact__line1">Planted Person</p>', '<p class="kk-contact__line1">Planted Person</p><div class="kontact__postal-city"><span class="kk-contact__postal">1234</span></div>'],
+    ["has the only postcode", /<div class="kontact__postal-city">.*?<\/div>(.*)<\/div><\/div><\/div>/, '$1<div class="kontact__postal-city"><span class="kk-contact__postal">1234</span></div></div></div></div>'],
+    ["stands first", '<h2 class="kk-contact__name">Kulturstationen Vanløse</h2>', '<h2 class="kk-contact__name">Kontaktperson</h2><p class="kk-contact__line1">Planted Person</p><h2 class="kk-contact__name">Kulturstationen Vanløse</h2>'],
+    ["has a block of its own", '<div id="places">', '<div id="places"><div class="kk-contact"><div class="kk-contact__info"><h2 class="kk-contact__name">Kontaktperson</h2><p class="kk-contact__line1">Planted Person</p><div class="kontact__postal-city"></div></div></div>'],
+  ] as const) {
+    test(`a contact person who ${what} is not read`, async () => {
+      const page = PAGE.replace(from, to);
+      expect(page).not.toBe(PAGE);
+      expect(JSON.stringify((await run({ url: "/det-sker/x" }, page)).out)).not.toContain("Planted");
+    });
+  }
+  test("a related event's odd entry is not the page's own", async () => {
+    expect((await run({ url: "/det-sker/x" }, PAGE.replace('"price_value":"75 kr."', '"price_value":75'))).out.price.text).toBe("Gratis");
+  });
+  test("an odd entry of its own is Drift", async () => {
+    const f = fakeFetch(() => html(PAGE.replace('"price_value":"Gratis"', '"price_value":75')));
+    const e = await failure(new Client(site, makeDeps(f.fetch, home.dir).deps, { confirm: false }).call(getEvent, { slug: "x" }));
+    expect(e.kind).toBe("drift");
+  });
+  test("e-mail addresses and phone numbers are in neither the description nor the text", async () => {
+    const { out } = await run({ url: "/det-sker/x" }, PAGE.replace(">Fordyb dig", ">Ring 12 34 56 78 eller a.b@example.dk. Fordyb dig"));
+    for (const t of [out.description, out.text]) expect(t).toStartWith("Ring [telefon] eller [e-mail]. Fordyb dig");
+  });
   test("a cancelled event", async () => {
     expect((await run({ url: "/det-sker/x" }, PAGE.replace('"status_key":""', '"status_key":"cancelled"'))).out.cancelled).toBe(true);
   });

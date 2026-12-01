@@ -10,7 +10,7 @@ const orNull = (s: string | null) => s || null;
 export default defineCommand({
   name: "event show",
   summary:
-    "One event's own page on KultuNaut: what `event list` lacks. Its address, coordinates, every showing that day, the price (only from the page's price line; a price in the text is not read) and the whole text, with e-mail addresses replaced by [e-mail]",
+    "One event's own page on KultuNaut: what `event list` lacks. Its address, coordinates, every showing that day, the price (only from the page's price line; a price in the text is not read) and the whole text, with e-mail addresses and phone numbers replaced by [e-mail] and [telefon]",
   args: z.object({
     url: z.string().min(1).describe("the event's page: a `url` from `event list`, or the number in it (exactly one event)"),
   }),

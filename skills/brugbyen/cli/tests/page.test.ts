@@ -19,10 +19,14 @@ test("the price: one line, or one per kind of ticket", () => {
   expect(parsePrice("Gratis")).toEqual({ text: "Gratis", minDKK: 0, maxDKK: 0, free: true });
   expect(parsePrice("100 kr.")).toEqual({ text: "100 kr.", minDKK: 100, maxDKK: 100, free: false });
   expect(parsePrice("1.250,50 kr.")).toMatchObject({ minDKK: 1250.5, maxDKK: 1250.5 });
-  expect(parsePrice(["Voksne: 90 kr.", "3-12 år: 35 kr."])).toEqual({ text: "Voksne: 90 kr., 3-12 år: 35 kr.", minDKK: 35, maxDKK: 90, free: false });
-  expect(parsePrice(["Medlemmer: Gratis", "Sæsonmedlemskab: 60 kr."])).toMatchObject({ minDKK: 0, maxDKK: 60, free: false });
-  expect(parsePrice("Se hjemmesiden")).toEqual({ text: "Se hjemmesiden", minDKK: null, maxDKK: null, free: null });
-  expect(parsePrice("Skriv til a.b@example.dk")!.text).toBe("Skriv til [e-mail]");
+  expect(parsePrice("149.00 kr.")).toMatchObject({ minDKK: 149, maxDKK: 149, free: false });
+  expect(parsePrice("75-150 kr.")).toMatchObject({ minDKK: 75, maxDKK: 150 });
+  for (const v of [["Voksne: 90 kr.", "3-12 år: 35 kr."], { "0": "Voksne: 90 kr.", "1": "3-12 år: 35 kr." }]) expect(parsePrice(v)).toEqual({ text: "Voksne: 90 kr., 3-12 år: 35 kr.", minDKK: 35, maxDKK: 90, free: false });
+  expect(parsePrice(["Gratis", "Gratis"])).toMatchObject({ minDKK: 0, free: true });
+  // not understood in every part: no numbers rather than wrong ones
+  const unclear = ["Se hjemmesiden", "12,5 kr.", "1 250 kr.", "50/75 kr.", "Gratis for medlemmer", "Børn: Gratis", "Ikke gratis", "Voksne: 90 kr. (+ gebyr 10 kr.)", "Forsalg (+ gebyr) 120 kr.", "Full term (16 weeks) 2240 kr."];
+  for (const l of [...unclear, ["Børn: Gratis", "Voksne: Se hjemmeside"], ["Medlemmer: Gratis", "Øvrige: 50 kr."], ["100 kr.", "Ledsager: Gratis"], ["Gratis", "50 kr."]]) expect(parsePrice(l)).toMatchObject({ minDKK: null, maxDKK: null, free: null });
+  expect(parsePrice("Skriv til a.b@example.dk eller 12 34 56 78")!.text).toBe("Skriv til [e-mail] eller [telefon]");
   for (const none of ["", null, undefined, [], [""]]) expect(parsePrice(none)).toBeNull();
 });
 
