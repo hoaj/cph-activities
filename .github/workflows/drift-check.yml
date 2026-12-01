@@ -82,20 +82,19 @@ jobs:
             sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") | not)
             | select((.title | startswith("cph-activities:")) or ((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)") | not)))
             | .number')"
-          fixer/report labels
+          failed=0
+          fixer/report labels || failed=1
           # Issues of a site that blocks this runner go to the maintainer, without the VM.
-          for n in $(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
+          blocked="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
             .[] | select([.labels[].name] | index("fixer-stopped") | not)
-            | select((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)"))) | .number'); do
-            fixer/report "$n" "RESULT needs-you the site blocks GitHub's machine, which no fix changes: leave the skill out with dailyCheck: false in its site.ts, or leave this open" || true
-          done
-          [ -n "$issues" ] || { echo "nothing to fix"; exit 0; }
+            | select((.title | startswith("check: cph-activities:")) and (.title | endswith("(blocked)"))) | .number')"
+          for n in $blocked; do fixer/report "$n" "RESULT blocked" || [ $? = 1 ] || failed=1; done
+          [ -n "$issues" ] || { echo "nothing to fix"; exit $failed; }
           umask 077; dir="$(mktemp -d)"; printf '%s\n' "$SSH_KEY" >"$dir/key"; printf '%s\n' "$KNOWN_HOSTS" >"$dir/hosts"
           vm() { ssh -F /dev/null -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" -o ConnectTimeout=90 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 "$SSH_TARGET" "$@"; }
-          tar -C fixer -cf - . | vm 'mkdir -p /usr/local/lib/drift-fixer && tar -C /usr/local/lib/drift-fixer --no-same-owner -xf -' || down=1
-          failed=0
+          tar -C fixer -cf - . | vm 'mkdir -p /usr/local/lib/drift-fixer && tar -C /usr/local/lib/drift-fixer --no-same-owner -xf -' || { [ $? = 255 ] && down="the VM could not be reached" || down="the fixer could not be copied to the VM"; }
           for n in $issues; do
-            [ -z "${down:-}" ] || { fixer/report "$n" "RESULT retry the VM could not be reached" || failed=1; continue; }
+            [ -z "${down:-}" ] || { fixer/report "$n" "RESULT retry $down" || failed=1; continue; }
             vm "/usr/local/lib/drift-fixer/fix-issue $n" </dev/null | tee "$dir/out" || true
             result="$(grep '^RESULT ' "$dir/out" | tail -1)"; result="${result:-RESULT retry the connection to the VM was lost}"
             fixer/report "$n" "$result" || failed=1

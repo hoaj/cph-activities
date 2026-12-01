@@ -183,14 +183,14 @@ lookup() { grep -qa "$@" "$D/log/change.diff" "$D/log/change.names"; [ $? = 1 ];
 verdict="$(keeper python3 -I "$HERE/gate" /home/keeper/repo "$skill" 2>/dev/null)" || result gave-up "the change could not be read"
 # The names are Claude's choice, so they are not published.
 [ -z "$verdict" ] || [ "$(keeper git -C repo rev-parse origin/main)" = "$base" ] || result retry "main moved while Claude worked"
-[ -z "$verdict" ] || { echo "$verdict" >"$D/log/gate"; grep -vqE "^skills/$skill/cli/(src/runtime/[^ ]+|src/main\.ts|build\.ts): outside" <<<"$verdict" || result generator "the fix would change the code that site-cli-creator generates, which the fixer does not"; result gave-up "the change touches what a fix may not: $(wc -l <<<"$verdict") finding(s), in $D/log/gate on the VM"; }
+[ -z "$verdict" ] || { echo "$verdict" >"$D/log/gate"; grep -vqE "^(skills/$skill/(cli/(src/runtime/[^ ]+|src/main\.ts|build\.ts)|install\.sh)|scripts/[^ ]+|\.github/workflows/[^ ]+): outside" <<<"$verdict" || result generator "the fix would change the code that site-cli-creator generates, which the fixer does not"; result gave-up "the change touches what a fix may not: $(wc -l <<<"$verdict") finding(s), in $D/log/gate on the VM"; }
 
 # 5. builder: the changed code against the live site.
 keeper git -C repo bundle create -q - "fix/$N" 2>/dev/null | box builder bash -c 'cat > fix.bundle'
 box builder git clone -q -b "fix/$N" fix.bundle fixed </dev/null 2>/dev/null || result retry "could not hand the change over"
 check_repo fixed --writes >"$D/log/after.json" 2>"$D/log/after.err"
 checked=$?
-blocked "$D/log/after.json"
+jq -e '.error.blocked // empty' "$D/log/after.json" >/dev/null 2>&1 && result gave-up "the site blocked the changed code, after it had answered main's from the same machine"
 # Not a retry: Claude has run, and would run again every day.
 case $checked in 5|75) result gave-up "the fix could not be installed, or the site did not answer (exit $checked)";; esac
 # ran <file>: whether the Operation that drifted ran and passed (check may skip one and still pass).

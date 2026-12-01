@@ -1,6 +1,7 @@
 #!/bin/bash
 # Says on the issue how a run of the fixer ended, and assigns it to the maintainer, so that GitHub tells them. Run by
-# drift-check.yml, with GH_TOKEN, GH_REPO and GITHUB_REPOSITORY_OWNER; exits 1 when the run should be red.
+# drift-check.yml, with GH_TOKEN, GH_REPO and GITHUB_REPOSITORY_OWNER; exits 1 when
+# the run should be red, and 3 when GitHub did not take all of it.
 #   report labels                  makes sure the labels exist
 #   report <issue> <RESULT line>   the last line of fix-issue
 set -uo pipefail
@@ -16,24 +17,27 @@ if [ "${1:-}" = labels ]; then
   exit
 fi
 n="$1"; line="$2"; kind="$(cut -d' ' -f2 <<<"$line")"; why="$(cut -d' ' -f3- <<<"$line")"; red=1
-# finish <label or nothing> <text>: labelled as done, with a comment, and assigned (anew, or GitHub says nothing).
+failed() { red=3; }
+# finish <label or nothing> <text> [<how to go on>]: a comment, the maintainer assigned (anew, or GitHub says nothing), and
+# then the labels. fixer-stopped comes last: until everything before it has worked, the next run does it again.
 finish() {
-  gh issue edit "$n" --remove-label "$YOU,$GENERATOR,$R1,$R2" >/dev/null
-  gh issue edit "$n" --add-label "$STOPPED${1:+,$1}" >/dev/null || red=1
-  printf '%s\n\nRemove the label %s to let the fixer try again.\n' "$2" "$STOPPED" | gh issue comment "$n" --body-file - >/dev/null || red=1
-  gh issue edit "$n" --remove-assignee "$GITHUB_REPOSITORY_OWNER" >/dev/null
-  gh issue edit "$n" --add-assignee "$GITHUB_REPOSITORY_OWNER" >/dev/null || red=1
+  printf '%s\n\n%s\n\nRun: %s\n' "$2" "${3:-Remove the label $STOPPED to let the fixer try again.}" "${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}" | gh issue comment "$n" --body-file - >/dev/null || failed
+  gh issue edit "$n" --remove-assignee "$GITHUB_REPOSITORY_OWNER" >/dev/null || failed
+  gh issue edit "$n" --add-assignee "$GITHUB_REPOSITORY_OWNER" >/dev/null || failed
+  gh issue edit "$n" --remove-label "$YOU,$GENERATOR,$R1,$R2" >/dev/null || failed
+  [ $red = 3 ] || gh issue edit "$n" --add-label "$STOPPED${1:+,$1}" >/dev/null || failed
 }
 case "$kind" in
   opened) red=0; finish "" "The drift fixer opened $why for you to read and merge.";;
-  skipped) red=0;;
+  skipped) red=0; gh issue edit "$n" --remove-label "$R1,$R2" >/dev/null || failed;;
+  blocked) finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no fix changes." "Leave the skill out of the daily check with \`dailyCheck: false\` in its \`site.ts\`, or leave this issue open. The fixer does not try it.";;
   needs-you) finish $YOU "The drift fixer needs you: $why.";;
   generator) finish $GENERATOR "The drift fixer stopped: $why.";;
   gave-up) finish "" "The drift fixer stopped: $why.";;
   *) # an outage: tried again after the next daily check, three times in a row at most
-    if ! has="$(gh issue view "$n" --json labels --jq '.labels[].name')"; then :
+    if ! has="$(gh issue view "$n" --json labels --jq '.labels[].name')"; then failed
     elif grep -qxF $R2 <<<"$has"; then finish $YOU "The drift fixer needs you: it could not run three times in a row. The last time: ${why:-no answer}."
-    elif grep -qxF $R1 <<<"$has"; then gh issue edit "$n" --add-label $R2 >/dev/null; gh issue edit "$n" --remove-label $R1 >/dev/null
-    else gh issue edit "$n" --add-label $R1 >/dev/null; fi;;
+    elif grep -qxF $R1 <<<"$has"; then gh issue edit "$n" --add-label $R2 >/dev/null && gh issue edit "$n" --remove-label $R1 >/dev/null || failed
+    else gh issue edit "$n" --add-label $R1 >/dev/null || failed; fi;;
 esac
 exit $red

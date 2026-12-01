@@ -11,6 +11,7 @@ beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "fixer-report-"));
   writeFileSync(join(dir, "gh"), `#!/bin/bash
 cd "${dir}"
+[ "$1 $2 $4" = "\${FAIL:-}" ] && exit 1
 [ "$1 $2" = "\${FAIL:-}" ] && exit 1
 if [ "$1 $2" = "issue view" ]; then cat labels; exit; fi
 if [ "$1 $2" = "label list" ]; then cat labels; exit; fi
@@ -91,12 +92,31 @@ describe("report", () => {
     expect(labels()).toBe("drift fixer-retry-1");
   });
   test("labels that can't be read are not counted as none", () => {
-    expect(report("RESULT retry down", { FAIL: "issue view" })).toBe(1);
+    expect(report("RESULT retry down", { FAIL: "issue view" })).toBe(3);
     expect(labels()).toBe("drift");
   });
-  test("a pull request whose comment fails turns the run red", () => {
-    expect(report("RESULT opened #12", { FAIL: "issue comment" })).toBe(1);
+  for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --remove-label"])
+    for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT blocked", "RESULT gave-up x"])
+      test(`${line}, when ${call} fails: told apart, and done again by the next run`, () => {
+        expect(report(line, { FAIL: call })).toBe(3);
+        expect(labels()).not.toContain("fixer-stopped");
+      });
+  test("a site that blocks GitHub", () => {
+    expect(report("RESULT blocked")).toBe(1);
+    expect(labels()).toBe("drift fixer-stopped needs-you");
+    expect(read("comments")).toContain("dailyCheck: false");
+    expect(read("comments")).not.toContain("try again");
     expect(read("assigned")).toContain("+owner");
+  });
+  test("a run in between that was not an outage ends the count", () => {
+    report("RESULT retry down");
+    report("RESULT retry down");
+    expect(report("RESULT skipped a pull request is open")).toBe(0);
+    expect(labels()).toBe("drift");
+  });
+  test("the comment links to the run", () => {
+    report("RESULT gave-up x", { GITHUB_SERVER_URL: "https://g", GITHUB_REPOSITORY: "o/r", GITHUB_RUN_ID: "5" });
+    expect(read("comments")).toContain("Run: https://g/o/r/actions/runs/5");
   });
   test("makes each label once", () => {
     expect(run(["labels"])).toBe(0);
