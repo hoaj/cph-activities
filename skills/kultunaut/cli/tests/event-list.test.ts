@@ -58,6 +58,15 @@ describe("event list --all", () => {
   test("a list that is no longer ordered by end date is not complete", async () => {
     expect((await run(site12("dndooo"), args)).out.complete).toBe(false);
   });
+  test("one row whose text holds another date does not make it incomplete", async () => {
+    for (const odd of ["Lør. 5. dec. 2026 kl. 10 (lukket 24. dec. 2026)", "Lør. 5. dec. 2026 kl. 10 (udsat fra 5. nov. 2026)"]) {
+      const pages = site12("ddooo");
+      pages[1] = card("900", odd) + pages[1]!.split("</div></div>").slice(0, 11).map((c) => c + "</div></div>").join("");
+      const { out } = await run(pages, args);
+      expect(out.complete).toBe(true);
+      expect(out.total).toBeGreaterThanOrEqual(23);
+    }
+  });
   test("a list that has not ended after 120 pages is not complete", async () => {
     const { out, requests } = await run(site12("d".repeat(130)), args);
     expect(out.complete).toBe(false);
@@ -77,6 +86,9 @@ describe("event list --all", () => {
       expect(e.kind).toBe("input");
     });
   }
+  test("a date that is none is the site's to judge, as before", async () => {
+    expect((await run([], { from: "2026-13-01" })).out.events).toEqual([]);
+  });
   test("without it, the limit is what it was", async () => {
     const { out, requests } = await run(site12("d".repeat(40)), { from: "2026-12-05" });
     expect(out.events).toHaveLength(40);

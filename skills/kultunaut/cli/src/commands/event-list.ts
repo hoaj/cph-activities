@@ -74,20 +74,20 @@ export default defineCommand({
     }
     const maxRequests = args.all ? MAX_REQUESTS_ALL : MAX_REQUESTS;
     const seen = new Set<string>();
-    const lastEnd = nextDay(from);
+    const lastEnd = args.all ? nextDay(from) : "";
     let sofar = "";
     let inOrder = true;
     for (let page = startPage; requests < maxRequests || cache.has(page); page++) {
       const r = cache.get(page) ?? (await fetchPage(page));
       let beyond = args.all && r.events.length > 0;
+      const ends: string[] = [];
       for (const e of r.events) {
         const w = parseWhen(e.when, e.venue);
         const ongoing = w.multiDay && w.startDate !== null && w.startDate < from;
         if (args.all) {
           if (w.endDate === null || w.endDate <= lastEnd) beyond = false;
           if (w.endDate !== null) {
-            inOrder &&= w.endDate >= sofar;
-            sofar = w.endDate;
+            ends.push(w.endDate);
             if (w.endDate > lastEnd) continue;
           }
           if (seen.has(e.id)) continue;
@@ -116,6 +116,12 @@ export default defineCommand({
           ongoing,
           url: new URL(e.url, site.origin).toString(),
         });
+      }
+      // the page's median: one row whose text holds another date says nothing of the list's order
+      const middle = ends.sort()[ends.length >> 1];
+      if (middle !== undefined) {
+        inOrder &&= middle >= sofar;
+        sofar = middle;
       }
       if (beyond) {
         complete = inOrder;

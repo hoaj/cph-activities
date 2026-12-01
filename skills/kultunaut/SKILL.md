@@ -53,7 +53,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 - Booking or buying: never. Give the user the event's `url` (its KultuNaut page, which links on to the organiser).
 - Prices of many events: KultuNaut's list shows none, and `event show` reads one event's page, for the few the answer needs. Use `billetto` or `kulturkbh` for prices in a list.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
-- Bulk scraping or automated polling of the site. A day can hold 600+ events: narrow with `--genre`, `--from-time`/`--to-time` and `--limit` instead of reading them all.
+- Bulk scraping or automated polling of the site. A day can hold 600+ events: narrow with `--genre`, `--from-time`/`--to-time` and `--limit` instead of reading them all (`--all` only when the answer needs every event of the day).
 <!-- never:start -->
 - Liking, rating (POST /nautlog) or submitting events is the user's own, on the site. The CLI never sends `POST /*`; the user does it on the site.
 - Liking, rating (POST /nautlog) or submitting events is the user's own, on the site. The CLI never sends `PUT /*`; the user does it on the site.
