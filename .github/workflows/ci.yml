@@ -58,10 +58,9 @@ jobs:
       # identical. So they run for one skill, and only when a file they depend on changed.
       - name: Browser tests
         working-directory: skills/kultunaut/cli
-        env:
-          BASE_REF: ${{ github.base_ref }}
+        # against main whatever the base: a pull request on top of another one may be moved to main without a new run
         run: |
-          git diff --quiet "origin/$BASE_REF...HEAD" -- :/.github/workflows/ci.yml bun.lock src/main.ts src/runtime \
+          git diff --quiet origin/main...HEAD -- :/.github/workflows/ci.yml bun.lock src/main.ts src/runtime \
             tests/{helpers,browser.test,transport.test}.ts && exit 0
           test -x /opt/google/chrome/chrome # without it they would all be skipped
           bun test tests/browser.test.ts tests/transport.test.ts
