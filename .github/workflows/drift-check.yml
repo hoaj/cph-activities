@@ -10,8 +10,7 @@ name: drift-check
 
 on:
   schedule:
-    # GitHub starts these hours late and may drop one, so there are four. The first one that comes does the day's check,
-    # and the job `due` stops the others.
+    # GitHub starts these hours late and may drop one, so there are four. The job `due` lets one check through in 20 hours.
     - cron: "17 5 * * *"
     - cron: "41 11 * * *"
     - cron: "29 17 * * *"
@@ -27,32 +26,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Whether the check is due: always when it is started by hand, else when no run did it in the last 20 hours. A question
-  # that GitHub does not answer counts as due.
+  # Whether the check is due: always when it is started or run again by hand, else when main had none in the last 20
+  # hours. A check counts when it got as far as checking, however it ended. Not being able to find out counts as due.
   due:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       actions: read
     outputs:
-      run: ${{ github.event_name != 'schedule' || steps.last.outputs.run }}
+      run: ${{ github.event_name != 'schedule' || github.run_attempt > 1 || steps.last.outputs.run }}
     steps:
       - id: last
-        if: ${{ github.event_name == 'schedule' }}
+        if: ${{ github.event_name == 'schedule' && github.run_attempt == 1 }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           since="$(date -u -d '20 hours ago' +%FT%TZ)"
-          ids="$(gh api "repos/$GH_REPO/actions/workflows/drift-check.yml/runs?status=completed&created=%3E%3D$since&per_page=50" --jq '.workflow_runs[].id')" || ids=""
+          ids="$(gh api "repos/$GH_REPO/actions/workflows/drift-check.yml/runs?branch=main&created=%3E%3D$(date -u -d '3 days ago' +%FT%TZ)&per_page=100" --jq '.workflow_runs[].id')" || ids=""
           for id in $ids; do
-            done="$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "check" and (.conclusion == "success" or .conclusion == "failure")) | .id')" || done=""
-            [ -z "$done" ] || { echo "run $id did the check in the last 20 hours"; exit 0; }
+            done="$(gh api "repos/$GH_REPO/actions/runs/$id/jobs" --jq ".jobs[] | select(.name == \"check\" and (.completed_at // \"\") >= \"$since\") | .steps[] | select(.name == \"Check every CLI skill\" and (.conclusion // \"skipped\") != \"skipped\") | .conclusion")" || done=""
+            [ -z "$done" ] || { echo "::notice::Not due: the check was done in the last 20 hours and ended in $done, $GITHUB_SERVER_URL/$GH_REPO/actions/runs/$id"; exit 0; }
           done
           echo "run=true" >>"$GITHUB_OUTPUT"
 
   check:
     needs: due
-    if: ${{ needs.due.outputs.run == 'true' }}
+    if: ${{ !cancelled() && (needs.due.result != 'success' || needs.due.outputs.run == 'true') }}
     runs-on: ubuntu-latest
     # Each skill may take up to 10 minutes (a 5-minute install, a 5-minute check); rows are written as they finish.
     timeout-minutes: 150
