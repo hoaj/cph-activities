@@ -95,7 +95,7 @@ export function billetto(raw: Raw, date: string): Item[] {
     });
 }
 
-export function kultunaut(raw: Raw, date: string, tag = "all"): Item[] {
+export function kultunaut(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
     .filter((e: Raw) => !e.ongoing)
     .map((e: Raw) => {
@@ -106,7 +106,7 @@ export function kultunaut(raw: Raw, date: string, tag = "all"): Item[] {
         ...(times.length > 1 && { times: times.map((t) => t.time), endTimes: times.map((t) => t.endTime) }),
         venue: e.venue ?? null, area: e.area ?? "cph", categories: genres, audience: genres.some((g) => /børn/i.test(g)) ? ["børn"] : [],
         indoor: genres.some((g) => /biograf|film|teater|udstilling|foredrag/i.test(g)) ? true : null,
-        url: e.url ?? null, extra: { ...describe(e.description), fetch: tag },
+        url: e.url ?? null, extra: describe(e.description),
       });
     });
 }
@@ -218,7 +218,7 @@ export function absalon(raw: Raw, date: string): Item[] {
     });
 }
 
-/** The same row fetched twice (kultunaut's two calls, brugbyen's three audiences): one item, audiences joined. */
+/** The same row fetched twice (brugbyen's three audiences): one item, audiences joined. */
 export function dedupe(items: Item[]): Item[] {
   const seen = new Map<string, Item>();
   const out: Item[] = [];

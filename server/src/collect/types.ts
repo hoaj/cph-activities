@@ -39,7 +39,6 @@ export interface ItemExtra {
   recurring?: boolean;
   group?: string;
   premiere?: boolean;
-  fetch?: string;
 }
 
 /** One row of any source in one shape. `time` is "HH:MM" or null; prices are DKK. */
