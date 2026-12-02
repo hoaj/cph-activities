@@ -56,13 +56,13 @@ To check whether the site changed or the problem is on your side, ask your agent
 
 ## Maintaining
 
-Changes are made with the site-cli-creator generator (`add-skill`, `add-task`, `fix`). Every change bumps the version (`bun run bump <patch|minor|major>`); merging it to `main` builds and publishes the release. Only a change to nothing but `server/` (the [website](server/README.md)), `GLOSSARY.md` or `README.md` needs no bump and releases nothing.
+Changes are made with the site-cli-creator generator (`add-skill`, `add-task`, `fix`). Every change to what is released bumps the version (`bun run bump <patch|minor|major>`); merging it to `main` builds and publishes the release. The [website](server/README.md) (`server/`), `GLOSSARY.md` and `README.md` are not released (`UNVERSIONED` in `scripts/versions.ts`).
 
 ### Daily drift check
 
 `.github/workflows/drift-check.yml` runs every CLI skill's read-only `check` against its site about once a day (GitHub starts it hours late, so it is asked four times a day, and one check in 20 hours is let through; on demand: `gh workflow run drift-check.yml`), with the released binary. Drift opens an issue titled with its Fingerprint and labelled `drift`, the same issue a user's report would file, for `fix`; a failing check opens a `bug`, and an expired CI session a `ci-session` issue. On `main` its issues then go to the drift fixer, which opens a pull request for you to merge ([fixer/README.md](fixer/README.md)).
 
-Every CLI skill is in it unless its `site.ts` says `dailyCheck: false` (the answer you gave when it was added; change it there and bump to change it). A skill with a login is checked only with a CI session stored as the secret `SESSION_<PLUGIN>_<SKILL>` (upper case, `-` as `_`) and passed to the check step in `drift-check.yml` as an env variable of the same name (`SESSION_<PLUGIN>_<SKILL>: ${{ secrets.SESSION_<PLUGIN>_<SKILL> }}`; never `toJSON(secrets)`, which makes GitHub hold every run for approval); until then it is skipped with a notice. Make it with a sign-in of its own, never a copy of your own `session.json` (the two would share a refresh token, and whichever renews first spends the other's):
+Every CLI skill is in it unless its `site.ts` says `dailyCheck: false` (the answer you gave when it was added; change it there and bump to change it). A skill with a login is checked only with a CI session stored as the secret `SESSION_<PLUGIN>_<SKILL>` (upper case, `-` as `_`), which `drift-check.yml` passes to the check by name (`add-skill` writes the line; a login skill without one turns the run red); until then it is skipped with a notice. Make it with a sign-in of its own, never a copy of your own `session.json` (the two would share a refresh token, and whichever renews first spends the other's):
 
 ```sh
 (cd skills/<skill> && export SITE_CLI_HOME="$(mktemp -d)" && bin/<skill> login && gh secret set SESSION_<PLUGIN>_<SKILL> --repo hoaj/cph-activities < "$SITE_CLI_HOME/session.json"; rm -rf "$SITE_CLI_HOME")

@@ -3,8 +3,8 @@
 # Fingerprint and labelled drift, as the Feedback skill files it, so `fix` picks it up and a user's
 # report of the same Drift lands on the same issue; a failing check opens a bug, an expired CI
 # session a ci-session issue. A login skill is checked only with its session in the secret
-# SESSION_<PLUGIN>_<SKILL>, passed to the check step as its own env variable below (README: Daily drift
-# check); without it the skill is skipped with a notice.
+# SESSION_<PLUGIN>_<SKILL>, which the check step passes by name (README: Daily drift check); without it the
+# skill is skipped with a notice.
 # Only for a plugin in its own repo: a shared repo of plugins schedules its own check.
 name: drift-check
 
@@ -54,8 +54,9 @@ jobs:
     needs: due
     if: ${{ !cancelled() && (needs.due.result != 'success' || needs.due.outputs.run == 'true') }}
     runs-on: ubuntu-latest
-    # Each skill may take up to 10 minutes (a 5-minute install, a 5-minute check); rows are written as they finish.
-    timeout-minutes: 150
+    # Each skill may take up to 10 minutes (a 5-minute install, a 5-minute check), plus 60 s per gh call that files
+    # its issues; rows are written as they finish.
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -75,10 +76,9 @@ jobs:
       - name: Check every CLI skill
         env:
           GH_TOKEN: ${{ github.token }}
-          # No secrets: every CLI skill here is auth: none. A login skill's SESSION_<PLUGIN>_<SKILL> (and, with
-          # several accounts, ACCOUNT_<PLUGIN>_<SKILL>) each go in as an env variable of the same name, set from
-          # secrets.<name>. Never toJSON(secrets): GitHub holds a run that hands the job every secret for
-          # approval (action_required), so it never ran on its own.
+          # Each login skill's secrets go in by name. Never all of them (toJSON of secrets): GitHub holds a run that
+          # hands a job every secret until someone approves it, so the check never ran (site-cli-creator#184).
+          # CI sessions: add-skill and upgrade write a login skill's two lines below this one.
           SITE_CLI_CHROME: /usr/bin/google-chrome
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         # xvfb-run: a skill with browserWindow: true opens a Chrome window, which needs a display.

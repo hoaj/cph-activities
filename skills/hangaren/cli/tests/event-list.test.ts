@@ -121,7 +121,7 @@ describe("lines", () => {
     const fields = { text: { css: "div", lines: true as const } };
     const out = extractHtml("<div><p>One<br>Two\n   words</p><p> </p><ul><li>Three</li></ul><style>.x{}</style></div>", fields);
     expect(out).toEqual({ ok: true, value: { text: ["One", "Two words", "Three"] } });
-    expect(extractHtml("<p>none</p>", fields)).toEqual({ ok: true, value: { text: [] } });
+    expect(extractHtml("<p>none</p>", fields)).toEqual({ ok: true, value: { text: null } });
   });
 });
 

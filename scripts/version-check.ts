@@ -4,7 +4,7 @@
 // the branch changes only files that are not released (UNVERSIONED in versions.ts).
 // Needs the base ref locally: check out with fetch-depth: 0.
 import { join } from "node:path";
-import { compareVersions, needsNoBump, readPin, SOURCE, sourceVersion, UNVERSIONED } from "./versions";
+import { compareVersions, needsBump, readPin, SOURCE, sourceVersion } from "./versions";
 
 type Git = (args: string[], cwd: string) => { code: number; stdout: string; stderr: string };
 
@@ -29,15 +29,16 @@ export function versionCheck(root: string, base: string, run: Git = git): CheckR
     return { ok: true, message: `version ${head} is above ${base}'s ${baseVersion}` };
   }
   // What the branch changed since it left the base. --no-renames: a file moved out of skills/ must show its old path too.
-  const changed = run(["diff", "--name-only", "--no-renames", "--relative", "-z", `${base}...HEAD`], root);
-  if (changed.code === 0 && needsNoBump(changed.stdout.split("\0").filter(Boolean))) {
-    return { ok: true, message: `only ${UNVERSIONED.join(", ")} changed: version ${head} needs no bump` };
+  const changed = run(["diff", "--name-only", "--no-renames", "-z", `${base}...HEAD`], root);
+  const dir = run(["rev-parse", "--show-prefix"], root).stdout.trim().replace(/\/$/, "");
+  if (changed.code === 0 && !needsBump(changed.stdout.split("\0").filter(Boolean), dir)) {
+    return { ok: true, message: `only what no release holds changed (UNVERSIONED in scripts/versions.ts): version ${head} needs no bump` };
   }
   return {
     ok: false,
     message:
       `version ${head} is not above ${base}'s ${baseVersion}: ` +
-      "rebase on main, then run `bun run bump <patch|minor|major>` again",
+      "rebase on main, then run `bun run bump <patch|minor|major>` again (it compares what is committed)",
   };
 }
 

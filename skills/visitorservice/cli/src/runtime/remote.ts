@@ -8,8 +8,7 @@ import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/
 import { getOAuthProtectedResourceMetadataUrl, mcpAuthRouter } from "@modelcontextprotocol/sdk/server/auth/router.js";
 import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middleware/bearerAuth.js";
 import { CallToolRequestSchema, ErrorCode, ListToolsRequestSchema, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { Failure } from "./envelope";
-import { notResentNext, SIGN_IN_RENEWED, WRITE_NOT_RESENT, WRITE_SENT } from "./envelope";
+import { Failure, notResentNext, WRITE_NOT_RESENT, WRITE_SENT } from "./envelope";
 import { listedTools, toolResult, type McpTool, type ServerInfo } from "./mcp";
 import { OAuthStore, OwnerProvider, failedPage, returningPage, signedInPage } from "./owner-auth";
 import { redirectAllowed, type RemoteConfig } from "./remote-config";
@@ -28,7 +27,7 @@ export type ServeOptions = {
   host?: string;
   /** The host's environment, for the Setup page's volume warning. */
   env?: Env;
-  /** One live read with a candidate Session (main.ts builds it from the registry), before it is stored. */
+  /** One live read with a candidate Session (mcp-tools.ts checkSession), before it is stored. */
   checkSession: (candidate: Session) => Promise<SessionCheck>;
   note: (message: string) => void;
   now?: () => number;
@@ -65,38 +64,40 @@ function readCapped(req: express.Request, cap: number): Promise<Buffer | null> {
   });
 }
 
-/** Writes the Setup status of a Session checked at `at`, keeping the upload time it had. */
-function checkedStatus(dir: string, at: string, state: "valid" | "expired", uploadedAt?: string, reason?: string): void {
-  writeStatus(dir, { state, ...(uploadedAt && { uploadedAt }), checkedAt: at, ...(reason !== undefined && { reason }) });
-}
-
 /**
  * A `session` failure in remote mode is the Owner's to fix, not the client's: the Setup page then
  * shows the Session as expired (when one was stored), and `next` names that page, not the login tool.
- * A call that succeeds while the page says expired proves the Session works again (one refused
- * request does not end a Session for good), so it is marked valid.
+ * A call that succeeds (not a dry run) while the page says expired, or renewed and unchecked since,
+ * proves the Session works (one refused request does not end a Session for good), so it is marked valid.
  */
 function sessionFailure(output: unknown, code: number, setup: SetupInfo): unknown {
-  const error = (output as { error?: { kind?: string; message?: string; next?: string } } | null)?.error;
+  const error = (output as { error?: { kind?: string; message?: string; next?: string; writeSent?: boolean; writeNotResent?: boolean; signInRenewed?: boolean } } | null)?.error;
   if (!error || error.kind !== "session") {
-    if (code === 0) {
+    // A dry run sends nothing, so it proves nothing.
+    if (code === 0 && (output as { dryRun?: unknown } | null)?.dryRun !== true) {
       const status = readStatus(setup.dir);
-      if (status.state === "expired") checkedStatus(setup.dir, new Date(setup.now()).toISOString(), "valid", status.uploadedAt);
+      // An "unchecked" with checkedAt is a renewal's (below); an upload or a login on this host writes none.
+      if (status.state === "expired" || (status.state === "unchecked" && status.checkedAt)) {
+        writeStatus(setup.dir, { state: "valid", uploadedAt: status.uploadedAt, checkedAt: new Date(setup.now()).toISOString() });
+      }
     }
     return output;
   }
-  // A write that got a sign-in page and was not sent again (WRITE_SENT may stand in front, for an earlier write of the
-  // Task): the user checks on the site first, whatever the Owner does.
-  const notResent = typeof error.next === "string" && error.next.includes(WRITE_NOT_RESENT);
-  // Renewed here: the Session may work again, so it is not marked expired; the Owner is asked only if it ends this way again.
-  const renewed = notResent && error.next!.includes(SIGN_IN_RENEWED);
+  // A write that got a sign-in page and was not sent again, and whether the server renewed the Session right after it:
+  // the envelope's fields, never next's words. The user checks on the site first, whatever the Owner does.
+  const notResent = error.writeNotResent === true;
+  // Renewed here: the Session may work again, so it is not marked expired but unchecked (a renewed Session no call has
+  // tried yet, replacing an earlier call's "expired"); the Owner is asked only if it ends this way again.
+  const renewed = notResent && error.signInRenewed === true;
   const before = readStatus(setup.dir);
-  if (before.state !== "missing" && !renewed) {
-    checkedStatus(setup.dir, new Date(setup.now()).toISOString(), "expired", before.uploadedAt, String(error.message ?? ""));
+  if (before.state !== "missing") {
+    const at = new Date(setup.now()).toISOString();
+    const { uploadedAt } = before;
+    writeStatus(setup.dir, renewed ? { state: "unchecked", uploadedAt, checkedAt: at } : { state: "expired", uploadedAt, checkedAt: at, reason: String(error.message ?? "") });
   }
   const owner = `the Owner to give this server a new Session at ${setup.url} (they run ${setup.skill} login on their computer and upload the session.json)`;
-  const sent = (error as { writeSent?: boolean }).writeSent ? `${WRITE_SENT} ` : "";
-  const next = `${sent}${notResent ? notResentNext(renewed, `ask ${owner}`) : `Ask ${owner}. Do not retry until they have.`}`;
+  const sent = error.writeSent ? `${WRITE_SENT} ` : "";
+  const next = `${sent}${notResent ? `${WRITE_NOT_RESENT} ${notResentNext(renewed, `ask ${owner}`)}` : `Ask ${owner}. Do not retry until they have.`}`;
   return { error: { ...error, next } };
 }
 
@@ -254,7 +255,7 @@ export async function serveHttp(o: ServeOptions): Promise<RemoteServer> {
         const result = await o.checkSession({ headers, ids, accounts, refresh, savedAt: at });
         if (!result.ok) return result;
         saveSession(o.dir, result.session ? { ...result.session, savedAt: at } : { headers, ids, accounts, ...(refresh && { refresh }), savedAt: at });
-        if (result.tried > 0) checkedStatus(o.dir, at, "valid", at);
+        if (result.tried > 0) writeStatus(o.dir, { state: "valid", uploadedAt: at, checkedAt: at });
         else writeStatus(o.dir, { state: "unchecked", uploadedAt: at });
         return result;
       });
