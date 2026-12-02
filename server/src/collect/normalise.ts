@@ -177,10 +177,25 @@ export function hangaren(raw: Raw, date: string): Item[] {
     .map((e: Raw) => clubNight("hangaren", e, num(e.ageFrom), e.artists ?? [], e.priceText ?? null, null));
 }
 
+/** What a place's name ends with, when a text names one: "Rådhusplads", "Kongens Nytorv", "Kongens Have". */
+const PLACE = /(?:plads|pladsen|torv|torvet|nytorv|gade|vej|allé|stræde|boulevard|have|haven|park|parken|brygge|kaj|kajen|bastion|slot|slotsplads|kirke|hallen|huset|centret|center|station|gården)$/iu;
+/** "… på Frederiksberg Rådhusplads": the capitalised words after «på» that name a place, of a market whose page names none. */
+export function placeInText(text: unknown): string | null {
+  for (const m of cleanText(text, Infinity).matchAll(/(?<!\p{L})[Pp]å\s+(\p{Lu}[\p{L}.'-]*(?:\s+\p{Lu}[\p{L}.'-]*){0,3})/gu)) {
+    // a sentence ends at a word's period, not an abbreviation's ("Torv." but "Kgs.")
+    const words: string[] = [];
+    for (const w of m[1]!.split(/\s+/)) {
+      const end = /\p{L}{4,}\.$/u.test(w);
+      words.push(end ? w.slice(0, -1) : w);
+      if (end) break;
+    }
+    // the longest that ends like a place
+    for (let n = words.length; n > 0; n--) if (PLACE.test(words.slice(0, n).join(" "))) return words.slice(0, n).join(" ");
+  }
+  return null;
+}
+
 /** A market row spans several open days: the item carries the asked day's hours, and no item when it is closed. */
-/** "… på Frederiksberg Rådhusplads": the capitalised words after «på», of a market whose page names no place. */
-export const placeInText = (text: string | null | undefined): string | null =>
-  (text && /(?<!\p{L})på\s+(\p{Lu}[\p{L}'-]*(?:\s+\p{Lu}[\p{L}'-]*){0,3})/u.exec(text)?.[1]) || null;
 
 export function visitorservice(raw: Raw, date: string): Item[] {
   return (raw?.markets ?? []).flatMap((e: Raw) => {
@@ -192,7 +207,7 @@ export function visitorservice(raw: Raw, date: string): Item[] {
       base({
         id: `visitorservice:${e.id}`, source: "visitorservice", title: e.name, date, time: hhmm(day.time), endTime: hhmm(day.endTime),
         // a page with no place in its contact box often names it in its text: "julemarked på Frederiksberg Rådhusplads"
-        venue: e.venue ?? e.address ?? placeInText(e.description), address, area: e.area ?? "cph", priceText: e.price ?? null, free: e.free ?? null,
+        venue: e.venue || e.address || placeInText(e.description), address, area: e.area ?? "cph", priceText: e.price ?? null, free: e.free ?? null,
         priceMin: e.free ? 0 : p.min, priceMax: e.free ? 0 : p.max, categories: ["Julemarked"], indoor: e.indoor ?? null, url: e.url ?? null, extra: { ...describe(e.description), home: e.home ?? null },
       }),
     ];

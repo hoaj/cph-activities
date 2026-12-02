@@ -176,7 +176,10 @@ describe("descriptions", () => {
   test("visitorservice: a market whose page names no place has the one its text names", () => {
     const [r] = N.visitorservice({ markets: [{ id: "2", name: "Planted Julemarked", description: "Stemningsfuldt julemarked på Frederiksberg Rådhusplads", days: [{ date: D, time: "11:00", endTime: "17:00" }] }] }, D);
     expect(r!.venue).toBe("Frederiksberg Rådhusplads");
-    expect([N.placeInText("Julemarked på pladsen foran kirken"), N.placeInText("Hygge på Planted Torv. Gløgg."), N.placeInText(null)]).toEqual([null, "Planted Torv", null]);
+    const at = (text: string | null) => N.placeInText(text);
+    expect([at("Julemarked på pladsen foran kirken"), at("Hygge på Planted Torv. Gløgg."), at(null), at("Julemarked på Kgs. Nytorv"), at("Følg os på Instagram og kom til julemarked på Planted Plads"), at("På Frederiksberg Rådhusplads finder du boderne"), at("julemarked på&nbsp;<strong>Planted Torv</strong>"), at("Køb billet på Billetto")]).toEqual([null, "Planted Torv", null, "Kgs. Nytorv", "Planted Plads", "Frederiksberg Rådhusplads", "Planted Torv", null]);
+    const [empty] = N.visitorservice({ markets: [{ id: "3", name: "Planted", venue: "", description: "Marked på Planted Torv", days: [{ date: D, time: "11:00", endTime: "17:00" }] }] }, D);
+    expect(empty!.venue).toBe("Planted Torv");
   });
 
   test("brugbyen: the list has no description, so there is none", () => {

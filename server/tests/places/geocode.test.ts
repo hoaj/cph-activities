@@ -42,6 +42,8 @@ describe("an address", () => {
   test("a venue's name before the street: the street it ends with, only with the same postcode", async () => {
     const at = async (asked: string, street: string, postcode?: string) => (await geocode(house(asked), net([], [pho(IN, { street, housenumber: "10", postcode })]).f)) !== null;
     expect(await Promise.all([at("Restaurant Allegade 10, 2000 Frederiksberg", "Allegade", "2000"), at("Restaurant Allegade 10, 2000 Frederiksberg", "Allegade", "2500"), at("Restaurant Allegade 10, 2000 Frederiksberg", "Allegade"), at("Restaurant Allegade 10", "Allegade", "2000"), at("Gammel Kongevej 10, 1610 København V", "Kongevej", "2000"), at("Planted Allegade 10, 2000 Frederiksberg", "Planted Allegade", "2000")])).toEqual([true, false, false, false, false, true]);
+    // the same postcode does not make "Gammel Kongevej" or "Ny Østergade" the bare street; nor does a long text before it
+    expect(await Promise.all([at("Gammel Kongevej 10, 1850 Frederiksberg C", "Kongevej", "1850"), at("Ny Østergade 10, 1101 København K", "Østergade", "1101"), at("Kgs. Nytorv 10, 1050 København K", "Nytorv", "1050"), at("Ved siden af den gamle Allegade 10, 2000 Frederiksberg", "Allegade", "2000")])).toEqual([false, false, false, false]);
   });
   test("one outside the two municipalities is passed over for the next", async () => {
     expect(await geocode(HOUSE, net([nom(OUT, { road: "Valgårdsvej", house_number: "4" }), nom(IN, { road: "Valgårdsvej", house_number: "4" })]).f)).toEqual({ point: IN, by: "nominatim" });
