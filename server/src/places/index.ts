@@ -133,7 +133,7 @@ export interface Place {
 const ONE_PLACE_METRES = 300;
 /** Which area a postcode is, where it is one: for a place with an address and no point. */
 const areaOfPostcode = (postcode: string | undefined): AreaId | null =>
-  !postcode ? null : /^(?:1[89]|20)\d\d$/.test(postcode) && postcode <= "2000" ? "frederiksberg" : ({ "2500": "5", "2700": "7", "2720": "6" }[postcode] ?? null);
+  !postcode ? null : /^(?:1[89]|20)\d\d$/.test(postcode) && postcode <= "2000" ? "frederiksberg" : ({ "2150": "nordhavn", "2500": "5", "2700": "7", "2720": "6" }[postcode] ?? null);
 
 /** The places of a day's events, and for each event the id of its own; null when its rows say nothing of where it is. */
 export function placesOf(events: Event[]): { places: Place[]; placeIds: (string | null)[] } {

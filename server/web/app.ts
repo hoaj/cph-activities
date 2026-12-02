@@ -113,7 +113,7 @@ $("today").onclick = () => {
   toLine(true);
 };
 $("day").onchange = (e) => choose((e.target as HTMLSelectElement).value || null);
-$("area").append(h("option", { value: "all" }, "Hele byen"), ...[...AREAS].sort((a, b) => a.name.localeCompare(b.name, "da")).map((a) => h("option", { value: a.id }, a.name)));
+$("area").append(h("option", { value: "all" }, "Hele byen"), ...AREAS.map((a) => h("option", { value: a.id }, `${a.postcode} ${a.name}`)));
 $("area").onchange = (e) => {
   area = (e.target as HTMLSelectElement).value;
   clear();

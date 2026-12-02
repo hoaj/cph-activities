@@ -14,7 +14,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
 | `public` | The logo. |
-| `data` | The eleven areas, the hand-made table of places, and the pin of the map data (below). |
+| `data` | The twelve areas, the hand-made table of places, and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
 A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs no version bump.
@@ -69,7 +69,7 @@ With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it w
 - **The store's points** are found by the collector when no source is at work, one house at a time and kept for good: another row's own point at the same house (the one the others are closest to; a name only when its points are within 150 m), else Nominatim, else Photon. Asked with an address, an answer must have the street and the number, and no other letter or postcode; asked with a name, it must be the same or say more after it; both must be in the two municipalities. One nobody knows is logged (`place_missed`) and never asked for again, but takes a point a source gives later. A house that cannot be asked for is passed over until the next time; three in a row wait an hour. At most 4 requests a minute to Nominatim, whatever starts them.
 - **What is sent** is a street, a number and a town, or a venue's name; never Billetto's or KultuNaut's text, which is the organisers' own and may hold a private address or a person's name, and no name that looks like a person's or has a phone number.
 - **To place a missed or wrong one:** add its key (in the log) to `data/places.json`, with a point you have looked up on a map, and a `source` when the name is another house's too.
-- **A place of a day** (`placesOf`) is what shares an address, or a name within 300 m. Its area is the one its point is in, or the nearest within 100 m; with an address and no point, a postcode's that is one area (2000 and 18xx–19xx, 2500, 2700, 2720). Its id is one day's: another day's rows may say more of the same house.
+- **A place of a day** (`placesOf`) is what shares an address, or a name within 300 m. Its area is the one its point is in, or the nearest within 100 m; with an address and no point, a postcode's that is one area (2000 and 18xx–19xx, 2150, 2500, 2700, 2720). Its id is one day's: another day's rows may say more of the same house.
 - The answers' use asks for the credit `© OpenStreetMap`, which the map shows anyway (below).
 
 ## After a fix
@@ -108,7 +108,7 @@ On Drift the filer opens one GitHub issue, titled `collector: <Fingerprint>` and
 
 ## The map data
 
-**Areas.** `data/areas.geojson` (for placing events) and `data/areas-simple.geojson` (simplified at 10 m, for the browser): Copenhagen's ten districts and Frederiksberg in WGS84. Each has `id` (the municipality's `bydel_nr` as text, or `frederiksberg`), `name` and `frame` (`[west, south, east, north]` of its largest part: Indre By has three sea forts). Remake them with `bun server/scripts/make-areas.ts`.
+**Areas.** `data/areas.geojson` (for placing events) and `data/areas-simple.geojson` (simplified at 10 m, for the browser): Copenhagen's ten districts, Nordhavn (the municipality's quarter of that name, cut out of Østerbro: postcode 2150) and Frederiksberg in WGS84, in the order of their first postcodes, which the page lists them by. Each has `id` (the municipality's `bydel_nr` as text, `nordhavn` or `frederiksberg`), `name`, `postcode` and `frame` (`[west, south, east, north]` of its largest part: Indre By has three sea forts). Remake them with `bun server/scripts/make-areas.ts`.
 
 **Tiles, fonts and sprites** are not in git, since installing the plugin clones this repo. They are `map.tar.gz` on a release tagged `map-data-<date>`, pinned by tag and SHA-256 in `data/map.json`; `bun server/scripts/get-map.ts` (which the Dockerfile runs) fetches them into `server/map/`:
 
