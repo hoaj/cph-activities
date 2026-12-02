@@ -26,7 +26,6 @@ select.chip, #area { appearance: none; padding-right: 40px; background-repeat: n
 select.chip.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 select option { background: #fff; color: var(--text); }
 .area { display: flex; align-items: center; gap: 8px; }
-.area label { font-size: 14px; color: var(--mute); }
 #area { min-width: 200px; }
 
 main { flex: 1; min-height: 0; position: relative; display: flex; }
@@ -114,7 +113,6 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
   select.chip, #area { padding-right: 32px; background-position: right 12px center; }
   select.chip { flex: 0 1 auto; min-width: 0; }
   .area { flex: 1; min-width: 0; }
-  .area label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #area { width: 100%; min-width: 0; }
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
   #stage { position: absolute; inset: 0 0 calc(var(--under) - 20px); }
