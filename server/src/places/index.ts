@@ -30,12 +30,14 @@ const inTable = (row: Row, q: PlaceQuery): Point | undefined => TABLE.get(`${row
 /** The rows with the point of their house, where their source gives none. */
 export function placed(rows: Row[], known: Map<string, Point | null>): Row[] {
   return rows.map((r) => {
-    if (r.point) return r;
+    if (ownPoint(r)) return r;
     const q = placeQuery(r);
-    const point = q && (inTable(r, q) ?? known.get(q.key));
-    return point ? { ...r, point } : r;
+    const point = (q && (inTable(r, q) ?? known.get(q.key))) || null;
+    return point || r.point ? { ...r, point } : r;
   });
 }
+/** A source's point outside the two municipalities is none: the map cannot be moved there. */
+const ownPoint = (r: Row): boolean => !!r.point && areaOf(r.point) !== null;
 
 /** Points of one house further apart than this are of several houses. */
 const ONE_HOUSE_METRES = 150;
@@ -74,7 +76,7 @@ export async function findPlaces(store: Store, from: string, log: Log, o: FindOp
   for (const r of rows) {
     // a row whose page is still to be read may get its point or its address from it
     const waits = (PAGED as readonly Source[]).includes(r.source) && !r.pageRead;
-    const q = r.point || waits || !inScope(r) ? null : placeQuery(r);
+    const q = ownPoint(r) || waits || !inScope(r) ? null : placeQuery(r);
     // of a house that several rows are of, a row whose text may be sent
     if (q && !inTable(r, q) && !known.get(q.key) && !missing.get(q.key)?.send) missing.set(q.key, { q, send: maySend(r) });
   }

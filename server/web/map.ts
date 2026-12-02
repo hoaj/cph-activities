@@ -4,21 +4,23 @@ import maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import areas from "../data/areas-simple.geojson" with { type: "json" };
 import { tag } from "../data/map.json";
-import { AREAS, BOX, type Place } from "./model";
+import { AREAS, type Place } from "./model";
 
-const CITY = AREAS.reduce((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
+type Box = [number, number, number, number];
+const CITY = AREAS.reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
+/** What there are tiles for: west, south, east, north. Outside it the map is empty. */
+const BOX: Box = [12.42, 55.58, 12.77, 55.75];
 const CARD = 440;
 /** Between the pin and the card. */
 const GAP = 20;
-const still = matchMedia("(prefers-reduced-motion: reduce)");
+export const still = matchMedia("(prefers-reduced-motion: reduce)");
 
-export interface Padding { top: number; right: number; bottom: number; left: number }
-export interface Pin { place: Place; n: number; on: boolean }
+interface Padding { top: number; right: number; bottom: number; left: number }
+interface Pin { place: Place; n: number; on: boolean }
 
 export function createMap(container: HTMLElement, o: { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void }) {
   maplibregl.addProtocol("pmtiles", new Protocol().tile);
   const root = `${location.origin}/map/${tag}`;
-  const bounds = (f: number[]): [number, number, number, number] => [f[0]!, f[1]!, f[2]!, f[3]!];
   const map = new maplibregl.Map({
     container,
     style: {
@@ -32,7 +34,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
         { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#1d4ed8", "line-width": 2.5 } },
       ],
     },
-    bounds: bounds(CITY),
+    bounds: CITY,
     fitBoundsOptions: { padding: o.padding() },
     maxBounds: BOX,
     attributionControl: false, // index.html has it
@@ -105,7 +107,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
     area(id: string): void {
       outlined = id;
       outline();
-      map.fitBounds(bounds(AREAS.find((a) => a.id === id)?.frame ?? CITY), { padding: o.padding(), duration: still.matches ? 0 : 400 });
+      map.fitBounds(AREAS.find((a) => a.id === id)?.frame ?? CITY, { padding: o.padding(), duration: still.matches ? 0 : 400 });
     },
   };
 }

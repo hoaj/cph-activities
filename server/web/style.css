@@ -21,9 +21,9 @@ header { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 1
 h1 { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
 .day { display: flex; align-items: center; gap: 8px; }
 /* the three filters alike: one height, one round, one arrow */
-.chip, #area { height: 44px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 999px; background-color: #fff; font-weight: 500; line-height: 42px; color: var(--ink); }
+.chip { height: 44px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 999px; background-color: #fff; font-weight: 500; line-height: 42px; color: var(--ink); }
 .chip.on { border-color: var(--blue); background-color: var(--blue); color: #fff; }
-select.chip, #area { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23334155' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); cursor: pointer; }
+select.chip { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23334155' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); cursor: pointer; }
 select.chip.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 select option { background: #fff; color: var(--text); }
 .area { display: flex; align-items: center; }
@@ -113,10 +113,9 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 @media (max-width: 760px) {
   header { position: absolute; z-index: 5; inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto max(12px, env(safe-area-inset-left)); flex-wrap: nowrap; gap: 8px; padding: 0; border: 0; background: none; }
   .brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .chip, #area { box-shadow: 0 2px 6px rgb(15 23 42 / 0.12); }
+  .chip { box-shadow: 0 2px 6px rgb(15 23 42 / 0.12); }
   .chip { flex: none; padding: 0 14px; }
-  #area { padding-left: 14px; }
-  select.chip, #area { padding-right: 32px; background-position: right 12px center; }
+  select.chip { padding-right: 32px; background-position: right 12px center; }
   select.chip { flex: 0 1 auto; min-width: 0; }
   .area { flex: 1; min-width: 0; }
   #area { width: 100%; min-width: 0; }

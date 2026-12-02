@@ -37,12 +37,13 @@ const sameName = (hit: string, asked: string) => hit === asked || hit.startsWith
 const samePostcode = (hit: string, asked: string | undefined) => !hit || !asked || hit === asked;
 
 /** Words that make another street of the one after them: "Gammel Kongevej" is no "Kongevej". */
-const PART_OF_STREET = new Set("gammel gamle gl ny nye nørre nordre søndre sønder vester vestre øster østre store lille sankt skt sct kongens kgs dronningens prinsessens prins h c hc".split(" "));
+// query.ts has already spelt out "Gl.", "Kgs." and "Skt.", and norm() has taken the periods
+const PART_OF_STREET = new Set("gammel gamle ny nye nørre nordre søndre sønder vester vestre øster østre store lille sankt kongens dronningens prinsessens prins h c hc".split(" "));
 /** A venue's name of one to three words before the street ("Restaurant Allegade 10"), none of them part of a street's name. */
 const venueBefore = (asked: string, street: string): boolean => {
   if (!street || !asked.endsWith(` ${street}`)) return false;
   const before = asked.slice(0, -street.length - 1).split(" ");
-  return before.length <= 3 && before.every((w) => !PART_OF_STREET.has(w.replace(/\.$/, "")));
+  return before.length <= 3 && before.every((w) => !PART_OF_STREET.has(w));
 };
 /** The same street, or the one after a venue's name; then the postcode must be given and the same. */
 const sameStreet = (q: PlaceQuery, h: Hit): boolean =>

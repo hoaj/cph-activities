@@ -1,11 +1,12 @@
 /** What is due to be fetched when (hoaj/cph-activities#69). Pure: the store's states say what has been done, so a restart goes on where it stopped. */
-import { addDays, copenhagen } from "../clock";
+import { addDays, copenhagen, DAYS, days } from "../clock";
+
+export { DAYS };
 import { dayOf } from "../events";
 import type { FetchState } from "../store";
 import { SOURCES, type Source } from "./types";
 
 /** 14 days, and the date after them: its early hours are the last night's. After midnight they are counted from the new date. */
-export const DAYS = 14;
 /** Today and tomorrow are fetched at each of these hours, the other dates at the first alone. */
 export const HOURS = ["03:00", "07:00", "10:00", "13:00", "16:00", "19:00", "22:00"];
 
@@ -28,7 +29,7 @@ export function due(states: FetchState[], now: number, sources: readonly Source[
   const known = new Map(states.map((s) => [`${s.source} ${s.date}`, s]));
   const often = lastHour(now, HOURS);
   const nightly = lastHour(now, HOURS.slice(0, 1));
-  return Array.from({ length: DAYS + 1 }, (_, i) => addDays(first, i)).flatMap((date, i) =>
+  return days(first, DAYS + 1).flatMap((date, i) =>
     sources
       .filter((source) => {
         const s = known.get(`${source} ${date}`);

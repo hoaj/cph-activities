@@ -52,14 +52,8 @@ export function createApp(cfg: AppConfig): Handler {
       return new Response(req.method === "HEAD" ? null : "ok", { status: 200, headers: { "content-type": "text/plain" } });
     }
 
-    const icon = Object.hasOwn(ICON_ROUTES, path) ? ICON_ROUTES[path] : undefined;
-    if (icon) {
-      if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));
-      return done(new Response(req.method === "HEAD" ? null : icon.body, { status: 200, headers: { "content-type": icon.type, "content-length": String(icon.body.length), "cache-control": "public, max-age=86400" } }));
-    }
-
     const map = cfg.site?.map.get(decode(path));
-    const file = cfg.site?.files.get(path);
+    const file = (Object.hasOwn(ICON_ROUTES, path) ? ICON_ROUTES[path] : undefined) ?? cfg.site?.files.get(path);
     const day = path.startsWith("/api/days/") ? path.slice("/api/days/".length) : null;
     if (!map && !file && day === null) return done(bare(404));
     if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));
