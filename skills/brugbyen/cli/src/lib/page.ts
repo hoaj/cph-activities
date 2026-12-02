@@ -62,9 +62,16 @@ export function parsePrice(value: string | string[] | Record<string, string> | n
   return { text, minDKK: Math.min(...amounts), maxDKK: max, free: max === 0 };
 }
 
-/** "Valgårdsvej 4, 2500 Valby"; null without a street. */
-export function addressOf(street: string[], postal: string | null, city: string | null): string | null {
-  const lines = street.filter(Boolean).join(", ");
+/** A street and its number, such as "Vesterbrogade 4B" or "Valgårdsvej 4-8". */
+const STREET = /^\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d+\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/u;
+
+/**
+ * "Valgårdsvej 4, 2500 Valby"; null without a street. Some pages have no line for the street, which is then last in the
+ * place's heading: "Copenhagen Visitor Service, Vesterbrogade 4B".
+ */
+export function addressOf(street: string[], postal: string | null, city: string | null, heading: string | null = null): string | null {
+  const fromHeading = heading && !/kontakt/i.test(heading) && heading.includes(",") ? heading.split(",").at(-1)!.trim() : "";
+  const lines = street.filter(Boolean).join(", ") || (STREET.test(fromHeading) ? fromHeading : "");
   return lines ? [lines, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : null;
 }
 

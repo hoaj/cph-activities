@@ -107,7 +107,7 @@ function choose(d: string | null): void {
   renderFilters();
   if (data?.day === day()) {
     render();
-    toLine(false);
+    toLine(true);
   }
   void load();
 }
@@ -170,23 +170,11 @@ function placeLine(): void {
     const next = groups.find((g) => !g.classList.contains("past"));
     next ? next.before(line) : groups.at(-1)!.after(line);
   }
-  checkLine();
 }
-/** The list opens with the line near the top; another day's from the top. */
+/** The list opens with the line near the top; another day's from the top. «I dag» brings the line back. */
 function toLine(smooth: boolean): void {
   list.scrollTo({ top: line.isConnected ? line.offsetTop - 104 : 0, behavior: smooth && !still.matches ? "smooth" : "instant" });
-  checkLine();
 }
-const nowButton = $("now");
-function checkLine(): void {
-  const top = line.offsetTop - list.scrollTop;
-  const away = !line.isConnected ? 0 : top < -20 ? -1 : top > list.clientHeight ? 1 : 0;
-  nowButton.hidden = away === 0;
-  nowButton.classList.toggle("up", away < 0);
-  if (away) nowButton.replaceChildren(icon(14, '<path d="M12 5v14"/><path d="M6 13l6 6 6-6"/>'), `Nu ${clock(now)}`);
-}
-list.addEventListener("scroll", checkLine, { passive: true });
-nowButton.onclick = () => toLine(true);
 
 // --- the pressed event and the pressed place
 

@@ -34,6 +34,11 @@ test("the address", () => {
   expect(addressOf(["Valgårdsvej 4"], "2500", "Valby")).toBe("Valgårdsvej 4, 2500 Valby");
   expect(addressOf(["Valgårdsvej 4-8", "4. sal"], "2500", null)).toBe("Valgårdsvej 4-8, 4. sal, 2500");
   expect(addressOf([], "2500", "Valby")).toBeNull();
+  // the street in the place's heading: "Copenhagen Visitor Service, Vesterbrogade 4B"
+  expect(addressOf([], "1620", "København V", "Planted Service, Vesterbrogade 4B")).toBe("Vesterbrogade 4B, 1620 København V");
+  expect(addressOf([], "2500", "Valby", "Planted Hus, Sal 2 og 3, Valgårdsvej 4-8")).toBe("Valgårdsvej 4-8, 2500 Valby");
+  for (const heading of ["Planted Hus", "Planted Hus, Valby", "Planted Hus, 2. sal", "Kontakt, Planted Person 12"]) expect([heading, addressOf([], "2500", "Valby", heading)]).toEqual([heading, null]);
+  expect(addressOf(["Valgårdsvej 4"], "2500", "Valby", "Planted Hus, Vesterbrogade 4B")).toBe("Valgårdsvej 4, 2500 Valby");
 });
 
 test("the whole text", () => {

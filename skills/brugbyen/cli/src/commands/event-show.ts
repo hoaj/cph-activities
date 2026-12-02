@@ -35,7 +35,7 @@ export default defineCommand({
       description: describe(page.teaser, page.body),
       text: wholeText(page.teaser, page.body),
       venue: own.event_defaults.place?.trim() || null,
-      address: /kontaktperson/i.test(page.heading ?? "") ? null : addressOf(page.street, page.postal, page.city),
+      address: /kontaktperson/i.test(page.heading ?? "") ? null : addressOf(page.street, page.postal, page.city, page.heading),
       price: parsePrice(own.event_defaults.price_value),
       days: daysOf(own.event_occurrences, page.dateText),
       cancelled: own.event_defaults.status_key === "cancelled",

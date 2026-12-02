@@ -22,8 +22,8 @@ describe("the day", () => {
     expect(heading("2026-12-06", NIGHT)).toBe("Søndag 6. dec.");
   });
   test("in the choice of days, tomorrow is named after midnight", () => {
-    expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["I morgen", "Mandag 7. december"]);
-    expect(dayLabel("2026-12-06", 1, NIGHT)).toBe("Søndag 6. december");
+    expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["I morgen", "Mandag 7. dec."]);
+    expect(dayLabel("2026-12-06", 1, NIGHT)).toBe("Søndag 6. dec.");
   });
 });
 
