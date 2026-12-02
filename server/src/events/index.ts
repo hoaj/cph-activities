@@ -61,6 +61,9 @@ const STREET = /\p{L}{2,}\.?\s+\d+\s?[A-Za-z]?(?![\p{L}\d])(?!\.?\s*sal)/u;
 
 const isCancelled = (r: Row): boolean => !!r.extra.cancelled || saysCancelled(r.title);
 
+/** What a link may be: a web address. Nothing else is shown. */
+const web = (url: string): boolean => /^https?:\/\//i.test(url) && URL.canParse(url);
+
 function toEvent(g: Group): Event {
   const rows = g.map((s) => s.row);
   const live = rows.filter((r) => !isCancelled(r));
@@ -77,8 +80,8 @@ function toEvent(g: Group): Event {
     price: first(rows, priceOf) ?? { kind: "unknown", min: null, max: null, text: first(rows, (r) => r.priceText ?? r.page?.priceText) },
     soldOut: live.some((r) => r.extra.onSale === false || saysSoldOut(r.title)),
     description: first(rows, (r) => { const text = r.extra.description ?? cleanText(r.page?.description, Infinity); return text ? endText(text, r.source) : null; }),
-    home: first(live, (r) => r.page?.home ?? r.extra.home),
-    links: live.flatMap((r) => (r.url ? [{ source: r.source, url: r.url }] : [])).filter((l, i, all) => all.findIndex((o) => o.url === l.url) === i),
+    home: first(live, (r) => [r.page?.home, r.extra.home].find((u) => u && web(u))),
+    links: live.flatMap((r) => (r.url && web(r.url) ? [{ source: r.source, url: r.url }] : [])).filter((l, i, all) => all.findIndex((o) => o.url === l.url) === i),
     rows,
   };
 }

@@ -2,8 +2,8 @@
 // reported event, for others like it (server/README.md, "After a fix"). It reads the store only.
 //   bun server/scripts/no-pin.ts <DATA_DIR>
 import { join } from "node:path";
-import { addDays } from "../src/clock";
-import { DAYS, today } from "../src/collect/schedule";
+import { days } from "../src/clock";
+import { today } from "../src/collect/schedule";
 import { placedDay } from "../src/places";
 import { Store } from "../src/store";
 
@@ -12,15 +12,14 @@ if (!dir) throw new Error("usage: bun server/scripts/no-pin.ts <DATA_DIR>");
 const store = new Store(join(dir, "events.sqlite"));
 const by = new Map<string, string[]>();
 let all = 0;
-for (let i = 0; i < DAYS; i++) {
-  const day = addDays(today(Date.now()), i);
+for (const day of days(today(Date.now()))) {
   const { events, places, placeIds } = placedDay(store, day);
   all += events.length;
   events.forEach((e, n) => {
     const place = places.find((p) => p.id === placeIds[n]);
     if (place?.point) return;
     const source = e.rows[0]!.source;
-    by.set(source, [...(by.get(source) ?? []), `${day} ${e.title} | ${place?.name || "-"} | ${place?.address || "-"}`]);
+    (by.get(source) ?? by.set(source, []).get(source)!).push(`${day} ${e.title} | ${place?.name || "-"} | ${place?.address || "-"}`);
   });
 }
 store.close();

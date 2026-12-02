@@ -1,6 +1,6 @@
 /** What the website asks for: one day, whole (hoaj/cph-activities#70, #89). Types only are the browser's too. */
-import { addDays } from "../clock";
-import { DAYS, today } from "../collect/schedule";
+import { days } from "../clock";
+import { today } from "../collect/schedule";
 import { SOURCES, type Source } from "../collect/types";
 import type { Event as Built } from "../events";
 import { placedDay, type Place } from "../places";
@@ -18,9 +18,6 @@ export interface Day {
   events: Event[];
 }
 
-/** What a link may be: a web address. */
-const web = (url: string): boolean => /^https?:\/\//i.test(url) && URL.canParse(url);
-
 function makeDay(store: Store, day: string): Day {
   const { events, places, placeIds } = placedDay(store, day);
   const age = new Map(store.states(day, day).map((s) => [s.source, s.okAt]));
@@ -33,7 +30,7 @@ function makeDay(store: Store, day: string): Day {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
-      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, home: home && web(home) ? home : null, links: links.filter((l) => web(l.url)) };
+      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, home, links };
     }),
   };
 }
@@ -46,7 +43,7 @@ export function createDays(store: Store, now: () => number = Date.now) {
   const kept = new Map<string, { sent: Asset; version: number; at: number }>();
   return (day: string): Asset | null => {
     const first = today(now());
-    if (!Array.from({ length: DAYS }, (_, i) => addDays(first, i)).includes(day)) return null;
+    if (!days(first).includes(day)) return null;
     for (const d of kept.keys()) if (d < first) kept.delete(d);
     const have = kept.get(day);
     if (have && (have.version === store.version || now() - have.at < KEEP_MS)) return have.sent;

@@ -124,6 +124,11 @@ describe("findPlaces", () => {
 });
 
 describe("placed", () => {
+  test("a source's point outside the two municipalities is none: the house's point, else no point", () => {
+    const far = { lat: 56.15, lng: 10.2 };
+    const [known, none] = placed([row({ address: "Planted Gade 1", point: far }), row({ address: "Planted Gade 2", point: far })], new Map([["a:planted gade 1", VALBY]]));
+    expect([known!.point, none!.point]).toEqual([VALBY, null]);
+  });
   test("a row's own point, else its house's", () => {
     const known = new Map([["a:planted gade 1", VALBY], ["a:planted gade 2", null]]);
     const own = near(VALBY, 40);

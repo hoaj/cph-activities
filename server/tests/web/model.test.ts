@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
-import { AREAS, byStart, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, price, reachable, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -39,7 +39,7 @@ describe("the time now", () => {
 
 describe("the list", () => {
   test("one start, one group; those without come as they are", () => {
-    expect(byStart([ev({ start: "a" }), ev({ start: "a" }), ev({ start: "b" }), ev({ start: null }), ev({ start: null })]).map((g) => [g.start, g.events.length])).toEqual([["a", 2], ["b", 1], [null, 2]]);
+    expect(groupByStart([ev({ start: "a" }), ev({ start: "a" }), ev({ start: "b" }), ev({ start: null }), ev({ start: null })]).map((g) => [g.start, g.events.length])).toEqual([["a", 2], ["b", 1], [null, 2]]);
   });
   test("where it is, always", () => {
     expect(where(pl())).toBe("Planted Hus, Planted Gade 1");
@@ -87,11 +87,6 @@ describe("the pins", () => {
   test("another day: all of them, but only those with a point", () => {
     expect(ids(pins([over, ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: null })], of(pl(), pl({ id: "q", point: null })), null, null))).toEqual([["p", ["over"]]]);
   });
-});
-
-test("a point the map cannot be moved to is none", () => {
-  const at = (lat: number, lng: number) => reachable({ day: DAY, collectedAt: [], events: [], places: [pl({ point: { lat, lng } })] }).places[0]!.point;
-  expect([at(55.66, 12.51), at(0, 0), at(12.51, 55.66), at(56.15, 10.2)]).toEqual([{ lat: 55.66, lng: 12.51 }, null, null, null]);
 });
 
 describe("a pressed event", () => {

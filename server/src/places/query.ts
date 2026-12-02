@@ -31,7 +31,7 @@ const spelled = (s: string) => SHORT.reduce((t, [re, full]) => t.replace(re, ful
 /** "Kigkurren 8 D", "Valgårdsvej 4-8", "Nørregade 39 2.": the street, the first number with its letter, and the rest. */
 const HOUSE = /^(\p{Lu}.*?\p{L}\.?)\s+(\d{1,3})(?:\s?([A-Za-z])(?![\p{L}\d]))?(?:\s*[-–/+]\s*\d{0,3}\s?[A-Za-z]?(?![\p{L}\d]))?(?![\p{L}\d])(.*)$/u;
 /** How most streets end. */
-const STREET = /(?:vej|gade|allé|plads|pladsen|torv|torvet|kanal|stræde|boulevard|vænge|vænget|brygge|kaj|stien|parken|haven|høj|højen|vang|toften)$/iu;
+export const STREET = /(?:vej|gade|allé|plads|pladsen|torv|torvet|kanal|stræde|boulevard|vænge|vænget|brygge|kaj|stien|parken|haven|høj|højen|vang|toften)$/iu;
 /** What a text names that has a number and is no street: a room, a building, a time. */
 const ROOM = /(?<!\p{L})(?:sal|salen|hal|hallen|lokale|lokalet|\p{L}*lokalet?|\p{L}*værksted(?:et)?|\p{L}*rummet|rum|bygning|opgang|stuen?|etage|kælder(?:en)?|terminal|port|gate|room|hall|floor|level|studio|scenen?|pakhus|ankomst|åbent|shared|hold|del|uge|kl|torsdag|fredag|lørdag|søndag|mandag|tirsdag|onsdag)(?!\p{L})/iu;
 const NEXT_IS_ROOM = /^\.?\s*(?:sal|etage|floor|hour|time|min)/iu;

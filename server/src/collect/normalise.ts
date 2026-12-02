@@ -3,6 +3,7 @@
  * against recorded outputs. The skills' outputs are read loosely (`any`): a shape that changed is a
  * Drift the skill's own Contract reports before it reaches here.
  */
+import { STREET } from "../places/query";
 import type { Item } from "./types";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -178,7 +179,7 @@ export function hangaren(raw: Raw, date: string): Item[] {
 }
 
 /** What a place's name ends with, when a text names one: "Rådhusplads", "Kongens Nytorv", "Kongens Have". */
-const PLACE = /(?:plads|pladsen|torv|torvet|nytorv|gade|vej|allé|stræde|boulevard|have|haven|park|parken|brygge|kaj|kajen|bastion|slot|slotsplads|kirke|hallen|huset|centret|center|station|gården)$/iu;
+const PLACE = /(?:have|park|kajen|bastion|slot|kirke|hallen|huset|centret|center|station|gården)$/iu;
 /** "… på Frederiksberg Rådhusplads": the capitalised words after «på» that name a place, of a market whose page names none. */
 export function placeInText(text: unknown): string | null {
   for (const m of cleanText(text, Infinity).matchAll(/(?<!\p{L})[Pp]å\s+(\p{Lu}[\p{L}.'-]*(?:\s+\p{Lu}[\p{L}.'-]*){0,3})/gu)) {
@@ -190,13 +191,15 @@ export function placeInText(text: unknown): string | null {
       if (end) break;
     }
     // the longest that ends like a place
-    for (let n = words.length; n > 0; n--) if (PLACE.test(words.slice(0, n).join(" "))) return words.slice(0, n).join(" ");
+    for (let n = words.length; n > 0; n--) {
+      const name = words.slice(0, n).join(" ");
+      if (STREET.test(name) || PLACE.test(name)) return name;
+    }
   }
   return null;
 }
 
 /** A market row spans several open days: the item carries the asked day's hours, and no item when it is closed. */
-
 export function visitorservice(raw: Raw, date: string): Item[] {
   return (raw?.markets ?? []).flatMap((e: Raw) => {
     const day = (e.days ?? []).find((d: Raw) => d.date === date);
