@@ -46,9 +46,9 @@ const failure = async (p: Promise<unknown>) => {
 
 describe("event list", () => {
   test("a card without a description is a row with what its title and times give, not Drift", async () => {
-    const { out } = await run(() => html(page([{ body: null }, {}])));
+    const { out } = await run(() => html(page([{ body: null }, { title: "Act Three", path: "/events/2030/other" }])));
     expect(out.events).toHaveLength(2);
-    expect(out.events[0]).toMatchObject({ title: "Act One, Act Two", date: "2030-12-06", time: "23:00" });
+    expect(out.events.find((e: { title: string }) => e.title === "Act One, Act Two")).toMatchObject({ date: "2030-12-06", time: "23:00" });
   });
   test("reads the card into a row with one plain page load and no query string", async () => {
     const { out, calls } = await run(() => html(page([{}])));
