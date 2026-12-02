@@ -22,6 +22,8 @@ export default defineOperation({
       paragraphs: { css: "article.event-description p", all: true },
       group: { css: "article.event-description section.event-group", lines: true },
       lonlat: { css: "div.lonlat", lines: true },
+      // "Se hjemmeside": the organiser's own page, when the page has it
+      home: { css: 'div.event-share a[title="Se hjemmeside"]', attr: "href" },
     },
   },
   variables: z.object({ ArrNr: z.string().regex(/^\d+$/) }),
@@ -38,6 +40,7 @@ export default defineOperation({
       paragraphs: z.array(z.string()),
       group: z.array(z.string()).nullable(),
       lonlat: z.array(z.string()).nullable(),
+      home: z.string().nullable(),
     })
     // only the page for an unknown number may lack them
     .refine((p) => !!p.id || p.content.startsWith(NOT_FOUND), { path: ["id"] })

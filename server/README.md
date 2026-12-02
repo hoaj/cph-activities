@@ -40,6 +40,7 @@ From the [approved design](https://claude.ai/artifact/6tgqiBsYRqCVgWzVtfQFNN), d
 
 - **A day** (`src/api`) is made when it is asked for and kept until the store changes, and then for a minute more: it takes about 0.1 s, and the store changes twice a second while pages are read. An event's id is its lead row's and its start; nothing of `Event.rows` is sent, and only links to `http(s)` are.
 - **The page** asks again every 10 minutes while it is seen. It compares times as Copenhagen's text ("2026-12-05T13:12"), so a visitor's own time zone does not matter.
+- **«Læs mere»** goes to the organiser's own page when a source links to it (`home`: KultuNaut's «Se hjemmeside», Brug Byen's «Se eventet på …», a Christmas market's own site at Visitor Service), else to the lead's page. «Fundet hos» still names the sources. KultuNaut's and Brug Byen's pages are read once, so one read before the link was read keeps none.
 - **A price** is the source's own words when they hold a number: a lowest price read out of them may be an age ("Børn 3-7 115 kr.").
 - **Old or missing:** a source whose last whole fetch of that date is more than 26 hours ago is named with the time, and one never fetched is named as missing.
 - **On a phone** (760 px or narrower) the map ends under the list's sheet, as nothing can be drawn outside the tiles and a place behind the sheet could not be moved out. The sheet has three heights, and one more while an event is shown.
@@ -89,7 +90,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 
 `toEvents(rows, day)` makes the events of one day (05:00 to 05:00) from the rows of any sources; hand in the next date's rows too. The rules are in [What is an event in the API?](https://github.com/hoaj/cph-activities/issues/70).
 
-- Out of scope is KultuNaut's own genres for training, courses, church services and cinema, and class words in its titles (`scope.ts`). An event stays if any of its rows is in scope, and goes if a source lists it only as cancelled.
+- Out of scope is KultuNaut's own genres for training, courses, church services and cinema, and class words in its titles, and in every source a training that says so in its title or text ("træning", "træner", "prøvetime"; not "hver onsdag", which morning songs and open mics say too) (`scope.ts`). An event stays if any of its rows is in scope, and goes if a source lists it only as cancelled.
 - A row becomes one showing per start (`showings.ts`). A brugbyen row showing another date than the one it was found on gives none, unless `row.page.days` lists that date; one whose page lists several times that date gives one per time.
 - Showings are joined around a lead (`merge.ts`): title, start within 30 minutes, place (venue names, or points within 300 m). `row.page` (what an event's own page adds), and `row.point` where the source gives none, come from the store; without them rows are joined on venue names alone, or on identical titles when one has no place.
 - Billetto gives nearly every event a point (not its placeholder) and the whole text. A series is on the days it lists, though its time may be another date's (`extra.timeMayDiffer`, which the merge takes as it is); its end is known only for its last day. One with only a period is ongoing once it has begun.

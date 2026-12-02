@@ -2,7 +2,7 @@
 name: visitorservice
 description: Use when the user asks which Christmas markets (julemarkeder) are open in Copenhagen (Københavns and Frederiksberg Kommune) on a day, a weekend or in December. Reads the municipality's Copenhagen Visitor Service calendar: each open day's hours, place, price, indoor or outdoor when the page says so, and a link. Has no flea markets.
 ---
-<!-- version: 0.25.2 -->
+<!-- version: 0.25.3 -->
 
 # visitorservice
 
@@ -16,7 +16,7 @@ description: Use when the user asks which Christmas markets (julemarkeder) are o
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `visitorservice market list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--type <type>]` julemarked, the only type this calendar has; any other type exits 2 and names the skills to ask<br>`[--indoor]` only markets whose page says they are indoors; markets that do not say are left out and counted in indoorUnknown<br>`[--free]` only markets the page marks as free<br>`[--from-time <from-time>]` only days still open at or after HH:MM; days with no hours are left out<br>`[--to-time <to-time>]` only days open by HH:MM; days with no hours are left out<br>`[--limit <n>]` most markets to return (default 20) | Christmas markets in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from the municipality's Visitor Service calendar, with each open day's hours, the address when the page gives it, indoor or outdoor when its text says so, free or not, and a link to the market's page. It has no flea markets |
+| `visitorservice market list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: --from)<br>`[--type <type>]` julemarked, the only type this calendar has; any other type exits 2 and names the skills to ask<br>`[--indoor]` only markets whose page says they are indoors; markets that do not say are left out and counted in indoorUnknown<br>`[--free]` only markets the page marks as free<br>`[--from-time <from-time>]` only days still open at or after HH:MM; days with no hours are left out<br>`[--to-time <to-time>]` only days open by HH:MM; days with no hours are left out<br>`[--limit <n>]` most markets to return (default 20) | Christmas markets in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from the municipality's Visitor Service calendar, with each open day's hours, the address when the page gives it, indoor or outdoor when its text says so, free or not, a link to the market's page, and to the market's own site (`home`, when the page links to it). It has no flea markets |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.

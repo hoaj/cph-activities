@@ -41,5 +41,5 @@ A row that spans several days without saying which of them it is on. It is not a
 _Avoid_: Long-running event
 
 **Out of scope**:
-A KultuNaut row for sports training, a course, a church service or a cinema screening. It is kept but not shown.
+A KultuNaut row for sports training, a course, a church service or a cinema screening, or a row of any source that calls itself a training. It is kept but not shown.
 _Avoid_: Noise, filtered

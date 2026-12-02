@@ -18,7 +18,7 @@ const card = (id: number, href: string, place: string, title: string) =>
 const list = (cards: string[], total = cards.length, related = "") =>
   `<!doctype html><html><body><div class="view-events-list">${cards.length ? `<div class="search-resume">Viser 1-${cards.length} af ${total} resultater</div><div class="view-content"><ul class="card-grid--event">${cards.join("")}</ul></div>` : `<div class="view-empty">Ingen</div>`}</div>${related}</body></html>`;
 
-type Market = { name: string; days?: Record<string, [string, string]>; period?: [string, string, string, string]; contact?: string; street?: string; postcode?: string; district?: string; teaser?: string; price?: unknown; free?: string; noBlock?: boolean; noCalendar?: boolean; dateText?: string };
+type Market = { name: string; home?: string; days?: Record<string, [string, string]>; period?: [string, string, string, string]; contact?: string; street?: string; postcode?: string; district?: string; teaser?: string; price?: unknown; free?: string; noBlock?: boolean; noCalendar?: boolean; dateText?: string };
 const market = (m: Market) => {
   const occurrences = m.days ? Object.fromEntries(Object.entries(m.days).map(([d, [s, e]]) => [d, [{ date: { hour_start: s, hour_end: e } }]])) : [];
   const schedule = m.period ? { "@type": "Schedule", startDate: m.period[0], endDate: m.period[1], startTime: m.period[2], endTime: m.period[3] } : undefined;
@@ -28,7 +28,7 @@ const market = (m: Market) => {
   const dates = m.dateText ? `<div class="field--name-scheduled-dates"><div class="date-text">${m.dateText}</div></div>` : "";
   return `<!doctype html><html><head>${block}<script type="application/json" data-drupal-selector="drupal-settings-json">${JSON.stringify(settings)}</script></head><body>
 ${dates}<div class="field--name-district">${m.district ?? "Indre by"}</div><div class="field--name-teaser">${m.teaser ?? "Et marked"}</div><div class="field--name-body"><p>Tekst</p></div>
-<section id="places"><h2 class="kk-contact__name">${m.contact ?? "København, Testhallen"}</h2>${m.street ? `<p class="kk-contact__line1">${m.street}</p>` : ""}${m.postcode ? `<span class="kk-contact__postal">${m.postcode}</span>` : ""}</section>
+<section id="places"><h2 class="kk-contact__name">${m.contact ?? "København, Testhallen"}</h2>${m.street ? `<p class="kk-contact__line1">${m.street}</p>` : ""}${m.postcode ? `<span class="kk-contact__postal">${m.postcode}</span>` : ""}${m.home ? `<div class="kk-contact__contact"><p class="kk-contact__contact-link"><a target="_blank" href="https://www.facebook.com/planted">Facebook</a></p><p class="kk-contact__contact-link"><a target="_blank" href="${m.home}"><span class="link-hover-mimic">Hjemmeside</span></a></p></div>` : ""}</section>
 <footer><h2 class="kk-contact__name">Sidefod</h2><p class="kk-contact__line1">Fodvej 1</p><span class="kk-contact__postal">9999</span></footer></body></html>`;
 };
 const html = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8" } });
@@ -62,7 +62,7 @@ describe("market list", () => {
     const { out, calls } = await run(
       site1(
         {
-          "/eventkalender/marked-a": market({ name: "Marked A", days: { "2030-12-07": ["10:00", "16:00"], "2030-12-08": ["11:00", "17:00"], "2030-12-09": ["11:00", "17:00"] }, street: "Testvej 1", postcode: "2200", district: "Nørrebro", teaser: "Et indendørs marked" }),
+          "/eventkalender/marked-a": market({ name: "Marked A", days: { "2030-12-07": ["10:00", "16:00"], "2030-12-08": ["11:00", "17:00"], "2030-12-09": ["11:00", "17:00"] }, street: "Testvej 1", postcode: "2200", district: "Nørrebro", teaser: "Et indendørs marked", home: "https://planted-marked.example/" }),
           "/marked-b": market({ name: "Marked B", days: { "2030-12-08": ["09:00", "12:00"] }, contact: "Frederiksberg", district: "Udenfor København", price: ["Voksne 40 kr.", "Børn Gratis"] }),
         },
         first,
@@ -96,8 +96,9 @@ describe("market list", () => {
       free: true,
       description: "Et indendørs marked",
       url: "https://visitorservice.kk.dk/eventkalender/marked-a",
+      home: "https://planted-marked.example/",
     });
-    expect(out.markets[1]).toMatchObject({ name: "Marked B", date: "2030-12-08", venue: null, address: null, postcode: null, district: null, area: "cph", indoor: null, free: false, price: "Voksne 40 kr.; Børn Gratis" });
+    expect(out.markets[1]).toMatchObject({ name: "Marked B", date: "2030-12-08", venue: null, address: null, postcode: null, district: null, area: "cph", indoor: null, free: false, price: "Voksne 40 kr.; Børn Gratis", home: null });
   });
 
   test("leaves out markets outside Copenhagen, reading no page for a card placed elsewhere", async () => {

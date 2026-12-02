@@ -31,7 +31,7 @@ const weekday = (date: string): string => named(date, "long").split(" ")[0]!;
 /** Above the list. Never two lines. */
 export const heading = (day: string, now: Time): string => (day === todayOf(now) && isNight(now) ? `Natten til ${weekday(addDays(day, 1))}` : capital(named(day, "short")));
 /** In the choice of days: `n` days from today. After midnight "i morgen" may be either day, so it is named. */
-export const dayLabel = (day: string, n: number, now: Time): string => (n === 1 && !isNight(now) ? "I morgen" : capital(named(day, "long")));
+export const dayLabel = (day: string, n: number, now: Time): string => (n === 1 && !isNight(now) ? "I morgen" : capital(named(day, "short")));
 
 export type State = "later" | "going" | "over" | "untimed";
 /** `now` is null on another day than today: nothing has begun. One with no end is over when it has begun. */
@@ -118,7 +118,8 @@ export interface Detail {
 /** A pressed event. `day` is the day it is on, for one without a time. */
 export function detail(e: Event, p: Place | undefined, day: string, now: Time | null): Detail {
   const state = stateOf(e, now);
-  const first = e.links[0];
+  // the organiser's own page before a source's
+  const first = e.home ? { url: e.home } : e.links[0];
   const host = first && new URL(first.url).hostname.replace(/^www\./, "");
   const going = state === "going" ? ", i gang nu" : state === "over" && e.end ? ", er slut" : "";
   return {

@@ -14,6 +14,8 @@ export interface RowPage {
   /** The whole text. Kept, not served. */
   text?: string | null;
   address?: string | null;
+  /** The organiser's own page, when the page links to it. */
+  home?: string | null;
   /** The days the page lists (brugbyen): for a row that shows another day than the one it was found on, or only the first of a day's times. */
   days?: { date: string; time: string | null; endTime: string | null }[];
 }

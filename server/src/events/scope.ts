@@ -1,5 +1,5 @@
 /** Which rows the website is about (hoaj/cph-activities#70): the two municipalities, and not what only KultuNaut lists beside events. */
-import type { Item } from "../collect/types";
+import type { Row } from "./showings";
 
 /** KultuNaut's own genre names (`kultunaut genre list`). Matches and tournaments, which people watch, are in scope. */
 const OUT = new Set([
@@ -18,6 +18,11 @@ const OUT = new Set([
 /** Training and courses filed under another genre. "Hold 2" is a class; "Hold dig skarp" is a talk. */
 const CLASS = /(?<!\p{L})(?:kursus|weekendkursus|forløb|sæsonkort|medlemskab|tilmelding|u\d{1,2}(?![\p{L}\d])|årgang|hold(?=\s*(?:\d|\(|$|[a-d](?!\p{L})|for\s))|holdet|træning|trin \d|ugentlig)/iu;
 
-export const inScope = (row: Pick<Item, "source" | "title" | "categories" | "area">): boolean =>
+/** A fixed training says so, in any source: "Træningen foregår…", "prøvetime". The maintainer's call, 2026-12-02. */
+const TRAINING = /(?<!\p{L})(?:(?:prøve)?træning(?:en|er|erne)?|træner(?:en|e|ne)?|prøvetime(?:n|r)?)(?!\p{L})/iu;
+const says = (text: string | null | undefined): boolean => !!text && TRAINING.test(text);
+
+export const inScope = (row: Pick<Row, "source" | "title" | "categories" | "area" | "extra" | "page">): boolean =>
   row.area !== "outside" &&
+  !says(row.title) && !says(row.extra.description) && !says(row.page?.description) &&
   (row.source !== "kultunaut" || !(row.categories.some((c) => OUT.has(c)) || CLASS.test(row.title)));

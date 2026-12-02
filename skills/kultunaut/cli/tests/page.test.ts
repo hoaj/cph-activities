@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { eventId, pageText, parsePrice, pointOf } from "../src/lib/page";
+import { eventId, homeOf, pageText, parsePrice, pointOf } from "../src/lib/page";
+import site from "../src/site";
 
 describe("parsePrice: the page's own Entré line", () => {
   const cases: [string, unknown][] = [
@@ -85,4 +86,9 @@ test("the id, from a page or on its own", () => {
   expect(eventId("https://example.com/perl/arrmore/type-nynaut?ArrNr=1")).toBeNull();
   expect(eventId("https://www.kultunaut.dk/perl/arrlist/type-nynaut?ArrNr=1")).toBeNull();
   expect(eventId("abc")).toBeNull();
+});
+
+test("the organiser's own page: a web address on another site", () => {
+  expect(homeOf("https://www.planted.example/b/sangcafe-1", site.origin)).toBe("https://www.planted.example/b/sangcafe-1");
+  for (const href of [null, "", "/det-sker/x", site.origin + "/det-sker/x", "mailto:a@b.dk", "javascript:alert(1)", "https://"]) expect([href, homeOf(href, site.origin)]).toEqual([href, null]);
 });

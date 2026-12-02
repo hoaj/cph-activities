@@ -62,12 +62,31 @@ export function parsePrice(value: string | string[] | Record<string, string> | n
   return { text, minDKK: Math.min(...amounts), maxDKK: max, free: max === 0 };
 }
 
-/** "Valgårdsvej 4, 2500 Valby"; null without a street. */
-export function addressOf(street: string[], postal: string | null, city: string | null): string | null {
-  const lines = street.filter(Boolean).join(", ");
+/** A street and its number, such as "Vesterbrogade 4B" or "Valgårdsvej 4-8": a capital first. */
+const STREET = /^\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d{1,4}\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/u;
+const ROOM = /^(?:tlf|telefon|mobil|sal|salen|mødesal|lokale|mødelokale|scene|hal|hallen|rum|studie|studio|kantine|etage|bygning|port|indgang|opgang|plan)\s/i;
+/** What may follow a street: "st.", "2. sal", "3. th". */
+const FLOOR = /^(?:st\.?|kld\.?|\d{1,2}\.\s*(?:sal|th|tv|mf)?\.?|\d{1,2}\s*(?:sal|th|tv|mf)\.?)(?:\s*(?:th|tv|mf)\.?)?$/i;
+
+/**
+ * "Valgårdsvej 4, 2500 Valby"; null without a street. Some pages have no line for the street, which is then in the
+ * place's heading after its name: "Copenhagen Visitor Service, Vesterbrogade 4B". A contact's heading is never read.
+ */
+export function addressOf(street: string[], postal: string | null, city: string | null, heading: string | null = null): string | null {
+  const parts = heading && !/^kontakt(?:person)?(?!\p{L})/iu.test(heading.trim()) ? heading.split(",").map((p) => p.trim()) : [];
+  // the name comes first, unless the heading is only a street and its floor
+  const at = parts.findIndex((p, i) => (i > 0 || parts.slice(1).every((f) => FLOOR.test(f))) && STREET.test(p) && !ROOM.test(p));
+  const floors = at < 0 ? [] : parts.slice(at + 1).filter((p) => FLOOR.test(p));
+  const lines = street.filter(Boolean).join(", ") || (at < 0 ? "" : [parts[at], ...floors].join(", "));
   return lines ? [lines, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : null;
 }
 
 /** The teaser and the body, whole, with e-mail addresses and phone numbers removed. */
 export const wholeText = (teaser: string | null, body: string | null): string | null =>
   withoutContacts([teaser, body].map((s) => s?.trim()).filter(Boolean).join("\n")) || null;
+
+/** A link to the organiser's own page: a web address on another site than `site`'s; else null. */
+export function homeOf(href: string | null | undefined, site: string): string | null {
+  const u = href ? URL.parse(href.trim()) : null;
+  return u && /^https?:$/.test(u.protocol) && u.hostname.replace(/^www\./, "") !== new URL(site).hostname.replace(/^www\./, "") ? u.href : null;
+}

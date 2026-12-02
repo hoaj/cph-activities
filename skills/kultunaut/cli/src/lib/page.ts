@@ -76,3 +76,9 @@ export function eventId(input: string): string | null {
   const id = url.searchParams.get("ArrNr");
   return id !== null && /^\d+$/.test(id) ? id : null;
 }
+
+/** A link to the organiser's own page: a web address on another site than `site`'s; else null. */
+export function homeOf(href: string | null | undefined, site: string): string | null {
+  const u = href ? URL.parse(href.trim()) : null;
+  return u && /^https?:$/.test(u.protocol) && u.hostname.replace(/^www\./, "") !== new URL(site).hostname.replace(/^www\./, "") ? u.href : null;
+}

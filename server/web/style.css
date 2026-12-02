@@ -19,12 +19,15 @@ header { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 1
 .brand { display: flex; align-items: center; gap: 10px; }
 h1 { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
 .day { display: flex; align-items: center; gap: 6px; }
-.chip { min-height: 44px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 999px; background: #fff; font-weight: 500; }
-.chip.on { border-color: var(--blue); background: var(--blue); color: #fff; }
-.chip option { background: #fff; color: var(--text); }
+/* the three filters alike: one height, one round, one arrow */
+.chip, #area { height: 44px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 999px; background-color: #fff; font-weight: 500; line-height: 42px; color: var(--ink); }
+.chip.on { border-color: var(--blue); background-color: var(--blue); color: #fff; }
+select.chip, #area { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23334155' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); cursor: pointer; }
+select.chip.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select option { background: #fff; color: var(--text); }
 .area { display: flex; align-items: center; gap: 8px; }
 .area label { font-size: 14px; color: var(--mute); }
-#area { min-height: 44px; min-width: 200px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 10px; background: #fff; color: var(--ink); }
+#area { min-width: 200px; }
 
 main { flex: 1; min-height: 0; position: relative; display: flex; }
 #side { flex: none; width: 380px; position: relative; display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line); line-height: 1.4; }
@@ -53,8 +56,6 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 #line { display: flex; align-items: center; padding: 6px 0; }
 #line span { flex: none; width: 52px; margin-left: 8px; padding: 2px 0; border-radius: 6px; background: var(--red); color: #fff; text-align: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 #line::after { content: ""; flex: 1; height: 2px; background: var(--red); }
-#now { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); min-height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--red); color: #fff; font-weight: 600; white-space: nowrap; box-shadow: 0 4px 14px rgb(15 23 42 / 0.28); }
-#now.up svg { transform: rotate(180deg); }
 
 #stage { flex: 1; min-width: 0; position: relative; z-index: 0; overflow: hidden; background: #fff; }
 #map { position: absolute; inset: 0; font: inherit; }
@@ -109,10 +110,12 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
   .brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .chip, #area { box-shadow: 0 2px 6px rgb(15 23 42 / 0.12); }
   .chip { flex: none; padding: 0 14px; }
-  select.chip { width: 124px; }
+  #area { padding-left: 14px; }
+  select.chip, #area { padding-right: 32px; background-position: right 12px center; }
+  select.chip { flex: 0 1 auto; min-width: 0; }
   .area { flex: 1; min-width: 0; }
   .area label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  #area { width: 100%; min-width: 0; padding: 0 10px; border-radius: 999px; }
+  #area { width: 100%; min-width: 0; }
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
   #stage { position: absolute; inset: 0 0 calc(var(--under) - 20px); }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border: 0; border-radius: 20px 20px 0 0; overflow: hidden; box-shadow: 0 -8px 24px rgb(15 23 42 / 0.14); transition: height 0.25s ease; }
