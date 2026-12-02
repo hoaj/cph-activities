@@ -36,9 +36,21 @@ const hasNumber = (hit: string, number: string, letter: string) =>
 const sameName = (hit: string, asked: string) => hit === asked || hit.startsWith(`${asked} `);
 const samePostcode = (hit: string, asked: string | undefined) => !hit || !asked || hit === asked;
 
+/** Words that make another street of the one after them: "Gammel Kongevej" is no "Kongevej". */
+const PART_OF_STREET = new Set("gammel gamle gl ny nye nørre nordre søndre sønder vester vestre øster østre store lille sankt skt sct kongens kgs dronningens prinsessens prins h c hc".split(" "));
+/** A venue's name of one to three words before the street ("Restaurant Allegade 10"), none of them part of a street's name. */
+const venueBefore = (asked: string, street: string): boolean => {
+  if (!street || !asked.endsWith(` ${street}`)) return false;
+  const before = asked.slice(0, -street.length - 1).split(" ");
+  return before.length <= 3 && before.every((w) => !PART_OF_STREET.has(w.replace(/\.$/, "")));
+};
+/** The same street, or the one after a venue's name; then the postcode must be given and the same. */
+const sameStreet = (q: PlaceQuery, h: Hit): boolean =>
+  (norm(h.street) === q.name && samePostcode(h.postcode, q.postcode)) || (venueBefore(q.name, norm(h.street)) && !!q.postcode && h.postcode === q.postcode);
+
 const fits = (q: PlaceQuery, h: Hit): boolean =>
   Number.isFinite(h.point.lat) && Number.isFinite(h.point.lng) && areaOf(h.point) !== null &&
-  (q.kind === "address" ? hasNumber(h.number, q.number!, q.letter ?? "") && norm(h.street) === q.name && samePostcode(h.postcode, q.postcode) : sameName(norm(h.name), q.name));
+  (q.kind === "address" ? hasNumber(h.number, q.number!, q.letter ?? "") && sameStreet(q, h) : sameName(norm(h.name), q.name));
 
 /** Null when neither knows the house. Throws when one cannot be asked, so that nothing is kept for good. */
 export async function geocode(q: PlaceQuery, f: typeof fetch = fetch): Promise<Found | null> {

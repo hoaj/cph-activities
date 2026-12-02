@@ -63,6 +63,7 @@ With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it w
 
 `placedDay(store, day)` is a day as the website shows it: its events, its places, and each event's place ([how it was decided](https://github.com/hoaj/cph-activities/issues/88)). Its `Event`s have `rows`, which must not leave the server.
 
+- **An answer** has the street and the number asked for; a venue's name before the street ("Restaurant Allegade 10") is let go of only when the postcode is given and the same.
 - **A house** (`src/places/query.ts`) is a street and a number, however the address is written, else a venue's name up to its first comma. Rooms and floors are no part of it, and text that has a number but is no street ("Sal 2", "Shared 24 hours before") is none.
 - **A row's point** is its source's own, else the hand-made table's (`data/places.json`), else what the store has for its house.
 - **The store's points** are found by the collector when no source is at work, one house at a time and kept for good: another row's own point at the same house (the one the others are closest to; a name only when its points are within 150 m), else Nominatim, else Photon. Asked with an address, an answer must have the street and the number, and no other letter or postcode; asked with a name, it must be the same or say more after it; both must be in the two municipalities. One nobody knows is logged (`place_missed`) and never asked for again, but takes a point a source gives later. A house that cannot be asked for is passed over until the next time; three in a row wait an hour. At most 4 requests a minute to Nominatim, whatever starts them.
@@ -70,6 +71,10 @@ With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it w
 - **To place a missed or wrong one:** add its key (in the log) to `data/places.json`, with a point you have looked up on a map, and a `source` when the name is another house's too.
 - **A place of a day** (`placesOf`) is what shares an address, or a name within 300 m. Its area is the one its point is in, or the nearest within 100 m; with an address and no point, a postcode's that is one area (2000 and 18xx–19xx, 2500, 2700, 2720). Its id is one day's: another day's rows may say more of the same house.
 - The answers' use asks for the credit `© OpenStreetMap`, which the map shows anyway (below).
+
+## After a fix
+
+A reported event that was wrong (`event-report` issues, from «Meld fejl») is fixed for its kind, not only for itself: a test of the reported case, a rule for every row of that shape in every source, and a look over all collected days for others like it. For places: `bun server/scripts/no-pin.ts <DATA_DIR>` lists the 14 days' events that have no pin, by source. A house nobody knew is never asked for again: after a change to how houses are read or answers are taken, `DELETE FROM places WHERE by = 'none'` in `events.sqlite` lets them be asked once more.
 
 ## fetchDay
 

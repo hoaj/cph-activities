@@ -173,6 +173,15 @@ describe("descriptions", () => {
     expect(toPage({}).page!.home).toBeNull();
   });
 
+  test("visitorservice: a market whose page names no place has the one its text names", () => {
+    const [r] = N.visitorservice({ markets: [{ id: "2", name: "Planted Julemarked", description: "Stemningsfuldt julemarked på Frederiksberg Rådhusplads", days: [{ date: D, time: "11:00", endTime: "17:00" }] }] }, D);
+    expect(r!.venue).toBe("Frederiksberg Rådhusplads");
+    const at = (text: string | null) => N.placeInText(text);
+    expect([at("Julemarked på pladsen foran kirken"), at("Hygge på Planted Torv. Gløgg."), at(null), at("Julemarked på Kgs. Nytorv"), at("Følg os på Instagram og kom til julemarked på Planted Plads"), at("På Frederiksberg Rådhusplads finder du boderne"), at("julemarked på&nbsp;<strong>Planted Torv</strong>"), at("Køb billet på Billetto")]).toEqual([null, "Planted Torv", null, "Kgs. Nytorv", "Planted Plads", "Frederiksberg Rådhusplads", "Planted Torv", null]);
+    const [empty] = N.visitorservice({ markets: [{ id: "3", name: "Planted", venue: "", description: "Marked på Planted Torv", days: [{ date: D, time: "11:00", endTime: "17:00" }] }] }, D);
+    expect(empty!.venue).toBe("Planted Torv");
+  });
+
   test("brugbyen: the list has no description, so there is none", () => {
     const [r] = N.brugbyen({ events: [{ id: "9", title: "Åben hal", venue: "Korsgadehallen", date: D, time: "09:00", ribbon: "Gratis", dateText: "Lør. 28. nov." }] }, D, "børn");
     expect(r!.extra.description).toBeUndefined();
