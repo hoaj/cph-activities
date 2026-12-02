@@ -36,9 +36,16 @@ const hasNumber = (hit: string, number: string, letter: string) =>
 const sameName = (hit: string, asked: string) => hit === asked || hit.startsWith(`${asked} `);
 const samePostcode = (hit: string, asked: string | undefined) => !hit || !asked || hit === asked;
 
+/**
+ * The same street, or one the asked name ends with when a venue's name stands before it ("Restaurant Allegade 10"):
+ * then the postcode must be given and the same, since "Gammel Kongevej" is no "Kongevej".
+ */
+const sameStreet = (q: PlaceQuery, h: Hit): boolean =>
+  (norm(h.street) === q.name && samePostcode(h.postcode, q.postcode)) || (!!norm(h.street) && q.name.endsWith(` ${norm(h.street)}`) && !!q.postcode && h.postcode === q.postcode);
+
 const fits = (q: PlaceQuery, h: Hit): boolean =>
   Number.isFinite(h.point.lat) && Number.isFinite(h.point.lng) && areaOf(h.point) !== null &&
-  (q.kind === "address" ? hasNumber(h.number, q.number!, q.letter ?? "") && norm(h.street) === q.name && samePostcode(h.postcode, q.postcode) : sameName(norm(h.name), q.name));
+  (q.kind === "address" ? hasNumber(h.number, q.number!, q.letter ?? "") && sameStreet(q, h) : sameName(norm(h.name), q.name));
 
 /** Null when neither knows the house. Throws when one cannot be asked, so that nothing is kept for good. */
 export async function geocode(q: PlaceQuery, f: typeof fetch = fetch): Promise<Found | null> {

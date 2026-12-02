@@ -178,6 +178,10 @@ export function hangaren(raw: Raw, date: string): Item[] {
 }
 
 /** A market row spans several open days: the item carries the asked day's hours, and no item when it is closed. */
+/** "… på Frederiksberg Rådhusplads": the capitalised words after «på», of a market whose page names no place. */
+export const placeInText = (text: string | null | undefined): string | null =>
+  (text && /(?<!\p{L})på\s+(\p{Lu}[\p{L}'-]*(?:\s+\p{Lu}[\p{L}'-]*){0,3})/u.exec(text)?.[1]) || null;
+
 export function visitorservice(raw: Raw, date: string): Item[] {
   return (raw?.markets ?? []).flatMap((e: Raw) => {
     const day = (e.days ?? []).find((d: Raw) => d.date === date);
@@ -187,7 +191,8 @@ export function visitorservice(raw: Raw, date: string): Item[] {
     return [
       base({
         id: `visitorservice:${e.id}`, source: "visitorservice", title: e.name, date, time: hhmm(day.time), endTime: hhmm(day.endTime),
-        venue: e.venue ?? e.address ?? null, address, area: e.area ?? "cph", priceText: e.price ?? null, free: e.free ?? null,
+        // a page with no place in its contact box often names it in its text: "julemarked på Frederiksberg Rådhusplads"
+        venue: e.venue ?? e.address ?? placeInText(e.description), address, area: e.area ?? "cph", priceText: e.price ?? null, free: e.free ?? null,
         priceMin: e.free ? 0 : p.min, priceMax: e.free ? 0 : p.max, categories: ["Julemarked"], indoor: e.indoor ?? null, url: e.url ?? null, extra: { ...describe(e.description), home: e.home ?? null },
       }),
     ];

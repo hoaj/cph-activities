@@ -173,6 +173,12 @@ describe("descriptions", () => {
     expect(toPage({}).page!.home).toBeNull();
   });
 
+  test("visitorservice: a market whose page names no place has the one its text names", () => {
+    const [r] = N.visitorservice({ markets: [{ id: "2", name: "Planted Julemarked", description: "Stemningsfuldt julemarked på Frederiksberg Rådhusplads", days: [{ date: D, time: "11:00", endTime: "17:00" }] }] }, D);
+    expect(r!.venue).toBe("Frederiksberg Rådhusplads");
+    expect([N.placeInText("Julemarked på pladsen foran kirken"), N.placeInText("Hygge på Planted Torv. Gløgg."), N.placeInText(null)]).toEqual([null, "Planted Torv", null]);
+  });
+
   test("brugbyen: the list has no description, so there is none", () => {
     const [r] = N.brugbyen({ events: [{ id: "9", title: "Åben hal", venue: "Korsgadehallen", date: D, time: "09:00", ribbon: "Gratis", dateText: "Lør. 28. nov." }] }, D, "børn");
     expect(r!.extra.description).toBeUndefined();

@@ -5,7 +5,7 @@ import { addressQuery, nameQuery } from "../../src/places/query";
 const IN = { lat: 55.6642, lng: 12.5118 }; // Valby
 const OUT = { lat: 55.77, lng: 12.5 };
 const nom = (p: typeof IN, o: { name?: string; road?: string; house_number?: string }) => ({ lat: String(p.lat), lon: String(p.lng), name: o.name ?? "", address: { road: o.road, house_number: o.house_number } });
-const pho = (p: typeof IN, o: { name?: string; street?: string; housenumber?: string }) => ({ geometry: { coordinates: [p.lng, p.lat] }, properties: o });
+const pho = (p: typeof IN, o: { name?: string; street?: string; housenumber?: string; postcode?: string }) => ({ geometry: { coordinates: [p.lng, p.lat] }, properties: o });
 function net(nominatim: unknown[] | number, photon: unknown[] | number = []) {
   const calls: { url: URL; headers: Record<string, string> }[] = [];
   const f = (async (u: string, init: any) => {
@@ -38,6 +38,10 @@ describe("an address", () => {
     const at = async (asked: string, house_number: string, postcode?: string) => (await geocode(house(asked), net([{ ...nom(IN, {}), address: { road: "Planted Gade", house_number, postcode } }]).f)) !== null;
     expect(await Promise.all([at("Planted Gade 10A", "10A"), at("Planted Gade 10A", "10 a"), at("Planted Gade 10A", "10"), at("Planted Gade 10A", "10K"), at("Planted Gade 10", "10K")])).toEqual([true, true, true, false, true]);
     expect(await Promise.all([at("Planted Gade 5, 2500 Valby", "5", "2500"), at("Planted Gade 5, 2500 Valby", "5", "2700"), at("Planted Gade 5, 2500 Valby", "5"), at("Planted Gade 5", "5", "2700")])).toEqual([true, false, true, true]);
+  });
+  test("a venue's name before the street: the street it ends with, only with the same postcode", async () => {
+    const at = async (asked: string, street: string, postcode?: string) => (await geocode(house(asked), net([], [pho(IN, { street, housenumber: "10", postcode })]).f)) !== null;
+    expect(await Promise.all([at("Restaurant Allegade 10, 2000 Frederiksberg", "Allegade", "2000"), at("Restaurant Allegade 10, 2000 Frederiksberg", "Allegade", "2500"), at("Restaurant Allegade 10, 2000 Frederiksberg", "Allegade"), at("Restaurant Allegade 10", "Allegade", "2000"), at("Gammel Kongevej 10, 1610 København V", "Kongevej", "2000"), at("Planted Allegade 10, 2000 Frederiksberg", "Planted Allegade", "2000")])).toEqual([true, false, false, false, false, true]);
   });
   test("one outside the two municipalities is passed over for the next", async () => {
     expect(await geocode(HOUSE, net([nom(OUT, { road: "Valgårdsvej", house_number: "4" }), nom(IN, { road: "Valgårdsvej", house_number: "4" })]).f)).toEqual({ point: IN, by: "nominatim" });
