@@ -2,7 +2,7 @@
 import { addDays, copenhagen, DAYS, days } from "../clock";
 
 export { DAYS };
-import { dayOf } from "../events";
+import { dayOfTime } from "../events/showings";
 import type { FetchState } from "../store";
 import { SOURCES, type Source } from "./types";
 
@@ -11,7 +11,7 @@ import { SOURCES, type Source } from "./types";
 export const HOURS = ["03:00", "07:00", "10:00", "13:00", "16:00", "19:00", "22:00"];
 
 /** The day it is: until 05:00 the one before. */
-export const today = (now: number): string => dayOf(copenhagen(now).slice(0, 10), copenhagen(now).slice(11));
+export const today = (now: number): string => dayOfTime(copenhagen(now));
 
 /** The last of the hours there has been. */
 function lastHour(now: number, hours: string[]): string {

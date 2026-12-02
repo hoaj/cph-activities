@@ -53,8 +53,8 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
 
   const markers = new Map<string, maplibregl.Marker>();
   let popup: maplibregl.Popup | null = null;
-  map.on("moveend", () => fit());
-  map.on("resize", () => fit());
+  map.on("moveend", fit);
+  map.on("resize", fit);
   /** On the side of the pin with most room, and no higher than that. */
   function fit(): void {
     if (!popup) return;

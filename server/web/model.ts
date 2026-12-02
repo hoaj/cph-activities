@@ -3,7 +3,7 @@ import areas from "../data/areas-simple.geojson" with { type: "json" };
 import type { Day, Event, Place, Source } from "../src/api";
 import { cleanText } from "../src/collect/normalise";
 import { addDays, copenhagen } from "../src/clock";
-import { dayOf } from "../src/events/showings";
+import { dayOfTime } from "../src/events/showings";
 
 export type { Day, Event, Place };
 
@@ -19,7 +19,7 @@ const and = (names: string[]): string => names.join(", ").replace(/, ([^,]*)$/, 
 /** Copenhagen's time, "2026-12-05T13:12". Every time here is one, so they are compared as text. */
 export type Time = string;
 export const timeNow = (): Time => copenhagen(Date.now());
-export const todayOf = (now: Time): string => dayOf(now.slice(0, 10), now.slice(11));
+export const todayOf = dayOfTime;
 /** Before 05:00, when the day is still yesterday's. */
 export const isNight = (now: Time): boolean => todayOf(now) !== now.slice(0, 10);
 export const clock = (t: Time): string => t.slice(11);

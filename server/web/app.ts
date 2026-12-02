@@ -26,7 +26,6 @@ const BACK = '<path d="M15 5l-7 7 7 7"/>';
 const CLOSE = '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>';
 
 let now: Time = timeNow();
-let today = todayOf(now);
 /** Null: today, whichever day that is. */
 let chosen: string | null = null;
 let area = "all";
@@ -41,9 +40,10 @@ let placeId: string | null = null;
 let opener: { event?: string; place?: string } | null = null;
 let map: CityMap | null = null;
 
-const day = () => chosen ?? today;
+const today = () => todayOf(now);
+const day = () => chosen ?? today();
 /** Null on another day than today: nothing has begun. */
-const clockOf = () => (day() === today ? now : null);
+const clockOf = () => (day() === today() ? now : null);
 const eventOf = (id: string | null) => data?.events.find((e) => e.id === id) ?? null;
 const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? byId.get(e.placeId) : undefined);
 const listed = () => (data ? inArea(data.events, byId, area) : []);
@@ -91,7 +91,7 @@ function renderFilters(): void {
   button.setAttribute("aria-pressed", String(chosen === null));
   button.classList.toggle("on", chosen === null);
   const select = $<HTMLSelectElement>("day");
-  select.replaceChildren(h("option", { value: "" }, "Vælg dag"), ...days(today).slice(1).map((d, i) => h("option", { value: d }, dayLabel(d, i + 1, now))));
+  select.replaceChildren(h("option", { value: "" }, "Vælg dag"), ...days(today()).slice(1).map((d, i) => h("option", { value: d }, dayLabel(d, i + 1, now))));
   select.value = chosen ?? "";
   select.classList.toggle("on", chosen !== null);
 }
@@ -146,7 +146,7 @@ function renderList(): void {
         h("ul", {}, ...g.events.map((e) => {
           const p = placeOf(e);
           return h("li", e.soldOut ? { class: "sold" } : {},
-            h("button", { type: "button", "data-event": e.id, "aria-pressed": String(e.id === eventId), click: () => press(e) },
+            h("button", { type: "button", "data-event": e.id, "aria-pressed": String(e.id === eventId) },
               h("span", { class: "title" }, e.title), h("span", { class: "where" }, where(p)), h("span", { class: "meta" }, meta(e, p))));
         })),
       ),
@@ -156,19 +156,23 @@ function renderList(): void {
   list.scrollTop = top;
   if (focused) row(focused)?.focus({ preventScroll: true });
 }
+list.addEventListener("click", (ev) => {
+  const e = eventOf((ev.target as Element).closest<HTMLElement>("[data-event]")?.dataset.event ?? null);
+  if (e) press(e);
+});
 const row = (id: string) => list.querySelector<HTMLElement>(`[data-event="${CSS.escape(id)}"]`);
 
 const line = h("div", { id: "line" }, h("span"));
 /** Puts the line before the first event that has not begun, and greys what has. */
 function placeLine(): void {
-  line.remove();
   const at = clockOf();
+  if (at === null) line.remove();
   const groups = [...list.querySelectorAll<HTMLElement>(".group")];
   for (const g of groups) g.classList.toggle("past", at !== null && g.dataset.start !== "" && g.dataset.start! <= at);
   if (at !== null && groups.length) {
     line.firstElementChild!.textContent = clock(at);
     const next = groups.find((g) => !g.classList.contains("past"));
-    next ? next.before(line) : groups.at(-1)!.after(line);
+    if (next ? line.nextElementSibling !== next : line.previousElementSibling !== groups.at(-1)) next ? next.before(line) : groups.at(-1)!.after(line);
   }
 }
 /** The list opens with the line near the top; another day's from the top. «I dag» brings the line back. */
@@ -204,8 +208,9 @@ const focusCard = () => cardOf()?.querySelector("button")?.focus({ preventScroll
 function select(): void {
   for (const el of list.querySelectorAll('[aria-pressed="true"]')) el.setAttribute("aria-pressed", "false");
   if (eventId) row(eventId)?.setAttribute("aria-pressed", "true");
-  renderCard();
-  renderPins();
+  const at = pinned();
+  renderCard(at);
+  renderPins(at);
 }
 /** Nothing is pressed. */
 function clear(): void {
@@ -237,9 +242,9 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   const fact = (paths: string, label: string, main: string, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
   return h("div", { class: "card", role: "dialog", "aria-label": "Valgt begivenhed" },
     // with no way back, the close button is on the title's line, as in the place's card
-    back && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: () => (toPlace ? toEvents() : close()) }, icon(16, BACK), h("span", {}, back)), !PHONE.matches && closeButton()),
+    back && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: () => (toPlace ? toEvents() : close()) }, icon(16, BACK), h("span", {}, back)), closeButton()),
     h("div", { class: "body" },
-      back ? h("h2", {}, d.title) : h("div", { class: "head" }, h("h2", {}, d.title), !PHONE.matches && closeButton()),
+      back ? h("h2", {}, d.title) : h("div", { class: "head" }, h("h2", {}, d.title), closeButton()),
       h("div", { class: "facts" },
         fact('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', "Tid", d.time, d.timeNote),
         fact('<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>', "Sted", d.place, d.address),
@@ -255,22 +260,23 @@ function toEvents(): void {
   select();
   cardOf()?.querySelector<HTMLElement>(`[data-in="${CSS.escape(was!)}"]`)?.focus({ preventScroll: true }) ?? focusCard();
 }
-const closeButton = () => h("button", { type: "button", class: "close", "aria-label": "Luk", click: close }, icon(18, CLOSE));
+/** On a phone the card is closed by its way back. */
+const closeButton = () => !PHONE.matches && h("button", { type: "button", class: "close", "aria-label": "Luk", click: close }, icon(18, CLOSE));
 
 function placeCard(p: Place, at: Event[]): HTMLElement {
   return h("div", { class: "card", role: "dialog", "aria-label": "Valgt sted" },
     PHONE.matches && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: close }, icon(16, BACK), h("span", {}, "Listen"))),
-    h("div", { class: "spot" }, h("div", {}, h("h2", {}, p.name || "Sted uden navn"), h("small", {}, whereMore(p))), !PHONE.matches && closeButton()),
+    h("div", { class: "spot" }, h("div", {}, h("h2", {}, p.name || "Sted uden navn"), h("small", {}, whereMore(p))), closeButton()),
     h("ul", {}, ...at.map((e) =>
       h("li", {}, h("button", { type: "button", "data-in": e.id, click: () => { eventId = e.id; select(); focusCard(); } },
         h("b", {}, e.start ? clock(e.start) : "–"), h("span", {}, e.title), icon(16, '<path d="M9 5l7 7-7 7"/>'))))));
 }
 
 /** The card is at its pin, in the map's corner when the event is on no pin, and in the sheet on a phone. */
-function renderCard(): void {
+function renderCard(pinMap = pinned()): void {
   const e = eventOf(eventId);
   const p = e ? placeOf(e) : placeId ? byId.get(placeId) : undefined;
-  const at = (p && pinned().get(p.id)) ?? [];
+  const at = (p && pinMap.get(p.id)) ?? [];
   if (!e) eventId = null;
   const card = e ? eventCard(e, at) : placeId && p && at.length ? placeCard(p, at) : null;
   const onMap = !PHONE.matches && !!p?.point && !!map;
@@ -283,11 +289,11 @@ function renderCard(): void {
   const top = old?.querySelector(".body, ul")?.scrollTop ?? 0;
   const nameOf = (el: Element) => (el as HTMLElement).dataset.in ?? el.className;
   const focused = old?.contains(document.activeElement) ? nameOf(document.activeElement!) : null;
-  $("panel").replaceChildren(...(host === "panel" ? [card!] : []));
-  $("panel").hidden = host !== "panel";
+  for (const id of ["panel", "corner"]) {
+    $(id).replaceChildren(...(card && host === id ? [card] : []));
+    $(id).hidden = host !== id;
+  }
   $("listing").inert = host === "panel";
-  $("corner").replaceChildren(...(host === "corner" ? [card!] : []));
-  $("corner").hidden = host !== "corner";
   map?.card(host === "map" ? card : null, p);
   if (!card) {
     // what was pressed is over or gone
@@ -299,14 +305,15 @@ function renderCard(): void {
     if (focused !== null) (presses.find((el) => nameOf(el) === focused) ?? presses[0])?.focus({ preventScroll: true });
   }
 }
-function renderPins(): void {
+function renderPins(pinMap = pinned()): void {
   const on = placeOf(eventOf(eventId))?.id ?? placeId;
-  map?.pins([...pinned()].map(([id, at]) => ({ place: byId.get(id)!, n: at.length, on: id === on })));
+  map?.pins([...pinMap].map(([id, at]) => ({ place: byId.get(id)!, n: at.length, on: id === on })));
 }
 function render(): void {
   renderList();
-  renderCard();
-  renderPins();
+  const at = pinned();
+  renderCard(at);
+  renderPins(at);
 }
 
 // --- the sheet on a phone
@@ -319,6 +326,7 @@ const setPx = (px: number, name = "--sheet") => document.documentElement.style.s
 /** The map is above the sheet, but no smaller than when an event is shown. */
 function setSheet(s: Sheet): void {
   sheet = s;
+  side.style.removeProperty("--sheet");
   setPx(height(s));
   setPx(Math.min(height(s), height("open")), "--under");
   map?.resize();
@@ -337,7 +345,8 @@ for (const handle of [$("grip"), $("heading")]) {
     if (!drag.moved && Math.abs(by) < 6) return;
     drag.moved = true;
     side.classList.add("dragged");
-    setPx(Math.max(height("low"), Math.min(height("high"), drag.height + by)));
+    // on the sheet alone while it moves: on the root every element's style would be worked out again
+    side.style.setProperty("--sheet", `${Math.round(Math.max(height("low"), Math.min(height("high"), drag.height + by)))}px`);
   });
   const end = () => {
     side.classList.remove("dragged");
@@ -377,11 +386,10 @@ function tick(): void {
   const before = now;
   now = timeNow();
   if (now !== before) {
-    const newDay = todayOf(now) !== today;
-    today = todayOf(now);
-    if (chosen !== null && chosen <= today) chosen = null;
+    const newDay = todayOf(now) !== todayOf(before);
+    if (chosen !== null && chosen <= today()) chosen = null;
     if (newDay || isNight(now) !== isNight(before)) renderFilters();
-    const turned = newDay && day() === today;
+    const turned = newDay && day() === today();
     if (turned) clear();
     if (day() !== data?.day) {
       if (asked !== day()) void load();
@@ -394,8 +402,7 @@ function tick(): void {
     }
     $("heading").textContent = heading(day(), now);
     placeLine();
-    renderCard();
-    renderPins();
+    select();
   }
   if (!asked && Date.now() - loadedAt > REFRESH_MS) void load();
 }
