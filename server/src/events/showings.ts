@@ -36,6 +36,8 @@ export interface Showing {
 
 /** The day a clock time of a calendar date belongs to: 04:59 is still the evening before. */
 export const dayOf = (date: string, time: string | null): string => (time !== null && time < "05:00" ? addDays(date, -1) : date);
+/** The day a Copenhagen time ("2026-12-06T02:00") belongs to. */
+export const dayOfTime = (t: string): string => dayOf(t.slice(0, 10), t.slice(11));
 
 function showing(row: Row, date: string, time: string | null, endTime: string | null): Showing {
   const end = time !== null && endTime !== null && endTime !== time ? `${endTime <= time ? addDays(date, 1) : date}T${endTime}` : null;

@@ -44,9 +44,9 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .group.untimed h3 { font-size: 13px; }
 .group ul { flex: 1; min-width: 0; }
 .group button { width: 100%; min-height: 44px; display: flex; flex-direction: column; gap: 1px; padding: 8px 16px 8px 4px; border: 0; background: transparent; text-align: left; }
-.group button:hover { background: #f6f7fb; }
+.group button:hover, .card li button:hover { background: #f6f7fb; }
 .group button[aria-pressed="true"] { background: #e8effd; }
-.group button:focus-visible { outline-offset: -2px; }
+.group button:focus-visible, .card li button:focus-visible { outline-offset: -2px; }
 .title { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
 .where { font-size: 14px; overflow-wrap: anywhere; }
 .meta { font-size: 13px; color: var(--mute); overflow-wrap: anywhere; }
@@ -63,18 +63,20 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .pin.many { width: 26px; height: 26px; }
 .pin.on { background: var(--ink); }
 .pin.on:not(.many) { width: 20px; height: 20px; }
-.maplibregl-popup { z-index: 70; font: inherit; }
-.maplibregl-popup-content { padding: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); font: 15px/1.4 Inter, system-ui, sans-serif; }
+.maplibregl-popup { z-index: 70; }
+/* the card's shell, at its pin and in the map's corner */
+.maplibregl-popup-content, #corner { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); }
+.maplibregl-popup-content { padding: 0; }
 .maplibregl-popup-tip { display: none; }
 #stage .card { width: 360px; max-width: calc(100vw - 32px); max-height: var(--card); }
-#corner { position: absolute; left: 16px; top: 16px; max-width: calc(100% - 32px); background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); z-index: 71; line-height: 1.4; }
+#corner { position: absolute; left: 16px; top: 16px; max-width: calc(100% - 32px); z-index: 71; }
 .nomap { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 24px; text-align: center; color: var(--mute); }
 #credit { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: 3px 8px; background: rgb(255 255 255 / 0.9); font-size: 12px; z-index: 2; }
 #credit a { color: inherit; }
 #credit p { margin: 0; }
 #credit summary { display: none; }
 
-.card { display: flex; flex-direction: column; background: #fff; color: var(--text); }
+.card { display: flex; flex-direction: column; background: #fff; color: var(--text); line-height: 1.4; }
 .bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 48px; padding: 2px 4px 0 8px; }
 .back { min-width: 0; min-height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; border: 0; background: transparent; color: var(--blue); font-size: 14px; font-weight: 500; }
 .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -82,14 +84,11 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 14px; }
 .head { display: flex; align-items: flex-start; gap: 8px; margin-right: -12px; padding-top: 14px; }
 .head h2 { flex: 1; min-width: 0; }
-.head .close { margin-top: -10px; }
 .body h2 { font-weight: 600; font-size: 21px; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
 .facts { display: flex; flex-direction: column; gap: 10px; }
 .fact { display: flex; align-items: flex-start; gap: 12px; }
 .fact svg { flex: none; margin-top: 1px; color: var(--mute); }
-.fact div { min-width: 0; overflow-wrap: anywhere; }
 .fact b { display: block; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
-.fact small { display: block; font-size: 14px; color: var(--mute); }
 .fact .sold-out { font-weight: 600; color: #b42318; }
 .body p { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
 .more { flex: none; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; border-radius: 12px; background: var(--blue); color: #fff; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
@@ -97,14 +96,13 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .report { flex: none; color: var(--mute); text-decoration: none; }
 .report:hover { color: var(--text); text-decoration: underline; }
 .spot { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 14px 4px 8px 16px; }
-.spot div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.fact div, .spot div { min-width: 0; overflow-wrap: anywhere; }
+.spot div { flex: 1; }
 .spot h2 { font-weight: 600; font-size: 19px; line-height: 1.25; }
-.spot small { display: block; font-size: 14px; color: var(--mute); }
-.spot .close { margin-top: -10px; }
+.fact small, .spot small { display: block; font-size: 14px; color: var(--mute); }
+.head .close, .spot .close { margin-top: -10px; }
 .card ul { flex: 1 1 auto; min-height: 0; padding-bottom: 8px; overflow-y: auto; }
 .card li button { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border: 0; background: transparent; text-align: left; color: var(--ink); }
-.card li button:hover { background: #f6f7fb; }
-.card li button:focus-visible { outline-offset: -2px; }
 .card li b { flex: none; width: 48px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .card li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .card li svg { flex: none; color: var(--mute); }
@@ -113,10 +111,8 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 @media (max-width: 760px) {
   header { position: absolute; z-index: 5; inset: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) auto max(12px, env(safe-area-inset-left)); flex-wrap: nowrap; gap: 8px; padding: 0; border: 0; background: none; }
   .brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .chip { box-shadow: 0 2px 6px rgb(15 23 42 / 0.12); }
-  .chip { flex: none; padding: 0 14px; }
-  select.chip { padding-right: 32px; background-position: right 12px center; }
-  select.chip { flex: 0 1 auto; min-width: 0; }
+  .chip { flex: none; padding: 0 14px; box-shadow: 0 2px 6px rgb(15 23 42 / 0.12); }
+  select.chip { flex: 0 1 auto; min-width: 0; padding-right: 32px; background-position: right 12px center; }
   .area { flex: 1; min-width: 0; }
   #area { width: 100%; min-width: 0; }
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
