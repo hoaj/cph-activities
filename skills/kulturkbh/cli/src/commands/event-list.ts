@@ -3,7 +3,7 @@ import { defineCommand, inputFailure } from "../runtime/command";
 import listEvents from "../operations/listEvents";
 import listSources from "../operations/listSources";
 import site from "../site";
-import { absoluteUrl, areaOf, isFree, mergeSameEvents, postcodeBySlug, postcodeOf } from "../lib/events";
+import { absoluteUrl, areaOf, housesBySlug, isFree, mergeSameEvents, postcodeOf } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -27,21 +27,24 @@ export default defineCommand({
     const words = args.query?.toLowerCase().split(/\s+/).filter(Boolean) ?? [];
 
     const rows = await call(listEvents, { v: String(Date.now()) });
-    // Many rows carry no postcode: place them by their source's address (kilder.html), read once and only when needed.
-    const needsSources = rows.some((e) => e.date >= from && !postcodeOf(e.addr, e.location));
-    const bySlug = needsSources ? postcodeBySlug((await call(listSources, {})).sources) : new Map<string, string>();
+    // Many rows carry no postcode, and some say nothing of where they are: those are at their source's house
+    // (kilder.html: its name and address), read once and only when needed.
+    const needsSources = rows.some((e) => e.date >= from && (!postcodeOf(e.addr, e.location) || (!e.location && !e.addr)));
+    const houses = needsSources ? housesBySlug((await call(listSources, {})).sources) : new Map<string, { name: string; addr: string | null }>();
     const events = mergeSameEvents(rows
       .map((e) => {
-        const postcode = postcodeOf(e.addr, e.location) ?? bySlug.get(e.src) ?? null;
+        const house = houses.get(e.src);
+        const atHouse = !e.location && !e.addr ? house : undefined;
+        const postcode = postcodeOf(e.addr, e.location) ?? postcodeOf(house?.addr) ?? null;
         return {
           date: e.date,
           time: e.t || null,
           type: e.type,
           title: e.title,
           description: e.desc ?? null,
-          venue: e.location || null,
+          venue: e.location || atHouse?.name || null,
           source: e.src,
-          address: e.addr || null,
+          address: e.addr || atHouse?.addr || null,
           postcode,
           area: areaOf(postcode),
           price: e.price ?? null,

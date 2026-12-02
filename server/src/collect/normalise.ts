@@ -59,13 +59,23 @@ const base = (o: Partial<Item> & Pick<Item, "id" | "source" | "title" | "date">)
 const rowId = (source: string, date: string, time: string | null, title: string, venue?: string | null) =>
   `${source}:${date}:${time ?? "-"}:${title}${venue ? ":" + venue : ""}`;
 
+/** "Kl. 10-17." in a text: the end of what begins at `time`, when the text gives the same start. */
+export function endInText(time: string | null, text: string | null | undefined): string | null {
+  const m = time && text ? /\bkl\.?\s*(\d{1,2})(?:[.:](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?(?!\d)/i.exec(text) : null;
+  if (!m) return null;
+  const at = (h: string, mm = "00") => `${h.padStart(2, "0")}:${mm}`;
+  return at(m[1]!, m[2]) === time && Number(m[3]) <= 24 ? at(m[3]!, m[4]) : null;
+}
+
 export function kulturkbh(raw: Raw, date: string): Item[] {
   return (raw?.events ?? []).map((e: Raw) => {
     const p = parsePrice(e.price);
     const d = e.date ?? date;
     return base({
       id: rowId("kulturkbh", d, hhmm(e.time), e.title, e.venue), source: "kulturkbh", title: e.title, date: d, time: hhmm(e.time),
-      venue: e.venue?.split(",")[0] ?? null, address: e.venue ?? null, area: e.area ?? "cph", priceText: e.price ?? null,
+      endTime: endInText(hhmm(e.time), e.description),
+      // the source's own address when it gives one; else the place's text, which often holds it
+      venue: e.venue?.split(",")[0] ?? null, address: e.address ?? e.venue ?? null, area: e.area ?? "cph", priceText: e.price ?? null,
       priceMin: e.free ? 0 : p.min, priceMax: e.free ? 0 : p.max, free: e.free ?? null, categories: [e.type].filter(Boolean),
       indoor: ["film", "teater", "udstilling", "foredrag", "litteratur"].includes(e.type) ? true : null,
       url: e.url ?? null, extra: { ...describe(e.description), alsoAt: e.alsoAt ?? [] },

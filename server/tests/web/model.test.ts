@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
-import { AREAS, byStart, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, price, reachable, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, byStart, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, price, reachable, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -119,6 +119,14 @@ describe("a pressed event", () => {
     expect(detail(ev({ price: { kind: "free", min: 0, max: 0, text: null } }), pl(), DAY, NOW).price).toBe("Gratis");
   });
   test("the area alone, when there is no address", () => expect(whereMore(pl({ address: null }))).toBe("Valby"));
+});
+
+test("a report is GitHub's form for a new issue, filled in, with its label", () => {
+  const url = new URL(reportUrl(ev({ id: "kultunaut:1@x", start: `${DAY}T10:00`, end: `${DAY}T17:00`, home: "https://planted.example/" }), pl({ point: null }), DAY));
+  expect(url.origin + url.pathname).toBe("https://github.com/hoaj/cph-activities/issues/new");
+  expect(url.searchParams.get("labels")).toBe("event-report");
+  expect(url.searchParams.get("title")).toBe("Begivenhed: Planted");
+  expect(url.searchParams.get("body")).toBe(["**Begivenhed:** Planted", "**Dag:** 2026-12-05, kl. 10:00–17:00", "**Sted:** Planted Hus, Planted Gade 1, 2500 Valby (ikke på kortet)", "**Kilder:**", "- KultuNaut: https://www.example.test/1", "- Arrangørens side: https://planted.example/", "**Id:** `kultunaut:1@x`", "", "**Hvad er forkert?**", ""].join("\n"));
 });
 
 describe("the sources", () => {

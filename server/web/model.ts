@@ -103,6 +103,24 @@ export const reachable = (day: Day): Day => ({
   places: day.places.map((p) => (p.point && (p.point.lng <= BOX[0] || p.point.lng >= BOX[2] || p.point.lat <= BOX[1] || p.point.lat >= BOX[3]) ? { ...p, point: null } : p)),
 });
 
+/** The maintainer's way to report a wrong event: GitHub's form for a new issue, filled in. It needs a GitHub login. */
+export function reportUrl(e: Event, p: Place | undefined, day: string): string {
+  const body = [
+    `**Begivenhed:** ${e.title}`,
+    `**Dag:** ${day}${e.start ? `, kl. ${clock(e.start)}${e.end ? `–${clock(e.end)}` : ""}` : ""}`,
+    `**Sted:** ${p ? [p.name, p.address].filter(Boolean).join(", ") || "ikke oplyst" : "ikke oplyst"}${p?.point ? "" : " (ikke på kortet)"}`,
+    `**Kilder:**`,
+    ...e.links.map((l) => `- ${SOURCE_NAMES[l.source]}: ${l.url}`),
+    ...(e.home ? [`- Arrangørens side: ${e.home}`] : []),
+    `**Id:** \`${e.id}\``,
+    "",
+    "**Hvad er forkert?**",
+    "",
+  ].join("\n");
+  const q = new URLSearchParams({ title: `Begivenhed: ${e.title}`.slice(0, 200), labels: "event-report", body });
+  return `https://github.com/hoaj/cph-activities/issues/new?${q}`;
+}
+
 export interface Detail {
   title: string;
   time: string;

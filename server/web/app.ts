@@ -1,7 +1,7 @@
 /** The page (hoaj/cph-activities#89): the day and area filters, the list, the map and the pressed event. */
 import { addDays } from "../src/clock";
 import { createMap, type CityMap } from "./map";
-import { AREAS, byStart, clock, dayLabel, detail, heading, inArea, isNight, meta, notes, pins, reachable, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
+import { AREAS, byStart, clock, dayLabel, detail, reportUrl, heading, inArea, isNight, meta, notes, pins, reachable, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
 
 const DAYS = 14;
 const REFRESH_MS = 10 * 60_000;
@@ -243,7 +243,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
         fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', "Pris", d.price, d.soldOut ? "Udsolgt" : "", "sold-out")),
       d.text && h("p", {}, d.text),
       d.link && h("a", { class: "more", href: d.link.url, target: "_blank", rel: "noopener" }, d.link.label, icon(16, '<path d="M8 16L17 7"/><path d="M9.5 7H17v7.5"/>')),
-      h("div", { class: "from" }, d.from)));
+      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, placeOf(e), day()), target: "_blank", rel: "noopener" }, "Meld fejl"))));
 }
 function toEvents(): void {
   const was = eventId;
