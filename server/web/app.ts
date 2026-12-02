@@ -233,11 +233,10 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   const back = toPlace ? `${name} (${at.length})` : PHONE.matches ? "Listen" : null;
   const fact = (paths: string, label: string, main: string, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
   return h("div", { class: "card", role: "dialog", "aria-label": "Valgt begivenhed" },
-    h("div", { class: "bar" },
-      back && h("button", { type: "button", class: "back", click: () => (toPlace ? toEvents() : close()) }, icon(16, BACK), h("span", {}, back)),
-      !PHONE.matches && closeButton()),
+    // with no way back, the close button is on the title's line, as in the place's card
+    back && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: () => (toPlace ? toEvents() : close()) }, icon(16, BACK), h("span", {}, back)), !PHONE.matches && closeButton()),
     h("div", { class: "body" },
-      h("h2", {}, d.title),
+      back ? h("h2", {}, d.title) : h("div", { class: "head" }, h("h2", {}, d.title), !PHONE.matches && closeButton()),
       h("div", { class: "facts" },
         fact('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', "Tid", d.time, d.timeNote),
         fact('<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>', "Sted", d.place, d.address),
