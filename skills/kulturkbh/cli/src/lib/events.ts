@@ -36,13 +36,12 @@ export const isFree = (price: string | null | undefined): boolean | null => {
 /** The event's own page, where the user reads more or books; relative links resolve on the origin. */
 export const absoluteUrl = (url: string, origin: string): string => new URL(url, origin).toString();
 
-/** slug in a source link (`/kilder/<slug>.html`) → postcode of the source's address; sources with none are left out. */
-export const postcodeBySlug = (sources: Array<{ href: string; addr: string | null; name?: string }>): Map<string, string> => {
-  const map = new Map<string, string>();
+/** Each source's house, by the slug in /kilder/<slug>.html: its name and its address. */
+export const housesBySlug = (sources: Array<{ href: string; addr: string | null; name: string }>): Map<string, { name: string; addr: string | null }> => {
+  const map = new Map<string, { name: string; addr: string | null }>();
   for (const s of sources) {
     const slug = s.href.match(/\/kilder\/([^/]+?)\.html/)?.[1];
-    const postcode = postcodeOf(s.addr);
-    if (slug && postcode) map.set(slug, postcode);
+    if (slug) map.set(slug, { name: s.name.trim(), addr: s.addr?.trim() || null });
   }
   return map;
 };

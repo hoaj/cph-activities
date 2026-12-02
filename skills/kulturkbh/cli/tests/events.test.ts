@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { absoluteUrl, areaOf, isFree, mergeSameEvents, postcodeBySlug, postcodeOf } from "../src/lib/events";
+import { absoluteUrl, areaOf, housesBySlug, isFree, mergeSameEvents, postcodeOf } from "../src/lib/events";
 
 describe("postcodeOf", () => {
   test("takes the last four-digit number of the first text that has one", () => {
@@ -46,18 +46,18 @@ describe("absoluteUrl", () => {
   });
 });
 
-describe("postcodeBySlug", () => {
-  test("maps the slug in /kilder/<slug>.html to the postcode of the source's address", () => {
-    const map = postcodeBySlug([
+describe("housesBySlug", () => {
+  test("maps the slug in /kilder/<slug>.html to the source's name and address", () => {
+    const map = housesBySlug([
       { href: "/kilder/arken.html", name: "ARKEN", addr: "Skovvej 100, 2635 Ishøj" },
       { href: "/kilder/nomad.html", name: "Nomad", addr: null },
       { href: "https://kulturkbh.dk/kilder/dr.html", name: "DR", addr: "Emil Holms Kanal 20, 1432 København K" },
       { href: "/andet", name: "x", addr: "Vej 1, 2100 København Ø" },
     ]);
-    expect(map.get("arken")).toBe("2635");
-    expect(map.get("dr")).toBe("1432");
-    expect(map.has("nomad")).toBe(false);
-    expect(map.size).toBe(2);
+    expect(map.get("arken")).toEqual({ name: "ARKEN", addr: "Skovvej 100, 2635 Ishøj" });
+    expect(map.get("dr")).toEqual({ name: "DR", addr: "Emil Holms Kanal 20, 1432 København K" });
+    expect(map.get("nomad")).toEqual({ name: "Nomad", addr: null });
+    expect(map.size).toBe(3);
   });
 });
 
