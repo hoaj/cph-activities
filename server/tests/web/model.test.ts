@@ -138,8 +138,8 @@ describe("the sources", () => {
   test("those that are missing share a note", () => {
     expect(notes([{ source: "billetto", at: null }, { source: "brugbyen", at: null }, { source: "absalon", at: null }], now)).toEqual([{ sources: "Billetto, Brug Byen og Absalon", text: " kunne ikke hentes for denne dag." }]);
   });
-  test("each has a name, and there are eleven areas", () => {
+  test("each has a name, and there are twelve areas", () => {
     for (const s of SOURCES) expect(SOURCE_NAMES[s]).toBeTruthy();
-    expect(AREAS).toHaveLength(11);
+    expect(AREAS).toHaveLength(12);
   });
 });

@@ -1,9 +1,9 @@
-/** data/areas.geojson and areas-simple.geojson: eleven areas that do not overlap, in the right places. */
+/** data/areas.geojson and areas-simple.geojson: twelve areas that do not overlap, in the right places. */
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 
 type Point = [number, number];
-type Area = { properties: { id: string; name: string; frame: [number, number, number, number] }; geometry: { type: string; coordinates: any } };
+type Area = { properties: { id: string; name: string; postcode: string; frame: [number, number, number, number] }; geometry: { type: string; coordinates: any } };
 const read = async (file: string): Promise<Area[]> => (await Bun.file(join(import.meta.dir, "..", "data", file)).json()).features;
 const full = await read("areas.geojson");
 const simple = await read("areas-simple.geojson");
@@ -25,7 +25,9 @@ const PLACES: [string, Point, string[]][] = [
   ["Rådhuspladsen", [12.5694, 55.6759], ["1"]],
   ["Christianshavns Torv", [12.5913, 55.6725], ["1"]],
   ["Trianglen", [12.577, 55.6995], ["2"]],
-  ["Nordhavn, where Bydele has a hole", [12.6017, 55.7149], ["2"]],
+  ["Nordhavn, where Bydele has a hole", [12.6017, 55.7149], ["nordhavn"]],
+  ["Nordhavn's Orientkaj", [12.5960, 55.7105], ["nordhavn"]],
+  ["Østerbro's Fælledparken, beside Nordhavn's cut", [12.5735, 55.7025], ["2"]],
   ["Nørrebros Runddel", [12.549, 55.694], ["3"]],
   ["Sydhavn Station", [12.5369, 55.6545], ["4"]],
   ["Valby Station", [12.5137, 55.661], ["5"]],
@@ -42,10 +44,11 @@ const PLACES: [string, Point, string[]][] = [
 ];
 
 describe.each([["areas.geojson", full], ["areas-simple.geojson", simple]] as const)("%s", (_, areas) => {
-  test("the ten districts and Frederiksberg, each with its name", () => {
-    expect(areas.map((a) => [a.properties.id, a.properties.name])).toEqual([
-      ["1", "Indre By"], ["2", "Østerbro"], ["3", "Nørrebro"], ["4", "Vesterbro/Kongens Enghave"], ["5", "Valby"], ["6", "Vanløse"],
-      ["7", "Brønshøj-Husum"], ["8", "Bispebjerg"], ["9", "Amager Øst"], ["10", "Amager Vest"], ["frederiksberg", "Frederiksberg"],
+  test("the ten districts, Nordhavn and Frederiksberg, in the order of their postcodes", () => {
+    expect(areas.map((a) => [a.properties.postcode, a.properties.id, a.properties.name])).toEqual([
+      ["1000", "1", "Indre By"], ["1500", "4", "Vesterbro/Kongens Enghave"], ["1800", "frederiksberg", "Frederiksberg"], ["2100", "2", "Østerbro"],
+      ["2150", "nordhavn", "Nordhavn"], ["2200", "3", "Nørrebro"], ["2300", "10", "Amager Vest"], ["2300", "9", "Amager Øst"], ["2400", "8", "Bispebjerg"],
+      ["2500", "5", "Valby"], ["2700", "7", "Brønshøj-Husum"], ["2720", "6", "Vanløse"],
     ]);
   });
 
