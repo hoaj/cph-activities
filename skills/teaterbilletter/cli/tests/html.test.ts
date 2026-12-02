@@ -3,26 +3,13 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { z } from "zod";
 import { buildRequest, decodeBody } from "../src/runtime/call";
-import { Failure } from "../src/runtime/envelope";
 import { extractHtml } from "../src/runtime/html";
 import { defineOperation } from "../src/runtime/operation";
-import { client, fakeFetch, makeDeps, makeSite, tempHome } from "./helpers";
+import { client, failure, fakeFetch, html as htmlResponse, makeDeps, makeSite, tempHome } from "./helpers";
 
 let home: ReturnType<typeof tempHome>;
 beforeEach(() => (home = tempHome()));
 afterEach(() => home.cleanup());
-
-async function failure(p: Promise<unknown>): Promise<Failure> {
-  try {
-    await p;
-  } catch (e) {
-    if (e instanceof Failure) return e;
-    throw e;
-  }
-  throw new Error("expected a Failure");
-}
-
-const htmlResponse = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html; charset=utf-8" } });
 
 // Sloppy server-rendered HTML, as a CGI script writes it: no </li>, no </p>, a <br> between words.
 const PAGE = `<!doctype html><html><head><title>Planted Title Value</title>
@@ -113,7 +100,7 @@ two</a> and <a href="/b"><em>Name</em> three</a><br>Name four<br></p></div><div 
       value: {
         p: ["Heading", "Name one", "Name two and Name three", "Name four"],
         block: ["Group", "Heading", "Name one", "Name two and Name three", "Name four"],
-        missing: [],
+        missing: null,
         items: [{ lines: ["Group", "Heading", "Name one", "Name two and Name three", "Name four"] }, { lines: ["Other"] }],
       },
     });
@@ -122,6 +109,18 @@ two</a> and <a href="/b"><em>Name</em> three</a><br>Name four<br></p></div><div 
     extractHtml(page, { x: { css: "p", lines: true, all: true } });
     // @ts-expect-error
     extractHtml(page, { x: { css: "a", lines: true, attr: "href" } });
+  });
+
+  test("lines: true is null when nothing matches, as text is, and [] when the element is there with no lines (#165)", () => {
+    const page = `<p class="streets"></p><p class="breaks"><br> <br></p>`;
+    expect(
+      extractHtml(page, {
+        gone: { css: "p.moved", lines: true },
+        empty: { css: "p.streets", lines: true },
+        breaks: { css: "p.breaks", lines: true },
+        inItem: { each: "p", fields: { gone: { css: "span", lines: true } } },
+      }),
+    ).toEqual({ ok: true, value: { gone: null, empty: [], breaks: [], inItem: [{ gone: null }, { gone: null }] } });
   });
 
   test("an empty list in a container that is there is an empty list, not Drift", () => {

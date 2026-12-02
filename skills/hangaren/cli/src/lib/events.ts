@@ -11,7 +11,7 @@ export type Card = {
   calendarLink: string | null;
   dates: (string | null)[];
   clocks: (string | null)[];
-  lines: string[];
+  lines: string[] | null;
   links: (string | null)[];
 };
 
@@ -270,7 +270,7 @@ export function toRow(card: Card): Row | null {
   const page = pageOf(card.href);
   const schedule = scheduleOf(card);
   if (!title || !page || !schedule) return null;
-  const { lines } = card;
+  const lines = card.lines ?? [];
   return {
     id: page.id,
     title,

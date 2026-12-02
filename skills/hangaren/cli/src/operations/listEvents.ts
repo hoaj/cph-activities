@@ -11,7 +11,8 @@ const card = z.object({
   calendarLink: z.string().nullable(),
   dates: z.array(z.string().nullable()),
   clocks: z.array(z.string().nullable()),
-  lines: z.array(z.string()),
+  // null: the card has no description (a lines field is null without its element, since Starter 0.24.0)
+  lines: z.array(z.string()).nullable(),
   links: z.array(z.string().nullable()),
 });
 

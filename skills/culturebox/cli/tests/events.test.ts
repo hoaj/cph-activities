@@ -113,7 +113,7 @@ describe("parsing", () => {
   });
   test("the lines picker splits at <br>, not at a source newline", () => {
     const out = extractHtml("<div><p>ONE\nSTILL ONE<br>TWO <b>B2B</b> THREE<br/><br/></p></div>", { l: { css: "div", lines: true }, none: { css: "section", lines: true } });
-    expect(out).toEqual({ ok: true, value: { l: ["ONE STILL ONE", "TWO B2B THREE"], none: [] } });
+    expect(out).toEqual({ ok: true, value: { l: ["ONE STILL ONE", "TWO B2B THREE"], none: null } });
   });
   test("a card without a date or own link is no row", () => {
     expect(toNight({ heading: "COMING SOON", link: "https://other.example.test/x", rooms: [], facts: [] }, O)).toBeNull();

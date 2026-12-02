@@ -11,7 +11,7 @@ let home: ReturnType<typeof tempHome>;
 beforeEach(() => (home = tempHome()));
 afterEach(() => home.cleanup());
 
-type C = { path?: string; title?: string; stamps?: string | null; body?: string; past?: boolean };
+type C = { path?: string; title?: string; stamps?: string | null; body?: string | null; past?: boolean };
 const article = (c: C) => {
   const link = c.path === undefined ? "/events/2030/testnat" : c.path;
   const stamps = c.stamps === undefined ? "20301206T220000Z/20301207T050000Z" : c.stamps;
@@ -21,7 +21,7 @@ const article = (c: C) => {
     ${stamps ? `<time class="event-date" datetime="2030-12-06">Fri</time><span class="eventlist-meta-time"><time class="event-time-localized" datetime="2030-12-06">11:00 PM</time></span>
     <time class="event-date" datetime="2030-12-07">Sat</time><span class="eventlist-meta-time"><time class="event-time-localized" datetime="2030-12-07">6:00 AM</time></span>` : ""}
   </li>${stamps ? `<li class="eventlist-meta-export"><a href="http://www.google.com/calendar/event?action=TEMPLATE&text=x&dates=${stamps}" class="eventlist-meta-export-google">Google Calendar</a><a href="${link}?format=ical" class="eventlist-meta-export-ical">ICS</a></li>` : ""}</ul>
-  <div class="eventlist-description">${c.body ?? `<p><strong>TICKETS:<br></strong>Early bird: 100kr incl. fee <br>Door 150 DKK</p><p><strong>Buy tickets: </strong><a href="https://ra.co/events/1">here</a></p><p><br>*Guests pay a late entrance fee of 55kr.<br>Opening hours 23:00-06:00<br>Minimum age: 20+<br>Medium lockers = 40 DKK</p><style>.x { color: red }</style>`}</div>
+  ${c.body === null ? "" : `<div class="eventlist-description">${c.body ?? `<p><strong>TICKETS:<br></strong>Early bird: 100kr incl. fee <br>Door 150 DKK</p><p><strong>Buy tickets: </strong><a href="https://ra.co/events/1">here</a></p><p><br>*Guests pay a late entrance fee of 55kr.<br>Opening hours 23:00-06:00<br>Minimum age: 20+<br>Medium lockers = 40 DKK</p><style>.x { color: red }</style>`}</div>`}
   <a href="${link}" class="eventlist-button">View Event</a>
 </article>`;
 };
@@ -45,6 +45,11 @@ const failure = async (p: Promise<unknown>) => {
 };
 
 describe("event list", () => {
+  test("a card without a description is a row with what its title and times give, not Drift", async () => {
+    const { out } = await run(() => html(page([{ body: null }, { title: "Act Three", path: "/events/2030/other" }])));
+    expect(out.events).toHaveLength(2);
+    expect(out.events.find((e: { title: string }) => e.title === "Act One, Act Two")).toMatchObject({ date: "2030-12-06", time: "23:00" });
+  });
   test("reads the card into a row with one plain page load and no query string", async () => {
     const { out, calls } = await run(() => html(page([{}])));
     expect(calls).toHaveLength(1);
@@ -121,7 +126,7 @@ describe("lines", () => {
     const fields = { text: { css: "div", lines: true as const } };
     const out = extractHtml("<div><p>One<br>Two\n   words</p><p> </p><ul><li>Three</li></ul><style>.x{}</style></div>", fields);
     expect(out).toEqual({ ok: true, value: { text: ["One", "Two words", "Three"] } });
-    expect(extractHtml("<p>none</p>", fields)).toEqual({ ok: true, value: { text: [] } });
+    expect(extractHtml("<p>none</p>", fields)).toEqual({ ok: true, value: { text: null } });
   });
 });
 

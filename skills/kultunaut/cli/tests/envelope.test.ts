@@ -23,6 +23,17 @@ describe("envelope helpers", () => {
     expect(nextStep("network", site)).toContain("isn't responding");
   });
 
+  test("a later plain session failure after a write not sent again never says rerun the command (#149 review)", () => {
+    const f = new Failure("session", "getAccount: still signed out.", { writeNotResent: true });
+    const cli = errorEnvelope(f, site).error.next;
+    expect(cli).toStartWith("Tell the user the write may already have taken effect and was not sent again");
+    expect(cli).toEndWith("If it did not, run `shop login`, then run it again.");
+    expect(cli).not.toContain("rerun the command");
+    const mcp = errorEnvelope(f, site, "mcp").error.next;
+    expect(mcp).toEndWith("If it did not, call the login tool, then run it again.");
+    expect(mcp).not.toContain("call this tool again");
+  });
+
   test("a bot block is network with `blocked` and its own next: tell the user, stop, a bug report only if it keeps happening (#95, #111)", () => {
     const f = new Failure("network", "getAccount: the site refused the request as automated traffic (bot protection: cloudflare).", { blocked: "cloudflare" });
     const cli = errorEnvelope(f, site).error;
@@ -137,6 +148,31 @@ describe("as a process", () => {
     expect(await proc.exited).toBe(0);
     expect(stdout.length).toBeGreaterThan(1_000_000);
     expect(oneDocument(stdout)).toHaveLength(20000);
+  });
+
+  // Between one pipe buffer and Bun.write's threshold for another code path, it wrote the first 64 KB twice
+  // (hoaj/cph-activities#99). A shell's pipe: Bun.spawn's "pipe" is a socket with a larger buffer.
+  test("a result somewhat above a pipe's 64 KB prints once, also when the pipe is non-blocking", async () => {
+    for (const rows of ["900", "1500", "2800"]) {
+      const proc = Bun.spawn(["bash", "-o", "pipefail", "-c", '"$@" | cat', "bash", process.execPath, join(import.meta.dir, "fixtures", "cli.ts"), "big", "list", "--rows", rows], {
+        env: { ...process.env, SITE_CLI_HOME: home.dir },
+        stdout: "pipe",
+        stderr: "ignore",
+      });
+      const stdout = await new Response(proc.stdout).text();
+      expect(await proc.exited).toBe(0);
+      expect(stdout.length).toBeGreaterThan(65_536);
+      expect(oneDocument(stdout)).toHaveLength(Number(rows));
+    }
+  });
+
+  test("a reader that closed the pipe does not change the exit code", async () => {
+    const script = `import { emit } from ${JSON.stringify(join(import.meta.dir, "../src/runtime/envelope"))}; void process.stdout; await Bun.sleep(300); await emit({ pad: "x".repeat(2_000_000) }, 3);`;
+    for (const reader of ["true", "head -c 10 >/dev/null"]) {
+      const proc = Bun.spawn(["bash", "-o", "pipefail", "-c", `"$@" | ${reader}`, "bash", process.execPath, "-e", script], { stdout: "ignore", stderr: "pipe" });
+      expect(await new Response(proc.stderr).text()).toBe("");
+      expect(await proc.exited).toBe(3);
+    }
   });
 
   test("SITE_CLI_ORIGIN is ignored without SITE_CLI_TEST=1", async () => {
