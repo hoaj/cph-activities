@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { addressOf, daysOf, parsePrice, wholeText } from "../src/lib/page";
+import { addressOf, daysOf, homeOf, parsePrice, wholeText } from "../src/lib/page";
+import site from "../src/site";
 
 test("the days: the calendar's, else the date shown; a period is none", () => {
   const at = (hour_start: string, hour_end: string) => ({ date: { hour_start, hour_end } });
@@ -40,11 +41,19 @@ test("the address", () => {
   expect(addressOf([], "1620", "København V", "Planted Service, Vesterbrogade 4B, st.")).toBe("Vesterbrogade 4B, st., 1620 København V");
   expect(addressOf([], "1620", "København V", "Vesterbrogade 4B")).toBe("Vesterbrogade 4B, 1620 København V");
   expect(addressOf([], "1620", "København V", "Kontaktcentret, Vesterbrogade 4B")).toBe("Vesterbrogade 4B, 1620 København V");
-  for (const heading of ["Planted Hus", "Planted Hus, Valby", "Planted Hus, 2. sal", "Kontaktperson, Planted Person 12", "Planted Hus, Sal 2", "Planted Hus, Lokale 3", "Planted Hus, Scene 1"]) expect([heading, addressOf([], "2500", "Valby", heading)]).toEqual([heading, null]);
+  expect(addressOf([], "2500", "Valby", "Planted Hus, Vesterbrogade 4B, Studio 2")).toBe("Vesterbrogade 4B, 2500 Valby");
+  expect(addressOf([], "2500", "Valby", "Planted Hus, Vesterbrogade 4B, Valby")).toBe("Vesterbrogade 4B, 2500 Valby");
+  expect(addressOf([], "2500", "Valby", "Planted Hus, Vesterbrogade 4B, 2. sal")).toBe("Vesterbrogade 4B, 2. sal, 2500 Valby");
+  for (const heading of ["Planted Hus", "Planted Hus, Valby", "Planted Hus, 2. sal", "Kontaktperson, Planted Person 12", "Kontakt, Planted Person 12", "Kontakt: Planted, Tlf 33123456", "Planted Hus, Sal 2", "Planted Hus, Lokale 3", "Planted Hus, Scene 1", "Planted Hus, kantine 2", "Planted Hus, Mødesal 2"]) expect([heading, addressOf([], "2500", "Valby", heading)]).toEqual([heading, null]);
   expect(addressOf(["Valgårdsvej 4"], "2500", "Valby", "Planted Hus, Vesterbrogade 4B")).toBe("Valgårdsvej 4, 2500 Valby");
 });
 
 test("the whole text", () => {
   expect(wholeText("Teaser.", "Skriv til a.b@example.dk.")).toBe("Teaser.\nSkriv til [e-mail].");
   expect(wholeText(null, null)).toBeNull();
+});
+
+test("the organiser's own page: a web address on another site", () => {
+  expect(homeOf("https://www.planted.example/b/sangcafe-1", site.origin)).toBe("https://www.planted.example/b/sangcafe-1");
+  for (const href of [null, "", "/det-sker/x", site.origin + "/det-sker/x", "mailto:a@b.dk", "javascript:alert(1)", "https://"]) expect([href, homeOf(href, site.origin)]).toEqual([href, null]);
 });

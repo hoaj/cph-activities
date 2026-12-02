@@ -27,7 +27,7 @@ describe("a day", () => {
     expect(day.day).toBe(DAY);
     expect(day.places).toEqual([{ id: "a:planted gade 1", name: "Planted Hus", address: expect.stringContaining("Planted Gade 1"), point: VALBY, area: "5" }]);
     expect(day.events).toEqual([
-      { id: "kultunaut:1@2026-12-05T19:00", title: "Planted concert", start: "2026-12-05T19:00", end: "2026-12-05T21:00", placeId: "a:planted gade 1", price: { kind: "known", min: 50, max: 100, text: null }, soldOut: false, description: "Planted text.", links: [{ source: "kultunaut", url: "https://example.test/1" }] },
+      { id: "kultunaut:1@2026-12-05T19:00", title: "Planted concert", start: "2026-12-05T19:00", end: "2026-12-05T21:00", placeId: "a:planted gade 1", price: { kind: "known", min: 50, max: 100, text: null }, soldOut: false, description: "Planted text.", home: null, links: [{ source: "kultunaut", url: "https://example.test/1" }] },
     ]);
     expect(day.collectedAt.map((c) => c.source)).toEqual([...SOURCES]);
     expect(day.collectedAt.filter((c) => c.at)).toEqual([{ source: "kultunaut", at: AT }]);
@@ -49,6 +49,14 @@ describe("a day", () => {
   test("two events of one row and start have an id each", () => {
     save(row({ id: "kultunaut:1", title: "Planted A", venue: "Planted Hus" }), row({ id: "kultunaut:1", title: "Other words", venue: "Planted Sal" }));
     expect(get().events.map((e) => e.id).sort()).toEqual(["kultunaut:1@2026-12-05T19:00", "kultunaut:1@2026-12-05T19:00#2"]);
+  });
+  test("the organiser's own page, from a source's page or its row", () => {
+    save(row({ id: "kultunaut:1", title: "Planted A", venue: "Planted Hus" }), row({ id: "visitorservice:2", source: "visitorservice", title: "Planted B", venue: "Planted Torv", extra: { home: "https://planted-marked.example/" } }));
+    store.savePage("kultunaut:1", { page: { home: "https://www.planted-kirke.example/b/1" }, point: null }, AT);
+    expect(Object.fromEntries(get().events.map((e) => [e.title, e.home]))).toEqual({ "Planted A": "https://www.planted-kirke.example/b/1", "Planted B": "https://planted-marked.example/" });
+    store.savePage("kultunaut:1", { page: { home: "javascript:alert(1)" }, point: null }, AT);
+    now += 60_000;
+    expect(get().events.find((e) => e.title === "Planted A")!.home).toBeNull();
   });
   test("a link is a web address or none", () => {
     for (const url of ["javascript:alert(1)", "https://", "http://planted side.dk/", "https://x:port/", "https:example.test/a", "/a"]) {

@@ -9,7 +9,7 @@ import type { Store } from "../store";
 
 export type { Place, Source };
 /** Not its `rows`, which are not served, nor the texts and the point its place has. */
-export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" | "description" | "links"> & { id: string; placeId: string | null };
+export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" | "description" | "home" | "links"> & { id: string; placeId: string | null };
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
@@ -17,6 +17,9 @@ export interface Day {
   places: Place[];
   events: Event[];
 }
+
+/** What a link may be: a web address. */
+const web = (url: string): boolean => /^https?:\/\//i.test(url) && URL.canParse(url);
 
 function makeDay(store: Store, day: string): Day {
   const { events, places, placeIds } = placedDay(store, day);
@@ -26,11 +29,11 @@ function makeDay(store: Store, day: string): Day {
     day,
     collectedAt: SOURCES.map((source) => ({ source, at: age.get(source) ?? null })),
     places,
-    events: events.map(({ title, start, end, price, soldOut, description, links, rows }, i) => {
+    events: events.map(({ title, start, end, price, soldOut, description, home, links, rows }, i) => {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
-      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, links: links.filter((l) => /^https?:\/\//i.test(l.url) && URL.canParse(l.url)) };
+      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, home: home && web(home) ? home : null, links: links.filter((l) => web(l.url)) };
     }),
   };
 }

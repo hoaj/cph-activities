@@ -98,6 +98,13 @@ describe("event show", () => {
     const noStreet = PAGE.replace('<h2 class="kk-contact__name">Kulturstationen Vanløse</h2><p class="kk-contact__line1">Jernbane Allé 38</p>', '<h2 class="kk-contact__name">Kulturstationen, Vanløse</h2>');
     expect((await run({ url: "/det-sker/x" }, noStreet)).out.address).toBeNull();
   });
+  test("the house's own page of the event, not the contact's", async () => {
+    expect((await run({ url: "/det-sker/x" })).out.home).toBeNull();
+    const linked = PAGE.replace('<div id="places">', '<div class="field field--name-external-url"><div class="icon-link"><a href="https://planted-hus.kk.dk/det-sker/x-0" target="_blank">Se eventet på Planted Hus</a></div></div><div id="places">');
+    expect((await run({ url: "/det-sker/x" }, linked)).out.home).toBe("https://planted-hus.kk.dk/det-sker/x-0");
+    const contact = PAGE.replace('<div class="kontact__postal-city">', '<p class="kk-contact__contact-link"><a target="_blank" href="https://planted.example/">Hjemmeside</a></p><div class="kontact__postal-city">');
+    expect((await run({ url: "/det-sker/x" }, contact)).out.home).toBeNull();
+  });
   test("a contact person's name is never the address", async () => {
     expect(JSON.stringify((await run({ url: "/det-sker/x" })).out)).not.toContain("Planted");
     const noAddress = PAGE.replace('<p class="kk-contact__line1">Jernbane Allé 38</p>', "").replace(/<div class="kontact__postal-city">.*?<\/div>/, "");

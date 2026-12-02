@@ -62,21 +62,30 @@ export function parsePrice(value: string | string[] | Record<string, string> | n
   return { text, minDKK: Math.min(...amounts), maxDKK: max, free: max === 0 };
 }
 
-/** A street and its number, such as "Vesterbrogade 4B" or "Valgårdsvej 4-8"; not a room, such as "Sal 2". */
-const STREET = /^(?!(?:sal|salen|lokale|mødelokale|scene|hal|hallen|rum|studie|etage|bygning|port|indgang|opgang|plan)\s)\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d+\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/iu;
+/** A street and its number, such as "Vesterbrogade 4B" or "Valgårdsvej 4-8": a capital first. */
+const STREET = /^\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d+\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/u;
+const ROOM = /^(?:sal|salen|mødesal|lokale|mødelokale|scene|hal|hallen|rum|studie|studio|kantine|etage|bygning|port|indgang|opgang|plan)\s/i;
+/** What may follow a street: "st.", "2. sal", "3. th". */
+const FLOOR = /^(?:st\.?|kld\.?|\d+\.?\s*(?:sal|th|tv|mf)?\.?)(?:\s*(?:th|tv|mf)\.?)?$/i;
 
 /**
- * "Valgårdsvej 4, 2500 Valby"; null without a street. Some pages have no line for the street, which is then last in the
- * place's heading: "Copenhagen Visitor Service, Vesterbrogade 4B".
+ * "Valgårdsvej 4, 2500 Valby"; null without a street. Some pages have no line for the street, which is then in the
+ * place's heading after its name: "Copenhagen Visitor Service, Vesterbrogade 4B". A contact's heading is never read.
  */
 export function addressOf(street: string[], postal: string | null, city: string | null, heading: string | null = null): string | null {
-  // the last part that is a street, and what follows it (a floor)
-  const parts = heading && !/kontaktperson/i.test(heading) ? heading.split(",").map((p) => p.trim()) : [];
-  const at = parts.findLastIndex((p) => STREET.test(p));
-  const lines = street.filter(Boolean).join(", ") || (at < 0 ? "" : parts.slice(at).join(", "));
+  const parts = heading && !/^kontakt(?:person)?(?!\p{L})/iu.test(heading.trim()) ? heading.split(",").map((p) => p.trim()) : [];
+  const at = parts.findIndex((p, i) => (i > 0 || parts.length === 1) && STREET.test(p) && !ROOM.test(p));
+  const floors = at < 0 ? [] : parts.slice(at + 1).filter((p) => FLOOR.test(p));
+  const lines = street.filter(Boolean).join(", ") || (at < 0 ? "" : [parts[at], ...floors].join(", "));
   return lines ? [lines, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : null;
 }
 
 /** The teaser and the body, whole, with e-mail addresses and phone numbers removed. */
 export const wholeText = (teaser: string | null, body: string | null): string | null =>
   withoutContacts([teaser, body].map((s) => s?.trim()).filter(Boolean).join("\n")) || null;
+
+/** A link to the organiser's own page: a web address on another site than `site`'s; else null. */
+export function homeOf(href: string | null | undefined, site: string): string | null {
+  const u = href ? URL.parse(href.trim()) : null;
+  return u && /^https?:$/.test(u.protocol) && u.hostname.replace(/^www\./, "") !== new URL(site).hostname.replace(/^www\./, "") ? u.href : null;
+}

@@ -155,8 +155,14 @@ describe("descriptions", () => {
   });
 
   test("visitorservice: description, category, venue, price, free", () => {
-    const [r] = N.visitorservice({ markets: [{ id: "1", name: "Julemarked", price: "Gratis", free: true, venue: "Remisen", description: "Julemarked med håndværk og gløgg.", days: [{ date: D, time: "10:00", endTime: "17:00" }] }] }, D);
-    expect(r).toMatchObject({ categories: ["Julemarked"], venue: "Remisen", priceText: "Gratis", free: true, extra: { description: "Julemarked med håndværk og gløgg." } });
+    const [r] = N.visitorservice({ markets: [{ id: "1", name: "Julemarked", price: "Gratis", free: true, venue: "Remisen", description: "Julemarked med håndværk og gløgg.", home: "https://planted-marked.example/", days: [{ date: D, time: "10:00", endTime: "17:00" }] }] }, D);
+    expect(r).toMatchObject({ categories: ["Julemarked"], venue: "Remisen", priceText: "Gratis", free: true, extra: { description: "Julemarked med håndværk og gløgg.", home: "https://planted-marked.example/" } });
+  });
+
+  test("an event page's link to the organiser is kept with the page", async () => {
+    const { toPage } = await import("../../src/collect/pages");
+    expect(toPage({ home: "https://planted.example/b/1" }).page!.home).toBe("https://planted.example/b/1");
+    expect(toPage({}).page!.home).toBeNull();
   });
 
   test("brugbyen: the list has no description, so there is none", () => {

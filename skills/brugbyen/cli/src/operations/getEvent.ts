@@ -27,6 +27,8 @@ export default defineOperation({
       street: { css: "div#places .kk-contact__info:first-of-type > p:has(~ div.kontact__postal-city):not(br ~ p):not(div.kontact__postal-city ~ p):not(h2 ~ h2 ~ p)", all: true },
       postal: "div#places .kk-contact__info > div.kontact__postal-city span.kk-contact__postal",
       city: "div#places .kk-contact__info > div.kontact__postal-city span.kk-contact__city",
+      // "Se eventet på <the house>": the house's own page of the event. Not the contact box's "Hjemmeside", which is the contact's.
+      home: { css: "div.field--name-external-url a", attr: "href" },
       settings: { css: 'script[data-drupal-selector="drupal-settings-json"]', json: true },
     },
   },
@@ -41,6 +43,7 @@ export default defineOperation({
     postal: z.string().nullable(),
     city: z.string().nullable(),
     heading: z.string().nullable(),
+    home: z.string().nullable(),
     settings: z.object({ eventCalendar: z.record(z.string(), z.unknown()) }),
   })
   .superRefine((p, ctx) => {

@@ -111,8 +111,13 @@ function choose(d: string | null): void {
   }
   void load();
 }
-// on today it only goes back to the time now
-$("today").onclick = () => (chosen === null ? toLine(true) : choose(null));
+// on today it goes back to the time now, and keeps what is open where there is room for both
+$("today").onclick = () => {
+  if (chosen !== null) return choose(null);
+  // on a phone the card covers the list
+  if (PHONE.matches && (eventId || placeId)) close();
+  toLine(true);
+};
 $("day").onchange = (e) => choose((e.target as HTMLSelectElement).value || null);
 $("area").append(h("option", { value: "all" }, "Hele byen"), ...[...AREAS].sort((a, b) => a.name.localeCompare(b.name, "da")).map((a) => h("option", { value: a.id }, a.name)));
 $("area").onchange = (e) => {

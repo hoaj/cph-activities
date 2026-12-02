@@ -110,7 +110,7 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
   .brand { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .chip, #area { box-shadow: 0 2px 6px rgb(15 23 42 / 0.12); }
   .chip { flex: none; padding: 0 14px; }
-  .chip, #area { padding-left: 14px; }
+  #area { padding-left: 14px; }
   select.chip, #area { padding-right: 32px; background-position: right 12px center; }
   select.chip { flex: 0 1 auto; min-width: 0; }
   .area { flex: 1; min-width: 0; }

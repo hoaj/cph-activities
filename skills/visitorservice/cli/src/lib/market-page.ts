@@ -12,6 +12,8 @@ export const marketPageHtml = {
     // The contact box with the address; the page's footer has another, so stay inside #places.
     contactName: "#places h2.kk-contact__name",
     street: "#places .kk-contact__line1",
+    // the contact box's "Hjemmeside": the market's own site
+    home: { css: '#places a[target="_blank"][href^="http"]', attr: "href" },
     postcode: "#places .kk-contact__postal",
     district: ".field--name-district",
     teaser: ".field--name-teaser",
@@ -58,6 +60,7 @@ export const marketPageResponse = z
     settings,
     dateText: z.string().nullable(),
     contactName: z.string().nullable(),
+    home: z.string().nullable().optional(),
     street: z.string().nullable(),
     postcode: z.string().nullable(),
     district: z.string().nullable(),

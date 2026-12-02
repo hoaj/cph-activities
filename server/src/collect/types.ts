@@ -27,6 +27,8 @@ export interface Point {
 /** What a source adds beyond the common fields. Every key is optional. */
 export interface ItemExtra {
   description?: string;
+  /** The organiser's own page, when the source links to it (Visitor Service). */
+  home?: string | null;
   /** The whole text, when it is longer than the description. Kept, not served. */
   text?: string;
   alsoAt?: unknown[];

@@ -30,6 +30,8 @@ export interface Event {
   soldOut: boolean;
   /** At most 300 characters; ends with "..." when it was cut off. */
   description: string | null;
+  /** The organiser's own page, when a source links to it: where «Læs mere» goes, before `links`. */
+  home: string | null;
   /** The lead's first. */
   links: { source: Source; url: string }[];
   /** Every row of the event, the lead first. */
@@ -75,6 +77,7 @@ function toEvent(g: Group): Event {
     price: first(rows, priceOf) ?? { kind: "unknown", min: null, max: null, text: first(rows, (r) => r.priceText ?? r.page?.priceText) },
     soldOut: live.some((r) => r.extra.onSale === false || saysSoldOut(r.title)),
     description: first(rows, (r) => { const text = r.extra.description ?? cleanText(r.page?.description, Infinity); return text ? endText(text, r.source) : null; }),
+    home: first(rows, (r) => r.page?.home ?? r.extra.home),
     links: live.flatMap((r) => (r.url ? [{ source: r.source, url: r.url }] : [])).filter((l, i, all) => all.findIndex((o) => o.url === l.url) === i),
     rows,
   };

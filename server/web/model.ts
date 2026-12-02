@@ -118,7 +118,8 @@ export interface Detail {
 /** A pressed event. `day` is the day it is on, for one without a time. */
 export function detail(e: Event, p: Place | undefined, day: string, now: Time | null): Detail {
   const state = stateOf(e, now);
-  const first = e.links[0];
+  // the organiser's own page before a source's
+  const first = e.home ? { url: e.home } : e.links[0];
   const host = first && new URL(first.url).hostname.replace(/^www\./, "");
   const going = state === "going" ? ", i gang nu" : state === "over" && e.end ? ", er slut" : "";
   return {

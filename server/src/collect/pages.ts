@@ -19,6 +19,7 @@ export function toPage(output: any): StoredPage {
       description: output.description ?? output.text ?? null,
       text: output.text ?? null,
       address: output.address ?? null,
+      home: output.home ?? null,
       ...(output.days && { days: output.days }),
     },
     point: output.point ?? null,

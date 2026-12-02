@@ -5,7 +5,7 @@ import { AREAS, byStart, dayLabel, detail, heading, inArea, isNight, meta, notes
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
 const NIGHT = "2026-12-06T02:00";
-const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", start: `${DAY}T19:00`, end: null, placeId: "p", price: { kind: "unknown", min: null, max: null, text: null }, soldOut: false, description: null, links: [{ source: "kultunaut", url: "https://www.example.test/1" }], ...o });
+const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", start: `${DAY}T19:00`, end: null, placeId: "p", price: { kind: "unknown", min: null, max: null, text: null }, soldOut: false, description: null, home: null, links: [{ source: "kultunaut", url: "https://www.example.test/1" }], ...o });
 const pl = (o: Partial<Place> = {}): Place => ({ id: "p", name: "Planted Hus", address: "Planted Gade 1, 2500 Valby", point: { lat: 55.66, lng: 12.51 }, area: "5", ...o });
 const of = (...p: Place[]) => new Map(p.map((x) => [x.id, x]));
 const cost = (kind: "free" | "known" | "unknown", min: number | null = null, max: number | null = null, text: string | null = null) => price(ev({ price: { kind, min, max, text } }));
@@ -109,6 +109,9 @@ describe("a pressed event", () => {
     expect(time({ start: `${DAY}T10:00`, end: `${DAY}T11:00` }, null)).toEqual(["10:00–11:00", "Lørdag 5. december"]);
     // after midnight it is the next date
     expect(time({ start: "2026-12-06T01:00" })).toEqual(["Kl. 01:00", "Søndag 6. december"]);
+  });
+  test("«Læs mere» goes to the organiser's own page when a source links to it; the sources stay named", () => {
+    expect(detail(ev({ home: "https://www.planted-kirke.example/b/sangcafe-1" }), pl(), DAY, NOW)).toMatchObject({ link: { url: "https://www.planted-kirke.example/b/sangcafe-1", label: "Læs mere på planted-kirke.example" }, from: "Fundet hos KultuNaut" });
   });
   test("says what is not known", () => {
     expect(detail(ev({ links: [] }), undefined, DAY, NOW)).toMatchObject({ place: "Sted ikke oplyst", address: "Ikke på kortet", link: null, from: "" });

@@ -224,3 +224,9 @@ export const inCph = (place: string | null, page: Pick<MarketPage, "postcode" | 
   if (/frederiksberg/i.test(place ?? "")) return true;
   return placeInCph(place) && !/udenfor/i.test(page.district ?? "");
 };
+
+/** A link to the market's own site: a web address on another site than `site`'s; else null. */
+export function homeOf(href: string | null | undefined, site: string): string | null {
+  const u = href ? URL.parse(href.trim()) : null;
+  return u && /^https?:$/.test(u.protocol) && u.hostname.replace(/^www\./, "") !== new URL(site).hostname.replace(/^www\./, "") ? u.href : null;
+}

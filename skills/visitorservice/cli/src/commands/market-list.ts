@@ -7,7 +7,7 @@ import { Failure } from "../runtime/envelope";
 import { driftFingerprint } from "../runtime/fingerprint";
 import site from "../site";
 import type { MarketPage } from "../lib/market-page";
-import { CHRISTMAS_MARKET_CATEGORY, daysIn, districtOf, freeOf, hasDates, inCph, indoorOf, inWindow, placeInCph, placeOf, priceOf, slugOf, totalOf } from "../lib/markets";
+import { CHRISTMAS_MARKET_CATEGORY, daysIn, districtOf, freeOf, hasDates, homeOf, inCph, indoorOf, inWindow, placeInCph, placeOf, priceOf, slugOf, totalOf } from "../lib/markets";
 
 const PAGE_SIZE = 12;
 const MAX_LIST_PAGES = 6;
@@ -29,7 +29,7 @@ const textOf = (...texts: Array<string | null>): string | null => {
 export default defineCommand({
   name: "market list",
   summary:
-    "Christmas markets in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from the municipality's Visitor Service calendar, with each open day's hours, the address when the page gives it, indoor or outdoor when its text says so, free or not, and a link to the market's page. It has no flea markets",
+    "Christmas markets in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from the municipality's Visitor Service calendar, with each open day's hours, the address when the page gives it, indoor or outdoor when its text says so, free or not, a link to the market's page, and to the market's own site (`home`, when the page links to it). It has no flea markets",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: --from)"),
@@ -142,6 +142,7 @@ export default defineCommand({
         free,
         description: textOf(page.teaser, page.body),
         url: new URL(card.href, site.origin).toString(),
+        home: homeOf(page.home, site.origin),
       });
     }
     note(`${requests} requests`);
