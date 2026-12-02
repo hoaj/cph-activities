@@ -15,7 +15,7 @@ describe("normalise", () => {
   });
   test("an end in the text only for the same start", () => {
     const end = (time: string | null, text: string) => N.endInText(time, text);
-    expect([end("10:00", "Kl. 10-17."), end("11:00", "Kl. 11-18"), end("09:30", "kl. 9.30–12"), end("19:00", "Kl. 19:00-21:30"), end("10:00", "Kl. 11-17"), end(null, "Kl. 10-17"), end("10:00", "Gratis"), end("10:00", "Kl. 10-2026")]).toEqual(["17:00", "18:00", "12:00", "21:30", null, null, null, null]);
+    expect([end("10:00", "Kl. 10-17."), end("11:00", "Kl. 11-18"), end("09:30", "kl. 9.30–12"), end("19:00", "Kl. 19:00-21:30"), end("10:00", "Kl. 11-17"), end(null, "Kl. 10-17"), end("10:00", "Gratis"), end("10:00", "Kl. 10-2026"), end("10:00", "Dørene åbner kl. 9.30-10. Kl. 10-17"), end("10:00", "Tirsdag-søndag kl. 10-17, onsdag kl. 10-21")]).toEqual(["17:00", "18:00", "12:00", "21:30", null, null, null, null, "17:00", null]);
   });
   test("kulturkbh: free is price 0, the type tells indoor, the id does not depend on the list position", () => {
     const row = { title: "Foredrag", date: "2026-11-21", time: "19:00:00", venue: "Biblioteket, Gade 1", price: null, free: true, type: "foredrag", url: "https://k" };

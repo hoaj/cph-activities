@@ -59,12 +59,15 @@ const base = (o: Partial<Item> & Pick<Item, "id" | "source" | "title" | "date">)
 const rowId = (source: string, date: string, time: string | null, title: string, venue?: string | null) =>
   `${source}:${date}:${time ?? "-"}:${title}${venue ? ":" + venue : ""}`;
 
-/** "Kl. 10-17." in a text: the end of what begins at `time`, when the text gives the same start. */
+/** "Kl. 10-17." in a text: the end of what begins at `time`, when the text gives one for that start only. */
 export function endInText(time: string | null, text: string | null | undefined): string | null {
-  const m = time && text ? /\bkl\.?\s*(\d{1,2})(?:[.:](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?(?!\d)/i.exec(text) : null;
-  if (!m) return null;
+  if (!time || !text) return null;
   const at = (h: string, mm = "00") => `${h.padStart(2, "0")}:${mm}`;
-  return at(m[1]!, m[2]) === time && Number(m[3]) <= 24 ? at(m[3]!, m[4]) : null;
+  const ends = new Set<string>();
+  for (const m of text.matchAll(/\bkl\.?\s*(\d{1,2})(?:[.:](\d{2}))?\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?(?!\d)/gi)) {
+    if (at(m[1]!, m[2]) === time && Number(m[3]) <= 24) ends.add(at(m[3]!, m[4]));
+  }
+  return ends.size === 1 ? [...ends][0]! : null;
 }
 
 export function kulturkbh(raw: Raw, date: string): Item[] {
