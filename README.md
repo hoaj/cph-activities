@@ -56,7 +56,7 @@ To check whether the site changed or the problem is on your side, ask your agent
 
 ## Maintaining
 
-Changes are made with the site-cli-creator generator (`add-skill`, `add-task`, `fix`). Every change to what is released bumps the version (`bun run bump <patch|minor|major>`); merging it to `main` builds and publishes the release. The [website](server/README.md) (`server/`), `GLOSSARY.md` and `README.md` are not released (`UNVERSIONED` in `scripts/versions.ts`).
+Changes are made with the site-cli-creator generator (`add-skill`, `add-task`, `fix`). Every change to what is released bumps the version (`bun run bump <patch|minor|major>`); merging it to `main` builds and publishes the release. What no release holds needs no bump (`UNVERSIONED` in `scripts/versions.ts`): the tests, `scripts/`, the CI and drift-check workflows, the [website](server/README.md) (`server/`), `GLOSSARY.md` and `README.md`.
 
 ### Daily drift check
 

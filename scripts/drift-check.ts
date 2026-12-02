@@ -375,7 +375,7 @@ export function main(argv: string[], exec: Exec = realExec, env: Record<string, 
     if (o.result === "install" || o.kind === "crash" || o.kind === "secret" || (o.unfiled ?? 0) > 0) red = true;
     console.error(`  ${o.result}: ${o.detail}`);
     // A login skill without its secret is a notice, not a failure: the run stays green.
-    if (o.result === "no-session") console.log(`::notice title=${s.skill} not checked::${s.skill} is a login skill and the secret ${secretName(s)} is not set or not passed in by drift-check.yml (README: Daily drift check).`);
+    if (o.result === "no-session") console.log(`::notice title=${s.skill} not checked::${s.skill} is a login skill and the secret ${secretName(s)} is not set (README: Daily drift check).`);
     let issues: number[] = [];
     if (["drift", "error", "session"].includes(o.result)) {
       // A GitHub failure must not lose the run: log it, note it in the summary, go on.

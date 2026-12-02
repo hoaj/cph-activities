@@ -3,7 +3,7 @@ import { markStalePrs, STATUS_CONTEXT } from "../scripts/stale-prs";
 
 const manifest = (version: string) => Buffer.from(JSON.stringify({ name: "p", version })).toString("base64");
 
-function fakeGh(pulls: { number: number; headRefOid: string; version?: string; files?: string[]; changedFiles?: number }[], manifestPath = ".claude-plugin/plugin.json") {
+function fakeGh(pulls: { number: number; headRefOid: string; version?: string; files?: string[] }[], manifestPath = ".claude-plugin/plugin.json") {
   const calls: string[][] = [];
   const run = async (cmd: string[]) => {
     calls.push(cmd);

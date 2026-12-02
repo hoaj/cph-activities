@@ -81,7 +81,6 @@ test("reads main's manifest from the plugin's folder when the plugin is not the 
   expect(versionCheck(plugin, "main")).toEqual({ ok: true, message: "version 0.3.1 is above main's 0.3.0" });
 });
 
-/** A repo with a skill and a server on main, and a PR branch at the same version that made `change`. */
 test("CLI exits 0 or 1 with the message", () => {
   const ok = Bun.spawnSync([process.execPath, CHECK, "main", "--root", repo("0.1.0", "0.1.1")]);
   expect(ok.exitCode).toBe(0);
