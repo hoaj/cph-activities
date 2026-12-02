@@ -196,7 +196,7 @@ function pressPin(id: string): void {
 function open(p: Place | undefined, closer: boolean): void {
   if (PHONE.matches && sheet !== "high") setSheet("open");
   select();
-  if (p?.point) map?.show(p, closer, PHONE.matches ? 0 : 210);
+  if (p?.point) map?.show(p, closer, PHONE.matches ? 0 : 250);
   focusCard();
 }
 const focusCard = () => cardOf()?.querySelector("button")?.focus({ preventScroll: true });

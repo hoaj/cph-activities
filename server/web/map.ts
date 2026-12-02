@@ -10,7 +10,7 @@ type Box = [number, number, number, number];
 const CITY = AREAS.reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
 /** What there are tiles for: west, south, east, north. Outside it the map is empty. */
 const BOX: Box = [12.42, 55.58, 12.77, 55.75];
-const CARD = 440;
+const CARD = 520;
 /** Between the pin and the card. */
 const GAP = 20;
 export const still = matchMedia("(prefers-reduced-motion: reduce)");
