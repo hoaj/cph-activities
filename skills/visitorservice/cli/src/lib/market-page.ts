@@ -13,7 +13,7 @@ export const marketPageHtml = {
     contactName: "#places h2.kk-contact__name",
     street: "#places .kk-contact__line1",
     // the contact box's "Hjemmeside": the market's own site
-    home: { css: '#places a[target="_blank"][href^="http"]', attr: "href" },
+    home: { css: '#places .kk-contact__contact-link a:contains("Hjemmeside")', attr: "href" },
     postcode: "#places .kk-contact__postal",
     district: ".field--name-district",
     teaser: ".field--name-teaser",

@@ -63,10 +63,10 @@ export function parsePrice(value: string | string[] | Record<string, string> | n
 }
 
 /** A street and its number, such as "Vesterbrogade 4B" or "Valgårdsvej 4-8": a capital first. */
-const STREET = /^\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d+\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/u;
-const ROOM = /^(?:sal|salen|mødesal|lokale|mødelokale|scene|hal|hallen|rum|studie|studio|kantine|etage|bygning|port|indgang|opgang|plan)\s/i;
+const STREET = /^\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d{1,4}\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/u;
+const ROOM = /^(?:tlf|telefon|mobil|sal|salen|mødesal|lokale|mødelokale|scene|hal|hallen|rum|studie|studio|kantine|etage|bygning|port|indgang|opgang|plan)\s/i;
 /** What may follow a street: "st.", "2. sal", "3. th". */
-const FLOOR = /^(?:st\.?|kld\.?|\d+\.?\s*(?:sal|th|tv|mf)?\.?)(?:\s*(?:th|tv|mf)\.?)?$/i;
+const FLOOR = /^(?:st\.?|kld\.?|\d{1,2}\.\s*(?:sal|th|tv|mf)?\.?|\d{1,2}\s*(?:sal|th|tv|mf)\.?)(?:\s*(?:th|tv|mf)\.?)?$/i;
 
 /**
  * "Valgårdsvej 4, 2500 Valby"; null without a street. Some pages have no line for the street, which is then in the
@@ -74,7 +74,8 @@ const FLOOR = /^(?:st\.?|kld\.?|\d+\.?\s*(?:sal|th|tv|mf)?\.?)(?:\s*(?:th|tv|mf)
  */
 export function addressOf(street: string[], postal: string | null, city: string | null, heading: string | null = null): string | null {
   const parts = heading && !/^kontakt(?:person)?(?!\p{L})/iu.test(heading.trim()) ? heading.split(",").map((p) => p.trim()) : [];
-  const at = parts.findIndex((p, i) => (i > 0 || parts.length === 1) && STREET.test(p) && !ROOM.test(p));
+  // the name comes first, unless the heading is only a street and its floor
+  const at = parts.findIndex((p, i) => (i > 0 || parts.slice(1).every((f) => FLOOR.test(f))) && STREET.test(p) && !ROOM.test(p));
   const floors = at < 0 ? [] : parts.slice(at + 1).filter((p) => FLOOR.test(p));
   const lines = street.filter(Boolean).join(", ") || (at < 0 ? "" : [parts[at], ...floors].join(", "));
   return lines ? [lines, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : null;
