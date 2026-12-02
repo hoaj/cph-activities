@@ -62,16 +62,18 @@ export function parsePrice(value: string | string[] | Record<string, string> | n
   return { text, minDKK: Math.min(...amounts), maxDKK: max, free: max === 0 };
 }
 
-/** A street and its number, such as "Vesterbrogade 4B" or "Valgårdsvej 4-8". */
-const STREET = /^\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d+\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/u;
+/** A street and its number, such as "Vesterbrogade 4B" or "Valgårdsvej 4-8"; not a room, such as "Sal 2". */
+const STREET = /^(?!(?:sal|salen|lokale|mødelokale|scene|hal|hallen|rum|studie|etage|bygning|port|indgang|opgang|plan)\s)\p{Lu}[\p{L}.' -]*\p{L}\.?\s+\d+\s?[A-Za-z]?(?:\s?[-–]\s?\d+[A-Za-z]?)?$/iu;
 
 /**
  * "Valgårdsvej 4, 2500 Valby"; null without a street. Some pages have no line for the street, which is then last in the
  * place's heading: "Copenhagen Visitor Service, Vesterbrogade 4B".
  */
 export function addressOf(street: string[], postal: string | null, city: string | null, heading: string | null = null): string | null {
-  const fromHeading = heading && !/kontakt/i.test(heading) && heading.includes(",") ? heading.split(",").at(-1)!.trim() : "";
-  const lines = street.filter(Boolean).join(", ") || (STREET.test(fromHeading) ? fromHeading : "");
+  // the last part that is a street, and what follows it (a floor)
+  const parts = heading && !/kontaktperson/i.test(heading) ? heading.split(",").map((p) => p.trim()) : [];
+  const at = parts.findLastIndex((p) => STREET.test(p));
+  const lines = street.filter(Boolean).join(", ") || (at < 0 ? "" : parts.slice(at).join(", "));
   return lines ? [lines, [postal, city].filter(Boolean).join(" ")].filter(Boolean).join(", ") : null;
 }
 

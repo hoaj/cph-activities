@@ -111,7 +111,8 @@ function choose(d: string | null): void {
   }
   void load();
 }
-$("today").onclick = () => choose(null);
+// on today it only goes back to the time now
+$("today").onclick = () => (chosen === null ? toLine(true) : choose(null));
 $("day").onchange = (e) => choose((e.target as HTMLSelectElement).value || null);
 $("area").append(h("option", { value: "all" }, "Hele byen"), ...[...AREAS].sort((a, b) => a.name.localeCompare(b.name, "da")).map((a) => h("option", { value: a.id }, a.name)));
 $("area").onchange = (e) => {

@@ -19,7 +19,18 @@ describe("scope", () => {
   test.each([["Babysalmesang hold 2", false], ["Basketball for børn (U7)", false], ["Keramik forløb", false], ["Årgang 2016", false], ["Keramik, hold A", false], ["Dans: hold for begyndere", false], ["Holdet", false], ["Hold da op!", true], ["Hold kæft - en forestilling", true], ["Hold dig skarp - tips til hjernen", true], ["Holdbar mode", true]])("the title %s", (title, scope) => {
     expect(inScope(row({ title }))).toBe(scope);
   });
-  test("no such rule for the other sources", () => {
+  test("a training that says so is out, whatever the source; a word that has it inside is not", () => {
+    for (const [o, scope] of [
+      [{ title: "Judo for børn (5-7 år)", extra: { description: "Træningen foregår i vores sal." } }, false],
+      [{ source: "absalon", title: "Planted Fitness", extra: { description: "Med vores træner." } }, false],
+      [{ source: "brugbyen", title: "Planted Hold", page: { description: "TILMELD GRATIS PRØVETRÆNING" } }, false],
+      [{ source: "kulturkbh", title: "Gratis prøvetime i Planted Qigong" }, false],
+      [{ source: "kulturkbh", title: "Hjernetræning: et foredrag", extra: { description: "Med landstræneren." } }, true],
+      [{ source: "billetto", title: "Planted Koncert", extra: { description: "Hver onsdag." } }, true],
+    ] as [Partial<Row>, boolean][])
+      expect([o.title, inScope(row(o))]).toEqual([o.title, scope]);
+  });
+  test("no other such rule for the other sources", () => {
     expect(inScope(row({ source: "billetto", title: "Keramik forløb", categories: ["Film"] }))).toBe(true);
   });
   test("outside the two municipalities is out, whatever the source", () => {
@@ -226,8 +237,8 @@ describe("the recorded snapshot (18, 21 and 22 November)", () => {
   const events = days.map((d) => toEvents(rows, d));
 
   test("its rows become about 190 events a day", () => {
-    expect(rows.filter(inScope)).toHaveLength(738);
-    expect(events.map((e) => e.length)).toEqual([206, 211, 153]);
+    expect(rows.filter(inScope)).toHaveLength(731);
+    expect(events.map((e) => e.length)).toEqual([203, 210, 151]);
   });
   test("every row in scope is in an event of its day, and in one only", () => {
     days.forEach((day, i) => {

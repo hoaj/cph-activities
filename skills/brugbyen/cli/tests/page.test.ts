@@ -37,7 +37,10 @@ test("the address", () => {
   // the street in the place's heading: "Copenhagen Visitor Service, Vesterbrogade 4B"
   expect(addressOf([], "1620", "København V", "Planted Service, Vesterbrogade 4B")).toBe("Vesterbrogade 4B, 1620 København V");
   expect(addressOf([], "2500", "Valby", "Planted Hus, Sal 2 og 3, Valgårdsvej 4-8")).toBe("Valgårdsvej 4-8, 2500 Valby");
-  for (const heading of ["Planted Hus", "Planted Hus, Valby", "Planted Hus, 2. sal", "Kontakt, Planted Person 12"]) expect([heading, addressOf([], "2500", "Valby", heading)]).toEqual([heading, null]);
+  expect(addressOf([], "1620", "København V", "Planted Service, Vesterbrogade 4B, st.")).toBe("Vesterbrogade 4B, st., 1620 København V");
+  expect(addressOf([], "1620", "København V", "Vesterbrogade 4B")).toBe("Vesterbrogade 4B, 1620 København V");
+  expect(addressOf([], "1620", "København V", "Kontaktcentret, Vesterbrogade 4B")).toBe("Vesterbrogade 4B, 1620 København V");
+  for (const heading of ["Planted Hus", "Planted Hus, Valby", "Planted Hus, 2. sal", "Kontaktperson, Planted Person 12", "Planted Hus, Sal 2", "Planted Hus, Lokale 3", "Planted Hus, Scene 1"]) expect([heading, addressOf([], "2500", "Valby", heading)]).toEqual([heading, null]);
   expect(addressOf(["Valgårdsvej 4"], "2500", "Valby", "Planted Hus, Vesterbrogade 4B")).toBe("Valgårdsvej 4, 2500 Valby");
 });
 
