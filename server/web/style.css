@@ -19,12 +19,20 @@ ul { margin: 0; padding: 0; list-style: none; }
 header { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 12px max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left)); background: #fff; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: 16px; }
 h1 { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
-.day { display: flex; align-items: center; gap: 8px; }
+.day { position: relative; }
+#day { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+#days { position: absolute; z-index: 20; top: 52px; left: 0; width: 260px; max-height: min(380px, calc(100dvh - 76px)); overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); }
+#days button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; border: 0; background: #fff; text-align: left; }
+#days button:hover { background: #f6f7fb; }
+#days button[aria-selected="true"] { background: #e8effd; }
+#days button:focus-visible { outline-offset: -2px; }
+#days b { display: block; font-weight: 600; color: var(--ink); }
+#days small { display: block; font-size: 13px; color: var(--mute); }
+#days svg { flex: none; color: var(--blue); }
 /* the three filters alike: one height, one round, one arrow */
 .chip { height: 44px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 999px; background-color: #fff; font-weight: 500; line-height: 42px; color: var(--ink); }
 .chip.on { border-color: var(--blue); background-color: var(--blue); color: #fff; }
 select.chip { appearance: none; padding-right: 40px; background-repeat: no-repeat; background-position: right 16px center; background-size: 12px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23334155' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); cursor: pointer; }
-select.chip.on { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 select option { background: #fff; color: var(--text); }
 .area { display: flex; align-items: center; }
 #area { min-width: 200px; }
