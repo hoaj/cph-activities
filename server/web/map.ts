@@ -41,9 +41,11 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
-    locale: { "Map.Title": "Kort over København" },
+    locale: { "Map.Title": "Kort over København", "GeolocateControl.FindMyLocation": "Vis hvor jeg er", "GeolocateControl.LocationNotAvailable": "Din placering kan ikke findes" },
   });
   map.touchZoomRotate.disableRotation();
+  // where the visitor is: asked for only when the button is pressed; outside the tiles the map stays where it is
+  map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 15 }, showAccuracyCircle: false }), "top-right");
   map.keyboard.disableRotation();
   map.on("click", o.onEmpty);
   let outlined = "";

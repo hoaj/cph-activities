@@ -126,6 +126,8 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
   #panel { position: absolute; inset: 20px 0 0; display: flex; background: #fff; }
   #panel .card { flex: 1; min-width: 0; padding-bottom: env(safe-area-inset-bottom); }
   #panel .spot { padding-top: 0; }
+  /* the map's buttons below the filters that lie over it */
+  .maplibregl-ctrl-top-right { top: 64px; }
   #credit { bottom: 20px; max-width: min(100%, 320px); }
   #credit summary { display: block; list-style: none; cursor: pointer; text-align: right; }
   #credit summary::-webkit-details-marker { display: none; }
