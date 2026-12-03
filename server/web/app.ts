@@ -91,7 +91,11 @@ const CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 /** One button for the day; its list has today and the 13 after it. */
 function renderFilters(): void {
   const all = days(today());
-  $("day-label").textContent = chosen === null ? (isNight(now) ? "I nat" : "I dag") : dayLabel(chosen, all.indexOf(chosen), now);
+  const label = chosen === null ? (isNight(now) ? "I nat" : "I dag") : dayLabel(chosen, all.indexOf(chosen), now);
+  $("day-label").textContent = label;
+  // a screen reader hears what it chooses, not only the day
+  dayButton.setAttribute("aria-label", `Dag: ${label}`);
+  const focused = dayList.contains(document.activeElement);
   dayList.replaceChildren(...all.map((d, i) => {
     const value = i === 0 ? null : d;
     const on = value === chosen;
@@ -99,8 +103,13 @@ function renderFilters(): void {
     return h("li", { role: "none" },
       h("button", { type: "button", role: "option", "aria-selected": String(on), click: () => pickDay(value) }, h("span", {}, h("b", {}, main), h("small", {}, sub)), on && icon(16, CHECK)));
   }));
+  // made anew while open (at 05:00): the focus stays in it
+  if (focused) dayList.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
 }
+/** When the list was last closed: the click that closed it must not also close a card on the map. */
+let daysClosedAt = 0;
 function showDays(open: boolean): void {
+  if (!open && !dayList.hidden) daysClosedAt = performance.now();
   dayList.hidden = !open;
   dayButton.setAttribute("aria-expanded", String(open));
   if (open) (dayList.querySelector<HTMLElement>('[aria-selected="true"]') ?? dayList.querySelector("button"))?.focus();
@@ -109,12 +118,18 @@ function showDays(open: boolean): void {
 function pickDay(value: string | null): void {
   showDays(false);
   dayButton.focus();
+  if (value === chosen && value !== null) return;
   if (value !== null || chosen !== null) return choose(value);
   // on a phone the card covers the list
   if (PHONE.matches && (eventId || placeId)) close();
   toLine(true);
 }
 dayButton.onclick = () => showDays(dayList.hidden);
+dayButton.addEventListener("keydown", (e) => {
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  e.preventDefault();
+  showDays(true);
+});
 dayList.addEventListener("keydown", (e) => {
   const all = [...dayList.querySelectorAll<HTMLElement>("button")];
   const at = all.indexOf(document.activeElement as HTMLElement);
@@ -129,7 +144,9 @@ dayList.addEventListener("keydown", (e) => {
     dayButton.focus();
   } else if (e.key === "Tab") showDays(false);
 });
-document.addEventListener("click", (e) => !dayList.hidden && !(e.target as Element).closest(".day") && showDays(false));
+// a press anywhere else, a drag on the map too, or the focus leaving it, closes the list
+document.addEventListener("pointerdown", (e) => !dayList.hidden && !(e.target as Element).closest(".day") && showDays(false), true);
+$("day").parentElement!.addEventListener("focusout", (e) => !dayList.hidden && !(e.relatedTarget as Element | null)?.closest(".day") && e.relatedTarget && showDays(false));
 function choose(d: string | null): void {
   chosen = d;
   clear();
@@ -403,7 +420,7 @@ foldCredit();
 // --- start, and the time that passes
 
 try {
-  map = createMap($("map"), { padding, onPin: pressPin, onEmpty: () => (foldCredit(), close()) });
+  map = createMap($("map"), { padding, onPin: pressPin, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) });
 } catch {
   // no WebGL: the list is the page
   $("map").replaceChildren(h("p", { class: "nomap" }, "Kortet kan ikke vises i denne browser."));

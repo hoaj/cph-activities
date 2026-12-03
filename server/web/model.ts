@@ -38,7 +38,7 @@ export function dayChoice(day: string, n: number, now: Time): { main: string; su
   const main = n === 0 ? (isNight(now) ? "I nat" : "I dag") : n === 1 && !isNight(now) ? "I morgen" : capital(weekday!);
   return { main, sub: date.join(" ") };
 }
-/** In the choice of days: `n` days from today. After midnight "i morgen" may be either day, so it is named. */
+/** On the day button: the chosen day, `n` days from today. After midnight "i morgen" may be either day, so it is named. */
 export const dayLabel = (day: string, n: number, now: Time): string => (n === 1 && !isNight(now) ? "I morgen" : capital(named(day, "short")));
 
 type State = "later" | "going" | "over" | "untimed";
