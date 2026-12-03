@@ -32,6 +32,12 @@ const weekday = (date: string): string => named(date, "long").split(" ")[0]!;
 
 /** Above the list. Never two lines. */
 export const heading = (day: string, now: Time): string => (day === todayOf(now) && isNight(now) ? `Natten til ${weekday(addDays(day, 1))}` : capital(named(day, "short")));
+/** In the list of days: the day's name ("I dag", "I morgen", "Lørdag") over its date ("5. dec."). */
+export function dayChoice(day: string, n: number, now: Time): { main: string; sub: string } {
+  const [weekday, ...date] = named(day, "short").split(" ");
+  const main = n === 0 ? (isNight(now) ? "I nat" : "I dag") : n === 1 && !isNight(now) ? "I morgen" : capital(weekday!);
+  return { main, sub: date.join(" ") };
+}
 /** In the choice of days: `n` days from today. After midnight "i morgen" may be either day, so it is named. */
 export const dayLabel = (day: string, n: number, now: Time): string => (n === 1 && !isNight(now) ? "I morgen" : capital(named(day, "short")));
 

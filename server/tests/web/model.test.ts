@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
-import { AREAS, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, dayChoice, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -20,6 +20,10 @@ describe("the day", () => {
     expect(heading("2026-12-07", NOW)).toBe("Mandag 7. dec.");
     expect(heading(DAY, NIGHT)).toBe("Natten til søndag");
     expect(heading("2026-12-06", NIGHT)).toBe("Søndag 6. dec.");
+  });
+  test("in the list of days, the name over the date", () => {
+    expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW)]).toEqual([{ main: "I dag", sub: "5. dec." }, { main: "I morgen", sub: "6. dec." }, { main: "Mandag", sub: "7. dec." }]);
+    expect([dayChoice(DAY, 0, NIGHT), dayChoice("2026-12-06", 1, NIGHT)]).toEqual([{ main: "I nat", sub: "5. dec." }, { main: "Søndag", sub: "6. dec." }]);
   });
   test("in the choice of days, tomorrow is named after midnight", () => {
     expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["I morgen", "Mandag 7. dec."]);

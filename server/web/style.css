@@ -19,7 +19,16 @@ ul { margin: 0; padding: 0; list-style: none; }
 header { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 8px; padding: 12px max(24px, env(safe-area-inset-right)) 12px max(24px, env(safe-area-inset-left)); background: #fff; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 10px; margin-right: 16px; }
 h1 { font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
-.day { display: flex; align-items: center; gap: 8px; }
+.day { position: relative; }
+#day { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
+#days { position: absolute; z-index: 20; top: 52px; left: 0; width: 260px; max-height: 380px; overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); }
+#days button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; border: 0; background: #fff; text-align: left; }
+#days button:hover { background: #f6f7fb; }
+#days button[aria-selected="true"] { background: #e8effd; }
+#days button:focus-visible { outline-offset: -2px; }
+#days b { display: block; font-weight: 600; color: var(--ink); }
+#days small { display: block; font-size: 13px; color: var(--mute); }
+#days svg { flex: none; color: var(--blue); }
 /* the three filters alike: one height, one round, one arrow */
 .chip { height: 44px; padding: 0 18px; border: 1px solid var(--edge); border-radius: 999px; background-color: #fff; font-weight: 500; line-height: 42px; color: var(--ink); }
 .chip.on { border-color: var(--blue); background-color: var(--blue); color: #fff; }

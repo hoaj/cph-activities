@@ -1,7 +1,7 @@
 /** The page (hoaj/cph-activities#89): the day and area filters, the list, the map and the pressed event. */
 import { days } from "../src/clock";
 import { createMap, still, type CityMap } from "./map";
-import { AREAS, clock, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, reportUrl, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
+import { AREAS, clock, dayChoice, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, reportUrl, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
 
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
@@ -85,16 +85,51 @@ async function load(): Promise<void> {
 
 // --- the filters
 
+const dayButton = $("day");
+const dayList = $("days");
+const CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
+/** One button for the day; its list has today and the 13 after it. */
 function renderFilters(): void {
-  const button = $("today");
-  button.textContent = isNight(now) ? "I nat" : "I dag";
-  button.setAttribute("aria-pressed", String(chosen === null));
-  button.classList.toggle("on", chosen === null);
-  const select = $<HTMLSelectElement>("day");
-  select.replaceChildren(h("option", { value: "" }, "Vælg dag"), ...days(today()).slice(1).map((d, i) => h("option", { value: d }, dayLabel(d, i + 1, now))));
-  select.value = chosen ?? "";
-  select.classList.toggle("on", chosen !== null);
+  const all = days(today());
+  $("day-label").textContent = chosen === null ? (isNight(now) ? "I nat" : "I dag") : dayLabel(chosen, all.indexOf(chosen), now);
+  dayList.replaceChildren(...all.map((d, i) => {
+    const value = i === 0 ? null : d;
+    const on = value === chosen;
+    const { main, sub } = dayChoice(d, i, now);
+    return h("li", { role: "none" },
+      h("button", { type: "button", role: "option", "aria-selected": String(on), click: () => pickDay(value) }, h("span", {}, h("b", {}, main), h("small", {}, sub)), on && icon(16, CHECK)));
+  }));
 }
+function showDays(open: boolean): void {
+  dayList.hidden = !open;
+  dayButton.setAttribute("aria-expanded", String(open));
+  if (open) (dayList.querySelector<HTMLElement>('[aria-selected="true"]') ?? dayList.querySelector("button"))?.focus();
+}
+/** Today again goes back to the time now, and keeps what is open where there is room for both. */
+function pickDay(value: string | null): void {
+  showDays(false);
+  dayButton.focus();
+  if (value !== null || chosen !== null) return choose(value);
+  // on a phone the card covers the list
+  if (PHONE.matches && (eventId || placeId)) close();
+  toLine(true);
+}
+dayButton.onclick = () => showDays(dayList.hidden);
+dayList.addEventListener("keydown", (e) => {
+  const all = [...dayList.querySelectorAll<HTMLElement>("button")];
+  const at = all.indexOf(document.activeElement as HTMLElement);
+  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];
+  if (to !== undefined) {
+    e.preventDefault();
+    all[Math.max(0, Math.min(all.length - 1, to))]?.focus();
+  } else if (e.key === "Escape") {
+    // the list, not the card under it
+    e.stopPropagation();
+    showDays(false);
+    dayButton.focus();
+  } else if (e.key === "Tab") showDays(false);
+});
+document.addEventListener("click", (e) => !dayList.hidden && !(e.target as Element).closest(".day") && showDays(false));
 function choose(d: string | null): void {
   chosen = d;
   clear();
@@ -105,14 +140,6 @@ function choose(d: string | null): void {
   }
   void load();
 }
-// on today it goes back to the time now, and keeps what is open where there is room for both
-$("today").onclick = () => {
-  if (chosen !== null) return choose(null);
-  // on a phone the card covers the list
-  if (PHONE.matches && (eventId || placeId)) close();
-  toLine(true);
-};
-$("day").onchange = (e) => choose((e.target as HTMLSelectElement).value || null);
 $("area").append(h("option", { value: "all" }, "Hele byen"), ...AREAS.map((a) => h("option", { value: a.id }, a.name)));
 $("area").onchange = (e) => {
   area = (e.target as HTMLSelectElement).value;
