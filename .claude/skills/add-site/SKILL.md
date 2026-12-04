@@ -9,13 +9,13 @@ A new source is two halves in one PR: a CLI skill made with the `site-cli-creato
 
 ## 1. Generator
 
-Run the `site-cli-creator` skill from the version in `generated.json` (`generatedWith`). An older installed version gives older tools and guidance: update the plugin first (`claude plugin marketplace update hoaj && claude plugin update site-cli-creator@hoaj`).
+Run the `site-cli-creator` skill at the version in `generated.json` (`generatedWith`). An older installed version gives older tools and guidance: update the plugin first (`claude plugin marketplace update hoaj && claude plugin update site-cli-creator@hoaj`). A newer one runs its `upgrade` mode on this repo first, as its own PR, so the Starter code matches.
 
 Done when the generator's version equals `generatedWith`.
 
 ## 2. The CLI skill
 
-Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none`, never = every POST/PUT/PATCH/DELETE on the site, daily check on.
+Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none` and daily check on. For `never`, a calendar read with GET takes every POST/PUT/PATCH/DELETE on the site (hangaren, vega); one read with a POST search or GraphQL lists only the write paths (billetto), or `regen` refuses its own read.
 
 Shape the one Task for the website: `event list` (or `show list`) with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` (HH:MM or null), `venue`, `address`, `area: "cph"`, a price, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
 
@@ -31,7 +31,7 @@ Done when `check --writes` is `ok: true`, the skill's own tests cover the rows, 
 
 ## 3. The website's collection
 
-Add the source to every place a source is listed; `grep -rn hangaren server` finds them all:
+Add the source to every place a source is listed. `grep -rni hangaren server skills/cph-activities` finds the names; the number of sources (`GLOSSARY.md`, the comment in `types.ts`) is edited by hand:
 
 | File | What |
 |---|---|
@@ -43,7 +43,7 @@ Add the source to every place a source is listed; `grep -rn hangaren server` fin
 | `server/data/places.json` | the venue's point, keyed `a:<street> <number>` in lower case, when the site gives no coordinates (coordinates from Nominatim) |
 | `server/tests/collect/<source>.test.ts` | the normaliser, and `fetchDay` running the real command against a fake answer |
 | `server/README.md`, `GLOSSARY.md` | the source list and the number of sources |
-| `skills/cph-activities/SKILL.md` | the guide's description, a "By mood" line and a sources-table row (`tests/guide-skill.test.ts` fails without them) |
+| `skills/cph-activities/SKILL.md` | the guide's description, a "By mood" line and a sources-table row, so the agent routes requests to it (`tests/guide-skill.test.ts` checks only that a command is named) |
 
 The website hides an event whose rows are all cancelled: one missing from the map can be right. Look up its row before you call it a bug.
 
