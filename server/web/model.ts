@@ -12,7 +12,7 @@ const areaName = (id: string | null): string => AREAS.find((a) => a.id === id)?.
 
 export const SOURCE_NAMES: Record<Source, string> = {
   kulturkbh: "KulturKBH", billetto: "Billetto", kultunaut: "KultuNaut", brugbyen: "Brug Byen", teaterbilletter: "Teaterbilletter",
-  kglteater: "Det Kgl. Teater", absalon: "Absalon", visitorservice: "Visitor Service", culturebox: "Culture Box", hangaren: "Hangaren",
+  kglteater: "Det Kgl. Teater", absalon: "Absalon", visitorservice: "Visitor Service", culturebox: "Culture Box", hangaren: "Hangaren", vega: "VEGA",
 };
 const and = (names: string[]): string => names.join(", ").replace(/, ([^,]*)$/, " og $1");
 

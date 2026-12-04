@@ -1,0 +1,46 @@
+{
+  "operation": "GET /_next/data/:id/index.json",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "vega.dk",
+  "method": "GET",
+  "path": "/_next/data/:id/index.json",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "purpose": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-middleware-prefetch": null,
+      "x-nextjs-data": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "date": null,
+        "nel": null,
+        "report-to": null,
+        "server": null,
+        "x-middleware-skip": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {}
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

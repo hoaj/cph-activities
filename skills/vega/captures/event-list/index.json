@@ -1,0 +1,149 @@
+{
+  "task": "event-list",
+  "startPath": "/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/",
+      "file": "GET-root.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_next/data/:id/index.json",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/_next/data/:id/index.json",
+      "file": "GET-_next-data-id-index.json.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_next/data/:id/event/:id",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/_next/data/:id/event/:id",
+      "file": "GET-_next-data-id-event-id.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 27,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_next/static/css/:id",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/_next/static/css/:id",
+      "file": "GET-_next-static-css-id.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 9,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /g/collect",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "server.vega.dk",
+      "path": "/g/collect",
+      "file": "server.vega.dk-GET-g-collect.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/events",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/api/events",
+      "file": "GET-api-events.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 12,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_next/data/:id/faq.json",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/_next/data/:id/faq.json",
+      "file": "GET-_next-data-id-faq.json.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_next/data/:id/beyond.json",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/_next/data/:id/beyond.json",
+      "file": "GET-_next-data-id-beyond.json.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_next/data/:id/events.json",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/_next/data/:id/events.json",
+      "file": "GET-_next-data-id-events.json.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_next/data/:id/beyond/event/:id",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "vega.dk",
+      "path": "/_next/data/:id/beyond/event/:id",
+      "file": "GET-_next-data-id-beyond-event-id.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
