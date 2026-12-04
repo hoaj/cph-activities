@@ -178,6 +178,21 @@ export function hangaren(raw: Raw, date: string): Item[] {
     .map((e: Raw) => clubNight("hangaren", e, num(e.ageFrom), e.artists ?? [], e.priceText ?? null, null));
 }
 
+/** A concert at VEGA: one row per hall and start; a moved concert is cancelled on its old date. */
+export function vega(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `vega:${e.id}`, source: "vega", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
+        area: e.area ?? "cph", priceText: e.priceDKK != null ? `${e.priceDKK} kr.` : null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK),
+        free: e.priceDKK === 0 ? true : null, audience: /(?<!\p{L})(?:for børn|børnekoncert)(?!\p{L})/iu.test(e.title) ? ["børn"] : [], categories: ["Koncert", ...(e.genres ?? [])],
+        indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** What a place's name ends with, when a text names one: "Rådhusplads", "Kongens Nytorv", "Kongens Have". */
 const PLACE = /(?:have|park|kajen|bastion|slot|kirke|hallen|huset|centret|center|station|gården)$/iu;
 /** "… på Frederiksberg Rådhusplads": the capitalised words after «på» that name a place, of a market whose page names none. */

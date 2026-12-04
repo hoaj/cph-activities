@@ -2,6 +2,7 @@
   { "key": "a:sønder boulevard 73", "name": "Folkehuset Absalon", "lat": 55.66539, "lng": 12.55031 },
   { "key": "a:kronprinsessegade 54", "name": "Culture Box", "lat": 55.6864, "lng": 12.58406 },
   { "key": "a:refshalevej 185", "name": "Hangaren", "lat": 55.69144, "lng": 12.61695 },
+  { "key": "a:enghavevej 40", "name": "VEGA", "lat": 55.668, "lng": 12.54425 },
   { "key": "n:operaen", "source": "kglteater", "name": "Det Kongelige Teater, Operaen", "lat": 55.68211, "lng": 12.60007 },
   { "key": "n:skuespilhuset", "source": "kglteater", "name": "Det Kongelige Teater, Skuespilhuset", "lat": 55.68045, "lng": 12.59465 },
   { "key": "n:gamle scene", "source": "kglteater", "name": "Det Kongelige Teater, Gamle Scene", "lat": 55.6796, "lng": 12.5861 },

@@ -1,0 +1,1685 @@
+{
+  "operation": "GET /api/events",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "vega.dk",
+  "method": "GET",
+  "path": "/api/events",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "direction": {
+          "type": "string"
+        },
+        "genres": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "config": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "nel": null,
+        "report-to": null,
+        "server": null,
+        "vary": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "totalDocs": {
+              "type": "number"
+            },
+            "limit": {
+              "type": "number"
+            },
+            "totalPages": {
+              "type": "number"
+            },
+            "page": {
+              "type": "number"
+            },
+            "pagingCounter": {
+              "type": "number"
+            },
+            "hasPrevPage": {
+              "type": "boolean"
+            },
+            "hasNextPage": {
+              "type": "boolean"
+            },
+            "prevPage": {
+              "type": "number"
+            },
+            "nextPage": {
+              "type": "union",
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "venue": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "sortOrder": {
+                        "type": "number"
+                      },
+                      "letter": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "object",
+                        "fields": {}
+                      },
+                      "meta": {
+                        "type": "object",
+                        "fields": {}
+                      },
+                      "link": {
+                        "type": "object",
+                        "fields": {
+                          "type": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "wasMigrated": {
+                        "type": "boolean"
+                      },
+                      "warnings": {
+                        "type": "array"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "showInFilters": {
+                        "type": "boolean"
+                      }
+                    },
+                    "optional": [
+                      "letter",
+                      "showInFilters",
+                      "wasMigrated"
+                    ]
+                  },
+                  "price": {
+                    "type": "number"
+                  },
+                  "genre": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "sortOrder": {
+                        "type": "number"
+                      },
+                      "wasMigrated": {
+                        "type": "boolean"
+                      },
+                      "warnings": {
+                        "type": "array"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "gtmKey": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "contributor": {
+                    "type": "object",
+                    "fields": {
+                      "description": {
+                        "type": "object",
+                        "fields": {
+                          "content": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "fields": {
+                                "children": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "fields": {
+                                      "text": {
+                                        "type": "string"
+                                      },
+                                      "italic": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "optional": [
+                                      "italic"
+                                    ]
+                                  }
+                                },
+                                "type": {
+                                  "type": "string"
+                                }
+                              },
+                              "optional": [
+                                "type"
+                              ]
+                            }
+                          },
+                          "heading": {
+                            "type": "string"
+                          }
+                        },
+                        "optional": [
+                          "heading"
+                        ]
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "contributor": {
+                        "type": "string"
+                      }
+                    },
+                    "optional": [
+                      "contributor",
+                      "label"
+                    ]
+                  },
+                  "dates": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "date": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "doorsOpenAt": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "time": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "purchaseAtHref": {
+                          "type": "string"
+                        },
+                        "state": {
+                          "type": "object",
+                          "fields": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "background": {
+                              "type": "string"
+                            },
+                            "sortOrder": {
+                              "type": "number"
+                            },
+                            "wasMigrated": {
+                              "type": "boolean"
+                            },
+                            "warnings": {
+                              "type": "array"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "updatedAt": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "includeInExpanded": {
+                              "type": "boolean"
+                            }
+                          },
+                          "optional": [
+                            "wasMigrated"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "optional": [
+                        "state"
+                      ]
+                    }
+                  },
+                  "firstDate": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "lastDate": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "ticketSalesStart": {
+                    "type": "object",
+                    "fields": {
+                      "content": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "children": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "fields": {
+                                  "text": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "hideAfter": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "datetime"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "optional": [
+                      "hideAfter"
+                    ]
+                  },
+                  "content": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "heading": {
+                          "type": "string"
+                        },
+                        "content": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "fields": {
+                              "children": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "fields": {
+                                    "text": {
+                                      "type": "string"
+                                    },
+                                    "children": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "text": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "fields": {
+                                      "type": "object",
+                                      "fields": {
+                                        "type": {
+                                          "type": "string"
+                                        },
+                                        "custom_url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "italic": {
+                                      "type": "boolean"
+                                    },
+                                    "bold": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "optional": [
+                                    "bold",
+                                    "children",
+                                    "fields",
+                                    "italic",
+                                    "text",
+                                    "type"
+                                  ]
+                                }
+                              },
+                              "relationTo": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "object",
+                                "fields": {
+                                  "focalX": {
+                                    "type": "null"
+                                  },
+                                  "focalY": {
+                                    "type": "null"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "sizes": {
+                                    "type": "object",
+                                    "fields": {
+                                      "thumbnail": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "thumbnailx2": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "opengraph": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "xsmall": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "small": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "medium": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "large": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "xlarge": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "xxlarge": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "fields": {
+                                "type": "object",
+                                "fields": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "sizes": {
+                                    "type": "object",
+                                    "fields": {
+                                      "thumbnail": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "thumbnailx2": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "opengraph": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "xsmall": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "small": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "medium": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "large": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "xlarge": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      },
+                                      "xxlarge": {
+                                        "type": "object",
+                                        "fields": {
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "mimeType": {
+                                            "type": "string"
+                                          },
+                                          "filesize": {
+                                            "type": "number"
+                                          },
+                                          "filename": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "createdAt": {
+                                    "type": "string",
+                                    "format": "datetime"
+                                  },
+                                  "updatedAt": {
+                                    "type": "string",
+                                    "format": "datetime"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "optional": [
+                              "fields",
+                              "relationTo",
+                              "type",
+                              "value"
+                            ]
+                          }
+                        },
+                        "settings": {
+                          "type": "object",
+                          "fields": {
+                            "layout": {
+                              "type": "string"
+                            }
+                          },
+                          "optional": [
+                            "layout"
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        },
+                        "blockType": {
+                          "type": "string"
+                        }
+                      },
+                      "optional": [
+                        "heading"
+                      ]
+                    }
+                  },
+                  "socialMedia": {
+                    "type": "object",
+                    "fields": {
+                      "heading": {
+                        "type": "string"
+                      },
+                      "links": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "link": {
+                              "type": "object",
+                              "fields": {
+                                "type": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "url": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "relatedEvents": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "event": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "fields": {
+                                "title": {
+                                  "type": "string"
+                                },
+                                "slug": {
+                                  "type": "string"
+                                },
+                                "primaryArtist": {
+                                  "type": "null"
+                                },
+                                "format": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "object",
+                                      "fields": {
+                                        "relationTo": {
+                                          "type": "string"
+                                        },
+                                        "value": {
+                                          "type": "object",
+                                          "fields": {
+                                            "slug": {
+                                              "type": "string"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "dates": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "fields": {
+                                      "date": {
+                                        "type": "string",
+                                        "format": "datetime"
+                                      }
+                                    }
+                                  }
+                                },
+                                "venue": {
+                                  "type": "object",
+                                  "fields": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "name": {
+                                      "type": "string"
+                                    },
+                                    "sortOrder": {
+                                      "type": "number"
+                                    },
+                                    "letter": {
+                                      "type": "string"
+                                    },
+                                    "address": {
+                                      "type": "object",
+                                      "fields": {}
+                                    },
+                                    "meta": {
+                                      "type": "object",
+                                      "fields": {}
+                                    },
+                                    "link": {
+                                      "type": "object",
+                                      "fields": {
+                                        "type": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "wasMigrated": {
+                                      "type": "boolean"
+                                    },
+                                    "warnings": {
+                                      "type": "array"
+                                    },
+                                    "createdAt": {
+                                      "type": "string",
+                                      "format": "datetime"
+                                    },
+                                    "updatedAt": {
+                                      "type": "string",
+                                      "format": "datetime"
+                                    },
+                                    "showInFilters": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "optional": [
+                                    "letter",
+                                    "showInFilters",
+                                    "wasMigrated"
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "id": {
+                          "type": "string"
+                        }
+                      },
+                      "optional": [
+                        "event",
+                        "id"
+                      ]
+                    }
+                  },
+                  "media": {
+                    "type": "object",
+                    "fields": {
+                      "card": {
+                        "type": "object",
+                        "fields": {
+                          "focalX": {
+                            "type": "union",
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "focalY": {
+                            "type": "union",
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "sizes": {
+                            "type": "object",
+                            "fields": {
+                              "thumbnail": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "thumbnailx2": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "opengraph": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "xsmall": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "small": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "medium": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "large": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "xlarge": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "xxlarge": {
+                                "type": "object",
+                                "fields": {
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "slides": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "link": {
+                              "type": "string"
+                            },
+                            "videoId": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "blockType": {
+                              "type": "string"
+                            },
+                            "image": {
+                              "type": "object",
+                              "fields": {
+                                "focalX": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "focalY": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "height": {
+                                  "type": "number"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "sizes": {
+                                  "type": "object",
+                                  "fields": {
+                                    "thumbnail": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "thumbnailx2": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "opengraph": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "xsmall": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "small": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "medium": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "large": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "xlarge": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    },
+                                    "xxlarge": {
+                                      "type": "object",
+                                      "fields": {
+                                        "url": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "alt": {
+                              "type": "string"
+                            }
+                          },
+                          "optional": [
+                            "alt",
+                            "image",
+                            "link",
+                            "videoId"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "meta": {
+                    "type": "object",
+                    "fields": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "image": {
+                        "type": "object",
+                        "fields": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "filename": {
+                            "type": "string"
+                          },
+                          "mimeType": {
+                            "type": "string"
+                          },
+                          "filesize": {
+                            "type": "number"
+                          },
+                          "width": {
+                            "type": "number"
+                          },
+                          "height": {
+                            "type": "number"
+                          },
+                          "sizes": {
+                            "type": "object",
+                            "fields": {
+                              "thumbnail": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "thumbnailx2": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "opengraph": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "xsmall": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "small": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "medium": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "large": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "xlarge": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "xxlarge": {
+                                "type": "object",
+                                "fields": {
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "mimeType": {
+                                    "type": "string"
+                                  },
+                                  "filesize": {
+                                    "type": "number"
+                                  },
+                                  "filename": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "datetime"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "datetime"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "optional": [
+                      "image"
+                    ]
+                  },
+                  "resolvedTitle": {
+                    "type": "string"
+                  },
+                  "slugDateInPlainText": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "fullTitle": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "warnings": {
+                    "type": "array"
+                  },
+                  "autoPublishAt": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string",
+                        "format": "datetime"
+                      }
+                    ]
+                  },
+                  "expired": {
+                    "type": "boolean"
+                  },
+                  "_status": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "updatedAt": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "format": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "fields": {
+                          "relationTo": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "object",
+                            "fields": {
+                              "sortOrder": {
+                                "type": "number"
+                              },
+                              "svg": {
+                                "type": "string"
+                              },
+                              "slug": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "secondaryGenre": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "fields": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "sortOrder": {
+                            "type": "number"
+                          },
+                          "wasMigrated": {
+                            "type": "boolean"
+                          },
+                          "warnings": {
+                            "type": "array"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "datetime"
+                          },
+                          "updatedAt": {
+                            "type": "string",
+                            "format": "datetime"
+                          },
+                          "gtmKey": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "subtitle": {
+                    "type": "string"
+                  },
+                  "editSlug": {
+                    "type": "boolean"
+                  },
+                  "tertiaryGenre": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "sortOrder": {
+                        "type": "number"
+                      },
+                      "wasMigrated": {
+                        "type": "boolean"
+                      },
+                      "warnings": {
+                        "type": "array"
+                      },
+                      "createdAt": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "updatedAt": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "gtmKey": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "showAsOpeningHours": {
+                    "type": "boolean"
+                  }
+                },
+                "optional": [
+                  "autoPublishAt",
+                  "editSlug",
+                  "price",
+                  "secondaryGenre",
+                  "showAsOpeningHours",
+                  "subtitle",
+                  "tertiaryGenre"
+                ]
+              }
+            },
+            "statusCode": {
+              "type": "number"
+            },
+            "ok": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "data[].format.value.svg",
+          "outline": [
+            {
+              "tag": "svg",
+              "id": ":id",
+              "attrs": [
+                "fill",
+                "space",
+                "version",
+                "viewbox",
+                "x",
+                "xlink",
+                "xmlns",
+                "y"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 12,
+  "aborted": 0
+}
