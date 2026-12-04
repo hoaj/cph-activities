@@ -10,7 +10,7 @@ export const MANIFESTS = [SOURCE, ".cursor-plugin/plugin.json", ".codex-plugin/p
  * What no release holds: a PR that changes only these needs no bump. Globs, relative to the plugin root. Not the
  * release workflow, whose Bun compiles the binaries. A plugin adds its own (a website beside the skills).
  */
-export const UNVERSIONED = ["tests/**", "scripts/**", "skills/*/cli/tests/**", ".github/workflows/*ci.yml", ".github/workflows/*drift-check.yml", "server/**", "GLOSSARY.md", "README.md"];
+export const UNVERSIONED = ["tests/**", "scripts/**", "skills/*/cli/tests/**", ".github/workflows/*ci.yml", ".github/workflows/*drift-check.yml", "server/**", "GLOSSARY.md", "README.md", ".claude/skills/**"];
 const unversioned = UNVERSIONED.map((g) => new Bun.Glob(g));
 
 /**

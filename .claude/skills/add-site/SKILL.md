@@ -1,0 +1,66 @@
+---
+name: add-site
+description: Use when adding a website as a new source of cph-activities, so its events reach the map at https://cph-activities-production.up.railway.app through a CLI skill, the website's collection and CI. Not for a new Task, Drift or a bug in an existing skill (site-cli-creator's add-task and fix modes).
+---
+
+# Add a site
+
+A new source is two halves in one PR: a CLI skill made with the `site-cli-creator` skill, and the website's collection in `server/` that runs that skill's command for each day. CI, the release and the daily drift check pick the skill up by themselves; Railway deploys `main` on every merge. [Vega's PR](https://github.com/hoaj/cph-activities/pull/131) is the worked example of every step.
+
+## 1. Generator
+
+Run the `site-cli-creator` skill at the version in `generated.json` (`generatedWith`). An older installed version gives older tools and guidance: update the plugin first (`claude plugin marketplace update hoaj && claude plugin update site-cli-creator@hoaj`). A newer one runs its `upgrade` mode on this repo first, as its own PR, so the Starter code matches.
+
+Done when the generator's version equals `generatedWith`.
+
+## 2. The CLI skill
+
+Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none` and daily check on. For `never`, a calendar read with GET takes every POST/PUT/PATCH/DELETE on the site (hangaren, vega); one read with a POST search or GraphQL lists only the write paths (billetto), or `regen` refuses its own read.
+
+Shape the one Task for the website: `event list` (or `show list`) with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` (HH:MM or null), `venue`, `address`, `area: "cph"`, a price, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
+
+The website trusts `complete: true` to **delete** the stored rows that are missing, so `complete` is false whenever rows may be missing:
+
+- the period takes in today, and the site drops an event once it has started (Vega's `direction=future` does);
+- paging stopped before the last page, or a row or date could not be read;
+- more rows than `--limit`.
+
+Give each showing its own `id` (two starts on one day are two rows), and read clock times in `Europe/Copenhagen`, as the site's own pages show them.
+
+Done when `check --writes` is `ok: true`, the skill's own tests cover the rows, `complete` and paging, and `bun src/main.ts event list --from <a day with events>` matches the site.
+
+## 3. The website's collection
+
+Add the source to every place a source is listed. `grep -rni hangaren server skills/cph-activities` finds the names; the number of sources (`GLOSSARY.md`, the comment in `types.ts`) is edited by hand:
+
+| File | What |
+|---|---|
+| `server/src/collect/types.ts` | `SOURCES`, and the count in its comment |
+| `server/src/collect/fetch-day.ts` | a `LOADERS` entry and a `case` running the command for one day, `--from D --to D --limit 300 --include-cancelled` |
+| `server/src/collect/normalise.ts` | a function from the command's output to `Item[]`, filtered to the asked `date`, with `categories`, `indoor` and `extra.onSale`/`extra.cancelled` |
+| `server/src/events/merge.ts` | `LEAD_ORDER`: a venue's own programme before the ticket sellers and calendars |
+| `server/web/model.ts` | `SOURCE_NAMES`: the name the map shows |
+| `server/data/places.json` | the venue's point, keyed `a:<street> <number>` in lower case, when the site gives no coordinates (coordinates from Nominatim) |
+| `server/tests/collect/<source>.test.ts` | the normaliser, and `fetchDay` running the real command against a fake answer |
+| `server/README.md`, `GLOSSARY.md` | the source list and the number of sources |
+| `skills/cph-activities/SKILL.md` | the guide's description, a "By mood" line and a sources-table row, so the agent routes requests to it (`tests/guide-skill.test.ts` checks only that a command is named) |
+
+The website hides an event whose rows are all cancelled: one missing from the map can be right. Look up its row before you call it a bug.
+
+Done when `cd server && bun test tests/collect && bun run typecheck` pass and a live run gives the site's events:
+
+```sh
+cd server && bun -e 'import { fetchDay } from "./src/collect/fetch-day"; const r = await fetchDay("<source>", "<YYYY-MM-DD>", {}); console.log(r.ok, r.complete, r.items.map((i) => [i.title, i.time, i.venue]))'
+```
+
+## 4. PR, merge and the live map
+
+1. Install like CI (`bun install` in `.`, `server` and every `skills/*/cli`), then `bun run bump minor` and `SITE_CLI_SKIP_BROWSER=1 bun test tests/version-sync.test.ts tests/guide-skill.test.ts tests/drift-check.test.ts`. The full suite runs in CI.
+2. Commit, push, `gh pr create --title "add-skill: <skill>"`, then review and merge as the generator's `reference/merge.md` says.
+3. Wait for `release.yml` (`gh run watch`) and the Railway deployment. A new source is due at once, so the collector fetches it within minutes.
+
+Done when the live day lists the source:
+
+```sh
+curl -s https://cph-activities-production.up.railway.app/api/days/<YYYY-MM-DD> | jq '[.events[] | select(any(.links[]; .source == "<source>")) | .title]'
+```
