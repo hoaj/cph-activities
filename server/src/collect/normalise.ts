@@ -186,7 +186,7 @@ export function vega(raw: Raw, date: string): Item[] {
       base({
         id: `vega:${e.id}`, source: "vega", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
         area: e.area ?? "cph", priceText: e.priceDKK != null ? `${e.priceDKK} kr.` : null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK),
-        free: e.priceDKK === 0 ? true : null, audience: /børn/i.test(e.title) ? ["børn"] : [], categories: ["Koncert", ...(e.genres ?? [])],
+        free: e.priceDKK === 0 ? true : null, audience: /(?<!\p{L})(?:for børn|børnekoncert)(?!\p{L})/iu.test(e.title) ? ["børn"] : [], categories: ["Koncert", ...(e.genres ?? [])],
         indoor: true, url: e.url ?? null,
         extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
       }),

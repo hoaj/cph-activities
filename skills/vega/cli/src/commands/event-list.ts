@@ -27,6 +27,7 @@ export default defineCommand({
     source: z.string().min(1),
     total: z.number().int().min(0),
     complete: z.boolean(),
+    unreadable: z.number().int().min(0),
     events: z.array(
       z.object({
         id: z.string().min(1),
@@ -54,11 +55,15 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
     const entries: Entry[] = [];
+    let truncated = true;
     for (let page = 1; page <= MAX_PAGES; page++) {
       const r = await call(listEvents, { page: String(page), limit: PAGE_SIZE });
       entries.push(...r.data);
-      if (!r.hasNextPage) break;
+      if (!r.hasNextPage) {
+        truncated = false;
+        break;
+      }
     }
-    return selectEvents(entries, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit });
+    return selectEvents(entries, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit, truncated });
   },
 });

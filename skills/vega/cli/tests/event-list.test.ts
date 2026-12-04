@@ -57,7 +57,7 @@ describe("times", () => {
 describe("rows", () => {
   test("an entry is a row with the hall, the clock of its start and doors, and both links", () => {
     expect(toRows(entry())[0]).toEqual({
-      id: "e1-2030-12-06",
+      id: "e1-2030-12-06-2000",
       title: "Test Band",
       date: "2030-12-06",
       time: "20:00",
@@ -81,6 +81,16 @@ describe("rows", () => {
     expect(toRows(entry({ state: "Flyttet" }))[0]).toMatchObject({ cancelled: true });
     expect(toRows(entry({ state: null }))[0]).toMatchObject({ status: null, soldOut: false, cancelled: false });
   });
+  test("two showings on one day are two rows", () => {
+    const two = entry({
+      dates: [
+        { date: "2030-12-06T12:00:00.000Z", time: "2030-05-28T13:00:00.000Z", state: { name: "Køb" } },
+        { date: "2030-12-06T12:00:00.000Z", time: "2030-05-28T18:00:00.000Z", state: { name: "Køb" } },
+      ],
+    });
+    const ids = toRows(two).map((r) => r.id);
+    expect(new Set(ids).size).toBe(2);
+  });
   test("no hall is VEGA; no price is null", () => {
     expect(toRows(entry({ venue: null, price: null }))[0]).toMatchObject({ venue: "VEGA", priceDKK: null });
   });
@@ -102,7 +112,7 @@ describe("event list", () => {
       return page([entry({ id: `e${p}` })], p, p < 3);
     });
     expect(calls.map((c) => new URL(c.url).searchParams.get("page"))).toEqual(["1", "2", "3"]);
-    expect(out.events.map((e: { id: string }) => e.id)).toEqual(["e1-2030-12-06", "e2-2030-12-06", "e3-2030-12-06"]);
+    expect(out.events.map((e: { id: string }) => e.id)).toEqual(["e1-2030-12-06-2000", "e2-2030-12-06-2000", "e3-2030-12-06-2000"]);
   });
   test("keeps the period, leaves cancelled concerts out unless asked, and sorts by start", async () => {
     const data = [
@@ -112,9 +122,21 @@ describe("event list", () => {
       entry({ id: "early", date: "2030-12-02T12:00:00.000Z" }),
     ];
     const { out } = await run(() => page(data));
-    expect(out.events.map((e: { id: string }) => e.id)).toEqual(["early-2030-12-02", "late-2030-12-20"]);
+    expect(out.events.map((e: { id: string }) => e.id)).toEqual(["early-2030-12-02-2000", "late-2030-12-20-2000"]);
     const all = await run(() => page(data), { from: "2030-12-01", to: "2030-12-31", includeCancelled: true });
     expect(all.out.events).toHaveLength(3);
+  });
+  test("a day that has begun is never complete: a concert leaves the calendar once it has started", async () => {
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+    const { out } = await run(() => page([entry()]), { from: today, to: today });
+    expect(out.complete).toBe(false);
+  });
+  test("is not complete when the paging is cut off or a date cannot be read", async () => {
+    const endless = await run((req) => page([entry({ id: `p${new URL(req.url).searchParams.get("page")}` })], Number(new URL(req.url).searchParams.get("page")), true));
+    expect(endless.out.complete).toBe(false);
+    const unreadable = await run(() => page([entry(), entry({ id: "bad", date: "not a date" }), entry({ id: "blank", title: "  " })]));
+    expect(unreadable.out.complete).toBe(false);
+    expect(unreadable.out.events).toHaveLength(1);
   });
   test("the output fits the command's own output schema", async () => {
     const { out } = await run(() => page([entry(), entry({ id: "x", venue: null, price: null, state: null })]));

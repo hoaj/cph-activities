@@ -41,6 +41,10 @@ describe("vega", () => {
     expect(N.vega({ events: [concert({ title: "Planted Band for børn" })] }, DATE)[0]!.audience).toEqual(["børn"]);
   });
 
+  test("a name that only contains the word is not for children", () => {
+    expect(N.vega({ events: [concert({ title: "BØRNS" })] }, DATE)[0]!.audience).toEqual([]);
+  });
+
   test("only the asked day", () => {
     expect(N.vega({ events: [concert()] }, "2026-12-07")).toEqual([]);
   });
@@ -62,6 +66,6 @@ describe("vega", () => {
     expect(r.errors).toEqual([]);
     expect(r.calls).toBe(1);
     expect(new URL(urls[0]!).pathname).toBe("/api/events");
-    expect(r.items).toMatchObject([{ id: "vega:c1-2026-12-06", source: "vega", title: "Planted Band", time: "20:00", venue: "Store VEGA" }]);
+    expect(r.items).toMatchObject([{ id: "vega:c1-2026-12-06-2000", source: "vega", title: "Planted Band", time: "20:00", venue: "Store VEGA" }]);
   });
 });

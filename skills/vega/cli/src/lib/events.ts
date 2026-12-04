@@ -67,19 +67,23 @@ const text = (s: string | null | undefined): string | null => {
   return t || null;
 };
 
-/** One row per date of an entry; a date that cannot be read is left out. */
+/** One row per showing of an entry; a showing that cannot be read, or an entry with no title, is left out. */
 export function toRows(e: Entry): Row[] {
+  const title = text(e.title);
+  if (!title) return [];
   const genres = [...new Set([e.genre, e.secondaryGenre, e.tertiaryGenre].map((g) => text(g?.name)).filter((g): g is string => g !== null))];
   const rows: Row[] = [];
   for (const d of e.dates) {
     const date = dayOf(d.date);
     if (!date) continue;
     const status = text(d.state?.name);
+    const time = clockOf(d.time);
     rows.push({
-      id: `${e.id}-${date}`,
-      title: e.title.trim(),
+      // two showings on one day are two rows
+      id: `${e.id}-${date}${time ? `-${time.replace(":", "")}` : ""}`,
+      title,
       date,
-      time: clockOf(d.time),
+      time,
       doorsOpen: clockOf(d.doorsOpenAt),
       venue: text(e.venue?.name) ?? "VEGA",
       address: ADDRESS,
@@ -97,7 +101,16 @@ export function toRows(e: Entry): Row[] {
   return rows;
 }
 
-export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; limit: number };
+export type Selection = {
+  today: string;
+  from: string;
+  to: string;
+  query?: string;
+  includeCancelled: boolean;
+  limit: number;
+  /** The calendar had pages left that were not read. */
+  truncated: boolean;
+};
 
 const fold = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -105,8 +118,11 @@ export function selectEvents(entries: readonly Entry[], sel: Selection) {
   const words = fold(sel.query ?? "").split(/\s+/).filter(Boolean);
   const seen = new Set<string>();
   const rows: Row[] = [];
+  let unreadable = 0;
   for (const e of entries) {
-    for (const row of toRows(e)) {
+    const own = toRows(e);
+    unreadable += e.dates.length - own.length;
+    for (const row of own) {
       if (seen.has(row.id)) continue;
       seen.add(row.id);
       if (row.date < sel.from || row.date > sel.to) continue;
@@ -122,8 +138,9 @@ export function selectEvents(entries: readonly Entry[], sel: Selection) {
   return {
     source: "VEGA (vega.dk)",
     total: rows.length,
-    // The calendar lists only what is still to come, so a period that starts before today may miss concerts.
-    complete: sel.from >= sel.today && rows.length <= sel.limit,
+    // The calendar lists a concert only until it has started, so a period that takes in today may miss some.
+    complete: sel.from > sel.today && !sel.truncated && unreadable === 0 && rows.length <= sel.limit,
+    unreadable,
     events: rows.slice(0, sel.limit),
   };
 }
