@@ -15,20 +15,21 @@
 <header>
 <div class="brand">
 <svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><circle cx="256" cy="256" r="172" fill="none" stroke="#fff" stroke-width="22"/><g transform="rotate(38 256 256)"><polygon points="256,112 296,256 216,256" fill="#fff"/><polygon points="256,400 296,256 216,256" fill="#93c5fd"/></g></svg>
-<h1>Hvad sker der i København</h1>
+<h1 data-t="title">Hvad sker der i København</h1>
 </div>
 <div class="day">
 <button type="button" id="day" class="chip on" aria-haspopup="listbox" aria-expanded="false" aria-controls="days"><span id="day-label">I dag</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
-<ul id="days" role="listbox" aria-label="Dag" hidden></ul>
+<ul id="days" role="listbox" aria-label="Dag" data-t-label="day" hidden></ul>
 </div>
 <div class="area">
-<label for="area" class="sr">Område</label>
+<label for="area" class="sr" data-t="area">Område</label>
 <select id="area" class="chip"></select>
 </div>
+<button type="button" id="lang" class="lang"></button>
 </header>
 <main>
-<aside id="side" aria-label="Begivenheder">
-<button type="button" id="grip" aria-label="Gør listen større eller mindre"></button>
+<aside id="side" aria-label="Begivenheder" data-t-label="events">
+<button type="button" id="grip" aria-label="Gør listen større eller mindre" data-t-label="grip"></button>
 <div id="listing">
 <h2 id="heading"></h2>
 <div id="notes" role="status"></div>
@@ -42,12 +43,12 @@
 <div id="map"></div>
 <div id="corner" hidden></div>
 <details id="credit" open>
-<summary>© OpenStreetMap m.fl.</summary>
-<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · Bydele: Københavns Kommune (CC BY) · Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)</p>
+<summary data-t="credit">© OpenStreetMap m.fl.</summary>
+<p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="districts">Bydele: Københavns Kommune (CC BY)</span> · <span data-t="border">Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)</span></p>
 </details>
 </div>
 </main>
-<noscript>Siden skal bruge JavaScript.</noscript>
+<noscript>Siden skal bruge JavaScript. <span lang="en">This page needs JavaScript.</span></noscript>
 <script type="module" src="./app.ts"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
-import { describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
+import { pickLang, setLang } from "../../web/i18n";
 import { AREAS, dayChoice, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
@@ -145,5 +146,38 @@ describe("the sources", () => {
   test("each has a name, and there are twelve areas", () => {
     for (const s of SOURCES) expect(SOURCE_NAMES[s]).toBeTruthy();
     expect(AREAS).toHaveLength(12);
+  });
+});
+
+describe("the language", () => {
+  test("the visitor's own choice, else the browser's first that is Danish or English, else English", () => {
+    expect([pickLang("en", ["da-DK"]), pickLang("da", ["en-US"])]).toEqual(["en", "da"]);
+    expect([pickLang(null, ["da-DK", "en"]), pickLang(null, ["en-GB", "da"]), pickLang(null, ["de-DE", "da"]), pickLang(null, ["de-DE"]), pickLang(null, [])]).toEqual(["da", "en", "da", "en", "en"]);
+    expect(pickLang("fr", ["da"])).toBe("da");
+  });
+});
+
+describe("in English", () => {
+  beforeAll(() => setLang("en"));
+  afterAll(() => setLang("da"));
+  test("the days", () => {
+    expect([heading(DAY, NOW), heading(DAY, NIGHT)]).toEqual(["Saturday 5 Dec", "Saturday night"]);
+    expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW), dayChoice(DAY, 0, NIGHT)]).toEqual([{ main: "Today", sub: "5 Dec" }, { main: "Tomorrow", sub: "6 Dec" }, { main: "Monday", sub: "7 Dec" }, { main: "Tonight", sub: "5 Dec" }]);
+    expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["Tomorrow", "Monday 7 Dec"]);
+  });
+  test("the list and the card", () => {
+    expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "free", min: 0, max: 0, text: null }, soldOut: true }), pl({ point: null }))).toBe("until 21:00 · free · sold out · not on the map");
+    expect(where(undefined)).toBe("Place not given");
+    expect(detail(ev({ start: `${DAY}T10:00`, end: `${DAY}T15:00`, links: [{ source: "billetto", url: "https://www.example.test/1" }, { source: "kultunaut", url: "https://other.test/" }] }), pl(), DAY, NOW)).toMatchObject({
+      time: "10:00–15:00", timeNote: "Saturday 5 December, on now", price: "Price not given", link: { label: "Read more on example.test" }, from: "Found on Billetto and KultuNaut",
+    });
+    expect(detail(ev(), undefined, DAY, NOW)).toMatchObject({ time: "At 19:00", place: "Place not given", address: "Not on the map" });
+  });
+  test("the sources", () => {
+    const now = Date.parse("2026-12-05T12:12:00Z");
+    expect(notes([{ source: "billetto", at: "2026-12-04T10:00:00Z" }, { source: "absalon", at: null }, { source: "vega", at: null }], now)).toEqual([
+      { sources: "Billetto", text: " was last fetched yesterday at 11:00, so new events from there may be missing." },
+      { sources: "Absalon and VEGA", text: " could not be fetched for this day." },
+    ]);
   });
 });

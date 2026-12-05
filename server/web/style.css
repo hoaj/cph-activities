@@ -36,6 +36,9 @@ select.chip { appearance: none; padding-right: 40px; background-repeat: no-repea
 select option { background: #fff; color: var(--text); }
 .area { display: flex; align-items: center; }
 #area { min-width: 200px; }
+/* the other language: a globe and its code, quiet, at the far end */
+.lang { margin-left: auto; height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: var(--mute); font-size: 13px; font-weight: 600; letter-spacing: 0.04em; }
+.lang:hover { background: #f6f7fb; color: var(--ink); }
 
 main { flex: 1; min-height: 0; position: relative; display: flex; }
 #side { flex: none; width: 380px; position: relative; display: flex; flex-direction: column; background: #fff; border-right: 1px solid var(--line); line-height: 1.4; }
@@ -125,6 +128,8 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
   select.chip { flex: 0 1 auto; min-width: 0; padding-right: 32px; background-position: right 12px center; }
   .area { flex: 1; min-width: 0; }
   #area { width: 100%; min-width: 0; }
+  /* over the map, as round as the filters but smaller */
+  .lang { flex: none; gap: 5px; border: 1px solid var(--edge); background: #fff; box-shadow: 0 2px 6px rgb(15 23 42 / 0.12); }
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
   #stage { position: absolute; inset: 0 0 calc(var(--under) - 20px); }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border: 0; border-radius: 20px 20px 0 0; overflow: hidden; box-shadow: 0 -8px 24px rgb(15 23 42 / 0.14); transition: height 0.25s ease; }
