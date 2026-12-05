@@ -13,11 +13,13 @@ let store: Store;
 let time: number;
 let logs: [string, any][];
 let filed: DriftReport[];
+let resolved: string[];
 beforeEach(() => {
   store = new Store(":memory:");
   time = START;
   logs = [];
   filed = [];
+  resolved = [];
 });
 afterEach(() => store.close());
 
@@ -28,7 +30,7 @@ const unread = () => store.unread("kultunaut", "2026-12-01", "2026-01-01");
 const collector = (o: Partial<CollectorOptions>) =>
   createCollector({
     store, log: (e, f) => void logs.push([e, f]), stateRoot: "/nowhere", now: () => time, pagePauseMs: 0, tickMs: 0, sources: ["kultunaut"],
-    filer: { file: async (r) => (filed.push(r), "created") },
+    filer: { file: async (r) => (filed.push(r), "created"), resolve: async (s) => (resolved.push(s), 0) },
     fetchDay: async (s, d) => result(s, d, []),
     runSkill: async () => ({ ok: true, output: {} }),
     geocode: async () => null, geocodePauseMs: 0,
@@ -103,7 +105,7 @@ describe("days", () => {
 });
 
 describe("Drift", () => {
-  test("14 days of one Fingerprint are one report, filed one at a time and with the skill's version", async () => {
+  test("14 days of one Fingerprint are one report the second visit in a row, filed one at a time and with the skill's version", async () => {
     let filing = 0;
     const file = async (r: DriftReport) => {
       expect(++filing).toBe(1);
@@ -112,21 +114,181 @@ describe("Drift", () => {
       filed.push(r);
       return "created" as const;
     };
-    const c = collector({ filer: { file }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
+    const c = collector({ filer: { file, resolve: async () => 0 }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
     await c.round();
-    expect(filed.map((r) => r.fingerprint)).toEqual([FP, FP + "2"]);
-    expect(filed[0]).toMatchObject({ source: "kultunaut", at: new Date(START).toISOString() });
-    expect(filed[0]!.skillVersion).toMatch(/^\d+\.\d+\.\d+$/);
-  });
-  test("again only after an hour", async () => {
-    const c = collector({ fetchDay: async (s, d) => result(s, d, [], [drift()]) });
-    await c.round();
-    time = Date.parse("2026-12-01T13:00:00+01:00") - 1;
-    await c.round();
-    expect(filed).toHaveLength(1);
+    expect(filed).toEqual([]);
     time = Date.parse("2026-12-01T13:00:00+01:00");
     await c.round();
+    expect(filed.map((r) => r.fingerprint)).toEqual([FP, FP + "2"]);
+    expect(filed[0]).toMatchObject({ source: "kultunaut", kind: "drift", at: new Date(time).toISOString() });
+    expect(filed[0]!.skillVersion).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+  test("while it lasts, again at each visit, at most once an hour", async () => {
+    const c = collector({ fetchDay: async (s, d) => result(s, d, [], [drift()]) });
+    await c.round();
+    time = Date.parse("2026-12-01T13:00:00+01:00");
+    await c.round();
+    expect(filed).toHaveLength(1);
+    time = Date.parse("2026-12-01T16:00:00+01:00");
+    await c.round();
     expect(filed).toHaveLength(2);
+  });
+});
+
+describe("issues", () => {
+  const fail = (errors: SourceError[]) => async (s: Source, d: string) => result(s, d, [], errors);
+  const visit = async (c: ReturnType<typeof collector>, hour: string) => {
+    time = Date.parse(`2026-12-01T${hour}:00:00+01:00`);
+    await c.round();
+  };
+  test("one failed visit files nothing; the second in a row files one issue a kind; a visit that works closes them", async () => {
+    let errors: SourceError[] = [network, { ...network, kind: "timeout" }, network];
+    const c = collector({ fetchDay: async (s, d) => result(s, d, [], errors) });
+    await visit(c, "12");
+    expect(filed).toEqual([]);
+    await visit(c, "13");
+    expect(filed.map((r) => [r.source, r.kind, r.fingerprint])).toEqual([["kultunaut", "network", undefined], ["kultunaut", "timeout", undefined]]);
+    expect(resolved).not.toContain("kultunaut");
+    errors = [];
+    await visit(c, "16");
+    expect(resolved).toContain("kultunaut");
+    resolved = [];
+    await visit(c, "19");
+    expect(resolved).not.toContain("kultunaut");
+  });
+  test("a visit that works in between starts the count again", async () => {
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, [], n % 2 ? [] : [network]) });
+    for (const hour of ["12", "13", "16", "19", "22"]) {
+      await visit(c, hour);
+      n++;
+    }
+    expect(filed).toEqual([]);
+  });
+  test("at the start, a subject's first turn that works closes what may be open from before, once", async () => {
+    const c = collector({});
+    await visit(c, "12");
+    expect(resolved.sort()).toEqual(["kultunaut", "prune"]); // places: nothing was looked up, so nothing is known of them
+    resolved = [];
+    await visit(c, "13");
+    expect(resolved).toEqual([]);
+  });
+  test("a visit that threw counts as failed: crash", async () => {
+    const c = collector({ fetchDay: async () => { throw new Error("planted"); } });
+    await visit(c, "12");
+    time += 3600_000;
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut", "crash"]]);
+  });
+  test("a failure that comes back right after a close is reported at once", async () => {
+    let bad = true;
+    const pruned = store.prune.bind(store);
+    store.prune = (d: string) => { if (bad) throw new Error("planted"); pruned(d); };
+    const c = collector({});
+    await c.round();
+    await c.round();
+    bad = false;
+    await c.round();
+    bad = true;
+    await c.round();
+    await c.round();
+    expect(filed.filter((r) => r.source === "prune").map((r) => r.kind)).toEqual(["failed", "failed"]);
+    expect(resolved).toContain("prune");
+  });
+  test("what GitHub could not close is tried again at the next turn that works", async () => {
+    let up = false;
+    const tries: string[] = [];
+    let errors: SourceError[] = [network];
+    const c = collector({ filer: { file: async (r) => (filed.push(r), "created"), resolve: async (s) => (tries.push(s), up ? 1 : null) }, fetchDay: async (s, d) => result(s, d, [], errors) });
+    await visit(c, "12");
+    await visit(c, "13");
+    errors = [];
+    await visit(c, "16");
+    await visit(c, "19");
+    up = true;
+    await visit(c, "22");
+    await visit(c, "23");
+    expect(tries.filter((s) => s === "kultunaut")).toHaveLength(3);
+  });
+  test("a crash keeps the failures the visit met before it", async () => {
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => { if (++n % 3 === 0) throw new Error("planted"); return result(s, d, [], [drift()]); } });
+    await visit(c, "12");
+    time += 3600_000;
+    await c.round();
+    expect(filed.map((r) => r.kind).sort()).toEqual(["crash", "drift"]);
+  });
+  test("a looking where every asking failed is a failed turn, also below three", async () => {
+    const c = collector({ sources: ["absalon"], fetchDay: async (s, d) => result(s, d, d === "2026-12-02" ? [row({ id: `${time}`, source: "absalon", date: d, address: `Planted Gade ${time}` })] : []), geocode: async () => { throw new Error("planted 503"); } });
+    await visit(c, "12");
+    await visit(c, "13");
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["places", "failed"]]);
+  });
+  test("a version that cannot be read is no reason to stop", async () => {
+    const c = collector({ sources: ["nosuch" as Source], fetchDay: async (s, d) => result(s, d, [], [network]) });
+    await visit(c, "12");
+    await visit(c, "13");
+    expect(filed.map((r) => [r.source, r.skillVersion])).toEqual([["nosuch", "unknown"]]);
+  });
+  test("the places step is a subject of its own", async () => {
+    let throwing = true;
+    const c = collector({ sources: ["absalon"], fetchDay: async (s, d) => result(s, d, d === "2026-12-02" ? [1, 2, 3].map((k) => row({ id: `${time}-${k}`, source: "absalon", date: d, address: `Planted Gade ${time}-${k}` })) : []), geocode: async () => { if (throwing) throw new Error("planted 429"); return null; } });
+    await visit(c, "12");
+    await visit(c, "13");
+    expect(filed.map((r) => [r.source, r.kind, r.skillVersion])).toEqual([["places", "failed", undefined]]);
+    throwing = false;
+    await visit(c, "16");
+    expect(resolved).toContain("places");
+  });
+});
+
+describe("issues of pages", () => {
+  const page = { price: null, address: null, point: null, text: "Text." };
+  const rows = Array.from({ length: 4 }, (_, i) => row({ id: `p${i}`, url: `https://example.test/p${i}`, date: "2026-12-02" }));
+  test("a reading of pages is one turn: two readings in a row that fail file one issue, its own subject, and a reading that works closes it", async () => {
+    let bad = true;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => (bad ? { ok: false, error: { ...network, command: "event show" } } : { ok: true, output: page }) });
+    await c.round();
+    expect(filed).toEqual([]);
+    time += 3600_000; // the source's pages rest an hour after three failures
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut pages", "network"]]);
+    bad = false;
+    time += 24 * 3600_000; // each failed page rests a day
+    await c.round();
+    expect(resolved).toContain("kultunaut pages");
+  });
+  test("one odd page among many is no failed turn", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => row({ id: `m${i}`, url: `https://example.test/m${i}`, date: "2026-12-02" }));
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, many.filter((r) => r.date === d)), runSkill: async () => (n++ % 5 ? { ok: true, output: page } : { ok: false, error: { ...network, command: "event show" } }) });
+    await c.round();
+    many.push(...Array.from({ length: 10 }, (_, i) => row({ id: `n${i}`, url: `https://example.test/n${i}`, date: "2026-12-02" })));
+    time += 3600_000;
+    await c.round();
+    expect(filed).toEqual([]);
+  });
+  test("a reading where half the pages fail is a failed turn", async () => {
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => (n++ % 2 ? { ok: true, output: page } : { ok: false, error: drift() }) });
+    await c.round();
+    time += 24 * 3600_000;
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut pages", "drift"]]);
+    expect(resolved).not.toContain("kultunaut pages");
+  });
+  test("a reading that throws is a crash of the pages, not of the days", async () => {
+    const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => { throw new Error("planted"); } });
+    await c.round();
+    time += 3600_000;
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut pages", "crash"]]);
+    expect(logs.some(([e]) => e === "source_failed")).toBe(false);
+  });
+  test("one page that fails files nothing", async () => {
+    let bad = 1;
+    await collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => (bad-- > 0 ? { ok: false, error: drift() } : { ok: true, output: page }) }).round();
+    expect(filed).toEqual([]);
   });
 });
 
@@ -173,11 +335,11 @@ describe("pages", () => {
     expect(n).toBe(4);
     expect(store.rows("2026-12-03")[0]!.page).toMatchObject({ priceMin: 50 });
   });
-  test("a page that drifts is reported, and asked for again after a day", async () => {
+  test("a page that drifts is asked for again after a day (one alone is no issue)", async () => {
     let bad = true;
     const c = collector({ fetchDay: days([A]), runSkill: async () => (bad ? { ok: false, error: drift() } : { ok: true, output: page }) });
     await c.round();
-    expect(filed).toHaveLength(1);
+    expect(filed).toHaveLength(0);
     expect(unread()).toHaveLength(1);
     bad = false;
     await c.round();
@@ -312,7 +474,9 @@ describe("run", () => {
   });
   test("a filer that fails stops no later report", async () => {
     let n = 0;
-    const c = collector({ filer: { file: async (r) => { if (++n === 1) throw new Error("planted"); filed.push(r); return "created"; } }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
+    const c = collector({ filer: { file: async (r) => { if (++n === 1) throw new Error("planted"); filed.push(r); return "created"; }, resolve: async () => 0 }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
+    await c.round();
+    time = Date.parse("2026-12-01T13:00:00+01:00");
     await c.round();
     expect(filed.map((r) => r.fingerprint)).toEqual([FP + "2"]);
   });

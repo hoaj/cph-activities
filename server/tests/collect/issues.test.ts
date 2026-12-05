@@ -4,8 +4,8 @@ import type { DriftReport } from "../../src/collect/issues";
 
 const H = 3600_000;
 const FP = "cph-activities:kultunaut:GET /perl/arrlist/type-nynaut:zod:city:invalid_type";
-const TITLE = `collector: ${FP}`;
-const report = (at = "2026-12-01T10:00:00.000Z"): DriftReport => ({ fingerprint: FP, source: "kultunaut", skillVersion: "0.14.2", at });
+const TITLE = `collector: kultunaut: drift: ${FP}`;
+const report = (at = "2026-12-01T10:00:00.000Z"): DriftReport => ({ fingerprint: FP, source: "kultunaut", kind: "drift", skillVersion: "0.14.2", at });
 
 /** A tiny fake of the GitHub REST calls the filer makes. */
 function fakeGitHub(clockNow: () => number) {
@@ -28,6 +28,11 @@ function fakeGitHub(clockNow: () => number) {
       issues.push(i);
       comments[i.number] = [];
       return json(i, 201);
+    }
+    const closing = u.pathname.match(/issues\/(\d+)$/);
+    if (closing && method === "PATCH") {
+      Object.assign(issues.find((i) => i.number === +closing[1]!)!, JSON.parse(init.body));
+      return json({});
     }
     const m = u.pathname.match(/issues\/(\d+)\/comments$/);
     if (m && method === "GET") return json(comments[+m[1]!]!.filter((c) => c.at > Date.parse(u.searchParams.get("since")!)));
@@ -113,7 +118,9 @@ test("a GitHub failure is logged and never thrown", async () => {
   const logs: string[] = [];
   const filer = githubFiler({ token: "tok", fetch: (async () => new Response("no", { status: 403 })) as any, log: (e) => logs.push(e) });
   expect(await filer.file(report())).toBe("skipped");
-  expect(logs).toEqual(["drift_issue_failed"]);
+  expect(logs).toEqual(["issue_failed"]);
+  expect(await filer.resolve("kultunaut", "2026-12-01T10:00:00.000Z")).toBe(null);
+  expect(logs).toEqual(["issue_failed", "issue_failed"]);
 });
 
 test("the issue body has no values: only the report's four fields, nothing else from an error", () => {
@@ -129,7 +136,7 @@ test("without GITHUB_TOKEN the filer logs the issue it would file", async () => 
   const lines: [string, any][] = [];
   const filer = filerFromEnv({}, (e, x) => lines.push([e, x]));
   expect(await filer.file(report())).toBe("logged");
-  expect(lines[0]![0]).toBe("drift_issue_would_file");
+  expect(lines[0]![0]).toBe("issue_would_file");
   expect(lines[0]![1]).toMatchObject({ title: TITLE, labels: ["collector"] });
   expect(await loggingFiler(() => {}).file(report())).toBe("logged");
 });
@@ -138,4 +145,40 @@ test("with GITHUB_TOKEN set, the REST filer is used", async () => {
   const gh = fakeGitHub(() => Date.now());
   const filer = filerFromEnv({ GITHUB_TOKEN: "tok" }, () => {}, gh.fetch);
   expect(await filer.file(report())).toBe("created");
+});
+
+test("any other failure is titled with its subject and kind, and its body has no Fingerprint", async () => {
+  const gh = fakeGitHub(() => Date.parse("2026-12-01T10:00:00Z"));
+  const filer = githubFiler({ token: "tok", fetch: gh.fetch });
+  expect(await filer.file({ source: "absalon", kind: "network", skillVersion: "0.27.1", at: "2026-12-01T10:00:00.000Z" })).toBe("created");
+  expect(await filer.file({ source: "places", kind: "failed", at: "2026-12-01T10:00:00.000Z" })).toBe("created");
+  expect(gh.issues.map((i) => i.title)).toEqual(["collector: absalon: network", "collector: places: failed"]);
+  expect(gh.issues[0].body).toContain("Kind: network");
+  expect(gh.issues[0].body).not.toContain("Fingerprint");
+  expect(gh.issues[1].body).not.toContain("Skill version");
+  expect(gh.issues[0].body).toContain("closes this issue when it works again");
+});
+
+test("a subject that works again has its open issues closed with a comment, and no one else's", async () => {
+  let now = Date.parse("2026-12-01T10:00:00Z");
+  const gh = fakeGitHub(() => now);
+  const filer = githubFiler({ token: "tok", fetch: gh.fetch, now: () => now });
+  await filer.file(report());
+  await filer.file({ source: "kultunaut", kind: "network", at: "x" });
+  await filer.file({ source: "kultunaut pages", kind: "network", at: "x" });
+  await filer.file({ source: "kultunautx", kind: "network", at: "x" });
+  gh.issues.push({ number: 9, state: "open", title: FP }); // the daily check's own
+  gh.comments[9] = [];
+  expect(await filer.resolve("kultunaut", "2026-12-01T13:00:00.000Z")).toBe(2);
+  expect(gh.issues.filter((i) => i.state === "open").map((i) => i.title)).toEqual(["collector: kultunaut pages: network", "collector: kultunautx: network", FP]);
+  expect(gh.issues[0]).toMatchObject({ state: "closed", state_reason: "completed" });
+  expect(gh.comments[1]!.at(-1).body).toBe("Works again: 2026-12-01T13:00:00.000Z. Closed by the website's collector.");
+  expect(await filer.resolve("kultunaut", "y")).toBe(0);
+  expect(gh.calls.filter((c) => c.startsWith("PATCH"))).toHaveLength(2);
+});
+
+test("without GITHUB_TOKEN closing is logged", async () => {
+  const lines: [string, any][] = [];
+  expect(await loggingFiler((e, x) => lines.push([e, x])).resolve("absalon", "t")).toBe(0);
+  expect(lines).toEqual([["issue_would_close", { source: "absalon", at: "t" }]]);
 });

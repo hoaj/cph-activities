@@ -103,9 +103,13 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 - Billetto gives nearly every event a point (not its placeholder) and the whole text. A series is on the days it lists, though its time may be another date's (`extra.timeMayDiffer`, which the merge takes as it is); its end is known only for its last day. One with only a period is ongoing once it has begun.
 - A text the source cut off ends with "..." after its last whole word.
 
-## Drift issues
+## Issues
 
-On Drift the filer opens one GitHub issue, titled `collector: <Fingerprint>` and labelled `collector` (shapes only: Fingerprint, source, skill version, time), unless an open issue is titled with the bare Fingerprint: that one is the daily drift check's or a user's. While the collector's own is open, at most one comment a day is added.
+What fails twice in a row gets a GitHub issue labelled `collector`, titled `collector: <subject>: <kind>` (a Drift's Fingerprint after `drift: `), with shapes only: the subject, the kind, the Fingerprint, the skill version, the time. A subject is a source's days (`kultunaut`, a visit counts once, however many dates failed), its event pages (`kultunaut pages`), or a step: `places`, `prune`. The kind is the envelope's (`drift`, `network`, `input`, `session`, `bug`, `timeout`), `crash` for a visit that threw, `failed` for a step. While it is open, at most one comment a day is added; when the subject works again, the collector closes it with a comment. Nothing is filed for a Drift whose bare Fingerprint is an open issue: that one is the daily drift check's or a user's.
+
+The server files them with the maintainer's own token, and GitHub tells nobody about their own actions: `.github/workflows/collector-issues.yml` assigns each new one to the maintainer, which GitHub does tell them.
+
+From outside, the daily drift check asks the website for today's day twice a day. When it does not answer, or its newest data is 6 hours old or more, it opens `website: down or not collecting` (label `website`) assigned to the maintainer, and closes it when the website is fine again.
 
 ## The map data
 

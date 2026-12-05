@@ -1,48 +1,70 @@
-// One GitHub issue per Drift Fingerprint the collector meets, titled `collector: <Fingerprint>` and labelled
-// `collector`. The bare Fingerprint with label `drift` is the daily drift check's: the fixer acts only on that
-// one, so the collector must not file it first. The filer is an interface: tests use a fake, a server without
-// GITHUB_TOKEN only logs the issue it would file. Issue text holds shapes only (the Fingerprint, the
-// source, the skill version, the time), never a value from the site: there is no field to carry one.
+// One GitHub issue per failure the collector meets twice in a row, labelled `collector` and titled
+// `collector: <subject>: <kind>`, with a Drift's Fingerprint after `drift: `. The collector closes a subject's issues
+// when it works again. The bare Fingerprint with label `drift` is the daily drift check's: the fixer acts only on
+// that one, so the collector must not file it first. The filer is an interface: tests use a fake, a server without
+// GITHUB_TOKEN only logs what it would file. Issue text holds shapes only (the source, the kind, the Fingerprint, the
+// skill version, the time), never a value from the site: there is no field to carry one.
 import type { Log } from "../log";
 
 const LABEL = "collector";
-export const issueTitle = (r: DriftReport) => `collector: ${r.fingerprint}`;
 
-export interface DriftReport {
-  /** `plugin:skill:operation:class:path:code`. */
-  fingerprint: string;
+export interface FailureReport {
+  /** What failed: a source's days (`kultunaut`), its event pages (`kultunaut pages`), or a step (`places`, `prune`). */
   source: string;
-  skillVersion: string;
+  /** The envelope's kind (`drift`, `network`, `input`, `session`, `bug`, `timeout`), or `crash` and `failed`. */
+  kind: string;
+  /** Drift only: `plugin:skill:operation:class:path:code`. */
+  fingerprint?: string;
+  /** A source's only. */
+  skillVersion?: string;
   /** ISO time of this occurrence. */
   at: string;
 }
+/** The name the filer's first users knew. */
+export type DriftReport = FailureReport;
+
+export const issueTitle = (r: FailureReport) => `collector: ${r.source}: ${r.kind}${r.fingerprint ? `: ${r.fingerprint}` : ""}`;
+/** Whether an open issue's title is one of this subject's. */
+export const titleOf = (subject: string, title: string) => title.startsWith(`collector: ${subject}: `);
 
 export type FileResult = "created" | "commented" | "skipped" | "logged";
 
 export interface IssueFiler {
   /** Files the report: a new issue, a comment (at most one a day) on the open one, or nothing (also when an issue titled with the bare Fingerprint is open). Never throws. */
-  file(report: DriftReport): Promise<FileResult>;
+  file(report: FailureReport): Promise<FileResult>;
+  /** Closes the open issues of a subject that works again, with a comment saying when: how many, or null when GitHub could not be asked (then try again later). Never throws. */
+  resolve(source: string, at: string): Promise<number | null>;
 }
 
-export const issueBody = (r: DriftReport) =>
+export const issueBody = (r: FailureReport) =>
   [
-    `Fingerprint: \`${r.fingerprint}\``,
+    ...(r.fingerprint ? [`Fingerprint: \`${r.fingerprint}\``] : []),
     `Source: ${r.source}`,
-    `Skill version: ${r.skillVersion}`,
+    `Kind: ${r.kind}`,
+    ...(r.skillVersion ? [`Skill version: ${r.skillVersion}`] : []),
     `Seen: ${r.at}`,
     "",
-    "Filed by the website's collector when a source's response no longer matched its Contract. The website shows what was last collected until this is fixed (site-cli-creator `fix` mode).",
+    r.fingerprint
+      ? "Filed by the website's collector when a source's response no longer matched its Contract twice in a row. The website shows what was last collected until this is fixed (site-cli-creator `fix` mode)."
+      : `Filed by the website's collector when this failed twice in a row (kind \`${r.kind}\`). The server's log on Railway has the message. The website shows what was last collected until then.`,
+    "",
+    "The collector closes this issue when it works again.",
   ].join("\n");
 
 const MARKER = "<!-- cph-drift -->";
-export const commentBody = (r: DriftReport) => `${MARKER}\nStill drifting. Seen: ${r.at} (skill version ${r.skillVersion}).`;
+export const commentBody = (r: FailureReport) => `${MARKER}\nStill failing. Seen: ${r.at}${r.skillVersion ? ` (skill version ${r.skillVersion})` : ""}.`;
+export const resolvedBody = (at: string) => `Works again: ${at}. Closed by the website's collector.`;
 
 /** Logs what it would file. For a server without GITHUB_TOKEN. */
 export function loggingFiler(log: Log): IssueFiler {
   return {
     async file(r) {
-      log("drift_issue_would_file", { title: issueTitle(r), labels: [LABEL], body: issueBody(r) });
+      log("issue_would_file", { title: issueTitle(r), labels: [LABEL], body: issueBody(r) });
       return "logged";
+    },
+    async resolve(source, at) {
+      log("issue_would_close", { source, at });
+      return 0;
     },
   };
 }
@@ -103,7 +125,7 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
         const open = issues.find((i) => i.title === title);
         if (!open) {
           const made = await api("POST", `/repos/${repo}/issues`, { title, body: issueBody(r), labels: [LABEL] });
-          log("drift_issue_created", { issue: made.number, title });
+          log("issue_created", { issue: made.number, title });
           return "created";
         }
         const since = new Date(now() - 24 * 3600_000).toISOString();
@@ -111,12 +133,28 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
         const comments = await api("GET", `/repos/${repo}/issues/${open.number}/comments?since=${encodeURIComponent(since)}&per_page=100`);
         if (comments.some((c: any) => String(c.body).startsWith(MARKER))) return "skipped";
         await api("POST", `/repos/${repo}/issues/${open.number}/comments`, { body: commentBody(r) });
-        log("drift_issue_commented", { issue: open.number, title });
+        log("issue_commented", { issue: open.number, title });
         return "commented";
       } catch (e) {
-        log("drift_issue_failed", { title, message: (e as Error).message });
+        log("issue_failed", { title, message: (e as Error).message });
         return "skipped";
       }
+    },
+    async resolve(source, at) {
+      let closed = 0;
+      try {
+        for (const i of await listOpen()) {
+          if (!titleOf(source, i.title)) continue;
+          await api("POST", `/repos/${repo}/issues/${i.number}/comments`, { body: resolvedBody(at) });
+          await api("PATCH", `/repos/${repo}/issues/${i.number}`, { state: "closed", state_reason: "completed" });
+          log("issue_closed", { issue: i.number, title: i.title });
+          closed++;
+        }
+      } catch (e) {
+        log("issue_failed", { title: `collector: ${source}`, message: (e as Error).message });
+        return null;
+      }
+      return closed;
     },
   };
 }

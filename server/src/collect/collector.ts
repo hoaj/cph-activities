@@ -7,13 +7,13 @@ import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
 import { fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
-import type { DriftReport, IssueFiler } from "./issues";
+import type { FailureReport, IssueFiler } from "./issues";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
 import { SOURCES, type Source } from "./types";
 import { addDays } from "../clock";
 import { findPlaces } from "../places";
-import type { geocode } from "../places/geocode";
+import { geocode as geocodeOf } from "../places/geocode";
 
 export interface CollectorOptions {
   store: Store;
@@ -29,7 +29,7 @@ export interface CollectorOptions {
   runSkill?: typeof runSkill;
   /** Between two event pages of one source. Default 500 ms. */
   pagePauseMs?: number;
-  geocode?: typeof geocode;
+  geocode?: typeof geocodeOf;
   /** Between two geocodings. Default 15 seconds: Nominatim allows a scheduled job 4 requests a minute. */
   geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
@@ -42,8 +42,14 @@ const DAY = 24 * HOUR;
 const PAGE_FAILURES = 3;
 const DAY_TIMEOUT_MS = 300_000;
 
-const skillVersion = (source: Source): string =>
-  JSON.parse(readFileSync(new URL(`../../../skills/${source}/cli/package.json`, import.meta.url), "utf8")).version;
+/** Read when a report needs it, and never the reason a visit stops: "unknown" when it cannot be read. */
+const skillVersion = (source: Source): string => {
+  try {
+    return String(JSON.parse(readFileSync(new URL(`../../../skills/${source}/cli/package.json`, import.meta.url), "utf8")).version);
+  } catch {
+    return "unknown";
+  }
+};
 
 export function createCollector(o: CollectorOptions) {
   const { store, log } = o;
@@ -67,21 +73,42 @@ export function createCollector(o: CollectorOptions) {
   };
   const depsOf = (f: typeof fetch): FetchDayDeps => ({ fetch: f, stateRoot: o.stateRoot });
 
-  // The filer lists the open issues and then posts: one report at a time, and each Fingerprint at most once an hour,
-  // since 14 days of one drifting source share it.
-  const reported = new Map<string, number>();
+  // The filer lists the open issues and then posts: one call at a time. A subject (a source's days, its pages, a step)
+  // that fails twice in a row is reported, each issue at most once an hour, since 14 days of one source share it; one
+  // that works again has its issues closed.
   let filing: Promise<unknown> = Promise.resolve();
-  function report(source: Source, errors: SourceError[]) {
-    for (const fingerprint of new Set(errors.flatMap((e) => (e.kind === "drift" && e.fingerprint ? [e.fingerprint] : [])))) {
-      const last = reported.get(fingerprint);
+  const queue = (what: string, call: () => Promise<unknown>) => {
+    filing = filing.then(call).catch((e) => log("issue_failed", { title: what, message: (e as Error).message }));
+  };
+  const reported = new Map<string, number>();
+  /** Failed turns in a row, by subject. */
+  const failing = new Map<string, number>();
+  /** Subjects that may have an open issue from before this start, closed when they first work. */
+  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`]), "places", "prune"]);
+  function turnFailed(subject: string, source: Source | null, errors: { kind: string; fingerprint?: string }[]) {
+    const n = (failing.get(subject) ?? 0) + 1;
+    failing.set(subject, n);
+    if (n < 2) return;
+    for (const e of new Map(errors.map((e) => [e.kind === "drift" && e.fingerprint ? e.fingerprint : e.kind, e])).values()) {
+      const r: FailureReport = { source: subject, kind: e.kind, ...(e.kind === "drift" && e.fingerprint && { fingerprint: e.fingerprint }), ...(source && { skillVersion: skillVersion(source) }), at: iso() };
+      const key = `${subject}\0${r.fingerprint ?? r.kind}`;
+      const last = reported.get(key);
       if (last !== undefined && now() - last < HOUR) continue;
-      reported.set(fingerprint, now());
-      const r: DriftReport = { fingerprint, source, skillVersion: skillVersion(source), at: iso() };
-      filing = filing.then(() => o.filer.file(r)).catch((e) => log("drift_issue_failed", { title: fingerprint, message: (e as Error).message }));
+      reported.set(key, now());
+      queue(key, () => o.filer.file(r));
     }
   }
+  function turnWorked(subject: string) {
+    // what GitHub could not close is tried again at the next turn that works
+    if ((failing.get(subject) ?? 0) >= 2 || maybeOpen.has(subject)) queue(`collector: ${subject}`, async () => { if ((await o.filer.resolve(subject, iso())) === null) maybeOpen.add(subject); });
+    // a failure that comes back after this is a new one: reported at once, not an hour after the last
+    for (const key of reported.keys()) if (key.startsWith(`${subject}\0`)) reported.delete(key);
+    failing.delete(subject);
+    maybeOpen.delete(subject);
+  }
 
-  async function collectDay(source: Source, date: string): Promise<void> {
+  /** One date of a source; what failed, or nothing. */
+  async function collectDay(source: Source, date: string): Promise<SourceError[]> {
     const c = counted();
     const started = now();
     const at = iso();
@@ -91,12 +118,12 @@ export function createCollector(o: CollectorOptions) {
       changed = true;
     } else {
       store.failDay(source, date, r.errors[0]?.kind ?? "bug", at);
-      report(source, r.errors);
     }
     log(r.ok ? "day_collected" : "day_failed", {
       source, date, rows: r.items.length, requests: c.requests, ms: now() - started, ...(!r.complete && { complete: false }),
       ...(!r.ok && { errors: r.errors.map((e) => ({ kind: e.kind, command: e.command, message: e.message.slice(0, 200) })) }),
     });
+    return r.ok ? [] : r.errors;
   }
 
   const dueOf = (source: Source) => {
@@ -112,6 +139,7 @@ export function createCollector(o: CollectorOptions) {
     if (paused(source)) return;
     const c = counted();
     let read = 0, gone = 0, failed = 0, inARow = 0;
+    const errors: SourceError[] = [];
     for (const row of store.unread(source, today(now()), new Date(now() - DAY).toISOString()).filter((r) => r.url && inScope(r) && !paused(r.id))) {
       // the days come first: a slow site's pages must not keep them waiting
       if (abort.signal.aborted || inARow === PAGE_FAILURES || dueOf(source).length) break;
@@ -132,12 +160,16 @@ export function createCollector(o: CollectorOptions) {
         // longer than the source, so that the next time begins with other pages
         pauses.set(row.id, now() + DAY);
         if (++inARow === PAGE_FAILURES) pauses.set(source, now() + HOUR);
-        report(source, [r.error]);
+        errors.push(r.error);
         log("page_failed", { source, id: row.id, kind: r.error.kind, message: r.error.message.slice(0, 200) });
       }
       await sleep(o.pagePauseMs ?? 500);
     }
     if (read || gone || failed) log("pages_read", { source, read, gone, failed, requests: c.requests });
+    // one reading is one turn: failed when at least half its pages failed (one odd page among many is no fault of the
+    // source), working when pages were read and none failed
+    if (errors.length && failed >= read) turnFailed(`${source} pages`, source, errors);
+    else if (read && !errors.length) turnWorked(`${source} pages`);
   }
 
   /** Everything of a source that is due, then its pages not yet read. One at a time; a second call joins the one under way. */
@@ -146,17 +178,32 @@ export function createCollector(o: CollectorOptions) {
   async function work(source: Source): Promise<void> {
     // what threw may have kept nothing (a full disk): without a pause it would ask the source again every minute
     if (now() < (broken.get(source) ?? 0)) return;
+    const errors: SourceError[] = [];
     try {
       const todo = dueOf(source);
       for (const d of todo) {
         if (abort.signal.aborted) return;
-        await collectDay(source, d.date);
+        errors.push(...(await collectDay(source, d.date)));
       }
-      if (todo.length) log("source_done", { source, fetched: todo.length });
-      if ((PAGED as readonly Source[]).includes(source)) await readPages(source);
+      if (todo.length) {
+        log("source_done", { source, fetched: todo.length });
+        // a visit counts as one turn: failed when any date failed
+        if (errors.length) turnFailed(source, source, errors);
+        else turnWorked(source);
+      }
     } catch (e) {
       broken.set(source, now() + HOUR);
+      turnFailed(source, source, [...errors, { kind: "crash" }]);
       log("source_failed", { source, message: (e as Error).message.slice(0, 300) });
+      return;
+    }
+    if (!(PAGED as readonly Source[]).includes(source)) return;
+    try {
+      await readPages(source);
+    } catch (e) {
+      pauses.set(source, now() + HOUR);
+      turnFailed(`${source} pages`, source, [{ kind: "crash" }]);
+      log("pages_failed", { source, message: (e as Error).message.slice(0, 300) });
     }
   }
   const visit = (source: Source): Promise<void> => {
@@ -180,18 +227,32 @@ export function createCollector(o: CollectorOptions) {
     (placing ??= (async () => {
       if (!changed || flights.size || now() < placesBroken) return;
       changed = false;
+      let asked = 0, answered = 0;
+      const geocode: typeof geocodeOf = async (q) => {
+        asked++;
+        const found = await (o.geocode ?? geocodeOf)(q);
+        answered++;
+        return found;
+      };
       try {
-        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, ...(o.geocode && { geocode: o.geocode }) });
+        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, geocode });
+        // the geocoders work when one answered, and are down when every asking failed (it throws only at three);
+        // a looking that asked nothing says nothing of them
+        if (answered) turnWorked("places");
+        else if (asked) turnFailed("places", null, [{ kind: "failed" }]);
       } catch (e) {
         changed = true;
         placesBroken = now() + HOUR;
+        turnFailed("places", null, [{ kind: "failed" }]);
         log("places_failed", { message: (e as Error).message.slice(0, 300) });
       }
     })().finally(() => (placing = undefined)));
   const prune = () => {
     try {
       store.prune(today(now()));
+      turnWorked("prune");
     } catch (e) {
+      turnFailed("prune", null, [{ kind: "failed" }]);
       log("prune_failed", { message: (e as Error).message.slice(0, 300) });
     }
   };

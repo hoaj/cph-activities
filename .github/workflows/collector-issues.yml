@@ -1,0 +1,23 @@
+# Assigns the website collector's issues to the maintainer, so that GitHub tells them: the server files them with the
+# maintainer's own token, and GitHub tells nobody about their own actions (server/README.md, Issues).
+name: collector-issues
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    if: ${{ contains(github.event.issue.labels.*.name, 'collector') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+          OWNER: ${{ github.repository_owner }}
+        run: gh issue edit "$N" --add-assignee "$OWNER"
