@@ -76,17 +76,19 @@ jobs:
           problem=""
           if ! body="$(curl -fsS --max-time 60 --retry 2 --retry-delay 30 "$URL/api/days/$day" 2>&1)"; then
             problem="it did not answer \`/api/days/$day\`: $(tail -1 <<<"$body" | cut -c1-200)"
+          elif ! newest="$(jq -er '.collectedAt | if type == "array" then ([.[].at // empty] | max // "") else error end' <<<"$body" 2>/dev/null)"; then
+            problem="its answer to \`/api/days/$day\` is not the day's JSON"
+          elif [ -z "$newest" ]; then
+            problem="no source has collected $day"
+          elif ! then_s="$(date -u -d "$newest" +%s 2>/dev/null)"; then
+            problem="its newest collection of $day has a time that cannot be read"
           else
-            newest="$(jq -r '[.collectedAt[]?.at // empty] | max // empty' <<<"$body" 2>/dev/null)"
-            if [ -z "$newest" ]; then problem="no source has collected $day"
-            else
-              hours=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 3600 ))
-              [ "$hours" -lt 6 ] || problem="its newest data of $day is $hours hours old ($newest)"
-            fi
+            hours=$(( ( $(date -u +%s) - then_s ) / 3600 ))
+            [ "$hours" -lt 6 ] || problem="its newest data of $day is $hours hours old ($newest)"
           fi
           title="website: down or not collecting"
           gh label create website --color d93f0b --description "The public website is down or has stopped collecting" 2>/dev/null || true
-          open="$(gh issue list --label website --state open --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          open="$(gh issue list --label website --state open --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")" || open=""
           run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           if [ -n "$problem" ]; then
             echo "::error::The website: $problem"

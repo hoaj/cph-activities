@@ -13,7 +13,7 @@ import { DAYS, due, today } from "./schedule";
 import { SOURCES, type Source } from "./types";
 import { addDays } from "../clock";
 import { findPlaces } from "../places";
-import type { geocode } from "../places/geocode";
+import { geocode as geocodeOf } from "../places/geocode";
 
 export interface CollectorOptions {
   store: Store;
@@ -29,7 +29,7 @@ export interface CollectorOptions {
   runSkill?: typeof runSkill;
   /** Between two event pages of one source. Default 500 ms. */
   pagePauseMs?: number;
-  geocode?: typeof geocode;
+  geocode?: typeof geocodeOf;
   /** Between two geocodings. Default 15 seconds: Nominatim allows a scheduled job 4 requests a minute. */
   geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
@@ -42,8 +42,14 @@ const DAY = 24 * HOUR;
 const PAGE_FAILURES = 3;
 const DAY_TIMEOUT_MS = 300_000;
 
-const skillVersion = (source: Source): string =>
-  JSON.parse(readFileSync(new URL(`../../../skills/${source}/cli/package.json`, import.meta.url), "utf8")).version;
+/** Read when a report needs it, and never the reason a visit stops: "unknown" when it cannot be read. */
+const skillVersion = (source: Source): string => {
+  try {
+    return String(JSON.parse(readFileSync(new URL(`../../../skills/${source}/cli/package.json`, import.meta.url), "utf8")).version);
+  } catch {
+    return "unknown";
+  }
+};
 
 export function createCollector(o: CollectorOptions) {
   const { store, log } = o;
@@ -94,6 +100,8 @@ export function createCollector(o: CollectorOptions) {
   }
   function turnWorked(subject: string) {
     if ((failing.get(subject) ?? 0) >= 2 || maybeOpen.has(subject)) queue(`collector: ${subject}`, () => o.filer.resolve(subject, iso()));
+    // a failure that comes back after this is a new one: reported at once, not an hour after the last
+    for (const key of reported.keys()) if (key.startsWith(`${subject} `)) reported.delete(key);
     failing.delete(subject);
     maybeOpen.delete(subject);
   }
@@ -130,6 +138,7 @@ export function createCollector(o: CollectorOptions) {
     if (paused(source)) return;
     const c = counted();
     let read = 0, gone = 0, failed = 0, inARow = 0;
+    const errors: SourceError[] = [];
     for (const row of store.unread(source, today(now()), new Date(now() - DAY).toISOString()).filter((r) => r.url && inScope(r) && !paused(r.id))) {
       // the days come first: a slow site's pages must not keep them waiting
       if (abort.signal.aborted || inARow === PAGE_FAILURES || dueOf(source).length) break;
@@ -139,7 +148,6 @@ export function createCollector(o: CollectorOptions) {
         changed = true;
         read++;
         inARow = 0;
-        turnWorked(`${source} pages`);
       } else if (r.error.kind === "input" || r.error.fingerprint?.endsWith("::404")) {
         // taken down since it was listed: no Drift, and asked for again after a day. The daily check notices if every page's address has changed.
         store.savePage(row.id, { page: null, point: null }, iso());
@@ -151,12 +159,15 @@ export function createCollector(o: CollectorOptions) {
         // longer than the source, so that the next time begins with other pages
         pauses.set(row.id, now() + DAY);
         if (++inARow === PAGE_FAILURES) pauses.set(source, now() + HOUR);
-        turnFailed(`${source} pages`, source, [r.error]);
+        errors.push(r.error);
         log("page_failed", { source, id: row.id, kind: r.error.kind, message: r.error.message.slice(0, 200) });
       }
       await sleep(o.pagePauseMs ?? 500);
     }
     if (read || gone || failed) log("pages_read", { source, read, gone, failed, requests: c.requests });
+    // one reading is one turn: failed when any page failed, working when pages were read and none failed
+    if (errors.length) turnFailed(`${source} pages`, source, errors);
+    else if (read) turnWorked(`${source} pages`);
   }
 
   /** Everything of a source that is due, then its pages not yet read. One at a time; a second call joins the one under way. */
@@ -178,11 +189,19 @@ export function createCollector(o: CollectorOptions) {
         if (errors.length) turnFailed(source, source, errors);
         else turnWorked(source);
       }
-      if ((PAGED as readonly Source[]).includes(source)) await readPages(source);
     } catch (e) {
       broken.set(source, now() + HOUR);
       turnFailed(source, source, [{ kind: "crash" }]);
       log("source_failed", { source, message: (e as Error).message.slice(0, 300) });
+      return;
+    }
+    if (!(PAGED as readonly Source[]).includes(source)) return;
+    try {
+      await readPages(source);
+    } catch (e) {
+      pauses.set(source, now() + HOUR);
+      turnFailed(`${source} pages`, source, [{ kind: "crash" }]);
+      log("pages_failed", { source, message: (e as Error).message.slice(0, 300) });
     }
   }
   const visit = (source: Source): Promise<void> => {
@@ -206,9 +225,16 @@ export function createCollector(o: CollectorOptions) {
     (placing ??= (async () => {
       if (!changed || flights.size || now() < placesBroken) return;
       changed = false;
+      let answered = 0;
+      const geocode: typeof geocodeOf = async (q) => {
+        const found = await (o.geocode ?? geocodeOf)(q);
+        answered++;
+        return found;
+      };
       try {
-        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, ...(o.geocode && { geocode: o.geocode }) });
-        turnWorked("places");
+        await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, geocode });
+        // a looking that asked nothing, or whose every asking failed, says nothing of whether the geocoders work
+        if (answered) turnWorked("places");
       } catch (e) {
         changed = true;
         placesBroken = now() + HOUR;

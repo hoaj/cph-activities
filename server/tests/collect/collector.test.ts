@@ -168,7 +168,7 @@ describe("issues", () => {
   test("at the start, a subject's first turn that works closes what may be open from before, once", async () => {
     const c = collector({});
     await visit(c, "12");
-    expect(resolved.sort()).toEqual(["kultunaut", "places", "prune"]);
+    expect(resolved.sort()).toEqual(["kultunaut", "prune"]); // places: nothing was looked up, so nothing is known of them
     resolved = [];
     await visit(c, "13");
     expect(resolved).toEqual([]);
@@ -179,6 +179,27 @@ describe("issues", () => {
     time += 3600_000;
     await c.round();
     expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut", "crash"]]);
+  });
+  test("a failure that comes back right after a close is reported at once", async () => {
+    let bad = true;
+    const pruned = store.prune.bind(store);
+    store.prune = (d: string) => { if (bad) throw new Error("planted"); pruned(d); };
+    const c = collector({});
+    await c.round();
+    await c.round();
+    bad = false;
+    await c.round();
+    bad = true;
+    await c.round();
+    await c.round();
+    expect(filed.filter((r) => r.source === "prune").map((r) => r.kind)).toEqual(["failed", "failed"]);
+    expect(resolved).toContain("prune");
+  });
+  test("a version that cannot be read is no reason to stop", async () => {
+    const c = collector({ sources: ["nosuch" as Source], fetchDay: async (s, d) => result(s, d, [], [network]) });
+    await visit(c, "12");
+    await visit(c, "13");
+    expect(filed.map((r) => [r.source, r.skillVersion])).toEqual([["nosuch", "unknown"]]);
   });
   test("the places step is a subject of its own", async () => {
     let throwing = true;
@@ -195,13 +216,35 @@ describe("issues", () => {
 describe("issues of pages", () => {
   const page = { price: null, address: null, point: null, text: "Text." };
   const rows = Array.from({ length: 4 }, (_, i) => row({ id: `p${i}`, url: `https://example.test/p${i}`, date: "2026-12-02" }));
-  test("two pages in a row that fail file one issue, the source's pages its own subject, and a page that works closes it", async () => {
-    let bad = 2;
-    const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => (bad-- > 0 ? { ok: false, error: { ...network, command: "event show" } } : { ok: true, output: page }) });
+  test("a reading of pages is one turn: two readings in a row that fail file one issue, its own subject, and a reading that works closes it", async () => {
+    let bad = true;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => (bad ? { ok: false, error: { ...network, command: "event show" } } : { ok: true, output: page }) });
+    await c.round();
+    expect(filed).toEqual([]);
+    time += 3600_000; // the source's pages rest an hour after three failures
     await c.round();
     expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut pages", "network"]]);
+    bad = false;
+    time += 24 * 3600_000; // each failed page rests a day
+    await c.round();
     expect(resolved).toContain("kultunaut pages");
-    expect(resolved).toContain("kultunaut");
+  });
+  test("a reading with pages that failed and pages that worked is a failed turn", async () => {
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => (n++ % 2 ? { ok: true, output: page } : { ok: false, error: drift() }) });
+    await c.round();
+    time += 24 * 3600_000;
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut pages", "drift"]]);
+    expect(resolved).not.toContain("kultunaut pages");
+  });
+  test("a reading that throws is a crash of the pages, not of the days", async () => {
+    const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => { throw new Error("planted"); } });
+    await c.round();
+    time += 3600_000;
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["kultunaut pages", "crash"]]);
+    expect(logs.some(([e]) => e === "source_failed")).toBe(false);
   });
   test("one page that fails files nothing", async () => {
     let bad = 1;
