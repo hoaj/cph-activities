@@ -90,10 +90,10 @@ export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.
 /** The price's own word, or the analysis's when the price says nothing. */
 export const isFree = (e: Event): boolean => e.price.kind === "free" || (e.price.kind === "unknown" && e.analysis?.free === true);
 const words = (q: string): string[] => q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
-/** Every word of the search is in the title or the place's name. */
+/** Every word of the search is in the title, the text, the place's name or its address. */
 function found(e: Event, p: Place | undefined, w: string[]): boolean {
   if (!w.length) return true;
-  const text = `${e.title} ${p?.name ?? ""}`.toLocaleLowerCase();
+  const text = [e.title, e.description, p?.name, p?.address].join(" ").toLocaleLowerCase();
   return w.every((x) => text.includes(x));
 }
 const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>
