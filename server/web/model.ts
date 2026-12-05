@@ -4,6 +4,7 @@ import type { Day, Event, Place, Source } from "../src/api";
 import { cleanText } from "../src/collect/normalise";
 import { addDays, copenhagen } from "../src/clock";
 import { dayOfTime } from "../src/events/showings";
+import { t } from "./i18n";
 
 export type { Day, Event, Place };
 
@@ -14,7 +15,7 @@ export const SOURCE_NAMES: Record<Source, string> = {
   kulturkbh: "KulturKBH", billetto: "Billetto", kultunaut: "KultuNaut", brugbyen: "Brug Byen", teaterbilletter: "Teaterbilletter",
   kglteater: "Det Kgl. Teater", absalon: "Absalon", visitorservice: "Visitor Service", culturebox: "Culture Box", hangaren: "Hangaren", vega: "VEGA",
 };
-const and = (names: string[]): string => names.join(", ").replace(/, ([^,]*)$/, " og $1");
+const and = (names: string[]): string => names.join(", ").replace(/, ([^,]*)$/, ` ${t.and} $1`);
 
 /** Copenhagen's time, "2026-12-05T13:12". Every time here is one, so they are compared as text. */
 export type Time = string;
@@ -25,21 +26,22 @@ export const isNight = (now: Time): boolean => todayOf(now) !== now.slice(0, 10)
 export const clock = (t: Time): string => t.slice(11);
 
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
-/** "lørdag 5. december", "lørdag 5. dec." */
-const FORMATS = { long: new Intl.DateTimeFormat("da-DK", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }), short: new Intl.DateTimeFormat("da-DK", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" }) };
-const named = (date: string, month: "long" | "short"): string => FORMATS[month].format(new Date(`${date}T12:00:00Z`)).replace(" den ", " ");
+/** "lørdag 5. december", "lørdag 5. dec."; "Saturday 5 December", "Saturday 5 Dec". */
+const format = (month: "long" | "short") => new Intl.DateTimeFormat(t.locale, { weekday: "long", day: "numeric", month, timeZone: "UTC" });
+const FORMATS: Record<string, Intl.DateTimeFormat> = {};
+const named = (date: string, month: "long" | "short"): string => (FORMATS[t.locale + month] ??= format(month)).format(new Date(`${date}T12:00:00Z`)).replace(" den ", " ").replace(",", "");
 const weekday = (date: string): string => named(date, "long").split(" ")[0]!;
 
 /** Above the list. Never two lines. */
-export const heading = (day: string, now: Time): string => (day === todayOf(now) && isNight(now) ? `Natten til ${weekday(addDays(day, 1))}` : capital(named(day, "short")));
+export const heading = (day: string, now: Time): string => (day === todayOf(now) && isNight(now) ? t.night(weekday(day), weekday(addDays(day, 1))) : capital(named(day, "short")));
 /** In the list of days: the day's name ("I dag", "I morgen", "Lørdag") over its date ("5. dec."). */
 export function dayChoice(day: string, n: number, now: Time): { main: string; sub: string } {
   const [weekday, ...date] = named(day, "short").split(" ");
-  const main = n === 0 ? (isNight(now) ? "I nat" : "I dag") : n === 1 && !isNight(now) ? "I morgen" : capital(weekday!);
+  const main = n === 0 ? (isNight(now) ? t.tonight : t.today) : n === 1 && !isNight(now) ? t.tomorrow : capital(weekday!);
   return { main, sub: date.join(" ") };
 }
 /** On the day button: the chosen day, `n` days from today. After midnight "i morgen" may be either day, so it is named. */
-export const dayLabel = (day: string, n: number, now: Time): string => (n === 1 && !isNight(now) ? "I morgen" : capital(named(day, "short")));
+export const dayLabel = (day: string, n: number, now: Time): string => (n === 1 && !isNight(now) ? t.tomorrow : capital(named(day, "short")));
 
 type State = "later" | "going" | "over" | "untimed";
 /** `now` is null on another day than today: nothing has begun. One with no end is over when it has begun. */
@@ -74,7 +76,7 @@ export const inArea = (events: Event[], places: Map<string, Place>, area: string
 /** The source's own words, when they hold a number: a lowest price read out of them may be an age. */
 export function price(e: Event): string | null {
   const { kind, min, max, text } = e.price;
-  if (kind === "free") return "gratis";
+  if (kind === "free") return t.free;
   if (text && /\d/.test(text)) return text.replace(/\bDKK\b/g, "kr.");
   if (kind === "unknown" || min === null) return null;
   return max !== null && max !== min ? `${min}–${max} kr.` : `${min} kr.`;
@@ -91,7 +93,7 @@ const addressOf = (p: Place): string => {
 const inAddress = (p: Place): boolean => !!p.name && /^\s/.test(addressOf(p).startsWith(p.name) ? addressOf(p).slice(p.name.length) : "");
 /** In the list: the place and its address, else its area. */
 export function where(p: Place | undefined): string {
-  if (!p) return "Sted ikke oplyst";
+  if (!p) return t.noPlace;
   return [inAddress(p) ? "" : p.name, addressOf(p).replace(/,? *\d{4}.*$/, "") || areaName(p.area)].filter(Boolean).join(", ");
 }
 /** Under the place's name: its address and its area. */
@@ -100,7 +102,7 @@ export const whereMore = (p: Place | undefined): string => (p ? [addressOf(p), a
 /** In grey under an event in the list. */
 export function meta(e: Event, p: Place | undefined): string {
   const cost = price(e);
-  return [e.end && `til ${clock(e.end)}`, cost && cleanText(cost, 60), e.soldOut && "udsolgt", !p?.point && "ikke på kortet"].filter(Boolean).join(" · ");
+  return [e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), e.soldOut && t.soldOutShort, !p?.point && t.notOnMap].filter(Boolean).join(" · ");
 }
 
 /** "10:00–17:00", or "10:00" when it has no end. */
@@ -142,18 +144,18 @@ export function detail(e: Event, p: Place | undefined, day: string, now: Time | 
   // the organiser's own page before a source's
   const first = e.home ? { url: e.home } : e.links[0];
   const host = first && new URL(first.url).hostname.replace(/^www\./, "");
-  const going = state === "going" ? ", i gang nu" : state === "over" && e.end ? ", er slut" : "";
+  const going = state === "going" ? t.going : state === "over" && e.end ? t.over : "";
   return {
     title: e.title,
-    time: e.start === null ? "Tid: se siden" : e.end ? span(e) : `Kl. ${span(e)}`,
+    time: e.start === null ? t.seePage : e.end ? span(e) : t.at(span(e)),
     timeNote: capital(named(e.start?.slice(0, 10) ?? day, "long")) + going,
-    place: p?.name || p?.address || "Sted ikke oplyst",
-    address: [whereMore(p), !p?.point && (whereMore(p) ? "ikke på kortet" : "Ikke på kortet")].filter(Boolean).join(" · "),
-    price: capital(price(e) ?? "pris ikke oplyst"),
+    place: p?.name || p?.address || t.noPlace,
+    address: [whereMore(p), !p?.point && (whereMore(p) ? t.notOnMap : capital(t.notOnMap))].filter(Boolean).join(" · "),
+    price: capital(price(e) ?? t.noPrice),
     soldOut: e.soldOut,
     text: e.description,
-    link: first && host ? { url: first.url, label: `Læs mere på ${host}` } : null,
-    from: e.links.length ? `Fundet hos ${and([...new Set(e.links.map((l) => SOURCE_NAMES[l.source]))])}` : "",
+    link: first && host ? { url: first.url, label: t.more(host) } : null,
+    from: e.links.length ? t.foundAt(and([...new Set(e.links.map((l) => SOURCE_NAMES[l.source]))])) : "",
   };
 }
 
@@ -166,8 +168,8 @@ export function notes(collectedAt: Day["collectedAt"], nowMs: number): { sources
   const old = collectedAt.flatMap(({ source, at }) => {
     if (!at || nowMs - Date.parse(at) <= OLD_MS) return [];
     const [date, time] = copenhagen(at).split("T") as [string, string];
-    const on = date === addDays(today, -1) ? "i går" : named(date, "long");
-    return [{ sources: SOURCE_NAMES[source], text: ` er sidst hentet ${on} kl. ${time.replace(":", ".")}, så nye begivenheder derfra kan mangle.` }];
+    const on = date === addDays(today, -1) ? t.yesterday : named(date, "long");
+    return [{ sources: SOURCE_NAMES[source], text: t.old(on, time) }];
   });
-  return [...old, ...(missing.length ? [{ sources: and(missing), text: " kunne ikke hentes for denne dag." }] : [])];
+  return [...old, ...(missing.length ? [{ sources: and(missing), text: t.missing }] : [])];
 }

@@ -4,6 +4,7 @@ import maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import areas from "../data/areas-simple.geojson" with { type: "json" };
 import { tag } from "../data/map.json";
+import { lang, t } from "./i18n";
 import { AREAS, type Place } from "./model";
 
 type Box = [number, number, number, number];
@@ -29,7 +30,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
       sprite: `${root}/sprites/white`,
       sources: { protomaps: { type: "vector", url: `pmtiles://${root}/copenhagen.pmtiles` }, areas: { type: "geojson", data: areas as any } },
       layers: [
-        ...layers("protomaps", namedFlavor("white"), { lang: "da" }).filter((l) => l.id !== "pois"),
+        ...layers("protomaps", namedFlavor("white"), { lang }).filter((l) => l.id !== "pois"),
         { id: "areas", type: "line", source: "areas", paint: { "line-color": "#1d4ed8", "line-opacity": 0.22, "line-width": 1 } },
         { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#1d4ed8", "line-width": 2.5 } },
       ],
@@ -41,7 +42,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
     dragRotate: false,
     pitchWithRotate: false,
     touchPitch: false,
-    locale: { "Map.Title": "Kort over København", "GeolocateControl.FindMyLocation": "Vis hvor jeg er", "GeolocateControl.LocationNotAvailable": "Din placering kan ikke findes" },
+    locale: { "Map.Title": t.mapTitle, "GeolocateControl.FindMyLocation": t.findMe, "GeolocateControl.LocationNotAvailable": t.notFound },
   });
   map.touchZoomRotate.disableRotation();
   // where the visitor is: asked for only when the button is pressed; outside the tiles the map stays where it is
@@ -88,7 +89,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
         el.classList.toggle("many", n > 1);
         el.classList.toggle("on", on);
         el.textContent = n > 1 ? String(n) : "";
-        el.setAttribute("aria-label", `${place.name || place.address || "Sted"}, ${n} ${n === 1 ? "begivenhed" : "begivenheder"}`);
+        el.setAttribute("aria-label", `${place.name || place.address || t.where}, ${t.pin(n)}`);
         el.style.zIndex = String(on ? 60 : Math.min(n, 40));
       }
     },

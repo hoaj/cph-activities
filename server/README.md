@@ -47,6 +47,7 @@ From the [approved design](https://claude.ai/artifact/6tgqiBsYRqCVgWzVtfQFNN), d
 - **On a phone** (760 px or narrower) the map ends under the list's sheet, as nothing can be drawn outside the tiles and a place behind the sheet could not be moved out. The sheet has three heights, and one more while an event is shown.
 - **Without WebGL** the list is the page.
 - Text from a source is only ever set as text, never as HTML.
+- **Danish or English** (`web/i18n.ts`): the visitor's own choice, kept in `localStorage`, else the first of the browser's languages that is either, else English. «EN»/«DA» at the header's end stores the other and loads the page again, so the map's names change too. What a source says stays in its own words, and «Meld fejl»'s issue stays in Danish, for the maintainer.
 
 ## The collector and the store
 

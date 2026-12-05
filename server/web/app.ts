@@ -1,5 +1,6 @@
 /** The page (hoaj/cph-activities#89): the day and area filters, the list, the map and the pressed event. */
 import { days } from "../src/clock";
+import { lang, pickLang, setLang, t } from "./i18n";
 import { createMap, still, type CityMap } from "./map";
 import { AREAS, clock, dayChoice, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, reportUrl, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
 
@@ -22,6 +23,34 @@ function icon(size: number, paths: string, label = ""): Node {
   t.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${paths}</svg>`;
   return t.content;
 }
+/** Stored when the visitor picks a language; until then their browser's decides. */
+const LANG_KEY = "lang";
+const saved = (): string | null => {
+  try {
+    return localStorage.getItem(LANG_KEY);
+  } catch {
+    return null;
+  }
+};
+setLang(pickLang(saved(), navigator.languages));
+document.documentElement.lang = lang;
+document.title = t.title;
+document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = t.description;
+for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) el.textContent = t[el.dataset.t as keyof typeof t] as string;
+for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel as keyof typeof t] as string);
+/** The other language, in its own words. The page is made anew in it, the map's names too. */
+const langButton = $("lang");
+langButton.textContent = t.other.short;
+langButton.lang = t.other.lang;
+langButton.title = t.other.name;
+langButton.setAttribute("aria-label", t.other.name);
+langButton.onclick = () => {
+  try {
+    localStorage.setItem(LANG_KEY, t.other.lang);
+  } catch {}
+  location.reload();
+};
+
 const BACK = '<path d="M15 5l-7 7 7 7"/>';
 const CLOSE = '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>';
 
@@ -91,10 +120,10 @@ const CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 /** One button for the day; its list has today and the 13 after it. */
 function renderFilters(): void {
   const all = days(today());
-  const label = chosen === null ? (isNight(now) ? "I nat" : "I dag") : dayLabel(chosen, all.indexOf(chosen), now);
+  const label = chosen === null ? (isNight(now) ? t.tonight : t.today) : dayLabel(chosen, all.indexOf(chosen), now);
   $("day-label").textContent = label;
   // a screen reader hears what it chooses, not only the day
-  dayButton.setAttribute("aria-label", `Dag: ${label}`);
+  dayButton.setAttribute("aria-label", `${t.day}: ${label}`);
   const focused = dayList.contains(document.activeElement);
   dayList.replaceChildren(...all.map((d, i) => {
     const value = i === 0 ? null : d;
@@ -157,7 +186,7 @@ function choose(d: string | null): void {
   }
   void load();
 }
-$("area").append(h("option", { value: "all" }, "Hele byen"), ...AREAS.map((a) => h("option", { value: a.id }, a.name)));
+$("area").append(h("option", { value: "all" }, t.allCity), ...AREAS.map((a) => h("option", { value: a.id }, a.name)));
 $("area").onchange = (e) => {
   area = (e.target as HTMLSelectElement).value;
   clear();
@@ -178,15 +207,15 @@ function renderList(): void {
   const events = listed();
   if (!events.length) {
     const failed = !data && !asked;
-    const say = failed ? "Begivenhederne kunne ikke hentes." : !data ? "Henter begivenheder…" : "Ingen begivenheder her den dag. Prøv en anden dag eller hele byen.";
-    list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", {}, say), failed && h("button", { type: "button", class: "chip", click: () => void load() }, "Prøv igen")));
+    const say = failed ? t.failed : !data ? t.loading : t.none;
+    list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", {}, say), failed && h("button", { type: "button", class: "chip", click: () => void load() }, t.retry)));
     return placeLine();
   }
   const [top, focused] = [list.scrollTop, (document.activeElement as HTMLElement | null)?.dataset.event];
   list.replaceChildren(
     ...groupByStart(events).map((g) =>
       h("section", { class: `group${g.start === null ? " untimed" : ""}`, "data-start": g.start ?? "" },
-        h("h3", {}, g.start === null ? "Uden tid" : clock(g.start)),
+        h("h3", {}, g.start === null ? t.untimed : clock(g.start)),
         h("ul", {}, ...g.events.map((e) => {
           const p = placeOf(e);
           return h("li", e.soldOut ? { class: "sold" } : {},
@@ -279,23 +308,23 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   const p = placeOf(e);
   const d = detail(e, p, day(), clockOf());
   const several = at.length > 1;
-  const name = p?.name || "Stedet";
+  const name = p?.name || t.place;
   // from the list on a phone the way back is the list
   const toPlace = several && !(PHONE.matches && opener?.event);
-  const back = toPlace ? `${name} (${at.length})` : PHONE.matches ? "Listen" : null;
+  const back = toPlace ? `${name} (${at.length})` : PHONE.matches ? t.list : null;
   const fact = (paths: string, label: string, main: string, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
-  return h("div", { class: "card", role: "dialog", "aria-label": "Valgt begivenhed" },
+  return h("div", { class: "card", role: "dialog", "aria-label": t.chosenEvent },
     // with no way back, the close button is on the title's line, as in the place's card
     back && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: () => (toPlace ? toEvents() : close()) }, icon(16, BACK), h("span", {}, back)), closeButton()),
     h("div", { class: "body" },
       back ? h("h2", {}, d.title) : h("div", { class: "head" }, h("h2", {}, d.title), closeButton()),
       h("div", { class: "facts" },
-        fact('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', "Tid", d.time, d.timeNote),
-        fact('<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>', "Sted", d.place, d.address),
-        fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', "Pris", d.price, d.soldOut ? "Udsolgt" : "", "sold-out")),
+        fact('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', t.time, d.time, d.timeNote),
+        fact('<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>', t.where, d.place, d.address),
+        fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', t.price, d.price, d.soldOut ? t.soldOut : "", "sold-out")),
       d.text && h("p", {}, d.text),
       d.link && h("a", { class: "more", href: d.link.url, target: "_blank", rel: "noopener" }, d.link.label, icon(16, '<path d="M8 16L17 7"/><path d="M9.5 7H17v7.5"/>')),
-      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, p, day()), target: "_blank", rel: "noopener" }, "Meld fejl"))));
+      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, p, day()), target: "_blank", rel: "noopener" }, t.report))));
 }
 function toEvents(): void {
   const was = eventId;
@@ -305,12 +334,12 @@ function toEvents(): void {
   cardOf()?.querySelector<HTMLElement>(`[data-in="${CSS.escape(was!)}"]`)?.focus({ preventScroll: true }) ?? focusCard();
 }
 /** On a phone the card is closed by its way back. */
-const closeButton = () => !PHONE.matches && h("button", { type: "button", class: "close", "aria-label": "Luk", click: close }, icon(18, CLOSE));
+const closeButton = () => !PHONE.matches && h("button", { type: "button", class: "close", "aria-label": t.close, click: close }, icon(18, CLOSE));
 
 function placeCard(p: Place, at: Event[]): HTMLElement {
-  return h("div", { class: "card", role: "dialog", "aria-label": "Valgt sted" },
-    PHONE.matches && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: close }, icon(16, BACK), h("span", {}, "Listen"))),
-    h("div", { class: "spot" }, h("div", {}, h("h2", {}, p.name || "Sted uden navn"), h("small", {}, whereMore(p))), closeButton()),
+  return h("div", { class: "card", role: "dialog", "aria-label": t.chosenPlace },
+    PHONE.matches && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: close }, icon(16, BACK), h("span", {}, t.list))),
+    h("div", { class: "spot" }, h("div", {}, h("h2", {}, p.name || t.unnamed), h("small", {}, whereMore(p))), closeButton()),
     h("ul", {}, ...at.map((e) =>
       h("li", {}, h("button", { type: "button", "data-in": e.id, click: () => { eventId = e.id; select(); focusCard(); } },
         h("b", {}, e.start ? clock(e.start) : "–"), h("span", {}, e.title), icon(16, '<path d="M9 5l7 7-7 7"/>'))))));
@@ -423,7 +452,7 @@ try {
   map = createMap($("map"), { padding, onPin: pressPin, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) });
 } catch {
   // no WebGL: the list is the page
-  $("map").replaceChildren(h("p", { class: "nomap" }, "Kortet kan ikke vises i denne browser."));
+  $("map").replaceChildren(h("p", { class: "nomap" }, t.noMap));
 }
 function tick(): void {
   if (document.hidden) return;
