@@ -145,12 +145,13 @@ export class Store {
 
   /** Drops the dates before `before`, and the pages read 30 days before it that no row is of any more. */
   prune(before: string): void {
-    this.version++;
-    this.db.transaction(() => {
-      this.db.query("DELETE FROM rows WHERE date < ?").run(before);
-      this.db.query("DELETE FROM fetches WHERE date < ?").run(before);
-      this.db.query("DELETE FROM pages WHERE read_at < ? AND id NOT IN (SELECT id FROM rows)").run(addDays(before, -30));
-    })();
+    // it runs every minute: only what it removes is a change
+    const removed = this.db.transaction(() =>
+      this.db.query("DELETE FROM rows WHERE date < ?").run(before).changes +
+      this.db.query("DELETE FROM fetches WHERE date < ?").run(before).changes +
+      this.db.query("DELETE FROM pages WHERE read_at < ? AND id NOT IN (SELECT id FROM rows)").run(addDays(before, -30)).changes,
+    )();
+    if (removed) this.version++;
   }
 
   close(): void {

@@ -267,16 +267,20 @@ $("filter-close").onclick = () => showSheet(false);
 $("filter-show").onclick = () => showSheet(false);
 filterBox.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  // the menu or the sheet, not the card under it
-  e.stopPropagation();
-  if (kindsMenu.classList.contains("open")) (showKinds(false), kindsButton.focus());
-  else if (filterBox.classList.contains("open")) showSheet(false);
+  // the menu or the sheet, not the card under it; with neither open, the card
+  if (kindsMenu.classList.contains("open")) (e.stopPropagation(), showKinds(false), kindsButton.focus());
+  else if (filterBox.classList.contains("open")) (e.stopPropagation(), showSheet(false));
 });
+$("kinds").parentElement!.addEventListener("focusout", (e) => kindsMenu.classList.contains("open") && e.relatedTarget && !(e.relatedTarget as Element).closest(".kinds") && showKinds(false));
+/** A press outside the sheet closes it, and does no more: the click it makes is not also on the list or the map. */
+let swallow = false;
 document.addEventListener("pointerdown", (e) => {
   const at = e.target as Element;
+  swallow = false;
   if (kindsMenu.classList.contains("open") && !at.closest(".kinds")) showKinds(false);
-  if (filterBox.classList.contains("open") && !at.closest("#filters, #filter-open")) showSheet(false);
+  if (filterBox.classList.contains("open") && !at.closest("#filters, #filter-open")) (showSheet(false), (swallow = true));
 }, true);
+document.addEventListener("click", (e) => swallow && (e.stopPropagation(), e.preventDefault(), (swallow = false)), true);
 PHONE.addEventListener("change", () => (filterBox.classList.remove("open"), showKinds(false)));
 
 // --- the list

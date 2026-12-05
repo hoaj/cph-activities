@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { analyseDays, ask, keysOf, parseAnalysis, PROMPT_VERSION, type Analysis } from "../../src/analyse";
+import { analyseDays, ask, keysOf, parseAnalysis, PROMPT_VERSION, TRIES, type Analysis } from "../../src/analyse";
 import { placedDay } from "../../src/places";
 import { Store } from "../../src/store";
 import { DAY, row } from "../events/helpers";
@@ -69,6 +69,14 @@ describe("one question per event", () => {
     await analyseDays(store, DAY, opts({ ask: c.ask }));
     expect(c.inputs[0]).toBe("Title: Planted puppets\nPlace: Planted Bibliotek\nPrice: Gratis; free\nSource categories: Teater\nAudience: børn\nAge from: 3\nText: A much longer planted text about puppets.");
   });
+  test("a house's name of the day does not change the key: the event's own place is read", async () => {
+    store.saveDay("kultunaut", DAY, [{ ...series(DAY, "19:00"), address: "Planted Vej 1" }], AT);
+    const others = (d: string) => [1, 2].map((k) => row({ id: `kultunaut:o${k}@${d}`, title: `Planted other ${k}`, venue: "Planted Pavillon", address: "Planted Vej 1", date: d }));
+    store.saveDay("kultunaut", "2026-12-06", [{ ...series("2026-12-06", "19:00"), address: "Planted Vej 1" }, ...others("2026-12-06")], AT);
+    const c = counting();
+    await analyseDays(store, DAY, opts({ ask: c.ask }));
+    expect(c.inputs.filter((i) => i.startsWith("Title: Planted jazz")).map((i) => i.split("\n")[1])).toEqual(["Place: Planted Hus, Planted Vej 1"]);
+  });
   test("the key changes with the prompt's version", () => {
     expect(PROMPT_VERSION).toBeGreaterThan(0);
   });
@@ -104,6 +112,15 @@ describe("a looking", () => {
     };
     expect(await analyseDays(store, DAY, opts({ ask: once, concurrency: 1 }))).toMatchObject({ asked: 2, answered: 1 });
     expect(await analyseDays(store, DAY, opts({ ask: once, concurrency: 1 }))).toMatchObject({ asked: 1, answered: 1 });
+  });
+  test("an event the model cannot answer is asked TRIES times, then not again", async () => {
+    store.saveDay("kultunaut", DAY, [row({ title: "Planted poison" }), row({ title: "Planted fine" })], AT);
+    const tries = new Map<string, number>();
+    let poisoned = 0;
+    const ask = async (_: unknown, input: string) => (input.includes("poison") ? (poisoned++, Promise.reject(new Error("LLM answered no analysis"))) : { analysis: ANSWER, tokens: 1 });
+    for (let k = 0; k < TRIES + 3; k++) await analyseDays(store, DAY, opts({ ask, tries, concurrency: 1 }));
+    expect(poisoned).toBe(TRIES);
+    expect(logs.filter(([e, f]) => e === "analyse_failed" && f.gaveUp)).toHaveLength(1);
   });
   test("stops asking when stopped", async () => {
     store.saveDay("kultunaut", DAY, Array.from({ length: 5 }, (_, k) => row({ title: `Planted ${k}` })), AT);

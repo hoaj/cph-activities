@@ -254,6 +254,8 @@ export function createCollector(o: CollectorOptions) {
   /** The store's version when nothing was left to ask; asking again only once it has changed. */
   let analysedAt = -1;
   let analyseBroken = 0;
+  /** Failed questions by key: one the model cannot answer is not asked every minute. */
+  const analyseTries = new Map<string, number>();
   let analysing: Promise<void> | undefined;
   /** When no source is at work: each event of the 14 days that has no analysis. A second call joins the one under way. */
   const analyse = (): Promise<void> =>
@@ -262,7 +264,7 @@ export function createCollector(o: CollectorOptions) {
       // what is saved by this looking changes the version: the next looking finds nothing and settles it
       const version = store.version;
       try {
-        const r = await analyseDays(store, today(now()), { llm: o.llm, log, now, stopped: () => abort.signal.aborted, ask: o.ask });
+        const r = await analyseDays(store, today(now()), { llm: o.llm, log, now, stopped: () => abort.signal.aborted, ask: o.ask, tries: analyseTries });
         if (r.asked === r.answered) analysedAt = version;
         if (r.answered) turnWorked("analyse");
       } catch (e) {

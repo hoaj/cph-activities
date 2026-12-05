@@ -83,7 +83,8 @@ export function inputOf(e: Event, place: { name: string; address: string | null 
   const text = [...texts, squash(e.description)].sort((a, b) => b.length - a.length)[0] ?? "";
   const lines: [string, string][] = [
     ["Title", squash(e.title)],
-    ["Place", unique([place?.name ?? e.venue ?? "", place?.address ?? e.address ?? ""]).join(", ")],
+    // the event's own words first: a house's name of the day follows the other events there
+    ["Place", unique([e.venue || place?.name || "", e.address || place?.address || ""]).join(", ")],
     ["Price", unique([e.price.text ?? "", e.price.kind === "free" ? "free" : ""]).join("; ")],
     ["Source categories", unique(e.rows.flatMap((r) => r.categories)).join(", ")],
     ["Audience", unique(e.rows.flatMap((r) => r.audience)).join(", ")],
@@ -158,10 +159,14 @@ export interface AnalyseOptions {
   ask?: typeof ask;
   /** Questions at once. Default 4. */
   concurrency?: number;
+  /** Failed questions by key, kept between lookings: a key that has failed TRIES times is not asked again. */
+  tries?: Map<string, number>;
 }
 
 /** So many failures in a row end a looking: the endpoint is down, or the key is wrong. */
 const FAILURES = 3;
+/** So many failures of one event, and it is not asked again until the server starts anew: the model cannot answer it. */
+export const TRIES = 3;
 
 /**
  * Asks for each event of the 14 days from `from` that has no analysis, one question per input. Logs what does not
@@ -169,13 +174,16 @@ const FAILURES = 3;
  */
 export async function analyseDays(store: Store, from: string, o: AnalyseOptions): Promise<{ asked: number; answered: number; tokens: number }> {
   const todo = new Map<string, { input: string; title: string; source: string }>();
+  const tries = o.tries ?? new Map<string, number>();
   for (const day of days(from)) {
+    // a day takes some 0.1 s to build: the server answers in between
+    await new Promise((r) => setTimeout(r));
     const placed = placedDay(store, day);
     const keys = keysOf(placed);
     const have = store.analyses(keys.map((k) => k.key));
     keys.forEach(({ input, key }, i) => {
       const e = placed.events[i]!;
-      if (!have.has(key) && !todo.has(key)) todo.set(key, { input, title: e.title, source: e.rows[0]!.source });
+      if (!have.has(key) && !todo.has(key) && (tries.get(key) ?? 0) < TRIES) todo.set(key, { input, title: e.title, source: e.rows[0]!.source });
     });
   }
   let asked = 0, answered = 0, tokens = 0, inARow = 0;
@@ -191,9 +199,12 @@ export async function analyseDays(store: Store, from: string, o: AnalyseOptions)
         answered++;
         tokens += r.tokens;
         inARow = 0;
+        tries.delete(key);
         if (!r.analysis.belongs) o.log("not_belonging", { source, title, reason: r.analysis.reason });
       } catch (e) {
-        o.log("analyse_failed", { source, title, message: (e as Error).message.slice(0, 200) });
+        const n = (tries.get(key) ?? 0) + 1;
+        tries.set(key, n);
+        o.log("analyse_failed", { source, title, message: (e as Error).message.slice(0, 200), ...(n >= TRIES && { gaveUp: true }) });
         if (++inARow >= FAILURES) broken = e as Error;
       }
     }

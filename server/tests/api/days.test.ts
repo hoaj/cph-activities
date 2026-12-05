@@ -114,7 +114,8 @@ describe("kept", () => {
     // what says the same has the same tag, so that the browser is not sent it again
     expect(days(DAY)!.etag).toBe(second!.etag);
   });
-  test("every way of writing to the store is a change", () => {
+  test("every way of writing to the store is a change; a prune that removes nothing is none", () => {
+    store.saveDay("kultunaut", "2026-11-30", [row({ id: "kultunaut:old@2026-11-30", date: "2026-11-30" })], AT);
     const writes: (() => void)[] = [() => save(row()), () => store.failDay("billetto", DAY, "drift", AT), () => store.savePlace("n:x", "x", null, "none", AT), () => store.savePage("a", { page: null, point: null }, AT), () => store.prune("2026-12-01")];
     for (const write of writes) {
       const before = store.version;

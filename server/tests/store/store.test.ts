@@ -104,3 +104,12 @@ test("prune drops past dates, and old pages no row is of any more", () => {
   store.saveDay("kultunaut", DAY, ["a", "b", "c"].map((id) => row({ id })), AT);
   expect(store.unread("kultunaut", DAY, "2026-01-01").map((r) => r.id)).toEqual(["c"]);
 });
+
+test("prune changes the version only when it removes something: it runs every minute", () => {
+  store.saveDay("kultunaut", "2026-12-04", [row({ id: "a" })], AT);
+  const v = store.version;
+  store.prune(DAY);
+  expect(store.version).toBe(v + 1);
+  store.prune(DAY);
+  expect(store.version).toBe(v + 1);
+});
