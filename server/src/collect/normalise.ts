@@ -193,6 +193,21 @@ export function vega(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A market day from Loppemarkeder.dk: one row per day it is held; a Christmas market by the site's category, else a flea market. */
+export function loppemarkeder(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `loppemarkeder:${e.id}`, source: "loppemarkeder", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime),
+        // the site's place is often the address itself: "Blegdamsvej 132, 2100 Kbh Ø"
+        venue: e.venue?.split(",")[0]?.trim() || null, address: e.address ?? e.venue ?? null, area: e.area ?? "cph", priceText: e.price ?? null,
+        categories: [(e.categories ?? []).includes("Julemarked") ? "Julemarked" : "Loppemarked"], url: e.url ?? null,
+        extra: { ...describe(e.description), home: e.website ?? null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** What a place's name ends with, when a text names one: "Rådhusplads", "Kongens Nytorv", "Kongens Have". */
 const PLACE = /(?:have|park|kajen|bastion|slot|kirke|hallen|huset|centret|center|station|gården)$/iu;
 /** "… på Frederiksberg Rådhusplads": the capitalised words after «på» that name a place, of a market whose page names none. */

@@ -1,6 +1,6 @@
 # Copenhagen events
 
-The public map website of what happens in Københavns and Frederiksberg Kommune on a day, collected from eleven sources.
+The public map website of what happens in Københavns and Frederiksberg Kommune on a day, collected from twelve sources.
 
 ## Language
 
