@@ -1,7 +1,7 @@
 {
   "name": "cph-activities",
   "description": "Find events and things to do in Copenhagen, with links to book them yourself.",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "author": {
     "name": "hoaj"
   },
@@ -17,6 +17,7 @@
     "./skills/cph-activities-feedback",
     "./skills/culturebox",
     "./skills/dmi",
+    "./skills/facebook",
     "./skills/hangaren",
     "./skills/kglteater",
     "./skills/kultunaut",

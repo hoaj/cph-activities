@@ -9,7 +9,7 @@ export const LIMITS = { startMinutes: 30, pointMetres: 300, wordShare: 0.5 };
 export type Limits = typeof LIMITS;
 
 /** Who leads: the venue's own programme, then the ticket sellers, then the calendars. */
-export const LEAD_ORDER: readonly Source[] = ["kglteater", "visitorservice", "culturebox", "hangaren", "vega", "billetto", "teaterbilletter", "kulturkbh", "absalon", "kultunaut", "brugbyen", "loppemarkeder"];
+export const LEAD_ORDER: readonly Source[] = ["kglteater", "visitorservice", "culturebox", "hangaren", "vega", "facebook", "billetto", "teaterbilletter", "kulturkbh", "absalon", "kultunaut", "brugbyen", "loppemarkeder"];
 
 /** The lead first. */
 export type Group = Showing[];

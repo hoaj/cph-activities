@@ -1,0 +1,118 @@
+// Pure helpers that turn a Facebook page's upcoming events into the command's rows. Facebook gives each
+// event's start as a Unix time; its pages show it in the viewer's time, here Copenhagen's.
+
+export type FbEvent = {
+  id: string;
+  name: string;
+  is_canceled: boolean;
+  url: string;
+  start_timestamp: number;
+  event_creator?: { name: string } | null;
+  event_place: { __typename: string; contextual_name?: string | null } | null;
+};
+
+export type Row = {
+  id: string;
+  title: string;
+  date: string;
+  time: string;
+  venue: string;
+  address: string | null;
+  host: string;
+  page: string;
+  area: "cph";
+  cancelled: boolean;
+  url: string;
+};
+
+const DAY = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", year: "numeric", month: "2-digit", day: "2-digit" });
+const CLOCK = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+export function isRealDate(s: string): boolean {
+  const d = new Date(`${s}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
+}
+
+const text = (s: string | null | undefined): string | null => {
+  const t = (s ?? "").replace(/\s+/g, " ").trim();
+  return t || null;
+};
+
+/**
+ * "ANKER2450", "https://www.facebook.com/ANKER2450/" or "facebook.com/ANKER2450/events": the page's own path. A
+ * `profile.php?id=` link has no name in the address, and its events tab is no path of its own: null.
+ */
+export function pagePath(s: string): string | null {
+  const p = s
+    .trim()
+    .replace(/^(https?:\/\/)?(www\.|m\.)?facebook\.com/i, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/(events|upcoming_hosted_events|past_hosted_events)?\/?$/, "")
+    .replace(/^\/+/, "");
+  return /^[\w.-]+$/.test(p) && p.toLowerCase() !== "profile.php" ? p : null;
+}
+
+/** One row per event; an event with no title is left out. `hostName` is the page's own name. */
+export function toRow(e: FbEvent, page: string, hostName: string | null): Row | null {
+  const title = text(e.name);
+  if (!title) return null;
+  const start = new Date(e.start_timestamp * 1000);
+  const host = text(e.event_creator?.name) ?? hostName ?? page;
+  const place = text(e.event_place?.contextual_name);
+  // a place the host typed is an address when it has a number; a place that is a page, or a typed name, is the venue
+  const address = e.event_place?.__typename === "FreeformPlace" && place && /\d/.test(place) ? place : null;
+  return {
+    id: e.id,
+    title,
+    date: DAY.format(start),
+    time: CLOCK.format(start),
+    // an address names no venue: the host's own name stands in for it
+    venue: (address ? null : place) ?? host,
+    address,
+    host,
+    page,
+    area: "cph",
+    cancelled: e.is_canceled,
+    url: `https://www.facebook.com/events/${e.id}/`,
+  };
+}
+
+export type Selection = {
+  today: string;
+  from: string;
+  to: string;
+  includeCancelled: boolean;
+  limit: number;
+  /** A page had more upcoming events than its first load holds. */
+  truncated: boolean;
+};
+
+export function selectEvents(pages: readonly { page: string; hostName: string | null; events: readonly FbEvent[] }[], sel: Selection) {
+  const seen = new Set<string>();
+  const rows: Row[] = [];
+  let unreadable = 0;
+  for (const p of pages) {
+    for (const e of p.events) {
+      const row = toRow(e, p.page, p.hostName);
+      if (!row) {
+        unreadable++;
+        continue;
+      }
+      // two pages co-hosting one event list it twice
+      if (seen.has(row.id)) continue;
+      seen.add(row.id);
+      if (row.date < sel.from || row.date > sel.to) continue;
+      if (row.cancelled && !sel.includeCancelled) continue;
+      rows.push(row);
+    }
+  }
+  rows.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+  return {
+    source: "Facebook pages",
+    total: rows.length,
+    // whether an event leaves "upcoming" once it has started is not known: a period that takes in today may miss some
+    complete: sel.from > sel.today && !sel.truncated && unreadable === 0 && rows.length <= sel.limit,
+    unreadable,
+    events: rows.slice(0, sel.limit),
+  };
+}

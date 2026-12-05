@@ -1,8 +1,8 @@
 ---
 name: cph-activities
-description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, loppemarkeder) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
+description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, loppemarkeder, facebook) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.28.0 -->
+<!-- version: 0.29.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -43,6 +43,7 @@ Ask only the sources the brief needs, with the filters that cut on the site. Run
   - markets, a family weekend, late November and December: `visitorservice market list --from <day> --to <day>` for Christmas markets (`--indoor` on a wet or cold day, `--free`), plus `loppemarkeder event list --from <day> --to <day>` (Loppemarkeder.dk: flea, swap and Christmas markets with hours and the organiser's page), `kultunaut event list --genre Loppemarked/Genbrug` and `brugbyen event list --category Marked` for flea and neighbourhood markets.
   - one kind of thing (comedy, jazz, a talk): Billetto `--query`/`--category`, KultuNaut `--genre`, kulturKBH `--type`/`--query`.
   - concerts (rock, pop, indie, hip hop, electronic, metal): `vega event list --from <day> --to <day>` for VEGA's own calendar (Store VEGA, Lille VEGA, Ideal Bar; `--query` for an artist or genre; `soldOut` and `cancelled` say what can still be booked), plus what Billetto and KultuNaut list.
+  - a neighbourhood café, bar or small venue that posts its events only on Facebook: `facebook event list --page <page> --from <day> --to <day>`, a `--page` for each Facebook page the user names, and for the pages the map follows ([facebook-pages.json](https://github.com/hoaj/cph-activities/blob/main/server/data/facebook-pages.json)).
   - club nights, DJs, electronic music (only when everyone is 18 or older): `culturebox event list --from <day>` for Culture Box (18+) and `hangaren event list --from <day>` for Hangaren (its limit is usually 20, so check `ageFrom` against the youngest), plus what Billetto and KultuNaut list, and give https://ra.co/events/dk/copenhagen for the user to open themselves. Never fetch ra.co, nor a `ticketUrl` that points there: its terms forbid automated access.
 
 Done when every source the brief needs has answered, or failed with an `error.kind` you will mention.
@@ -96,6 +97,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | hangaren | `hangaren event list` | Club nights at Hangaren (Refshaleøen): start and end (a night past midnight stays on its start date), line-up, price range, `ageFrom` | The event's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | vega | `vega event list` | Concerts at VEGA (Vesterbro): concert start and doors, hall, price, genres, `soldOut`, `cancelled` (also when moved) | The concert's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | loppemarkeder | `loppemarkeder event list` | Flea, swap and Christmas markets from the national calendar Loppemarkeder.dk, kept to Copenhagen: hours (a market over several days is a row per day), place, the site's categories; no prices | The market's page (`url`) or the organiser's own (`website`, often Facebook) |
+| facebook | `facebook event list` | The upcoming events of the Facebook pages named with `--page` (cafés, bars, small venues), read signed out: start, place (an address the host typed, or none), host, `cancelled`; no price or text | The event on Facebook (`url`), which the user opens; never fetch it |
 | dmi | `dmi forecast --date <day> [--from-time --to-time]` | The weather, not events: hour by hour for about 10 days, `verdict.outdoor` dry/showers/wet, temperature, wind, DMI's text and warnings | None |
 
 Every source is limited to Københavns and Frederiksberg Kommune by default (`area`).

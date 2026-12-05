@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "hangaren",
   repo: "hoaj/cph-activities",
-  version: "0.28.0",
+  version: "0.29.0",
   generatedWith: "0.30.0",
   origin: "https://www.hangaren.dk",
   graphqlPath: "/graphql",

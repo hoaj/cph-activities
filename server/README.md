@@ -15,7 +15,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
 | `public` | The logo. |
-| `data` | The twelve areas, the S-train and Metro stations and lines, the hand-made table of places, and the pin of the map data (below). |
+| `data` | The twelve areas, the S-train and Metro stations and lines, the hand-made table of places, the Facebook pages to follow (`facebook-pages.json`), and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
 A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs no version bump.
@@ -97,7 +97,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 // r = { source, date, ok, items: Item[], errors: SourceError[], rawCount, calls }
 ```
 
-- Sources: kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, visitorservice (Christmas markets), culturebox and hangaren (club nights), vega (concerts), and loppemarkeder (flea and Christmas markets).
+- Sources: kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, visitorservice (Christmas markets), culturebox and hangaren (club nights), vega (concerts), loppemarkeder (flea and Christmas markets), and facebook (the upcoming events of the Facebook pages in `data/facebook-pages.json`, chosen by hand; read from Chrome, so the collector hands it no fetch).
 - Each skill is imported from `skills/<skill>/cli/src/{main,site,registry}.ts` and called as `run(argv, { site, operations, commands, deps })` with fixed broad arguments. Nothing in a skill changes. The skills keep their own `node_modules`; run `bun install` in each `skills/*/cli`.
 - `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/cph-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`.
 - It never throws for a source. A failing call becomes an entry in `errors` with the envelope's `kind` (never `instanceof`: each skill has its own runtime copy): `drift` (exit 3, with `fingerprint`), `network` (5), `input` (2: a missing Chrome, not Drift), `session` (4), `bug` (1) and `timeout` (the call took longer than `opts.timeoutMs`, default 120 s). Calls that did succeed still return their items.
