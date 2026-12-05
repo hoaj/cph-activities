@@ -45,6 +45,8 @@ const DAY = 24 * HOUR;
 /** So many pages in a row that could not be read end the source's reading for an hour. */
 const PAGE_FAILURES = 3;
 const DAY_TIMEOUT_MS = 300_000;
+/** Skills that send every request from their own Chrome (transport "browser"): a fetch handed to them would replace it. */
+export const FROM_CHROME: readonly Source[] = ["facebook"];
 
 /** Read when a report needs it, and never the reason a visit stops: "unknown" when it cannot be read. */
 const skillVersion = (source: Source): string => {
@@ -76,6 +78,8 @@ export function createCollector(o: CollectorOptions) {
     return c;
   };
   const depsOf = (f: typeof fetch): FetchDayDeps => ({ fetch: f, stateRoot: o.stateRoot });
+  /** A skill whose requests go from its own Chrome gets no fetch: one handed in would replace that Chrome. Not counted either. */
+  const depsFor = (source: Source, f: typeof fetch): FetchDayDeps => (FROM_CHROME.includes(source) ? { stateRoot: o.stateRoot } : depsOf(f));
 
   // The filer lists the open issues and then posts: one call at a time. A subject (a source's days, its pages, a step)
   // that fails twice in a row is reported, each issue at most once an hour, since 14 days of one source share it; one
@@ -116,7 +120,7 @@ export function createCollector(o: CollectorOptions) {
     const c = counted();
     const started = now();
     const at = iso();
-    const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsOf(c.fetch) });
+    const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch) });
     if (r.ok) {
       store.saveDay(source, date, r.items, at, r.complete);
       changed = true;

@@ -1,0 +1,73 @@
+/** Facebook: the upcoming events of hand-picked Facebook pages. Values are planted. */
+import { describe, expect, test } from "bun:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { FACEBOOK_PAGES, fetchDay } from "../../src/collect/fetch-day";
+import * as N from "../../src/collect/normalise";
+import { SOURCES } from "../../src/collect/types";
+
+const DATE = "2026-12-06";
+const stateRoot = mkdtempSync(join(tmpdir(), "collect-facebook-test-"));
+process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
+
+const row = (over: Record<string, unknown> = {}) => ({
+  id: "111", title: "Planted Funk", date: DATE, time: "14:00", venue: "Planted Café", address: "Plantevej 1, 2450 København SV, Danmark",
+  host: "Planted Café", page: "plantedcafe", area: "cph", cancelled: false, url: "https://www.facebook.com/events/111/", ...over,
+});
+
+/** A page as Facebook serves it signed out: the events section in one of its JSON scripts. */
+const page = (events: { id: string; name: string; start: number }[]) =>
+  `<!DOCTYPE html><html><head><title>Planted Café | Facebook</title></head><body><script type="application/json">${JSON.stringify({
+    require: [[0, 0, 0, [{ __bbox: { result: { data: { node: {
+      section_type: "EVENTS",
+      nav_collections: { nodes: [{ id: "up", url: "https://www.facebook.com/plantedcafe/upcoming_hosted_events" }] },
+      all_collections: { nodes: [{ id: "up", style_renderer: { collection: { pageItems: {
+        edges: events.map((e) => ({ node: {
+          node: { id: e.id, name: e.name, is_canceled: false, url: `https://www.facebook.com/events/${e.id}/`, event_creator: { name: "Planted Café" }, event_place: { __typename: "FreeformPlace", contextual_name: "Plantevej 1, 2450 København SV, Danmark" } },
+          actions_renderer: { event: { start_timestamp: e.start } },
+        } })),
+        page_info: { has_next_page: false },
+      } } } }] },
+    } } } } }]]],
+  })}</script></body></html>`;
+
+describe("facebook", () => {
+  test("is a source, with the pages chosen by hand", () => {
+    expect(SOURCES).toContain("facebook");
+    expect(FACEBOOK_PAGES.length).toBeGreaterThan(0);
+    expect(FACEBOOK_PAGES.every((p) => /^[\w.-]+$/.test(p))).toBe(true);
+  });
+
+  test("an event with its place, start and Facebook link; price, kind and indoors unknown", () => {
+    const [it] = N.facebook({ events: [row()] }, DATE);
+    expect(it).toMatchObject({
+      id: "facebook:111", source: "facebook", kind: "event", title: "Planted Funk", date: DATE, time: "14:00", venue: "Planted Café",
+      address: "Plantevej 1, 2450 København SV, Danmark", priceText: null, priceMin: null, free: null, categories: [], indoor: null,
+      url: "https://www.facebook.com/events/111/", extra: {},
+    });
+  });
+
+  test("cancelled says so; no address is none", () => {
+    expect(N.facebook({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(N.facebook({ events: [row({ address: null })] }, DATE)[0]!.address).toBeNull();
+  });
+
+  test("only the asked day", () => {
+    expect(N.facebook({ events: [row()] }, "2026-12-07")).toEqual([]);
+  });
+
+  test("fetchDay runs the real command over every chosen page and maps its rows", async () => {
+    const urls: string[] = [];
+    const fake = (async (input: RequestInfo | URL) => {
+      urls.push(String(input instanceof Request ? input.url : input));
+      // 2026-12-06 13:00 UTC is 14:00 in Copenhagen
+      return new Response(page([{ id: "111", name: "Planted Funk", start: Date.UTC(2026, 11, 6, 13) / 1000 }]), { headers: { "content-type": "text/html; charset=utf-8" } });
+    }) as unknown as typeof fetch;
+    const r = await fetchDay("facebook", DATE, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
+    expect(r.errors).toEqual([]);
+    expect(r.calls).toBe(1);
+    expect(urls.map((u) => new URL(u).pathname)).toEqual(FACEBOOK_PAGES.map((p) => `/${p}/upcoming_hosted_events`));
+    expect(r.items).toMatchObject([{ id: "facebook:111", source: "facebook", title: "Planted Funk", time: "14:00", venue: "Planted Café" }]);
+  });
+});

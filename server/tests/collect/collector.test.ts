@@ -102,6 +102,11 @@ describe("days", () => {
     expect(logs.filter(([e]) => e === "day_collected")).toHaveLength(DAYS + 1);
     expect(logs[0]![1]).toMatchObject({ source: "kultunaut", date: "2026-12-01", rows: 0, requests: 2 });
   });
+  test("a skill that sends from its own Chrome gets no fetch, which would replace its Chrome", async () => {
+    const given = new Map<Source, boolean>();
+    await collector({ sources: ["kultunaut", "facebook"], fetchDay: async (s, d, o) => (given.set(s, !!o?.deps?.fetch), result(s, d, [])) }).round();
+    expect(Object.fromEntries(given)).toEqual({ kultunaut: true, facebook: false });
+  });
 });
 
 describe("Drift", () => {
