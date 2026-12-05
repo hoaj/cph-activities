@@ -15,5 +15,7 @@
   { "key": "n:pylonen under langebro", "name": "Langebro", "lat": 55.67074, "lng": 12.5779 },
   { "key": "n:gammel strand metro", "name": "Gammel Strand", "lat": 55.67748, "lng": 12.57805 },
   { "key": "a:pilestræde 34", "name": "Pilestræde 34, with another postcode in the source", "lat": 55.68084, "lng": 12.58039 },
-  { "key": "n:café månefiskeren", "name": "Månefiskeren, Christiania", "lat": 55.67359, "lng": 12.60148 }
+  { "key": "n:café månefiskeren", "name": "Månefiskeren, Christiania", "lat": 55.67359, "lng": 12.60148 },
+  { "key": "n:vanløse torv loppemarked", "name": "Vanløse Torv", "lat": 55.68766, "lng": 12.49405 },
+  { "key": "n:falkoner alle 63", "name": "Falkoner Allé 63", "lat": 55.68581, "lng": 12.53895 }
 ]

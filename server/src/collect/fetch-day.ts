@@ -33,6 +33,7 @@ const LOADERS: Record<Source, () => Promise<SkillApp>> = {
   culturebox: () => load(import("../../../skills/culturebox/cli/src/main"), import("../../../skills/culturebox/cli/src/site"), import("../../../skills/culturebox/cli/src/registry")),
   hangaren: () => load(import("../../../skills/hangaren/cli/src/main"), import("../../../skills/hangaren/cli/src/site"), import("../../../skills/hangaren/cli/src/registry")),
   vega: () => load(import("../../../skills/vega/cli/src/main"), import("../../../skills/vega/cli/src/site"), import("../../../skills/vega/cli/src/registry")),
+  loppemarkeder: () => load(import("../../../skills/loppemarkeder/cli/src/main"), import("../../../skills/loppemarkeder/cli/src/site"), import("../../../skills/loppemarkeder/cli/src/registry")),
 };
 const apps = new Map<Source, Promise<SkillApp>>();
 const appOf = (source: Source) => {
@@ -143,6 +144,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "vega":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.vega(o, D)); } });
+      break;
+    case "loppemarkeder":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.loppemarkeder(o, D)); } });
       break;
   }
 
