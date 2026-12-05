@@ -38,9 +38,10 @@ document.title = t.title;
 document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = t.description;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) el.textContent = t[el.dataset.t as keyof typeof t] as string;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel as keyof typeof t] as string);
-/** The other language, in its own words. The page is made anew in it, the map's names too. */
+/** The other language, in its own words, by a globe. The page is made anew in it, the map's names too. */
+const GLOBE = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>';
 const langButton = $("lang");
-langButton.textContent = t.other.short;
+langButton.replaceChildren(icon(16, GLOBE), t.other.short);
 langButton.lang = t.other.lang;
 langButton.title = t.other.name;
 langButton.setAttribute("aria-label", t.other.name);
