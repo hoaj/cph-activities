@@ -70,8 +70,8 @@ free: true when going is free (free entry, "gratis", "fri entré"), false when i
 lowestPrice: the lowest full price for one adult in DKK as a number, when it says; null otherwise.
 language: "en" when it is held in English, "da" in Danish, "none" when language does not matter (music, a market, a dance floor, an exhibition without talks). A Danish text about a talk, a play or a tour means "da" unless it says English. A film: the language spoken in it, when known.
 outdoor: true when it is outside, false inside, null when nothing says.
-belongs: false only for what the public cannot simply go to: a course over several weeks, a regular class or training, a church service, a closed or members-only meeting, an advert. What is open for a time (an exhibition, a play room, a market) belongs. Otherwise true.
-reason: when belongs is false, one short sentence why; otherwise "".`;
+belongs: false only for what the public cannot simply go to: a course one signs up for over several times, a class or training for its members, a church service, an event closed to the public (members only, for a school or day care), an advert. What recurs still belongs when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class); what is open for a time (an exhibition, a market) belongs. Otherwise true.
+reason: when belongs is false, one short sentence in Danish why; otherwise "".`;
 
 /** "Planted text " -> "planted text": what does not change the meaning does not change the key. */
 const squash = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g, " ").trim();
