@@ -32,8 +32,8 @@ export type FileResult = "created" | "commented" | "skipped" | "logged";
 export interface IssueFiler {
   /** Files the report: a new issue, a comment (at most one a day) on the open one, or nothing (also when an issue titled with the bare Fingerprint is open). Never throws. */
   file(report: FailureReport): Promise<FileResult>;
-  /** Closes the open issues of a subject that works again, with a comment saying when. Never throws. */
-  resolve(source: string, at: string): Promise<number>;
+  /** Closes the open issues of a subject that works again, with a comment saying when: how many, or null when GitHub could not be asked (then try again later). Never throws. */
+  resolve(source: string, at: string): Promise<number | null>;
 }
 
 export const issueBody = (r: FailureReport) =>
@@ -152,6 +152,7 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
         }
       } catch (e) {
         log("issue_failed", { title: `collector: ${source}`, message: (e as Error).message });
+        return null;
       }
       return closed;
     },

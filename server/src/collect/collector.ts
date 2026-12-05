@@ -91,7 +91,7 @@ export function createCollector(o: CollectorOptions) {
     if (n < 2) return;
     for (const e of new Map(errors.map((e) => [e.kind === "drift" && e.fingerprint ? e.fingerprint : e.kind, e])).values()) {
       const r: FailureReport = { source: subject, kind: e.kind, ...(e.kind === "drift" && e.fingerprint && { fingerprint: e.fingerprint }), ...(source && { skillVersion: skillVersion(source) }), at: iso() };
-      const key = `${subject} ${r.fingerprint ?? r.kind}`;
+      const key = `${subject}\0${r.fingerprint ?? r.kind}`;
       const last = reported.get(key);
       if (last !== undefined && now() - last < HOUR) continue;
       reported.set(key, now());
@@ -99,9 +99,10 @@ export function createCollector(o: CollectorOptions) {
     }
   }
   function turnWorked(subject: string) {
-    if ((failing.get(subject) ?? 0) >= 2 || maybeOpen.has(subject)) queue(`collector: ${subject}`, () => o.filer.resolve(subject, iso()));
+    // what GitHub could not close is tried again at the next turn that works
+    if ((failing.get(subject) ?? 0) >= 2 || maybeOpen.has(subject)) queue(`collector: ${subject}`, async () => { if ((await o.filer.resolve(subject, iso())) === null) maybeOpen.add(subject); });
     // a failure that comes back after this is a new one: reported at once, not an hour after the last
-    for (const key of reported.keys()) if (key.startsWith(`${subject} `)) reported.delete(key);
+    for (const key of reported.keys()) if (key.startsWith(`${subject}\0`)) reported.delete(key);
     failing.delete(subject);
     maybeOpen.delete(subject);
   }
@@ -165,9 +166,10 @@ export function createCollector(o: CollectorOptions) {
       await sleep(o.pagePauseMs ?? 500);
     }
     if (read || gone || failed) log("pages_read", { source, read, gone, failed, requests: c.requests });
-    // one reading is one turn: failed when any page failed, working when pages were read and none failed
-    if (errors.length) turnFailed(`${source} pages`, source, errors);
-    else if (read) turnWorked(`${source} pages`);
+    // one reading is one turn: failed when at least half its pages failed (one odd page among many is no fault of the
+    // source), working when pages were read and none failed
+    if (errors.length && failed >= read) turnFailed(`${source} pages`, source, errors);
+    else if (read && !errors.length) turnWorked(`${source} pages`);
   }
 
   /** Everything of a source that is due, then its pages not yet read. One at a time; a second call joins the one under way. */
@@ -176,9 +178,9 @@ export function createCollector(o: CollectorOptions) {
   async function work(source: Source): Promise<void> {
     // what threw may have kept nothing (a full disk): without a pause it would ask the source again every minute
     if (now() < (broken.get(source) ?? 0)) return;
+    const errors: SourceError[] = [];
     try {
       const todo = dueOf(source);
-      const errors: SourceError[] = [];
       for (const d of todo) {
         if (abort.signal.aborted) return;
         errors.push(...(await collectDay(source, d.date)));
@@ -191,7 +193,7 @@ export function createCollector(o: CollectorOptions) {
       }
     } catch (e) {
       broken.set(source, now() + HOUR);
-      turnFailed(source, source, [{ kind: "crash" }]);
+      turnFailed(source, source, [...errors, { kind: "crash" }]);
       log("source_failed", { source, message: (e as Error).message.slice(0, 300) });
       return;
     }
@@ -225,16 +227,19 @@ export function createCollector(o: CollectorOptions) {
     (placing ??= (async () => {
       if (!changed || flights.size || now() < placesBroken) return;
       changed = false;
-      let answered = 0;
+      let asked = 0, answered = 0;
       const geocode: typeof geocodeOf = async (q) => {
+        asked++;
         const found = await (o.geocode ?? geocodeOf)(q);
         answered++;
         return found;
       };
       try {
         await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, geocode });
-        // a looking that asked nothing, or whose every asking failed, says nothing of whether the geocoders work
+        // the geocoders work when one answered, and are down when every asking failed (it throws only at three);
+        // a looking that asked nothing says nothing of them
         if (answered) turnWorked("places");
+        else if (asked) turnFailed("places", null, [{ kind: "failed" }]);
       } catch (e) {
         changed = true;
         placesBroken = now() + HOUR;

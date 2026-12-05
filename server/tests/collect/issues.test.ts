@@ -119,7 +119,7 @@ test("a GitHub failure is logged and never thrown", async () => {
   const filer = githubFiler({ token: "tok", fetch: (async () => new Response("no", { status: 403 })) as any, log: (e) => logs.push(e) });
   expect(await filer.file(report())).toBe("skipped");
   expect(logs).toEqual(["issue_failed"]);
-  expect(await filer.resolve("kultunaut", "2026-12-01T10:00:00.000Z")).toBe(0);
+  expect(await filer.resolve("kultunaut", "2026-12-01T10:00:00.000Z")).toBe(null);
   expect(logs).toEqual(["issue_failed", "issue_failed"]);
 });
 

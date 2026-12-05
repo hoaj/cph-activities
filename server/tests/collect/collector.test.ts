@@ -195,6 +195,35 @@ describe("issues", () => {
     expect(filed.filter((r) => r.source === "prune").map((r) => r.kind)).toEqual(["failed", "failed"]);
     expect(resolved).toContain("prune");
   });
+  test("what GitHub could not close is tried again at the next turn that works", async () => {
+    let up = false;
+    const tries: string[] = [];
+    let errors: SourceError[] = [network];
+    const c = collector({ filer: { file: async (r) => (filed.push(r), "created"), resolve: async (s) => (tries.push(s), up ? 1 : null) }, fetchDay: async (s, d) => result(s, d, [], errors) });
+    await visit(c, "12");
+    await visit(c, "13");
+    errors = [];
+    await visit(c, "16");
+    await visit(c, "19");
+    up = true;
+    await visit(c, "22");
+    await visit(c, "23");
+    expect(tries.filter((s) => s === "kultunaut")).toHaveLength(3);
+  });
+  test("a crash keeps the failures the visit met before it", async () => {
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => { if (++n % 3 === 0) throw new Error("planted"); return result(s, d, [], [drift()]); } });
+    await visit(c, "12");
+    time += 3600_000;
+    await c.round();
+    expect(filed.map((r) => r.kind).sort()).toEqual(["crash", "drift"]);
+  });
+  test("a looking where every asking failed is a failed turn, also below three", async () => {
+    const c = collector({ sources: ["absalon"], fetchDay: async (s, d) => result(s, d, d === "2026-12-02" ? [row({ id: `${time}`, source: "absalon", date: d, address: `Planted Gade ${time}` })] : []), geocode: async () => { throw new Error("planted 503"); } });
+    await visit(c, "12");
+    await visit(c, "13");
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["places", "failed"]]);
+  });
   test("a version that cannot be read is no reason to stop", async () => {
     const c = collector({ sources: ["nosuch" as Source], fetchDay: async (s, d) => result(s, d, [], [network]) });
     await visit(c, "12");
@@ -229,7 +258,17 @@ describe("issues of pages", () => {
     await c.round();
     expect(resolved).toContain("kultunaut pages");
   });
-  test("a reading with pages that failed and pages that worked is a failed turn", async () => {
+  test("one odd page among many is no failed turn", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => row({ id: `m${i}`, url: `https://example.test/m${i}`, date: "2026-12-02" }));
+    let n = 0;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, many.filter((r) => r.date === d)), runSkill: async () => (n++ % 5 ? { ok: true, output: page } : { ok: false, error: { ...network, command: "event show" } }) });
+    await c.round();
+    many.push(...Array.from({ length: 10 }, (_, i) => row({ id: `n${i}`, url: `https://example.test/n${i}`, date: "2026-12-02" })));
+    time += 3600_000;
+    await c.round();
+    expect(filed).toEqual([]);
+  });
+  test("a reading where half the pages fail is a failed turn", async () => {
     let n = 0;
     const c = collector({ fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)), runSkill: async () => (n++ % 2 ? { ok: true, output: page } : { ok: false, error: drift() }) });
     await c.round();
