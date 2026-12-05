@@ -27,6 +27,8 @@ describe("titles", () => {
     ["Guzo (DK)", "GUZO", true],
     ["Kontravoid (US) + Spike Hellis (US)", "Kontravoid + Spike Hellis", true],
     ["Roya (dk)", "Rosa (dk)", false],
+    ["Omvisning (EN)", "Omvisning (DA)", false],
+    ["Hamlet (EN)", "Hamlet (EN)", true],
   ])("%s / %s", (a, b, same) => {
     expect(likeness(a, b) > 0).toBe(same);
     expect(likeness(b, a) > 0).toBe(same);
@@ -182,6 +184,7 @@ describe("one source", () => {
     expect(sources([k({}), k({ venue: "Huset, 2. sal" })])).toHaveLength(2);
     expect(sources([k({ venue: null, address: "A-vej 1" }), k({ venue: null, address: "B-vej 9" })])).toHaveLength(2);
     expect(sources([k({ title: "🎄" }), k({ title: "🎅" })])).toHaveLength(2);
+    expect(sources([k({ title: "Hamlet (EN)" }), k({ title: "Hamlet (DA)" })])).toHaveLength(2);
   });
 
   test("a group takes one showing of a source; the other stays its own event", () => {
