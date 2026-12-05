@@ -126,12 +126,19 @@ export function reportUrl(e: Event, p: Place | undefined, day: string): string {
   return `https://github.com/hoaj/cph-activities/issues/new?${q}`;
 }
 
+/** The place on Google Maps: by its name and address, else by its pin; none when neither is known. */
+export function mapsUrl(p: Place | undefined): string | null {
+  const query = p?.address ? [p.name, addressOf(p)].filter(Boolean).join(", ") : p?.point ? `${p.point.lat},${p.point.lng}` : "";
+  return query ? `https://www.google.com/maps/search/?${new URLSearchParams({ api: "1", query })}` : null;
+}
+
 interface Detail {
   title: string;
   time: string;
   timeNote: string;
   place: string;
   address: string;
+  maps: string | null;
   price: string;
   soldOut: boolean;
   text: string | null;
@@ -151,6 +158,7 @@ export function detail(e: Event, p: Place | undefined, day: string, now: Time | 
     timeNote: capital(named(e.start?.slice(0, 10) ?? day, "long")) + going,
     place: p?.name || p?.address || t.noPlace,
     address: [whereMore(p), !p?.point && (whereMore(p) ? t.notOnMap : capital(t.notOnMap))].filter(Boolean).join(" · "),
+    maps: mapsUrl(p),
     price: capital(price(e) ?? t.noPrice),
     soldOut: e.soldOut,
     text: e.description,
