@@ -27,7 +27,7 @@ A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs 
 | `GET`/`HEAD /`, `/assets/*`, `/fonts/*` | The page. Its files' names change with their content, so they are kept for good; the two fonts' do not. A Content-Security-Policy lets the page load and run nothing but what is here. |
 | `GET`/`HEAD /api/days/<YYYY-MM-DD>` | One of the 14 days from today's (which begins at 05:00), whole, as `Day` in `src/api`; else `404`. `503` without `DATA_DIR`. |
 | `GET`/`HEAD /map/<tag>/*` | The map data, with Range requests. Kept for good, since the tag changes with it. Not logged: one visit makes many. |
-| `GET`/`HEAD /icon.svg`, `/icon.png` (512x512), `/icon-192.png`, `/favicon.ico` | The compass logo from `public/`, read once at start. `Cache-Control: public, max-age=86400`. |
+| `GET`/`HEAD /icon.svg`, `/icon.png` (512x512), `/icon-192.png`, `/favicon.ico` | The logo from `public/`, read once at start. `Cache-Control: public, max-age=86400`. |
 | anything else | a bare `404`. |
 
 Logs are JSON lines on stderr. Every line passes through a redactor that hides bearer tokens and the secret in an address of the retired server.
