@@ -84,10 +84,10 @@ describe("the filters", () => {
   const A = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, language: "none" as const };
   const jazz = ev({ id: "jazz", title: "Planted Jazz Night", analysis: A });
   const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", forKids: true, minAge: 3, free: true, language: "da" } });
-  const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "foredrag", language: "en" } });
+  const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", description: "An evening about planted whales.", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "foredrag", language: "en" } });
   const fresh = ev({ id: "fresh", title: "Planted market", analysis: null });
   const all = [jazz, puppets, talk, fresh];
-  const places = of(pl(), pl({ id: "q", name: "Planted Bibliotek" }));
+  const places = of(pl(), pl({ id: "q", name: "Planted Bibliotek", address: "Planted Torv 9, 2300 København S" }));
   const ids = (f: Partial<typeof NO_FILTERS>) => filtered(all, places, { ...NO_FILTERS, ...f }).map((e) => e.id);
   test("none on: every event, those not yet analysed too", () => {
     expect(ids({})).toEqual(["jazz", "puppets", "talk", "fresh"]);
@@ -104,9 +104,12 @@ describe("the filters", () => {
     expect(ids({ kids: true })).toEqual(["puppets"]);
     expect(ids({ english: true })).toEqual(["talk"]);
   });
-  test("the search: every word, in the title or the place's name, any case", () => {
+  test("the search: every word, in the title, the text, the place's name or its address, any case", () => {
     expect(ids({ q: "  JAZZ  night " })).toEqual(["jazz"]);
     expect(ids({ q: "bibliotek" })).toEqual(["talk"]);
+    expect(ids({ q: "WHALES" })).toEqual(["talk"]);
+    expect(ids({ q: "torv 2300" })).toEqual(["talk"]);
+    expect(ids({ q: "bibliotek whales" })).toEqual(["talk"]);
     expect(ids({ q: "planted nothing" })).toEqual([]);
     expect(filtersOn({ ...NO_FILTERS, q: "jazz", kinds: ["koncert", "scene"], free: true })).toBe(4);
   });
