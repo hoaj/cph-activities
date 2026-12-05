@@ -22,6 +22,13 @@ describe("titles", () => {
     ["Duo", "Duo & venner", false],
     ["18 Nov: Find Your Voice on LinkedIn", "Find Your Voice on LinkedIn: a course", true],
     ["🎄", "🎅", false],
+    // a country code after a name is no part of it (#133)
+    ["ROYA", "Roya (dk)", true],
+    ["Guzo (DK)", "GUZO", true],
+    ["Kontravoid (US) + Spike Hellis (US)", "Kontravoid + Spike Hellis", true],
+    ["Roya (dk)", "Rosa (dk)", false],
+    ["Omvisning (EN)", "Omvisning (DA)", false],
+    ["Hamlet (EN)", "Hamlet (EN)", true],
   ])("%s / %s", (a, b, same) => {
     expect(likeness(a, b) > 0).toBe(same);
     expect(likeness(b, a) > 0).toBe(same);
@@ -127,6 +134,12 @@ describe("place", () => {
   });
 });
 
+test("VEGA's own concert and KultuNaut's of the same name with a country code are one event (#133)", () => {
+  const vega = row({ source: "vega", title: "ROYA", time: "20:00", venue: "Store VEGA", address: "Enghavevej 40, 1674 København V" });
+  const kultunaut = row({ source: "kultunaut", title: "Roya (dk)", time: "20:00", venue: "VEGA" });
+  expect(sources([kultunaut, vega])).toEqual([["vega", "kultunaut"]]);
+});
+
 test("a lead without a place takes its place from the first row that has one: it does not bridge two", () => {
   const m = (source: Row["source"], venue: string | null) => row({ source, title: "Morgensang", venue });
   expect(sources([m("kulturkbh", null), m("kultunaut", "Brønshøj Kirke"), m("brugbyen", "Sundby Kirke")])).toEqual([["kulturkbh", "kultunaut"], ["brugbyen"]]);
@@ -171,6 +184,7 @@ describe("one source", () => {
     expect(sources([k({}), k({ venue: "Huset, 2. sal" })])).toHaveLength(2);
     expect(sources([k({ venue: null, address: "A-vej 1" }), k({ venue: null, address: "B-vej 9" })])).toHaveLength(2);
     expect(sources([k({ title: "🎄" }), k({ title: "🎅" })])).toHaveLength(2);
+    expect(sources([k({ title: "Hamlet (EN)" }), k({ title: "Hamlet (DA)" })])).toHaveLength(2);
   });
 
   test("a group takes one showing of a source; the other stays its own event", () => {
