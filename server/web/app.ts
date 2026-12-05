@@ -400,7 +400,9 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   // from the list on a phone the way back is the list
   const toPlace = several && !(PHONE.matches && opener?.event);
   const back = toPlace ? `${name} (${at.length})` : PHONE.matches ? t.list : null;
-  const fact = (paths: string, label: string, main: string, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
+  const fact = (paths: string, label: string, main: string | Node, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
+  // the place opens on Google Maps, for the way there
+  const place = d.maps ? h("a", { class: "maps", href: d.maps, target: "_blank", rel: "noopener", title: t.onMaps, "aria-label": `${d.place}, ${t.onMaps}` }, d.place, icon(14, '<path d="M8 16L17 7"/><path d="M9.5 7H17v7.5"/>')) : d.place;
   return h("div", { class: "card", role: "dialog", "aria-label": t.chosenEvent },
     // with no way back, the close button is on the title's line, as in the place's card
     back && h("div", { class: "bar" }, h("button", { type: "button", class: "back", click: () => (toPlace ? toEvents() : close()) }, icon(16, BACK), h("span", {}, back)), closeButton()),
@@ -408,7 +410,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
       back ? h("h2", {}, d.title) : h("div", { class: "head" }, h("h2", {}, d.title), closeButton()),
       h("div", { class: "facts" },
         fact('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', t.time, d.time, d.timeNote),
-        fact('<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>', t.where, d.place, d.address),
+        fact('<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>', t.where, place, d.address),
         fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', t.price, d.price, d.soldOut ? t.soldOut : "", "sold-out")),
       d.text && h("p", {}, d.text),
       d.link && h("a", { class: "more", href: d.link.url, target: "_blank", rel: "noopener" }, d.link.label, icon(16, '<path d="M8 16L17 7"/><path d="M9.5 7H17v7.5"/>')),
