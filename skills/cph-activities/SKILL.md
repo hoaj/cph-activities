@@ -1,8 +1,8 @@
 ---
 name: cph-activities
-description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
+description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, loppemarkeder) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.27.3 -->
+<!-- version: 0.28.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -40,7 +40,7 @@ Ask only the sources the brief needs, with the filters that cut on the site. Run
   - opera, ballet, big drama, classical concerts: `kglteater show list --genre opera,ballet,skuespil,koncert` (`--stage`, `--from-time`), with `--details` when the top price or age matters.
   - social, food, playful: `absalon event list` (communal dinners, bingo, quiz, workshops), `billetto event search --query <word>`, `brugbyen event list --category <name>` (`filter list` has the names).
   - active: `wannasport slot search --sport <slug>` for one to three sports that fit (`sport list` has 41); bowling has no source: give https://www.easybowl.com/bc/dgi/booking.
-  - markets, a family weekend, late November and December: `visitorservice market list --from <day> --to <day>` for Christmas markets (`--indoor` on a wet or cold day, `--free`), plus `kultunaut event list --genre Loppemarked/Genbrug` and `brugbyen event list --category Marked` for flea and neighbourhood markets.
+  - markets, a family weekend, late November and December: `visitorservice market list --from <day> --to <day>` for Christmas markets (`--indoor` on a wet or cold day, `--free`), plus `loppemarkeder event list --from <day> --to <day>` (Loppemarkeder.dk: flea, swap and Christmas markets with hours and the organiser's page), `kultunaut event list --genre Loppemarked/Genbrug` and `brugbyen event list --category Marked` for flea and neighbourhood markets.
   - one kind of thing (comedy, jazz, a talk): Billetto `--query`/`--category`, KultuNaut `--genre`, kulturKBH `--type`/`--query`.
   - concerts (rock, pop, indie, hip hop, electronic, metal): `vega event list --from <day> --to <day>` for VEGA's own calendar (Store VEGA, Lille VEGA, Ideal Bar; `--query` for an artist or genre; `soldOut` and `cancelled` say what can still be booked), plus what Billetto and KultuNaut list.
   - club nights, DJs, electronic music (only when everyone is 18 or older): `culturebox event list --from <day>` for Culture Box (18+) and `hangaren event list --from <day>` for Hangaren (its limit is usually 20, so check `ageFrom` against the youngest), plus what Billetto and KultuNaut list, and give https://ra.co/events/dk/copenhagen for the user to open themselves. Never fetch ra.co, nor a `ticketUrl` that points there: its terms forbid automated access.
@@ -95,6 +95,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | visitorservice | `visitorservice market list` | Christmas markets from the municipality's Visitor Service: each open day's hours, place, price, `indoor` when the page says; no flea markets | The market's page on visitorservice.kk.dk |
 | hangaren | `hangaren event list` | Club nights at Hangaren (Refshaleøen): start and end (a night past midnight stays on its start date), line-up, price range, `ageFrom` | The event's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | vega | `vega event list` | Concerts at VEGA (Vesterbro): concert start and doors, hall, price, genres, `soldOut`, `cancelled` (also when moved) | The concert's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
+| loppemarkeder | `loppemarkeder event list` | Flea, swap and Christmas markets from the national calendar Loppemarkeder.dk, kept to Copenhagen: hours (a market over several days is a row per day), place, the site's categories; no prices | The market's page (`url`) or the organiser's own (`website`, often Facebook) |
 | dmi | `dmi forecast --date <day> [--from-time --to-time]` | The weather, not events: hour by hour for about 10 days, `verdict.outdoor` dry/showers/wet, temperature, wind, DMI's text and warnings | None |
 
 Every source is limited to Københavns and Frederiksberg Kommune by default (`area`).

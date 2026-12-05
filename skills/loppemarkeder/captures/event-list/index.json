@@ -1,0 +1,52 @@
+{
+  "task": "event-list",
+  "startPath": "/loppemarkeder/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /loppemarkeder/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "loppemarkeder.dk",
+      "path": "/loppemarkeder/",
+      "file": "GET-loppemarkeder.shape.json",
+      "pages": [
+        "/loppemarkeder/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /wp-json/tribe/views/v2/html",
+      "kind": "rest",
+      "effect": "read",
+      "html": true,
+      "method": "GET",
+      "host": "loppemarkeder.dk",
+      "path": "/wp-json/tribe/views/v2/html",
+      "file": "GET-wp-json-tribe-views-v2-html.shape.json",
+      "pages": [
+        "/loppemarkeder/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /wp-json/tribe/events/v1/events",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "loppemarkeder.dk",
+      "path": "/wp-json/tribe/events/v1/events",
+      "file": "GET-wp-json-tribe-events-v1-events.shape.json",
+      "pages": [
+        "/loppemarkeder/maaned/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

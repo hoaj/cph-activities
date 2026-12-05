@@ -1,0 +1,632 @@
+{
+  "operation": "GET /wp-json/tribe/events/v1/events",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "loppemarkeder.dk",
+  "method": "GET",
+  "path": "/wp-json/tribe/events/v1/events",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "start_date": {
+          "type": "string"
+        },
+        "end_date": {
+          "type": "string"
+        },
+        "per_page": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-headers": null,
+        "access-control-expose-headers": null,
+        "allow": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "link": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-robots-tag": null,
+        "x-tec-total": null,
+        "x-tec-totalpages": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "events": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "global_id": {
+                    "type": "string"
+                  },
+                  "global_id_lineage": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "author": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "date_utc": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "modified": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "modified_utc": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "rest_url": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "excerpt": {
+                    "type": "string"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "image": {
+                    "type": "object",
+                    "fields": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "number"
+                      },
+                      "extension": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "height": {
+                        "type": "number"
+                      },
+                      "filesize": {
+                        "type": "number"
+                      },
+                      "sizes": {
+                        "type": "record",
+                        "values": {
+                          "type": "object",
+                          "fields": {
+                            "width": {
+                              "type": "number"
+                            },
+                            "height": {
+                              "type": "number"
+                            },
+                            "mime-type": {
+                              "type": "string"
+                            },
+                            "filesize": {
+                              "type": "number"
+                            },
+                            "url": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "all_day": {
+                    "type": "boolean"
+                  },
+                  "start_date": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "start_date_details": {
+                    "type": "object",
+                    "fields": {
+                      "year": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "month": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "day": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "hour": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "minutes": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "seconds": {
+                        "type": "string",
+                        "format": "numeric"
+                      }
+                    }
+                  },
+                  "end_date": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "end_date_details": {
+                    "type": "object",
+                    "fields": {
+                      "year": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "month": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "day": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "hour": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "minutes": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "seconds": {
+                        "type": "string",
+                        "format": "numeric"
+                      }
+                    }
+                  },
+                  "utc_start_date": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "utc_start_date_details": {
+                    "type": "object",
+                    "fields": {
+                      "year": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "month": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "day": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "hour": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "minutes": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "seconds": {
+                        "type": "string",
+                        "format": "numeric"
+                      }
+                    }
+                  },
+                  "utc_end_date": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "utc_end_date_details": {
+                    "type": "object",
+                    "fields": {
+                      "year": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "month": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "day": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "hour": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "minutes": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "seconds": {
+                        "type": "string",
+                        "format": "numeric"
+                      }
+                    }
+                  },
+                  "timezone": {
+                    "type": "string"
+                  },
+                  "timezone_abbr": {
+                    "type": "string"
+                  },
+                  "cost": {
+                    "type": "string"
+                  },
+                  "cost_details": {
+                    "type": "object",
+                    "fields": {
+                      "currency_symbol": {
+                        "type": "string"
+                      },
+                      "currency_code": {
+                        "type": "string"
+                      },
+                      "currency_position": {
+                        "type": "string"
+                      },
+                      "values": {
+                        "type": "array"
+                      }
+                    }
+                  },
+                  "website": {
+                    "type": "string"
+                  },
+                  "show_map": {
+                    "type": "boolean"
+                  },
+                  "show_map_link": {
+                    "type": "boolean"
+                  },
+                  "hide_from_listings": {
+                    "type": "boolean"
+                  },
+                  "sticky": {
+                    "type": "boolean"
+                  },
+                  "featured": {
+                    "type": "boolean"
+                  },
+                  "categories": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "term_group": {
+                          "type": "number"
+                        },
+                        "term_taxonomy_id": {
+                          "type": "number"
+                        },
+                        "taxonomy": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "parent": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        },
+                        "filter": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "number"
+                        },
+                        "urls": {
+                          "type": "object",
+                          "fields": {
+                            "self": {
+                              "type": "string"
+                            },
+                            "collection": {
+                              "type": "string"
+                            },
+                            "up": {
+                              "type": "string"
+                            }
+                          },
+                          "optional": [
+                            "up"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "term_group": {
+                          "type": "number"
+                        },
+                        "term_taxonomy_id": {
+                          "type": "number"
+                        },
+                        "taxonomy": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "parent": {
+                          "type": "number"
+                        },
+                        "count": {
+                          "type": "number"
+                        },
+                        "filter": {
+                          "type": "string"
+                        },
+                        "id": {
+                          "type": "number"
+                        },
+                        "urls": {
+                          "type": "object",
+                          "fields": {
+                            "self": {
+                              "type": "string"
+                            },
+                            "collection": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "venue": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "author": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "date_utc": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "modified": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "modified_utc": {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "venue": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      },
+                      "show_map": {
+                        "type": "boolean"
+                      },
+                      "show_map_link": {
+                        "type": "boolean"
+                      },
+                      "global_id": {
+                        "type": "string"
+                      },
+                      "global_id_lineage": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "organizer": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "author": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "date": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "date_utc": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "modified": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "modified_utc": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "organizer": {
+                          "type": "string"
+                        },
+                        "slug": {
+                          "type": "string"
+                        },
+                        "global_id": {
+                          "type": "string"
+                        },
+                        "global_id_lineage": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "email": {
+                          "type": "string"
+                        }
+                      },
+                      "optional": [
+                        "email"
+                      ]
+                    }
+                  },
+                  "custom_fields": {
+                    "type": "array"
+                  },
+                  "event_bgcolor": {
+                    "type": "string"
+                  },
+                  "event_text_color": {
+                    "type": "string"
+                  },
+                  "is_virtual": {
+                    "type": "boolean"
+                  },
+                  "virtual_url": {
+                    "type": "null"
+                  },
+                  "virtual_video_source": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "rest_url": {
+              "type": "string"
+            },
+            "next_rest_url": {
+              "type": "string"
+            },
+            "total": {
+              "type": "number"
+            },
+            "total_pages": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "events[].description",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href",
+                    "rel",
+                    "target",
+                    "title"
+                  ],
+                  "text": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
