@@ -16,6 +16,13 @@ export type Group = Showing[];
 
 /** What a title is compared by. */
 const titleKey = memo((title: string) => norm(plainTitle(title)));
+/** A code of two or three letters in brackets, such as a country's after a name: "Roya (dk)", "Kontravoid (US/CA)". */
+const CODE = /\(\s*\p{L}{2,3}(?:\s*[/,&+]\s*\p{L}{2,3})*\s*\)/gu;
+const codes = memo((title: string) => (plainTitle(title).match(CODE) ?? []).map(norm).sort().join());
+const bareKey = memo((title: string) => norm(plainTitle(title).replace(CODE, " ")));
+/** Without their codes, unless both have codes and not the same: "Omvisning (EN)" is not "Omvisning (DA)". */
+const keys = (a: string, b: string): [string, string] =>
+  codes(a) && codes(b) && codes(a) !== codes(b) ? [titleKey(a), titleKey(b)] : [bareKey(a), bareKey(b)];
 
 const FILLER = new Set("a af and at børn de den der det en er et familier for fra i med of og on på the til ved with år".split(" "));
 const words = (title: string): string[] => title.split(" ").filter((w) => !FILLER.has(w) && !/^\d+$/.test(w));
@@ -25,7 +32,7 @@ type Likeness = 0 | 1 | 2 | 3;
 
 /** The same, or one contains the other, or they share most words (of the shorter, and at least two). "(1-6 år)" is not "(7-12 år)". */
 export function likeness(a: string, b: string, limits: Limits = LIMITS): Likeness {
-  const [x, y] = [titleKey(a), titleKey(b)];
+  const [x, y] = keys(a, b);
   if (!x || !y) return 0;
   if (x === y) return 3;
   const [s, l] = x.length <= y.length ? [x, y] : [y, x];
