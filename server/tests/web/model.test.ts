@@ -6,7 +6,7 @@ import { AREAS, dayChoice, dayLabel, detail, groupByStart, heading, inArea, isNi
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
 const NIGHT = "2026-12-06T02:00";
-const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", start: `${DAY}T19:00`, end: null, placeId: "p", price: { kind: "unknown", min: null, max: null, text: null }, soldOut: false, description: null, home: null, links: [{ source: "kultunaut", url: "https://www.example.test/1" }], ...o });
+const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", start: `${DAY}T19:00`, end: null, placeId: "p", price: { kind: "unknown", min: null, max: null, text: null }, soldOut: false, description: null, home: null, links: [{ source: "kultunaut", url: "https://www.example.test/1" }], analysis: null, ...o });
 const pl = (o: Partial<Place> = {}): Place => ({ id: "p", name: "Planted Hus", address: "Planted Gade 1, 2500 Valby", point: { lat: 55.66, lng: 12.51 }, area: "5", ...o });
 const of = (...p: Place[]) => new Map(p.map((x) => [x.id, x]));
 const cost = (kind: "free" | "known" | "unknown", min: number | null = null, max: number | null = null, text: string | null = null) => price(ev({ price: { kind, min, max, text } }));

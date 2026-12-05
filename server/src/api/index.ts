@@ -2,6 +2,7 @@
 import { days } from "../clock";
 import { today } from "../collect/schedule";
 import { SOURCES, type Source } from "../collect/types";
+import { keysOf, type Analysis } from "../analyse";
 import type { Event as Built } from "../events";
 import { placedDay, type Place } from "../places";
 import { asset, type Asset } from "../assets";
@@ -9,7 +10,14 @@ import type { Store } from "../store";
 
 export type { Place, Source };
 /** Not its `rows`, which are not served, nor the texts and the point its place has. */
-export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" | "description" | "home" | "links"> & { id: string; placeId: string | null };
+export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" | "description" | "home" | "links"> & {
+  id: string;
+  placeId: string | null;
+  /** What the LLM read out of it (#144); null until it has been asked. */
+  analysis: ServedAnalysis | null;
+};
+/** What the page filters on. */
+export type ServedAnalysis = Pick<Analysis, "category" | "forKids" | "minAge" | "adultsOnly" | "free" | "language">;
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
@@ -19,7 +27,10 @@ export interface Day {
 }
 
 function makeDay(store: Store, day: string): Day {
-  const { events, places, placeIds } = placedDay(store, day);
+  const placed = placedDay(store, day);
+  const { events, places, placeIds } = placed;
+  const keys = keysOf(placed).map((k) => k.key);
+  const analyses = store.analyses(keys);
   const age = new Map(store.states(day, day).map((s) => [s.source, s.okAt]));
   const seen = new Map<string, number>();
   return {
@@ -30,7 +41,9 @@ function makeDay(store: Store, day: string): Day {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
-      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, home, links };
+      const a = analyses.get(keys[i]!);
+      const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, adultsOnly: a.adultsOnly, free: a.free, language: a.language } : null;
+      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis };
     }),
   };
 }

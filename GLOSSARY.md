@@ -43,3 +43,11 @@ _Avoid_: Long-running event
 **Out of scope**:
 A KultuNaut row for sports training, a course, a church service or a cinema screening, or a row of any source that calls itself a training. It is kept but not shown.
 _Avoid_: Noise, filtered
+
+**Analysis**:
+What an LLM reads out of an event, once: its category, whether it is for children, free, in English, outdoors, and whether it belongs. The page filters on it.
+_Avoid_: Tags, classification, enrichment
+
+**Category**:
+One of the analysis's eleven kinds of event, such as koncert or marked. An event has exactly one; a source's own categories are not it.
+_Avoid_: Genre, type

@@ -1,7 +1,8 @@
-/** What the collector has fetched, in SQLite: the rows of each source and date, when they were fetched, and the events' own pages. */
+/** What the collector has fetched, in SQLite: the rows of each source and date, when they were fetched, the events' own pages, and what an LLM read out of each event. */
 import { Database } from "bun:sqlite";
 import { addDays } from "../clock";
 import type { Item, Point, Source } from "../collect/types";
+import type { Analysis } from "../analyse";
 import type { Row, RowPage } from "../events";
 
 /** An event's own page, read once. `page` is null when the source has no such page (any more). */
@@ -42,6 +43,9 @@ export class Store {
     ) WITHOUT ROWID`);
     this.db.run(`CREATE TABLE IF NOT EXISTS pages (
       id TEXT PRIMARY KEY, read_at TEXT NOT NULL, page TEXT, point TEXT
+    ) WITHOUT ROWID`);
+    this.db.run(`CREATE TABLE IF NOT EXISTS analyses (
+      key TEXT PRIMARY KEY, result TEXT NOT NULL, model TEXT NOT NULL, at TEXT NOT NULL
     ) WITHOUT ROWID`);
   }
 
@@ -121,6 +125,22 @@ export class Store {
     this.version++;
     const json = (v: unknown) => (v === null ? null : JSON.stringify(v));
     this.db.query("INSERT OR REPLACE INTO pages (id, read_at, page, point) VALUES (?, ?, ?, ?)").run(id, at, json(p.page), json(p.point));
+  }
+
+  /** The analyses of those keys that have one. Kept for good: what was asked once is never asked again. */
+  analyses(keys: string[]): Map<string, Analysis> {
+    const get = this.db.query("SELECT result FROM analyses WHERE key = ?");
+    const found = new Map<string, Analysis>();
+    for (const key of new Set(keys)) {
+      const r = get.get(key) as { result: string } | null;
+      if (r) found.set(key, JSON.parse(r.result));
+    }
+    return found;
+  }
+
+  saveAnalysis(key: string, analysis: Analysis, model: string, at: string): void {
+    this.version++;
+    this.db.query("INSERT OR REPLACE INTO analyses (key, result, model, at) VALUES (?, ?, ?, ?)").run(key, JSON.stringify(analysis), model, at);
   }
 
   /** Drops the dates before `before`, and the pages read 30 days before it that no row is of any more. */
