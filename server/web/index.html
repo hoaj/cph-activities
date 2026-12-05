@@ -25,6 +25,31 @@
 <label for="area" class="sr" data-t="area">Område</label>
 <select id="area" class="chip"></select>
 </div>
+<button type="button" id="filter-open" class="chip" aria-haspopup="dialog" aria-controls="filters"><span data-t="filters">Filtre</span><b id="filter-n" hidden></b></button>
+<div id="filters" role="group" aria-labelledby="filters-title">
+<div class="sheet-head"><h2 id="filters-title" data-t="filters">Filtre</h2><button type="button" id="filter-close" class="close" data-t-label="close"></button></div>
+<div class="kinds">
+<button type="button" id="kinds" class="chip" aria-haspopup="true" aria-expanded="false" aria-controls="kinds-menu"><span id="kinds-label"></span></button>
+<div id="kinds-menu" role="group" aria-labelledby="kinds-title">
+<h3 id="kinds-title" data-t="kinds">Hvad slags</h3>
+<ul id="kinds-list"></ul>
+<div class="menu-foot"><button type="button" id="kinds-all" data-t="allKinds">Alle slags</button><button type="button" id="kinds-done" class="chip on" data-t="done">Færdig</button></div>
+</div>
+</div>
+<h3 class="more-title" data-t="moreFilters">Mere</h3>
+<div class="toggles">
+<button type="button" id="f-free" class="chip toggle" aria-pressed="false" data-t="freeFilter">Gratis</button>
+<button type="button" id="f-kids" class="chip toggle" aria-pressed="false" data-t="kidsFilter">For børn</button>
+<button type="button" id="f-english" class="chip toggle" aria-pressed="false" data-t="englishFilter">På engelsk</button>
+</div>
+<button type="button" id="reset" class="reset" data-t="reset" hidden>Nulstil</button>
+<div class="search">
+<label for="search" class="sr" data-t="search">Søg</label>
+<input id="search" type="search" autocomplete="off" enterkeyhint="search">
+<button type="button" id="search-clear" data-t-label="clearSearch" hidden></button>
+</div>
+<div class="sheet-foot"><button type="button" id="reset-all" class="reset" data-t="reset">Nulstil</button><button type="button" id="filter-show" class="chip on"></button></div>
+</div>
 <button type="button" id="lang" class="lang"></button>
 </header>
 <main>

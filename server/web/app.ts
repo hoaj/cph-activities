@@ -1,8 +1,8 @@
-/** The page (hoaj/cph-activities#89): the day and area filters, the list, the map and the pressed event. */
+/** The page (hoaj/cph-activities#89, #145): the day, area and other filters, the search, the list, the map and the pressed event. */
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import { createMap, still, type CityMap } from "./map";
-import { AREAS, clock, dayChoice, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, reportUrl, timeNow, todayOf, where, whereMore, type Day, type Event, type Place, type Time } from "./model";
+import { AREAS, clock, dayChoice, dayLabel, detail, filtered, filtersOn, groupByStart, heading, inArea, isNight, KINDS, kindCounts, kindsLabel, meta, NO_FILTERS, notes, pins, reportUrl, tags, timeNow, todayOf, where, whereMore, type Category, type Day, type Event, type Filters, type Place, type Time } from "./model";
 
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
@@ -41,7 +41,7 @@ for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.se
 /** The other language, in its own words, by a globe. The page is made anew in it, the map's names too. */
 const GLOBE = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>';
 const langButton = $("lang");
-langButton.replaceChildren(icon(16, GLOBE), t.other.short);
+langButton.replaceChildren(icon(16, GLOBE), h("span", { class: "code" }, t.other.short));
 langButton.lang = t.other.lang;
 langButton.title = t.other.name;
 langButton.setAttribute("aria-label", t.other.name);
@@ -59,6 +59,7 @@ let now: Time = timeNow();
 /** Null: today, whichever day that is. */
 let chosen: string | null = null;
 let area = "all";
+let filters: Filters = NO_FILTERS;
 let data: Day | null = null;
 /** The day's places by id. */
 let byId = new Map<string, Place>();
@@ -76,7 +77,8 @@ const day = () => chosen ?? today();
 const clockOf = () => (day() === today() ? now : null);
 const eventOf = (id: string | null) => data?.events.find((e) => e.id === id) ?? null;
 const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? byId.get(e.placeId) : undefined);
-const listed = () => (data ? inArea(data.events, byId, area) : []);
+const inAreaNow = () => (data ? inArea(data.events, byId, area) : []);
+const listed = () => filtered(inAreaNow(), byId, filters);
 
 // --- what is collected
 
@@ -196,6 +198,87 @@ $("area").onchange = (e) => {
   map?.area(area);
 };
 
+// --- the other filters and the search (#145): in the header on a computer, in a sheet on a phone
+
+const filterBox = $("filters");
+const kindsButton = $("kinds");
+const kindsMenu = $("kinds-menu");
+const search = $<HTMLInputElement>("search");
+const openButton = $("filter-open");
+search.placeholder = t.searchHint;
+search.before(icon(18, '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'));
+$("search-clear").replaceChildren(icon(16, CLOSE));
+$("filter-close").replaceChildren(icon(18, CLOSE));
+openButton.prepend(icon(16, '<path d="M4 6h16M7 12h10M10 18h4"/>'));
+kindsButton.append(icon(12, '<path d="M6 9l6 6 6-6"/>'));
+const TOGGLES = [["f-free", "free"], ["f-kids", "kids"], ["f-english", "english"]] as const;
+function renderFilterControls(): void {
+  const n = filtersOn(filters);
+  const counts = kindCounts(inAreaNow(), byId, filters);
+  $("kinds-label").textContent = kindsLabel(filters.kinds);
+  kindsButton.classList.toggle("set", filters.kinds.length > 0);
+  const focused = (document.activeElement as HTMLElement | null)?.dataset.kind;
+  $("kinds-list").replaceChildren(...KINDS().map((c) =>
+    h("li", {}, h("button", { type: "button", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, h("span", {}, t.categories[c]), h("small", {}, String(counts.get(c) ?? 0))))));
+  if (focused) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused}"]`)?.focus();
+  for (const [id, key] of TOGGLES) {
+    $(id).setAttribute("aria-pressed", String(filters[key]));
+    $(id).classList.toggle("set", filters[key]);
+  }
+  $("reset").hidden = n === 0;
+  $("search-clear").hidden = !filters.q;
+  if (search.value !== filters.q) search.value = filters.q;
+  openButton.classList.toggle("set", n > 0);
+  $("filter-n").hidden = n === 0;
+  $("filter-n").textContent = String(n);
+  openButton.setAttribute("aria-label", n ? t.filtersOn(n) : t.filters);
+  $("filter-show").textContent = t.show(listed().length);
+}
+function setFilters(f: Filters): void {
+  filters = f;
+  clear();
+  render();
+  toLine(false);
+}
+const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
+for (const [id, key] of TOGGLES) $(id).onclick = () => setFilters({ ...filters, [key]: !filters[key] });
+for (const id of ["reset", "reset-all"]) $(id).onclick = () => setFilters(NO_FILTERS);
+search.addEventListener("input", () => setFilters({ ...filters, q: search.value }));
+$("search-clear").onclick = () => (setFilters({ ...filters, q: "" }), search.focus());
+/** The category menu on a computer; on a phone it lies open in the sheet. */
+function showKinds(open: boolean): void {
+  kindsMenu.classList.toggle("open", open);
+  kindsButton.setAttribute("aria-expanded", String(open));
+  if (open) kindsMenu.querySelector<HTMLElement>("button")?.focus();
+}
+kindsButton.onclick = () => showKinds(!kindsMenu.classList.contains("open"));
+$("kinds-all").onclick = () => setFilters({ ...filters, kinds: [] });
+$("kinds-done").onclick = () => (showKinds(false), kindsButton.focus());
+/** The sheet on a phone. */
+function showSheet(open: boolean): void {
+  filterBox.classList.toggle("open", open);
+  openButton.setAttribute("aria-expanded", String(open));
+  // not the search: on a phone that would bring up the keyboard
+  if (open) $("filter-close").focus({ preventScroll: true });
+  else openButton.focus({ preventScroll: true });
+}
+openButton.onclick = () => showSheet(true);
+$("filter-close").onclick = () => showSheet(false);
+$("filter-show").onclick = () => showSheet(false);
+filterBox.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  // the menu or the sheet, not the card under it
+  e.stopPropagation();
+  if (kindsMenu.classList.contains("open")) (showKinds(false), kindsButton.focus());
+  else if (filterBox.classList.contains("open")) showSheet(false);
+});
+document.addEventListener("pointerdown", (e) => {
+  const at = e.target as Element;
+  if (kindsMenu.classList.contains("open") && !at.closest(".kinds")) showKinds(false);
+  if (filterBox.classList.contains("open") && !at.closest("#filters, #filter-open")) showSheet(false);
+}, true);
+PHONE.addEventListener("change", () => (filterBox.classList.remove("open"), showKinds(false)));
+
 // --- the list
 
 const list = $("list");
@@ -208,8 +291,11 @@ function renderList(): void {
   const events = listed();
   if (!events.length) {
     const failed = !data && !asked;
-    const say = failed ? t.failed : !data ? t.loading : t.none;
-    list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", {}, say), failed && h("button", { type: "button", class: "chip", click: () => void load() }, t.retry)));
+    const unmatched = !!data && filtersOn(filters) > 0 && inAreaNow().length > 0;
+    const say = failed ? t.failed : !data ? t.loading : unmatched ? t.noMatch : t.none;
+    list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", {}, say),
+      failed && h("button", { type: "button", class: "chip", click: () => void load() }, t.retry),
+      unmatched && h("button", { type: "button", class: "chip", click: () => setFilters(NO_FILTERS) }, t.reset)));
     return placeLine();
   }
   const [top, focused] = [list.scrollTop, (document.activeElement as HTMLElement | null)?.dataset.event];
@@ -221,7 +307,8 @@ function renderList(): void {
           const p = placeOf(e);
           return h("li", e.soldOut ? { class: "sold" } : {},
             h("button", { type: "button", "data-event": e.id, "aria-pressed": String(e.id === eventId) },
-              h("span", { class: "title" }, e.title), h("span", { class: "where" }, where(p)), h("span", { class: "meta" }, meta(e, p))));
+              h("span", { class: "title" }, e.title), h("span", { class: "where" }, where(p)), h("span", { class: "meta" }, meta(e, p)),
+              tags(e).length > 0 && h("span", { class: "tags" }, ...tags(e).map((x) => h("span", {}, x)))));
         })),
       ),
     ),
@@ -384,6 +471,7 @@ function renderPins(pinMap = pinned()): void {
   map?.pins([...pinMap].map(([id, at]) => ({ place: byId.get(id)!, n: at.length, on: id === on })));
 }
 function render(): void {
+  renderFilterControls();
   renderList();
   const at = pinned();
   renderCard(at);
