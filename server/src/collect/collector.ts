@@ -7,7 +7,7 @@ import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
 import { fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
-import type { DriftReport, IssueFiler } from "./issues";
+import type { FailureReport, IssueFiler } from "./issues";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
 import { SOURCES, type Source } from "./types";
@@ -67,21 +67,39 @@ export function createCollector(o: CollectorOptions) {
   };
   const depsOf = (f: typeof fetch): FetchDayDeps => ({ fetch: f, stateRoot: o.stateRoot });
 
-  // The filer lists the open issues and then posts: one report at a time, and each Fingerprint at most once an hour,
-  // since 14 days of one drifting source share it.
-  const reported = new Map<string, number>();
+  // The filer lists the open issues and then posts: one call at a time. A subject (a source's days, its pages, a step)
+  // that fails twice in a row is reported, each issue at most once an hour, since 14 days of one source share it; one
+  // that works again has its issues closed.
   let filing: Promise<unknown> = Promise.resolve();
-  function report(source: Source, errors: SourceError[]) {
-    for (const fingerprint of new Set(errors.flatMap((e) => (e.kind === "drift" && e.fingerprint ? [e.fingerprint] : [])))) {
-      const last = reported.get(fingerprint);
+  const queue = (what: string, call: () => Promise<unknown>) => {
+    filing = filing.then(call).catch((e) => log("issue_failed", { title: what, message: (e as Error).message }));
+  };
+  const reported = new Map<string, number>();
+  /** Failed turns in a row, by subject. */
+  const failing = new Map<string, number>();
+  /** Subjects that may have an open issue from before this start, closed when they first work. */
+  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`]), "places", "prune"]);
+  function turnFailed(subject: string, source: Source | null, errors: { kind: string; fingerprint?: string }[]) {
+    const n = (failing.get(subject) ?? 0) + 1;
+    failing.set(subject, n);
+    if (n < 2) return;
+    for (const e of new Map(errors.map((e) => [e.kind === "drift" && e.fingerprint ? e.fingerprint : e.kind, e])).values()) {
+      const r: FailureReport = { source: subject, kind: e.kind, ...(e.kind === "drift" && e.fingerprint && { fingerprint: e.fingerprint }), ...(source && { skillVersion: skillVersion(source) }), at: iso() };
+      const key = `${subject} ${r.fingerprint ?? r.kind}`;
+      const last = reported.get(key);
       if (last !== undefined && now() - last < HOUR) continue;
-      reported.set(fingerprint, now());
-      const r: DriftReport = { fingerprint, source, skillVersion: skillVersion(source), at: iso() };
-      filing = filing.then(() => o.filer.file(r)).catch((e) => log("drift_issue_failed", { title: fingerprint, message: (e as Error).message }));
+      reported.set(key, now());
+      queue(key, () => o.filer.file(r));
     }
   }
+  function turnWorked(subject: string) {
+    if ((failing.get(subject) ?? 0) >= 2 || maybeOpen.has(subject)) queue(`collector: ${subject}`, () => o.filer.resolve(subject, iso()));
+    failing.delete(subject);
+    maybeOpen.delete(subject);
+  }
 
-  async function collectDay(source: Source, date: string): Promise<void> {
+  /** One date of a source; what failed, or nothing. */
+  async function collectDay(source: Source, date: string): Promise<SourceError[]> {
     const c = counted();
     const started = now();
     const at = iso();
@@ -91,12 +109,12 @@ export function createCollector(o: CollectorOptions) {
       changed = true;
     } else {
       store.failDay(source, date, r.errors[0]?.kind ?? "bug", at);
-      report(source, r.errors);
     }
     log(r.ok ? "day_collected" : "day_failed", {
       source, date, rows: r.items.length, requests: c.requests, ms: now() - started, ...(!r.complete && { complete: false }),
       ...(!r.ok && { errors: r.errors.map((e) => ({ kind: e.kind, command: e.command, message: e.message.slice(0, 200) })) }),
     });
+    return r.ok ? [] : r.errors;
   }
 
   const dueOf = (source: Source) => {
@@ -121,6 +139,7 @@ export function createCollector(o: CollectorOptions) {
         changed = true;
         read++;
         inARow = 0;
+        turnWorked(`${source} pages`);
       } else if (r.error.kind === "input" || r.error.fingerprint?.endsWith("::404")) {
         // taken down since it was listed: no Drift, and asked for again after a day. The daily check notices if every page's address has changed.
         store.savePage(row.id, { page: null, point: null }, iso());
@@ -132,7 +151,7 @@ export function createCollector(o: CollectorOptions) {
         // longer than the source, so that the next time begins with other pages
         pauses.set(row.id, now() + DAY);
         if (++inARow === PAGE_FAILURES) pauses.set(source, now() + HOUR);
-        report(source, [r.error]);
+        turnFailed(`${source} pages`, source, [r.error]);
         log("page_failed", { source, id: row.id, kind: r.error.kind, message: r.error.message.slice(0, 200) });
       }
       await sleep(o.pagePauseMs ?? 500);
@@ -148,14 +167,21 @@ export function createCollector(o: CollectorOptions) {
     if (now() < (broken.get(source) ?? 0)) return;
     try {
       const todo = dueOf(source);
+      const errors: SourceError[] = [];
       for (const d of todo) {
         if (abort.signal.aborted) return;
-        await collectDay(source, d.date);
+        errors.push(...(await collectDay(source, d.date)));
       }
-      if (todo.length) log("source_done", { source, fetched: todo.length });
+      if (todo.length) {
+        log("source_done", { source, fetched: todo.length });
+        // a visit counts as one turn: failed when any date failed
+        if (errors.length) turnFailed(source, source, errors);
+        else turnWorked(source);
+      }
       if ((PAGED as readonly Source[]).includes(source)) await readPages(source);
     } catch (e) {
       broken.set(source, now() + HOUR);
+      turnFailed(source, source, [{ kind: "crash" }]);
       log("source_failed", { source, message: (e as Error).message.slice(0, 300) });
     }
   }
@@ -182,16 +208,20 @@ export function createCollector(o: CollectorOptions) {
       changed = false;
       try {
         await findPlaces(store, today(now()), log, { now, stopped: () => abort.signal.aborted, pause: geocodePause, failed: unasked, ...(o.geocode && { geocode: o.geocode }) });
+        turnWorked("places");
       } catch (e) {
         changed = true;
         placesBroken = now() + HOUR;
+        turnFailed("places", null, [{ kind: "failed" }]);
         log("places_failed", { message: (e as Error).message.slice(0, 300) });
       }
     })().finally(() => (placing = undefined)));
   const prune = () => {
     try {
       store.prune(today(now()));
+      turnWorked("prune");
     } catch (e) {
+      turnFailed("prune", null, [{ kind: "failed" }]);
       log("prune_failed", { message: (e as Error).message.slice(0, 300) });
     }
   };

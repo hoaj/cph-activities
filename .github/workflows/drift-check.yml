@@ -56,6 +56,50 @@ jobs:
         # xvfb-run: a skill with browserWindow: true opens a Chrome window, which needs a display.
         run: xvfb-run -a bun scripts/drift-check.ts --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL"
 
+  # The website, from outside: a server that is down or has stopped collecting cannot file an issue about itself. An issue
+  # labelled website, assigned to the maintainer (so GitHub tells them), and closed when the website is fine again.
+  website:
+    if: ${{ github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      issues: write
+    steps:
+      - name: Does it answer with fresh data?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          URL: https://cph-activities-production.up.railway.app
+        # today's day as the website has it (it begins at 05:00), and its newest collection: one source's is enough
+        run: |
+          day="$(TZ=Europe/Copenhagen date -d '5 hours ago' +%F)"
+          problem=""
+          if ! body="$(curl -fsS --max-time 60 --retry 2 --retry-delay 30 "$URL/api/days/$day" 2>&1)"; then
+            problem="it did not answer \`/api/days/$day\`: $(tail -1 <<<"$body" | cut -c1-200)"
+          else
+            newest="$(jq -r '[.collectedAt[]?.at // empty] | max // empty' <<<"$body" 2>/dev/null)"
+            if [ -z "$newest" ]; then problem="no source has collected $day"
+            else
+              hours=$(( ( $(date -u +%s) - $(date -u -d "$newest" +%s) ) / 3600 ))
+              [ "$hours" -lt 6 ] || problem="its newest data of $day is $hours hours old ($newest)"
+            fi
+          fi
+          title="website: down or not collecting"
+          gh label create website --color d93f0b --description "The public website is down or has stopped collecting" 2>/dev/null || true
+          open="$(gh issue list --label website --state open --json number,title --jq "map(select(.title == \"$title\"))[0].number // empty")"
+          run="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [ -n "$problem" ]; then
+            echo "::error::The website: $problem"
+            if [ -z "$open" ]; then
+              printf 'The drift check asked %s, and %s.\n\nThe server'"'"'s log on Railway says why. This issue is closed when the website answers with fresh data again.\n\nRun: %s\n' "$URL" "$problem" "$run" | gh issue create --title "$title" --label website --assignee "$GITHUB_REPOSITORY_OWNER" --body-file - >/dev/null
+            else
+              printf 'Still: %s.\n\nRun: %s\n' "$problem" "$run" | gh issue comment "$open" --body-file - >/dev/null
+            fi
+            exit 1
+          fi
+          echo "The website answers, and its newest data of $day is $hours hours old"
+          [ -z "$open" ] || gh issue close "$open" --reason completed --comment "The website answers again, and its newest data of $day is $hours hours old. Run: $run" >/dev/null
+
   # Hands the check's open issues to the drift fixer, a VM where Claude runs fix mode (fixer/README.md). SSH wakes the
   # VM and stays connected, so it sleeps again after the last issue. It opens a pull request, which the
   # maintainer merges. fixer/report says on the issue how it ended and assigns the maintainer.
