@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, dayChoice, dayLabel, detail, groupByStart, heading, inArea, isNight, meta, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, dayChoice, dayLabel, detail, groupByStart, mapsUrl, heading, inArea, isNight, meta, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -97,7 +97,8 @@ describe("the pins", () => {
 describe("a pressed event", () => {
   test("has it all", () => {
     expect(detail(ev({ start: `${DAY}T10:00`, end: `${DAY}T15:00`, description: "Planted text.", soldOut: true, links: [{ source: "billetto", url: "https://www.example.test/1" }, { source: "kultunaut", url: "https://other.test/" }, { source: "kultunaut", url: "https://other.test/2" }] }), pl(), DAY, NOW)).toEqual({
-      title: "Planted", time: "10:00–15:00", timeNote: "Lørdag 5. december, i gang nu", place: "Planted Hus", address: "Planted Gade 1, 2500 Valby · Valby", price: "Pris ikke oplyst", soldOut: true,
+      title: "Planted", time: "10:00–15:00", timeNote: "Lørdag 5. december, i gang nu", place: "Planted Hus", address: "Planted Gade 1, 2500 Valby · Valby",
+      maps: "https://www.google.com/maps/search/?api=1&query=Planted+Hus%2C+Planted+Gade+1%2C+2500+Valby", price: "Pris ikke oplyst", soldOut: true,
       text: "Planted text.", link: { url: "https://www.example.test/1", label: "Læs mere på example.test" }, from: "Fundet hos Billetto og KultuNaut",
     });
   });
@@ -119,6 +120,15 @@ describe("a pressed event", () => {
     expect(detail(ev({ price: { kind: "free", min: 0, max: 0, text: null } }), pl(), DAY, NOW).price).toBe("Gratis");
   });
   test("the area alone, when there is no address", () => expect(whereMore(pl({ address: null }))).toBe("Valby"));
+  test("the place opens on Google Maps by its name and address, else by its pin", () => {
+    const query = (p?: Place) => { const u = mapsUrl(p); return u && new URL(u).searchParams.get("query"); };
+    expect(mapsUrl(pl())).toStartWith("https://www.google.com/maps/search/?api=1&query=");
+    expect(query(pl())).toBe("Planted Hus, Planted Gade 1, 2500 Valby");
+    expect(query(pl({ address: "Planted Hus, Planted Gade 1, 2500 Valby" }))).toBe("Planted Hus, Planted Gade 1, 2500 Valby");
+    expect(query(pl({ name: "" }))).toBe("Planted Gade 1, 2500 Valby");
+    expect(query(pl({ address: null }))).toBe("55.66,12.51");
+    expect([mapsUrl(pl({ address: null, point: null })), mapsUrl(undefined)]).toEqual([null, null]);
+  });
 });
 
 test("a report is GitHub's form for a new issue, filled in, with its label", () => {
