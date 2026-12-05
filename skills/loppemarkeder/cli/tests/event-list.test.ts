@@ -61,6 +61,14 @@ describe("Copenhagen", () => {
     expect(inCph("Falkoner alle 63", "Falkoner alle 63", "Falkoner Loppemarked", ["Storkøbenhavn"])).toBe(true);
     expect(inCph("Torvet", "Torvet", "Loppemarked i Ærøskøbing", ["Fyn"])).toBe(false);
   });
+  test("without one in the place, an address in the description decides, never a year", () => {
+    expect(inCph("Kometen", "Kometen", "Weekend loppemarked i Kometen", ["Storkøbenhavn"], "Kom til Kometen, Hvidovrevej 280, 2650 Hvidovre.")).toBe(false);
+    expect(inCph("Remisen", "Remisen", "Loppemarked", ["Storkøbenhavn"], "Remisen, Blegdamsvej 132, 2100 København Ø")).toBe(true);
+    expect(inCph("Kometen", "Kometen", "Loppemarked", ["Storkøbenhavn"], "Lørdag 7/11 2026 fra kl. 10")).toBe(true);
+  });
+  test("a market whose description puts it outside Copenhagen is no row", () => {
+    expect(toRows(entry({ venue: { venue: "Kometen", address: "Kometen" }, description: "<p>Kometen, Hvidovrevej 280, 2650 Hvidovre</p>" }))).toEqual([]);
+  });
 });
 
 describe("rows", () => {

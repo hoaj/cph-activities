@@ -81,15 +81,20 @@ export const isCphPostcode = (postcode: string): boolean => {
 
 /** A postcode is four digits followed by a town ("2100 Kbh Ø"), never a house number. */
 export const postcodeOf = (s: string | null): string | null => s?.match(/\b(\d{4})\s+\p{L}/u)?.[1] ?? null;
+/** In free text only a whole address counts, house number and comma first ("Hvidovrevej 280, 2650 Hvidovre"), so a year never does. */
+export const postcodeInText = (s: string | null): string | null => s?.match(/\d+\s?[a-zæøå]?,\s*(\d{4})\s+\p{L}/iu)?.[1] ?? null;
 
 /** Names that put a place without a postcode in Copenhagen or Frederiksberg. */
 const CPH_PLACE = /k[øo]benhavn|\bkbh\b|copenhagen|frederiksberg|vanløse|valby|brønshøj|husum|nørrebro|østerbro|vesterbro|amager|sydhavn|nordvest|bispebjerg|christianshavn|islands brygge|ørestad|nordhavn|indre by|kongens enghave/i;
 /** The site's own region for the capital and its suburbs. */
 const REGION = "Storkøbenhavn";
 
-/** Whether the market lies in Copenhagen: a postcode decides; without one, the site's region or a Copenhagen name. */
-export const inCph = (venue: string | null, address: string | null, title: string, categories: readonly string[]): boolean => {
-  const postcode = postcodeOf(address) ?? postcodeOf(venue);
+/**
+ * Whether the market lies in Copenhagen: a postcode in its place decides, else one in an address in its description
+ * (the region Storkøbenhavn also takes in the suburbs); without one, the site's region or a Copenhagen name.
+ */
+export const inCph = (venue: string | null, address: string | null, title: string, categories: readonly string[], description: string | null = null): boolean => {
+  const postcode = postcodeOf(address) ?? postcodeOf(venue) ?? postcodeInText(description);
   if (postcode) return isCphPostcode(postcode);
   return categories.includes(REGION) || CPH_PLACE.test([venue, address, title].join(" "));
 };
@@ -106,7 +111,8 @@ export function toRows(e: Entry): Row[] | null {
   const venue = text(v?.venue);
   const address = text(v?.address);
   const categories = (e.categories ?? []).map((c) => text(c.name)).filter((c): c is string => c !== null);
-  if (!inCph(venue, address, title, categories)) return [];
+  const description = plain(e.description);
+  if (!inCph(venue, address, title, categories, description)) return [];
   const rows: Row[] = [];
   for (let day = start[1]!; day <= end[1]!; day = addDays(day, 1)) {
     rows.push({
@@ -125,7 +131,7 @@ export function toRows(e: Entry): Row[] | null {
       cancelled: /\baflys/i.test(title),
       url: e.url,
       website: text(e.website),
-      description: plain(e.description),
+      description,
     });
   }
   return rows;
