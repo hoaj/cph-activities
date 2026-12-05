@@ -1,12 +1,13 @@
 /** What the page says of a day, as pure functions (hoaj/cph-activities#85). */
 import areas from "../data/areas-simple.geojson" with { type: "json" };
+import type { Category } from "../src/analyse";
 import type { Day, Event, Place, Source } from "../src/api";
 import { cleanText } from "../src/collect/normalise";
 import { addDays, copenhagen } from "../src/clock";
 import { dayOfTime } from "../src/events/showings";
 import { t } from "./i18n";
 
-export type { Day, Event, Place };
+export type { Category, Day, Event, Place };
 
 export const AREAS = areas.features.map((f) => f.properties);
 const areaName = (id: string | null): string => AREAS.find((a) => a.id === id)?.name ?? "";
@@ -73,6 +74,49 @@ export function pins(events: Event[], places: Map<string, Place>, now: Time | nu
 
 export const inArea = (events: Event[], places: Map<string, Place>, area: string): Event[] => (area === "all" ? events : events.filter((e) => e.placeId && places.get(e.placeId)?.area === area));
 
+/** The filters of #145. An event not yet analysed passes all but the categories, «For børn» and «På engelsk». */
+export interface Filters {
+  q: string;
+  kinds: Category[];
+  free: boolean;
+  kids: boolean;
+  english: boolean;
+}
+export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false, english: false };
+/** In the order of the menu. The page has its words, not the server's module. */
+export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
+/** The search counts as one. */
+export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + Number(f.free) + Number(f.kids) + Number(f.english);
+/** The price's own word, or the analysis's when the price says nothing. */
+export const isFree = (e: Event): boolean => e.price.kind === "free" || (e.price.kind === "unknown" && e.analysis?.free === true);
+const words = (q: string): string[] => q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
+/** Every word of the search is in the title or the place's name. */
+function found(e: Event, p: Place | undefined, w: string[]): boolean {
+  if (!w.length) return true;
+  const text = `${e.title} ${p?.name ?? ""}`.toLocaleLowerCase();
+  return w.every((x) => text.includes(x));
+}
+const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>
+  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true) && (!f.english || e.analysis?.language === "en");
+export function filtered(events: Event[], places: Map<string, Place>, f: Filters): Event[] {
+  const w = words(f.q);
+  return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));
+}
+/** How many of each category the other filters leave. */
+export function kindCounts(events: Event[], places: Map<string, Place>, f: Filters): Map<Category, number> {
+  const n = new Map<Category, number>();
+  for (const e of filtered(events, places, { ...f, kinds: [] })) if (e.analysis) n.set(e.analysis.category, (n.get(e.analysis.category) ?? 0) + 1);
+  return n;
+}
+/** On the category button: "Alle slags", "Koncert", "Koncert +1". */
+export const kindsLabel = (kinds: Category[]): string => (!kinds.length ? t.allKinds : t.categories[kinds[0]!] + (kinds.length > 1 ? ` +${kinds.length - 1}` : ""));
+/** The small marks under an event in the list. */
+export function tags(e: Event): string[] {
+  const a = e.analysis;
+  // a price that says free is said in the line above
+  return [e.price.kind !== "free" && isFree(e) && t.freeTag, a?.forKids && (a.minAge ? t.kidsFrom(a.minAge) : t.kidsTag), a?.adultsOnly && t.adultsTag, a?.language === "en" && t.englishTag].filter((x): x is string => !!x);
+}
+
 /** The source's own words, when they hold a number: a lowest price read out of them may be an age. */
 export function price(e: Event): string | null {
   const { kind, min, max, text } = e.price;
@@ -102,7 +146,7 @@ export const whereMore = (p: Place | undefined): string => (p ? [addressOf(p), a
 /** In grey under an event in the list. */
 export function meta(e: Event, p: Place | undefined): string {
   const cost = price(e);
-  return [e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), e.soldOut && t.soldOutShort, !p?.point && t.notOnMap].filter(Boolean).join(" · ");
+  return [e.analysis && t.categories[e.analysis.category], e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), e.soldOut && t.soldOutShort, !p?.point && t.notOnMap].filter(Boolean).join(" · ");
 }
 
 /** "10:00–17:00", or "10:00" when it has no end. */

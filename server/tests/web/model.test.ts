@@ -1,12 +1,12 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, dayChoice, dayLabel, detail, groupByStart, mapsUrl, heading, inArea, isNight, meta, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, dayChoice, dayLabel, detail, filtered, filtersOn, groupByStart, heading, inArea, isFree, isNight, kindCounts, kindsLabel, mapsUrl, meta, NO_FILTERS, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, tags, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
 const NIGHT = "2026-12-06T02:00";
-const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", start: `${DAY}T19:00`, end: null, placeId: "p", price: { kind: "unknown", min: null, max: null, text: null }, soldOut: false, description: null, home: null, links: [{ source: "kultunaut", url: "https://www.example.test/1" }], ...o });
+const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", start: `${DAY}T19:00`, end: null, placeId: "p", price: { kind: "unknown", min: null, max: null, text: null }, soldOut: false, description: null, home: null, links: [{ source: "kultunaut", url: "https://www.example.test/1" }], analysis: null, ...o });
 const pl = (o: Partial<Place> = {}): Place => ({ id: "p", name: "Planted Hus", address: "Planted Gade 1, 2500 Valby", point: { lat: 55.66, lng: 12.51 }, area: "5", ...o });
 const of = (...p: Place[]) => new Map(p.map((x) => [x.id, x]));
 const cost = (kind: "free" | "known" | "unknown", min: number | null = null, max: number | null = null, text: string | null = null) => price(ev({ price: { kind, min, max, text } }));
@@ -77,6 +77,51 @@ describe("the list", () => {
     const events = [ev(), ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: "r" }), ev({ id: "d", placeId: null })];
     expect(inArea(events, places, "all")).toHaveLength(4);
     expect(inArea(events, places, "5").map((e) => e.id)).toEqual(["a"]);
+  });
+});
+
+describe("the filters", () => {
+  const A = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, language: "none" as const };
+  const jazz = ev({ id: "jazz", title: "Planted Jazz Night", analysis: A });
+  const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", forKids: true, minAge: 3, free: true, language: "da" } });
+  const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "foredrag", language: "en" } });
+  const fresh = ev({ id: "fresh", title: "Planted market", analysis: null });
+  const all = [jazz, puppets, talk, fresh];
+  const places = of(pl(), pl({ id: "q", name: "Planted Bibliotek" }));
+  const ids = (f: Partial<typeof NO_FILTERS>) => filtered(all, places, { ...NO_FILTERS, ...f }).map((e) => e.id);
+  test("none on: every event, those not yet analysed too", () => {
+    expect(ids({})).toEqual(["jazz", "puppets", "talk", "fresh"]);
+    expect(filtersOn(NO_FILTERS)).toBe(0);
+  });
+  test("categories: any of those chosen; one not yet analysed is none of them", () => {
+    expect(ids({ kinds: ["koncert", "foredrag"] })).toEqual(["jazz", "talk"]);
+  });
+  test("«Gratis» is the price's own word, or the analysis's when the price says nothing", () => {
+    expect(ids({ free: true })).toEqual(["puppets", "talk"]);
+    expect(isFree(ev({ price: { kind: "known", min: 100, max: null, text: null }, analysis: { ...A, free: true } }))).toBe(false);
+  });
+  test("«For børn» and «På engelsk» are the analysis's: only English, not what has no language", () => {
+    expect(ids({ kids: true })).toEqual(["puppets"]);
+    expect(ids({ english: true })).toEqual(["talk"]);
+  });
+  test("the search: every word, in the title or the place's name, any case", () => {
+    expect(ids({ q: "  JAZZ  night " })).toEqual(["jazz"]);
+    expect(ids({ q: "bibliotek" })).toEqual(["talk"]);
+    expect(ids({ q: "planted nothing" })).toEqual([]);
+    expect(filtersOn({ ...NO_FILTERS, q: "jazz", kinds: ["koncert", "scene"], free: true })).toBe(4);
+  });
+  test("each category's count is what the other filters leave", () => {
+    expect([...kindCounts(all, places, { ...NO_FILTERS, kinds: ["koncert"], free: true })]).toEqual([["scene", 1], ["foredrag", 1]]);
+  });
+  test("the category button and the marks under an event", () => {
+    expect([kindsLabel([]), kindsLabel(["scene"]), kindsLabel(["koncert", "mad", "film"])]).toEqual(["Alle slags", "Scene", "Koncert +2"]);
+    expect(tags(puppets)).toEqual(["Gratis", "Børn 3+"]);
+    expect(tags(ev({ analysis: { ...A, forKids: true, adultsOnly: false, language: "en" } }))).toEqual(["For børn", "Engelsk"]);
+    expect(tags(ev({ analysis: { ...A, adultsOnly: true } }))).toEqual(["18+"]);
+    expect(tags(fresh)).toEqual([]);
+    // the price says it already
+    expect(tags(talk)).toEqual(["Engelsk"]);
+    expect(meta(puppets, pl())).toMatch(/^Scene/);
   });
 });
 

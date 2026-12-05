@@ -27,7 +27,7 @@ describe("a day", () => {
     expect(day.day).toBe(DAY);
     expect(day.places).toEqual([{ id: "a:planted gade 1", name: "Planted Hus", address: expect.stringContaining("Planted Gade 1"), point: VALBY, area: "5" }]);
     expect(day.events).toEqual([
-      { id: "kultunaut:1@2026-12-05T19:00", title: "Planted concert", start: "2026-12-05T19:00", end: "2026-12-05T21:00", placeId: "a:planted gade 1", price: { kind: "known", min: 50, max: 100, text: null }, soldOut: false, description: "Planted text.", home: null, links: [{ source: "kultunaut", url: "https://example.test/1" }] },
+      { id: "kultunaut:1@2026-12-05T19:00", title: "Planted concert", start: "2026-12-05T19:00", end: "2026-12-05T21:00", placeId: "a:planted gade 1", price: { kind: "known", min: 50, max: 100, text: null }, soldOut: false, description: "Planted text.", home: null, links: [{ source: "kultunaut", url: "https://example.test/1" }], analysis: null },
     ]);
     expect(day.collectedAt.map((c) => c.source)).toEqual([...SOURCES]);
     expect(day.collectedAt.filter((c) => c.at)).toEqual([{ source: "kultunaut", at: AT }]);
@@ -67,6 +67,21 @@ describe("a day", () => {
   });
 });
 
+describe("the analysis", () => {
+  test("of each event, once it has been asked; null before", async () => {
+    const { analyseDays } = await import("../../src/analyse");
+    save(row({ id: "kultunaut:1", title: "Planted jazz" }), row({ id: "kultunaut:2", title: "Planted puppets" }));
+    expect(get().events.map((e) => e.analysis)).toEqual([null, null]);
+    const answer = (input: string) => ({ category: input.includes("jazz") ? ("koncert" as const) : ("scene" as const), forKids: !input.includes("jazz"), minAge: input.includes("jazz") ? null : 3, adultsOnly: false, free: true, lowestPrice: null, language: "da" as const, outdoor: false, belongs: true, reason: "" });
+    await analyseDays(store, DAY, { llm: { baseUrl: "", apiKey: "", model: "m" }, log: () => {}, now: () => now, stopped: () => false, ask: async (_, input) => ({ analysis: answer(input), tokens: 1 }) });
+    now += 61_000;
+    expect(get().events.map((e) => [e.title, e.analysis])).toEqual([
+      ["Planted jazz", { category: "koncert", forKids: false, minAge: null, adultsOnly: false, free: true, language: "da" }],
+      ["Planted puppets", { category: "scene", forKids: true, minAge: 3, adultsOnly: false, free: true, language: "da" }],
+    ]);
+  });
+});
+
 describe("which days", () => {
   test("today and the 13 after it, nothing else", () => {
     for (const ok of [DAY, "2026-12-18"]) expect(days(ok)).not.toBeNull();
@@ -99,7 +114,8 @@ describe("kept", () => {
     // what says the same has the same tag, so that the browser is not sent it again
     expect(days(DAY)!.etag).toBe(second!.etag);
   });
-  test("every way of writing to the store is a change", () => {
+  test("every way of writing to the store is a change; a prune that removes nothing is none", () => {
+    store.saveDay("kultunaut", "2026-11-30", [row({ id: "kultunaut:old@2026-11-30", date: "2026-11-30" })], AT);
     const writes: (() => void)[] = [() => save(row()), () => store.failDay("billetto", DAY, "drift", AT), () => store.savePlace("n:x", "x", null, "none", AT), () => store.savePage("a", { page: null, point: null }, AT), () => store.prune("2026-12-01")];
     for (const write of writes) {
       const before = store.version;

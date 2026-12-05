@@ -7,9 +7,10 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | Folder | What |
 |---|---|
 | `src/collect` | The collector and its schedule, `fetchDay` (one source, one day), normalising, event pages, the Drift filer. |
-| `src/store` | What has been collected, in SQLite. |
+| `src/store` | What has been collected, and the analyses, in SQLite. |
 | `src/events` | Rows to events: `toEvents(rows, day)`, pure. |
 | `src/places` | Each house's point and area, and the places of a day. |
+| `src/analyse` | What an LLM reads out of each event, once: the prompt, the key, the step. |
 | `src/api` | A day as the page gets it. |
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
@@ -73,6 +74,16 @@ With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it w
 - **A place of a day** (`placesOf`) is what shares an address, or a name within 300 m. Its area is the one its point is in, or the nearest within 100 m; with an address and no point, a postcode's that is one area (2000 and 18xx–19xx, 2150, 2500, 2700, 2720). Its id is one day's: another day's rows may say more of the same house.
 - The answers' use asks for the credit `© OpenStreetMap`, which the map shows anyway (below).
 
+## The analysis
+
+An LLM reads each event once ([#144](https://github.com/hoaj/cph-activities/issues/144)): one category of 11 (`koncert`, `klub`, `scene`, `udstilling`, `film`, `foredrag`, `marked`, `mad`, `workshop`, `sport`, `andet`), whether it is for children and from what age, adults only, free and the lowest price, its language (`da`, `en`, `none`), outdoors, and whether it belongs on the website.
+
+- **Once per input** (`src/analyse`): what the model reads is the title, the event's own place (not the house's name of the day, which follows the other events there), the price's text, the sources' categories, audience and age, and the longest text, without date or time. Its key is a hash of that and `PROMPT_VERSION`, so a series is asked once, a changed text again, and raising `PROMPT_VERSION` asks everything again; another model alone does not. The answers are in `analyses` in `events.sqlite`, kept when dates are pruned.
+- **When:** a step of the collector, after `places`: when no source is at work and the store has changed since nothing was left. Four questions at once. Three failures in a row end the looking (`analyse_stopped`) and leave the endpoint alone for an hour; an answer that is not the shape asked for is a failure, asked again the next time, up to three times an event (`gaveUp` in `analyse_failed`) until the server starts anew. A prune that removes nothing is no change, so a store at rest is not looked over every minute.
+- **The model:** `deepseek-ai/DeepSeek-V4-Flash` on DeepInfra, by default (`LLM_*` below). About 800 tokens and 1–3 s an event. Without `LLM_API_KEY` the step is off.
+- **Served:** each event of a day has `analysis`: `category`, `forKids`, `minAge`, `adultsOnly`, `free`, `language`; null until it has been asked. `lowestPrice`, `outdoor`, `belongs` and `reason` are kept, not served.
+- **«Hører til»** is not used yet: what the model says does not belong is logged (`not_belonging`, with its reason) and listed by `bun server/scripts/not-belonging.ts <DATA_DIR>`, to be looked over before such events are left out.
+
 ## After a fix
 
 A reported event that was wrong (`event-report` issues, from «Meld fejl») is fixed for its kind, not only for itself: a test of the reported case, a rule for every row of that shape in every source, and a look over all collected days for others like it. For places: `bun server/scripts/no-pin.ts <DATA_DIR>` lists the 14 days' events that have no pin, by source. A house nobody knew is never asked for again: after a change to how houses are read or answers are taken, `DELETE FROM places WHERE by = 'none'` in `events.sqlite` lets them be asked once more.
@@ -105,7 +116,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 
 ## Issues
 
-What fails twice in a row gets a GitHub issue labelled `collector`, titled `collector: <subject>: <kind>` (a Drift's Fingerprint after `drift: `), with shapes only: the subject, the kind, the Fingerprint, the skill version, the time. A subject is a source's days (`kultunaut`, a visit counts once, however many dates failed), its event pages (`kultunaut pages`), or a step: `places`, `prune`. The kind is the envelope's (`drift`, `network`, `input`, `session`, `bug`, `timeout`), `crash` for a visit that threw, `failed` for a step. While it is open, at most one comment a day is added; when the subject works again, the collector closes it with a comment. Nothing is filed for a Drift whose bare Fingerprint is an open issue: that one is the daily drift check's or a user's.
+What fails twice in a row gets a GitHub issue labelled `collector`, titled `collector: <subject>: <kind>` (a Drift's Fingerprint after `drift: `), with shapes only: the subject, the kind, the Fingerprint, the skill version, the time. A subject is a source's days (`kultunaut`, a visit counts once, however many dates failed), its event pages (`kultunaut pages`), or a step: `places`, `prune`, `analyse`. The kind is the envelope's (`drift`, `network`, `input`, `session`, `bug`, `timeout`), `crash` for a visit that threw, `failed` for a step. While it is open, at most one comment a day is added; when the subject works again, the collector closes it with a comment. Nothing is filed for a Drift whose bare Fingerprint is an open issue: that one is the daily drift check's or a user's.
 
 The server files them with the maintainer's own token, and GitHub tells nobody about their own actions: `.github/workflows/collector-issues.yml` assigns each new one to the maintainer, which GitHub does tell them.
 
@@ -144,6 +155,8 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 | `DATA_DIR` | The collector's folder, on the volume. Unset: nothing is collected. |
 | `GITHUB_TOKEN` | Secret. A fine-grained personal access token for the repository `hoaj/cph-activities` only, with the single permission **Issues: read and write** (and nothing else). It files Drift issues (`filerFromEnv`). Without it the issue is logged instead (`drift_issue_would_file`). |
 | `GITHUB_REPO` | The repository for those issues. Default `hoaj/cph-activities`. |
+| `LLM_API_KEY` | Secret. A DeepInfra API key (or one for `LLM_BASE_URL`). It turns the analysis on. |
+| `LLM_BASE_URL`, `LLM_MODEL` | An OpenAI-compatible chat endpoint and model. Defaults `https://api.deepinfra.com/v1/openai` and `deepseek-ai/DeepSeek-V4-Flash`. |
 
 ## The logo
 

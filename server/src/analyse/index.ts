@@ -1,0 +1,216 @@
+/**
+ * What an LLM reads out of each event, once (hoaj/cph-activities#144): its category, whether it is for children,
+ * its price, its language, indoors or out, and whether it belongs on the website. Asked once per input: the same text
+ * of the same event on another day, or from another collection, is never asked again.
+ */
+import { createHash } from "node:crypto";
+import { days } from "../clock";
+import type { Event } from "../events";
+import type { Log } from "../log";
+import { placedDay, type PlacedDay } from "../places";
+import type { Store } from "../store";
+
+export const CATEGORIES = ["koncert", "klub", "scene", "udstilling", "film", "foredrag", "marked", "mad", "workshop", "sport", "andet"] as const;
+export type Category = (typeof CATEGORIES)[number];
+export const LANGUAGES = ["da", "en", "none"] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+export interface Analysis {
+  category: Category;
+  /** Made for children or families. */
+  forKids: boolean;
+  /** The youngest age it is for, when it says. */
+  minAge: number | null;
+  /** 18 and over, or plainly for adults only. */
+  adultsOnly: boolean;
+  /** Free to go to; null when nothing says. */
+  free: boolean | null;
+  /** The lowest price for an adult in DKK, when it says. */
+  lowestPrice: number | null;
+  /** What is spoken or read at it; "none" when language does not matter (music, a market, a dance floor). */
+  language: Language;
+  /** null when nothing says. */
+  outdoor: boolean | null;
+  /** An event anyone may go to; false for a course over weeks, a class, a service, a closed meeting. Logged, not yet used. */
+  belongs: boolean;
+  /** One short sentence, for `belongs` false. */
+  reason: string;
+}
+
+export interface LlmConfig {
+  baseUrl: string;
+  apiKey: string;
+  model: string;
+}
+
+/** Raised when the prompt or the answer's shape changes, so every event is asked again. */
+export const PROMPT_VERSION = 1;
+const TEXT_MAX = 1500;
+
+export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
+{"category": string, "forKids": boolean, "minAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "belongs": boolean, "reason": string}
+
+category, exactly one of:
+- "koncert": live music, a concert, a choir, a jazz night
+- "klub": a club night, a DJ, a party, a dance night
+- "scene": theatre, musical, opera, ballet, dance performance, stand-up, comedy, drag, circus
+- "udstilling": an exhibition, a museum, a guided tour of art or history, an art installation
+- "film": a film screening
+- "foredrag": a talk, a debate, a reading, a book launch, an author meeting
+- "marked": a flea market, a Christmas market, a craft or design market, a food market
+- "mad": food or drink: a tasting, a dinner, a baking or cooking course
+- "workshop": making something yourself: crafts, painting, ceramics, a creative workshop
+- "sport": sport, exercise, dance you do yourself, yoga, a run, a walk to move
+- "andet": anything else: a quiz, a city walk, a play room, a festival of mixed things
+
+forKids: true when it is made for children or families, false when children may come but it is not for them.
+minAge: the youngest age it is for, when the text says or plainly shows it (a play for 3-8 years: 3); null otherwise.
+adultsOnly: true for 18+ or what is plainly only for adults (a whisky tasting, a club night); false otherwise.
+free: true when going is free (free entry, "gratis", "fri entré"), false when it costs, null when nothing says.
+lowestPrice: the lowest full price for one adult in DKK as a number, when it says; null otherwise.
+language: "en" when it is held in English, "da" in Danish, "none" when language does not matter (music, a market, a dance floor, an exhibition without talks). A Danish text about a talk, a play or a tour means "da" unless it says English. A film: the language spoken in it, when known.
+outdoor: true when it is outside, false inside, null when nothing says.
+belongs: false only for what the public cannot simply go to: a course one signs up for over several times, a class or training for its members, a church service, an event closed to the public (members only, for a school or day care), an advert. What recurs still belongs when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class); what is open for a time (an exhibition, a market) belongs. Otherwise true.
+reason: when belongs is false, one short sentence in Danish why; otherwise "".`;
+
+/** "Planted text " -> "planted text": what does not change the meaning does not change the key. */
+const squash = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g, " ").trim();
+const unique = (xs: string[]): string[] => [...new Set(xs.map(squash).filter(Boolean))];
+
+/** What the model reads of an event: no date or time, so a series is asked once. */
+export function inputOf(e: Event, place: { name: string; address: string | null } | null): string {
+  const texts = e.rows.flatMap((r) => [r.page?.text, r.extra.text, r.page?.description, r.extra.description]).map(squash).filter(Boolean);
+  const text = [...texts, squash(e.description)].sort((a, b) => b.length - a.length)[0] ?? "";
+  const lines: [string, string][] = [
+    ["Title", squash(e.title)],
+    // the event's own words first: a house's name of the day follows the other events there
+    ["Place", unique([e.venue || place?.name || "", e.address || place?.address || ""]).join(", ")],
+    ["Price", unique([e.price.text ?? "", e.price.kind === "free" ? "free" : ""]).join("; ")],
+    ["Source categories", unique(e.rows.flatMap((r) => r.categories)).join(", ")],
+    ["Audience", unique(e.rows.flatMap((r) => r.audience)).join(", ")],
+    ["Age from", unique(e.rows.map((r) => (r.ageFrom == null ? "" : String(r.ageFrom)))).join(", ")],
+    ["Text", text.length > TEXT_MAX ? text.slice(0, TEXT_MAX) + "…" : text],
+  ];
+  return lines.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join("\n");
+}
+
+/** The same input under the same prompt has one key, whatever the model: to ask everything again, raise PROMPT_VERSION. */
+export const keyOf = (input: string): string => createHash("sha256").update(`${PROMPT_VERSION}\n${input}`).digest("hex");
+
+/** Each event's input and key, in the day's order. */
+export function keysOf({ events, places, placeIds }: PlacedDay): { input: string; key: string }[] {
+  const byId = new Map(places.map((p) => [p.id, p]));
+  return events.map((e, i) => {
+    const input = inputOf(e, byId.get(placeIds[i] ?? "") ?? null);
+    return { input, key: keyOf(input) };
+  });
+}
+
+const isNumberOrNull = (v: unknown): v is number | null => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0);
+const isBoolOrNull = (v: unknown): v is boolean | null => v === null || typeof v === "boolean";
+
+/** The model's answer, or null when it is not the shape asked for. */
+export function parseAnalysis(text: string): Analysis | null {
+  let v: Record<string, unknown>;
+  try {
+    v = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
+  } catch {
+    return null;
+  }
+  if (!v || typeof v !== "object") return null;
+  const { category, forKids, minAge, adultsOnly, free, lowestPrice, language, outdoor, belongs, reason } = v;
+  if (!(CATEGORIES as readonly unknown[]).includes(category) || !(LANGUAGES as readonly unknown[]).includes(language)) return null;
+  if (typeof forKids !== "boolean" || typeof adultsOnly !== "boolean" || typeof belongs !== "boolean") return null;
+  if (!isNumberOrNull(minAge) || !isNumberOrNull(lowestPrice) || !isBoolOrNull(free) || !isBoolOrNull(outdoor)) return null;
+  return {
+    category: category as Category, forKids, minAge: minAge === null ? null : Math.round(minAge), adultsOnly, free,
+    lowestPrice, language: language as Language, outdoor, belongs, reason: typeof reason === "string" ? reason.slice(0, 200) : "",
+  };
+}
+
+/** One question to an OpenAI-compatible chat endpoint (DeepInfra by default). Throws when it cannot be asked or answers no shape. */
+export async function ask(llm: LlmConfig, input: string, f: typeof fetch = fetch): Promise<{ analysis: Analysis; tokens: number }> {
+  const res = await f(`${llm.baseUrl}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${llm.apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      model: llm.model, temperature: 0, max_tokens: 400, response_format: { type: "json_object" },
+      messages: [{ role: "system", content: PROMPT }, { role: "user", content: input }],
+    }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!res.ok) throw new Error(`LLM answered ${res.status}`);
+  const body = (await res.json()) as { choices?: { message?: { content?: string } }[]; usage?: { total_tokens?: number } };
+  const analysis = parseAnalysis(body.choices?.[0]?.message?.content ?? "");
+  if (!analysis) throw new Error("LLM answered no analysis");
+  return { analysis, tokens: body.usage?.total_tokens ?? 0 };
+}
+
+export function llmFromEnv(env: Record<string, string | undefined>): LlmConfig | null {
+  if (!env.LLM_API_KEY) return null;
+  return { apiKey: env.LLM_API_KEY, baseUrl: env.LLM_BASE_URL ?? "https://api.deepinfra.com/v1/openai", model: env.LLM_MODEL ?? "deepseek-ai/DeepSeek-V4-Flash" };
+}
+
+export interface AnalyseOptions {
+  llm: LlmConfig;
+  log: Log;
+  now: () => number;
+  stopped: () => boolean;
+  ask?: typeof ask;
+  /** Questions at once. Default 4. */
+  concurrency?: number;
+  /** Failed questions by key, kept between lookings: a key that has failed TRIES times is not asked again. */
+  tries?: Map<string, number>;
+}
+
+/** So many failures in a row end a looking: the endpoint is down, or the key is wrong. */
+const FAILURES = 3;
+/** So many failures of one event, and it is not asked again until the server starts anew: the model cannot answer it. */
+export const TRIES = 3;
+
+/**
+ * Asks for each event of the 14 days from `from` that has no analysis, one question per input. Logs what does not
+ * belong. Throws at three failures in a row; returns how many were asked and answered.
+ */
+export async function analyseDays(store: Store, from: string, o: AnalyseOptions): Promise<{ asked: number; answered: number; tokens: number }> {
+  const todo = new Map<string, { input: string; title: string; source: string }>();
+  const tries = o.tries ?? new Map<string, number>();
+  for (const day of days(from)) {
+    // a day takes some 0.1 s to build: the server answers in between
+    await new Promise((r) => setTimeout(r));
+    const placed = placedDay(store, day);
+    const keys = keysOf(placed);
+    const have = store.analyses(keys.map((k) => k.key));
+    keys.forEach(({ input, key }, i) => {
+      const e = placed.events[i]!;
+      if (!have.has(key) && !todo.has(key) && (tries.get(key) ?? 0) < TRIES) todo.set(key, { input, title: e.title, source: e.rows[0]!.source });
+    });
+  }
+  let asked = 0, answered = 0, tokens = 0, inARow = 0;
+  let broken: Error | undefined;
+  const queue = [...todo];
+  const worker = async () => {
+    while (queue.length && !broken && !o.stopped()) {
+      const [key, { input, title, source }] = queue.shift()!;
+      asked++;
+      try {
+        const r = await (o.ask ?? ask)(o.llm, input);
+        store.saveAnalysis(key, r.analysis, o.llm.model, new Date(o.now()).toISOString());
+        answered++;
+        tokens += r.tokens;
+        inARow = 0;
+        tries.delete(key);
+        if (!r.analysis.belongs) o.log("not_belonging", { source, title, reason: r.analysis.reason });
+      } catch (e) {
+        const n = (tries.get(key) ?? 0) + 1;
+        tries.set(key, n);
+        o.log("analyse_failed", { source, title, message: (e as Error).message.slice(0, 200), ...(n >= TRIES && { gaveUp: true }) });
+        if (++inARow >= FAILURES) broken = e as Error;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: o.concurrency ?? 4 }, worker));
+  if (asked) o.log("analysed", { asked, answered, tokens, left: queue.length });
+  if (broken) throw broken;
+  return { asked, answered, tokens };
+}

@@ -481,3 +481,39 @@ describe("run", () => {
     expect(filed.map((r) => r.fingerprint)).toEqual([FP + "2"]);
   });
 });
+
+describe("analysis", () => {
+  const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted", model: "planted-model" };
+  const ANSWER = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "" };
+  const oneEvent = (s: Source, d: string) => result(s, d, d === "2026-12-02" ? [row({ id: "kultunaut:1", source: s, date: d, title: "Planted jazz" })] : []);
+  test("asks for each event once the sources are done, and not again until the store changes", async () => {
+    let asked = 0;
+    const c = collector({ fetchDay: async (s, d) => oneEvent(s, d), llm: LLM, ask: async () => (asked++, { analysis: ANSWER, tokens: 1 }) });
+    await c.round();
+    expect(asked).toBe(1);
+    expect(logs.find(([e]) => e === "analysed")?.[1]).toEqual({ asked: 1, answered: 1, tokens: 1, left: 0 });
+    await c.round();
+    await c.round();
+    expect(asked).toBe(1);
+  });
+  test("is off without an LLM", async () => {
+    let asked = 0;
+    await collector({ fetchDay: async (s, d) => oneEvent(s, d), llm: null, ask: async () => (asked++, { analysis: ANSWER, tokens: 1 }) }).round();
+    expect(asked).toBe(0);
+  });
+  test("an endpoint that fails is left alone for an hour; failing twice files `analyse`, working again resolves it", async () => {
+    let down = true;
+    const c = collector({ fetchDay: async (s, d) => result(s, d, d === "2026-12-02" ? [1, 2, 3].map((k) => row({ source: s, date: d, title: `Planted ${k}` })) : []), llm: LLM, ask: async () => { if (down) throw new Error("LLM answered 401"); return { analysis: ANSWER, tokens: 1 }; } });
+    await c.round();
+    expect(logs.filter(([e]) => e === "analyse_stopped")).toHaveLength(1);
+    await c.round();
+    expect(logs.filter(([e]) => e === "analyse_stopped")).toHaveLength(1);
+    time += 61 * 60_000;
+    await c.round();
+    expect(filed).toEqual([expect.objectContaining({ source: "analyse", kind: "failed" })]);
+    down = false;
+    time += 61 * 60_000;
+    await c.round();
+    expect(resolved).toContain("analyse");
+  });
+});

@@ -1,8 +1,9 @@
 /**
- * Collects the sources' days into the store, on a schedule, and reads each event page once. The website reads
- * only the store. One date at a time per source, each source at its own pace.
+ * Collects the sources' days into the store, on a schedule, reads each event page once, and has each event analysed
+ * once (hoaj/cph-activities#144). The website reads only the store. One date at a time per source, each source at its own pace.
  */
 import { readFileSync } from "node:fs";
+import { analyseDays, type ask, type LlmConfig } from "../analyse";
 import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
@@ -34,6 +35,9 @@ export interface CollectorOptions {
   geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
   tickMs?: number;
+  /** The analysis is off without it. */
+  llm?: LlmConfig | null;
+  ask?: typeof ask;
 }
 
 const HOUR = 3600_000;
@@ -84,7 +88,7 @@ export function createCollector(o: CollectorOptions) {
   /** Failed turns in a row, by subject. */
   const failing = new Map<string, number>();
   /** Subjects that may have an open issue from before this start, closed when they first work. */
-  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`]), "places", "prune"]);
+  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`]), "places", "prune", "analyse"]);
   function turnFailed(subject: string, source: Source | null, errors: { kind: string; fingerprint?: string }[]) {
     const n = (failing.get(subject) ?? 0) + 1;
     failing.set(subject, n);
@@ -247,6 +251,28 @@ export function createCollector(o: CollectorOptions) {
         log("places_failed", { message: (e as Error).message.slice(0, 300) });
       }
     })().finally(() => (placing = undefined)));
+  /** The store's version when nothing was left to ask; asking again only once it has changed. */
+  let analysedAt = -1;
+  let analyseBroken = 0;
+  /** Failed questions by key: one the model cannot answer is not asked every minute. */
+  const analyseTries = new Map<string, number>();
+  let analysing: Promise<void> | undefined;
+  /** When no source is at work: each event of the 14 days that has no analysis. A second call joins the one under way. */
+  const analyse = (): Promise<void> =>
+    (analysing ??= (async () => {
+      if (!o.llm || flights.size || now() < analyseBroken || store.version === analysedAt) return;
+      // what is saved by this looking changes the version: the next looking finds nothing and settles it
+      const version = store.version;
+      try {
+        const r = await analyseDays(store, today(now()), { llm: o.llm, log, now, stopped: () => abort.signal.aborted, ask: o.ask, tries: analyseTries });
+        if (r.asked === r.answered) analysedAt = version;
+        if (r.answered) turnWorked("analyse");
+      } catch (e) {
+        analyseBroken = now() + HOUR;
+        turnFailed("analyse", null, [{ kind: "failed" }]);
+        log("analyse_stopped", { message: (e as Error).message.slice(0, 300) });
+      }
+    })().finally(() => (analysing = undefined)));
   const prune = () => {
     try {
       store.prune(today(now()));
@@ -263,6 +289,7 @@ export function createCollector(o: CollectorOptions) {
       prune();
       await Promise.all(sources.map(visit));
       await places();
+      await analyse();
       await filing;
     },
     /** Visits every source, each at its own pace, until it is stopped. */
@@ -272,7 +299,7 @@ export function createCollector(o: CollectorOptions) {
           while (!abort.signal.aborted) {
             if (i === 0) prune();
             await visit(source);
-            void places();
+            void places().then(analyse);
             await sleep(o.tickMs ?? 60_000);
           }
         }),

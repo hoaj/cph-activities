@@ -1,6 +1,8 @@
-// Entry point: PORT (default 8080), TRUST_PROXY and DATA_DIR (the collector runs when it is set). See server/README.md.
+// Entry point: PORT (default 8080), TRUST_PROXY, DATA_DIR (the collector runs when it is set) and LLM_API_KEY (with
+// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set). See server/README.md.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
+import { llmFromEnv } from "./analyse";
 import { createDays } from "./api";
 import { createCollector } from "./collect/collector";
 import { filerFromEnv } from "./collect/issues";
@@ -14,7 +16,9 @@ const log = createLogger();
 const dir = process.env.DATA_DIR;
 if (dir) mkdirSync(dir, { recursive: true });
 const store = dir ? new Store(join(dir, "events.sqlite")) : undefined;
-const collector = dir && store ? createCollector({ store, filer: filerFromEnv(process.env, log), log, stateRoot: join(dir, "state") }) : undefined;
+const llm = llmFromEnv(process.env);
+if (dir && !llm) log("warning", { message: "LLM_API_KEY is not set: the analysis is off" });
+const collector = dir && store ? createCollector({ store, filer: filerFromEnv(process.env, log), log, stateRoot: join(dir, "state"), llm }) : undefined;
 
 const server = startServer({
   port: Number(process.env.PORT ?? 8080),
