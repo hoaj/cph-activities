@@ -14,8 +14,10 @@ export const LEAD_ORDER: readonly Source[] = ["kglteater", "visitorservice", "cu
 /** The lead first. */
 export type Group = Showing[];
 
+/** A code of two or three letters in brackets, such as a country's after a name: "Roya (dk)", "Kontravoid (US/CA)". */
+const CODE = /\(\s*\p{L}{2,3}(?:\s*[/,&+]\s*\p{L}{2,3})*\s*\)/gu;
 /** What a title is compared by. */
-const titleKey = memo((title: string) => norm(plainTitle(title)));
+const titleKey = memo((title: string) => norm(plainTitle(title).replace(CODE, " ")));
 
 const FILLER = new Set("a af and at børn de den der det en er et familier for fra i med of og on på the til ved with år".split(" "));
 const words = (title: string): string[] => title.split(" ").filter((w) => !FILLER.has(w) && !/^\d+$/.test(w));
