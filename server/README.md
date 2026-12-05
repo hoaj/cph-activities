@@ -15,7 +15,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
 | `public` | The logo. |
-| `data` | The twelve areas, the S-train and Metro stations, the hand-made table of places, and the pin of the map data (below). |
+| `data` | The twelve areas, the S-train and Metro stations and lines, the hand-made table of places, and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources the website does not use (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
 A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs no version bump.
@@ -126,7 +126,7 @@ From outside, the daily drift check asks the website for today's day twice a day
 
 **Areas.** `data/areas.geojson` (for placing events) and `data/areas-simple.geojson` (simplified at 10 m, for the browser): Copenhagen's ten districts, Nordhavn (the municipality's quarter of that name, cut out of Østerbro: postcode 2150) and Frederiksberg in WGS84, in the order of their first postcodes, which the page lists them by. Each has `id` (the municipality's `bydel_nr` as text, `nordhavn` or `frederiksberg`), `name`, `postcode` and `frame` (`[west, south, east, north]` of its largest part: Indre By has three sea forts). Remake them with `bun server/scripts/make-areas.ts`.
 
-**Stations.** `data/stations.geojson`: the S-train and Metro stations in the tiles' box, from OpenStreetMap, drawn over the map as a red S, a dark M, or both. The tiles have too few stations, and none say S-train or Metro. An S-train station is OSM's `station=light_rail` with a Banedanmark code (`railway:ref`), which leaves out Hovedstadens Letbane; a Metro station is `station=subway`. To remake it: `bun server/scripts/make-stations.ts`.
+**Stations.** `data/stations.geojson`: the S-train and Metro stations in the tiles' box, from OpenStreetMap, drawn over the map as a small ringed S (red), M (grey), or both, quieter than the events' pins. `data/transit-lines.geojson`: their tracks, from the S-train's and the Metro's routes in OpenStreetMap, simplified at 5 m and drawn thin under the map's labels. The tiles have too few stations, and none say S-train or Metro. An S-train station is OSM's `station=light_rail` with a Banedanmark code (`railway:ref`), which leaves out Hovedstadens Letbane; a Metro station is `station=subway`. To remake both: `bun server/scripts/make-stations.ts`.
 
 **Tiles, fonts and sprites** are not in git, since installing the plugin clones this repo. They are `map.tar.gz` on a release tagged `map-data-<date>`, pinned by tag and SHA-256 in `data/map.json`; `bun server/scripts/get-map.ts` (which the Dockerfile runs) fetches them into `server/map/`:
 
