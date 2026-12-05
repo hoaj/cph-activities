@@ -84,6 +84,10 @@ describe("pages", () => {
     expect(pagePath("https://m.facebook.com/anker.sydhavnen/upcoming_hosted_events")).toBe("anker.sydhavnen");
     expect(pagePath("https://example.com/a/b")).toBeNull();
   });
+  test("a profile.php link has no name in the address, and is no page the skill can read", () => {
+    expect(pagePath("https://www.facebook.com/profile.php?id=100064")).toBeNull();
+    expect(pagePath("profile.php")).toBeNull();
+  });
 });
 
 describe("rows", () => {
@@ -103,8 +107,11 @@ describe("rows", () => {
     });
   });
   test("a place that is a page is the venue; no place leaves the address out", () => {
-    expect(toRow(ev({ event_place: { __typename: "Page", name: "Enghave Plads" } }), "ANKER2450", "ANKER")).toMatchObject({ venue: "Enghave Plads", address: null });
+    expect(toRow(ev({ event_place: { __typename: "Page", contextual_name: "Enghave Plads" } }), "ANKER2450", "ANKER")).toMatchObject({ venue: "Enghave Plads", address: null });
     expect(toRow(ev({ event_place: null, event_creator: null }), "ANKER2450", "ANKER")).toMatchObject({ venue: "ANKER", address: null, host: "ANKER" });
+  });
+  test("a typed place with no house number is a venue's name, not an address", () => {
+    expect(toRow(ev({ event_place: { __typename: "FreeformPlace", contextual_name: "Café Intime" } }), "ANKER2450", "ANKER")).toMatchObject({ venue: "Café Intime", address: null });
   });
   test("a start late in the evening in UTC is the next Copenhagen day", () => {
     expect(toRow(ev({ start_timestamp: Date.UTC(2030, 11, 6, 23, 30) / 1000 }), "p", null)).toMatchObject({ date: "2030-12-07", time: "00:30" });
@@ -143,6 +150,9 @@ describe("event list", () => {
   });
   test("a named page whose events section is gone, or changed, is Drift", async () => {
     await expect(run(() => html("ANKER | Facebook", [{ require: [] }]))).rejects.toMatchObject({ kind: "drift" });
+    const moved = section([ev()]) as any;
+    moved.nav_collections.nodes = moved.nav_collections.nodes.map((n: any) => ({ ...n, url: null }));
+    await expect(run(() => html("ANKER | Facebook", [moved]))).rejects.toMatchObject({ kind: "drift" });
     const broken = section([ev()]) as any;
     delete broken.all_collections.nodes[0].style_renderer.collection.pageItems.page_info;
     await expect(run(() => html("ANKER | Facebook", [broken]))).rejects.toMatchObject({ kind: "drift" });

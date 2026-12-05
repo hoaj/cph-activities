@@ -8,7 +8,7 @@ export type FbEvent = {
   url: string;
   start_timestamp: number;
   event_creator?: { name: string } | null;
-  event_place: { __typename: string; name?: string | null; contextual_name?: string | null } | null;
+  event_place: { __typename: string; contextual_name?: string | null } | null;
 };
 
 export type Row = {
@@ -38,7 +38,10 @@ const text = (s: string | null | undefined): string | null => {
   return t || null;
 };
 
-/** "ANKER2450", "https://www.facebook.com/ANKER2450/" or "facebook.com/ANKER2450/events": the page's own path. */
+/**
+ * "ANKER2450", "https://www.facebook.com/ANKER2450/" or "facebook.com/ANKER2450/events": the page's own path. A
+ * `profile.php?id=` link has no name in the address, and its events tab is no path of its own: null.
+ */
 export function pagePath(s: string): string | null {
   const p = s
     .trim()
@@ -46,7 +49,7 @@ export function pagePath(s: string): string | null {
     .replace(/[?#].*$/, "")
     .replace(/\/(events|upcoming_hosted_events|past_hosted_events)?\/?$/, "")
     .replace(/^\/+/, "");
-  return /^[\w.-]+$/.test(p) || /^profile\.php$/.test(p) ? p : null;
+  return /^[\w.-]+$/.test(p) && p.toLowerCase() !== "profile.php" ? p : null;
 }
 
 /** One row per event; an event with no title is left out. `hostName` is the page's own name. */
@@ -55,16 +58,17 @@ export function toRow(e: FbEvent, page: string, hostName: string | null): Row | 
   if (!title) return null;
   const start = new Date(e.start_timestamp * 1000);
   const host = text(e.event_creator?.name) ?? hostName ?? page;
-  const place = e.event_place;
-  // a typed address names no venue: the host's own name stands in for it
-  const freeform = place?.__typename === "FreeformPlace";
+  const place = text(e.event_place?.contextual_name);
+  // a place the host typed is an address when it has a number; a place that is a page, or a typed name, is the venue
+  const address = e.event_place?.__typename === "FreeformPlace" && place && /\d/.test(place) ? place : null;
   return {
     id: e.id,
     title,
     date: DAY.format(start),
     time: CLOCK.format(start),
-    venue: (!freeform && text(place?.name)) || host,
-    address: freeform ? text(place?.contextual_name) : null,
+    // an address names no venue: the host's own name stands in for it
+    venue: (address ? null : place) ?? host,
+    address,
     host,
     page,
     area: "cph",

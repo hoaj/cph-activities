@@ -13,8 +13,8 @@ const event = z.object({
   is_canceled: z.boolean(),
   url: z.string().min(1),
   event_creator: z.object({ name: z.string() }).nullish(),
-  // a FreeformPlace holds the address the host typed; a place that is a page has its name
-  event_place: z.object({ __typename: z.string(), name: z.string().nullish(), contextual_name: z.string().nullish() }).nullable(),
+  // a FreeformPlace holds what the host typed (an address, or a name); a place that is a page has its name there
+  event_place: z.object({ __typename: z.string(), contextual_name: z.string().nullish() }).nullable(),
 });
 
 const section = z.object({
@@ -84,6 +84,11 @@ export default defineOperation({
       return z.NEVER;
     }
     const s = parsed.data;
+    // the tabs are known by their links: a tab without one, or with another, would read every page as empty
+    if (s.nav_collections.nodes.some((n) => !/\/(upcoming|past)_hosted_events/.test(n.url ?? ""))) {
+      ctx.addIssue({ code: "custom", path: ["section", "nav_collections"], message: "a tab of the events section has no upcoming or past events link" });
+      return z.NEVER;
+    }
     const upcomingId = s.nav_collections.nodes.find((n) => n.url?.includes("/upcoming_hosted_events"))?.id;
     // no upcoming tab: the page has no upcoming events
     if (!upcomingId) return { pageName, section: { events: [], hasNextPage: false } };

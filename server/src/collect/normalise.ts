@@ -194,19 +194,6 @@ export function vega(raw: Raw, date: string): Item[] {
 }
 
 /** A market day from Loppemarkeder.dk: one row per day it is held; a Christmas market by the site's category, else a flea market. */
-/** Facebook pages' own events: no price, kind or text in the list, so those stay unknown. */
-export function facebook(raw: Raw, date: string): Item[] {
-  return (raw?.events ?? [])
-    .filter((e: Raw) => e.date === date)
-    .map((e: Raw) =>
-      base({
-        id: `facebook:${e.id}`, source: "facebook", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
-        area: e.area ?? "cph", priceText: null, priceMin: null, priceMax: null, free: null, audience: [], categories: [], indoor: null, url: e.url ?? null,
-        extra: { ...(e.cancelled ? { cancelled: true } : {}) },
-      }),
-    );
-}
-
 export function loppemarkeder(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
     .filter((e: Raw) => e.date === date)
@@ -313,4 +300,17 @@ export function dedupe(items: Item[]): Item[] {
     out.push(it);
   }
   return out;
+}
+
+/** Facebook pages' own events: no price, kind or text in the list, so those stay unknown. */
+export function facebook(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `facebook:${e.id}`, source: "facebook", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
+        area: e.area ?? "cph", priceText: null, priceMin: null, priceMax: null, free: null, audience: [], categories: [], indoor: null, url: e.url ?? null,
+        extra: { ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
 }
