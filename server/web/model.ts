@@ -35,6 +35,18 @@ const weekday = (date: string): string => named(date, "long").split(" ")[0]!;
 
 /** Above the list. Never two lines. */
 export const heading = (day: string, now: Time): string => (day === todayOf(now) && isNight(now) ? t.night(weekday(day), weekday(addDays(day, 1))) : capital(named(day, "short")));
+/** In the strip of days: "I dag" or the short weekday ("Man"), over the day of the month. */
+export function stripDay(day: string, n: number, now: Time): { main: string; num: string } {
+  const main = n === 0 ? (isNight(now) ? t.tonight : t.today) : capital((SHORT[t.locale] ??= new Intl.DateTimeFormat(t.locale, { weekday: "short", timeZone: "UTC" })).format(new Date(`${day}T12:00:00Z`)).replace(".", ""));
+  return { main, num: String(Number(day.slice(8))) };
+}
+const SHORT: Record<string, Intl.DateTimeFormat> = {};
+/** Over a day of a place's coming days: "I dag · Søndag 6. dec.", "Mandag 7. dec.". */
+export function dayTitle(day: string, n: number, now: Time): string {
+  const full = capital(named(day, "short"));
+  const { main } = dayChoice(day, n, now);
+  return full.startsWith(main) ? full : `${main} · ${full}`;
+}
 /** In the list of days: the day's name ("I dag", "I morgen", "Lørdag") over its date ("5. dec."). */
 export function dayChoice(day: string, n: number, now: Time): { main: string; sub: string } {
   const [weekday, ...date] = named(day, "short").split(" ");
@@ -51,24 +63,25 @@ export function stateOf(e: Event, now: Time | null): State {
   if (now === null || e.start > now) return "later";
   return e.end !== null && e.end > now ? "going" : "over";
 }
-/** The events of one start, in the order they have. */
-export function groupByStart(events: Event[]): { start: Time | null; events: Event[] }[] {
-  const groups: { start: Time | null; events: Event[] }[] = [];
-  for (const e of events) {
-    const last = groups.at(-1);
-    if (last && last.start === e.start) last.events.push(e);
-    else groups.push({ start: e.start, events: [e] });
-  }
-  return groups;
+/** The time chosen, in minutes after the day's midnight: from 05:00 to 05:00 the next morning, as the day runs. */
+export const MIN = 300;
+export const MAX = 1740;
+/** "19:30" of 1170, "01:00" of 1500. */
+export const hm = (m: number): string => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+/** The minute of `day` that a time is, after midnight the next morning too. */
+export const minutes = (day: string, at: Time): number => (at.slice(0, 10) === day ? 0 : 1440) + Number(at.slice(11, 13)) * 60 + Number(at.slice(14, 16));
+export const timeAt = (day: string, m: number): Time => `${m < 1440 ? day : addDays(day, 1)}T${hm(m)}`;
+/** In the time chosen: it begins in it, or goes on at its start. One with no time always is. */
+export const inWindow = (e: Event, from: Time, to: Time): boolean => e.start === null || (e.start < to && (e.start >= from || (e.end !== null && e.end > from)));
+/** The parts of the list: what goes on at the start of the time chosen, what begins later, what has no time. */
+export function sections(events: Event[], from: Time): { going: Event[]; later: Event[]; untimed: Event[] } {
+  return { going: events.filter((e) => e.start !== null && e.start < from), later: events.filter((e) => e.start !== null && e.start >= from), untimed: events.filter((e) => e.start === null) };
 }
 
-/** The events each pin stands for: those that have not begun or go on, and the one that is pressed. */
-export function pins(events: Event[], places: Map<string, Place>, now: Time | null, pressed: string | null): Map<string, Event[]> {
+/** The events each pin stands for: those with a point. */
+export function pins(events: Event[], places: Map<string, Place>): Map<string, Event[]> {
   const by = new Map<string, Event[]>();
-  for (const e of events) {
-    if (!e.placeId || !places.get(e.placeId)?.point) continue;
-    if (e.id === pressed || stateOf(e, now) !== "over") (by.get(e.placeId) ?? by.set(e.placeId, []).get(e.placeId)!).push(e);
-  }
+  for (const e of events) if (e.placeId && places.get(e.placeId)?.point) (by.get(e.placeId) ?? by.set(e.placeId, []).get(e.placeId)!).push(e);
   return by;
 }
 
@@ -83,8 +96,12 @@ export interface Filters {
   english: boolean;
 }
 export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false, english: false };
-/** In the order of the menu. The page has its words, not the server's module. */
+/** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
+/** Each category's colour: its chip's dot, the dot in the list and its pins. */
+export const COLORS: Record<Category, string> = { koncert: "#e11d48", klub: "#be185d", scene: "#7c3aed", udstilling: "#0e7490", film: "#334155", foredrag: "#b45309", marked: "#ea580c", mad: "#15803d", workshop: "#2563eb", sport: "#0d9488", andet: "#64748b" };
+/** One not yet analysed is grey. */
+export const colorOf = (e: Event | undefined): string => (e?.analysis ? COLORS[e.analysis.category] : "#94a3b8");
 /** The search counts as one. */
 export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + Number(f.free) + Number(f.kids) + Number(f.english);
 /** The price's own word, or the analysis's when the price says nothing. */
@@ -108,13 +125,19 @@ export function kindCounts(events: Event[], places: Map<string, Place>, f: Filte
   for (const e of filtered(events, places, { ...f, kinds: [] })) if (e.analysis) n.set(e.analysis.category, (n.get(e.analysis.category) ?? 0) + 1);
   return n;
 }
-/** On the category button: "Alle slags", "Koncert", "Koncert +1". */
-export const kindsLabel = (kinds: Category[]): string => (!kinds.length ? t.allKinds : t.categories[kinds[0]!] + (kinds.length > 1 ? ` +${kinds.length - 1}` : ""));
-/** The small marks under an event in the list. */
-export function tags(e: Event): string[] {
+export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };
+/** The small marks under an event in the list and on its card, each with its own colour. */
+export function tags(e: Event): Tag[] {
   const a = e.analysis;
   // a price that says free is said in the line above
-  return [e.price.kind !== "free" && isFree(e) && t.freeTag, a?.forKids && (a.minAge ? t.kidsFrom(a.minAge) : t.kidsTag), a?.adultsOnly && t.adultsTag, a?.language === "en" && t.englishTag].filter((x): x is string => !!x);
+  const all: (Tag | false | null | undefined)[] = [
+    e.soldOut && { text: t.soldOut, kind: "sold" },
+    e.price.kind !== "free" && isFree(e) && { text: t.freeTag, kind: "free" },
+    a?.forKids && { text: a.minAge ? t.kidsFrom(a.minAge) : t.kidsTag, kind: "kids" },
+    a?.adultsOnly && { text: t.adultsTag, kind: "adults" },
+    a?.language === "en" && { text: t.englishTag, kind: "english" },
+  ];
+  return all.filter((x): x is Tag => !!x);
 }
 
 /** The source's own words, when they hold a number: a lowest price read out of them may be an age. */
@@ -143,10 +166,10 @@ export function where(p: Place | undefined): string {
 /** Under the place's name: its address and its area. */
 export const whereMore = (p: Place | undefined): string => (p ? [addressOf(p), areaName(p.area)].filter(Boolean).join(" · ") : "");
 
-/** In grey under an event in the list. */
+/** In grey under an event in the list; sold out is one of its marks. */
 export function meta(e: Event, p: Place | undefined): string {
   const cost = price(e);
-  return [e.analysis && t.categories[e.analysis.category], e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), e.soldOut && t.soldOutShort, !p?.point && t.notOnMap].filter(Boolean).join(" · ");
+  return [e.analysis && t.categories[e.analysis.category], e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), !p?.point && t.notOnMap].filter(Boolean).join(" · ");
 }
 
 /** "10:00–17:00", or "10:00" when it has no end. */

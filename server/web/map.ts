@@ -44,7 +44,8 @@ function badge(mode: string): ImageData {
 }
 
 interface Padding { top: number; right: number; bottom: number; left: number }
-interface Pin { place: Place; n: number; on: boolean }
+/** `color`: its first event's category; `now`: one of its events goes on now. */
+interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
 
 export function createMap(container: HTMLElement, o: { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void }) {
   maplibregl.addProtocol("pmtiles", new Protocol().tile);
@@ -119,7 +120,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
     pins(pins: Pin[]): void {
       const ids = new Set(pins.map((p) => p.place.id));
       for (const [id, m] of markers) if (!ids.has(id)) (m.remove(), markers.delete(id));
-      for (const { place, n, on } of pins) {
+      for (const { place, n, on, color, now } of pins) {
         const { lng, lat } = place.point!;
         let m = markers.get(place.id);
         if (!m) {
@@ -132,9 +133,11 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
         }
         const el = m.setLngLat([lng, lat]).getElement();
         el.classList.add("pin");
-        el.classList.toggle("many", n > 1);
         el.classList.toggle("on", on);
-        el.textContent = n > 1 ? String(n) : "";
+        el.classList.toggle("now", now);
+        el.style.setProperty("--c", color);
+        // the number of its events on a badge at its corner
+        el.replaceChildren(...(n > 1 ? [Object.assign(document.createElement("b"), { textContent: String(n) })] : []));
         el.setAttribute("aria-label", `${place.name || place.address || t.where}, ${t.pin(n)}`);
         el.style.zIndex = String(on ? 60 : Math.min(n, 40));
       }

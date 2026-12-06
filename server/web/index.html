@@ -12,60 +12,55 @@
 <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-<header>
-<div class="brand">
-<svg width="30" height="30" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#1d4ed8"/><path d="M256 92c-79 0-142 62-142 140 0 104 142 196 142 196s142-92 142-196c0-78-63-140-142-140z" fill="#fff"/><circle cx="256" cy="232" r="56" fill="#c81e1e"/></svg>
-<h1 data-t="title">cph today</h1>
-</div>
-<div class="day">
-<button type="button" id="day" class="chip on" aria-haspopup="listbox" aria-expanded="false" aria-controls="days"><span id="day-label">I dag</span><svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
+<h1 class="sr" data-t="title">cph today</h1>
+<main>
+<aside id="side" aria-label="Begivenheder" data-t-label="events">
+<button type="button" id="grip" aria-label="Gør listen større eller mindre" data-t-label="grip"></button>
+<div id="scroll">
+<div class="controls">
+<div id="venue" hidden></div>
+<div id="when">
+<nav class="day" aria-label="Dag" data-t-label="day">
+<div id="strip"></div>
+<button type="button" id="day" aria-haspopup="listbox" aria-expanded="false" aria-controls="days"></button>
 <ul id="days" role="listbox" aria-label="Dag" data-t-label="day" hidden></ul>
-</div>
-<div class="area">
-<label for="area" class="sr" data-t="area">Område</label>
-<select id="area" class="chip"></select>
-</div>
-<button type="button" id="filter-open" class="chip" aria-haspopup="dialog" aria-controls="filters"><span data-t="filters">Filtre</span><b id="filter-n" hidden></b></button>
-<div id="filters" role="group" aria-labelledby="filters-title">
-<div class="sheet-head"><h2 id="filters-title" data-t="filters">Filtre</h2><button type="button" id="filter-close" class="close" data-t-label="close"></button></div>
-<div class="kinds">
-<button type="button" id="kinds" class="chip" aria-haspopup="true" aria-expanded="false" aria-controls="kinds-menu"><span id="kinds-label"></span></button>
-<div id="kinds-menu" role="group" aria-labelledby="kinds-title">
-<h3 id="kinds-title" data-t="kinds">Hvad slags</h3>
-<ul id="kinds-list"></ul>
-<div class="menu-foot"><button type="button" id="kinds-all" data-t="allKinds">Alle slags</button><button type="button" id="kinds-done" class="chip on" data-t="done">Færdig</button></div>
+</nav>
+<div class="time" role="group" aria-labelledby="range">
+<p id="range"></p>
+<div id="presets"></div>
+<div class="slider"><i class="track"></i><i class="fill"></i><input type="range" id="from" aria-label="Fra" data-t-label="timeFrom"><input type="range" id="to" aria-label="Til" data-t-label="timeTo"></div>
+<div class="ticks" aria-hidden="true"></div>
 </div>
 </div>
-<h3 class="more-title" data-t="moreFilters">Mere</h3>
-<div class="toggles">
-<button type="button" id="f-free" class="chip toggle" aria-pressed="false" data-t="freeFilter">Gratis</button>
-<button type="button" id="f-kids" class="chip toggle" aria-pressed="false" data-t="kidsFilter">For børn</button>
-<button type="button" id="f-english" class="chip toggle" aria-pressed="false" data-t="englishFilter">På engelsk</button>
+<div class="filters">
+<div class="flags">
+<button type="button" id="f-kids" class="flag" aria-pressed="false" data-t="kidsFilter">For børn</button>
+<button type="button" id="f-free" class="flag" aria-pressed="false" data-t="freeFilter">Gratis</button>
+<button type="button" id="f-english" class="flag" aria-pressed="false" data-t="englishFilter">På engelsk</button>
 </div>
-<button type="button" id="reset" class="reset" data-t="reset" hidden>Nulstil</button>
+<div id="kinds-list" role="group" aria-label="Hvad slags" data-t-label="kinds"></div>
 <div class="search">
 <label for="search" class="sr" data-t="search">Søg</label>
 <input id="search" type="search" autocomplete="off" enterkeyhint="search">
 <button type="button" id="search-clear" data-t-label="clearSearch" hidden></button>
 </div>
-<div class="sheet-foot"><button type="button" id="reset-all" class="reset" data-t="reset">Nulstil</button><button type="button" id="filter-show" class="chip on"></button></div>
+<button type="button" id="reset" class="reset" data-t="reset" hidden>Nulstil filtre</button>
 </div>
-<button type="button" id="lang" class="lang"></button>
-</header>
-<main>
-<aside id="side" aria-label="Begivenheder" data-t-label="events">
-<button type="button" id="grip" aria-label="Gør listen større eller mindre" data-t-label="grip"></button>
-<div id="listing">
-<h2 id="heading"></h2>
+</div>
+<h2 id="heading" class="sr"></h2>
 <div id="notes" role="status"></div>
-<div class="scroll">
 <div id="list" tabindex="-1"></div>
-</div>
 </div>
 <div id="panel" hidden></div>
 </aside>
 <div id="stage">
 <div id="map"></div>
+<div class="tools">
+<label for="area" class="sr" data-t="area">Område</label>
+<select id="area" class="tool"></select>
+<button type="button" id="zoom-out" class="tool"><span data-t="zoomOut">Zoom ud</span></button>
+<button type="button" id="lang" class="tool lang"></button>
+</div>
 <div id="corner" hidden></div>
 <details id="credit" open>
 <summary data-t="credit">© OpenStreetMap m.fl.</summary>
