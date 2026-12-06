@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, dayChoice, dayLabel, detail, filtered, filtersOn, groupByStart, heading, inArea, isFree, isNight, kindCounts, kindsLabel, mapsUrl, meta, NO_FILTERS, notes, pins, price, reportUrl, SOURCE_NAMES, stateOf, tags, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, kindCounts, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, reportUrl, sections, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -26,6 +26,12 @@ describe("the day", () => {
     expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW)]).toEqual([{ main: "I dag", sub: "5. dec." }, { main: "I morgen", sub: "6. dec." }, { main: "Mandag", sub: "7. dec." }]);
     expect([dayChoice(DAY, 0, NIGHT), dayChoice("2026-12-06", 1, NIGHT)]).toEqual([{ main: "I nat", sub: "5. dec." }, { main: "Søndag", sub: "6. dec." }]);
   });
+  test("in the strip of days, today or the short weekday over the day of the month", () => {
+    expect([stripDay(DAY, 0, NOW), stripDay("2026-12-07", 2, NOW), stripDay(DAY, 0, NIGHT)]).toEqual([{ main: "I dag", num: "5" }, { main: "Man", num: "7" }, { main: "I nat", num: "5" }]);
+  });
+  test("over a place's coming days, today and tomorrow are named before the date", () => {
+    expect([dayTitle(DAY, 0, NOW), dayTitle("2026-12-06", 1, NOW), dayTitle("2026-12-07", 2, NOW)]).toEqual(["I dag · Lørdag 5. dec.", "I morgen · Søndag 6. dec.", "Mandag 7. dec."]);
+  });
   test("in the choice of days, tomorrow is named after midnight", () => {
     expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["I morgen", "Mandag 7. dec."]);
     expect(dayLabel("2026-12-06", 1, NIGHT)).toBe("Søndag 6. dec.");
@@ -42,10 +48,24 @@ describe("the time now", () => {
   });
 });
 
-describe("the list", () => {
-  test("one start, one group; those without come as they are", () => {
-    expect(groupByStart([ev({ start: "a" }), ev({ start: "a" }), ev({ start: "b" }), ev({ start: null }), ev({ start: null })]).map((g) => [g.start, g.events.length])).toEqual([["a", 2], ["b", 1], [null, 2]]);
+describe("the time chosen", () => {
+  test("is in minutes of the day, which runs from 05:00 to 05:00", () => {
+    expect([hm(MIN), hm(1170), hm(1440), hm(MAX)]).toEqual(["05:00", "19:30", "00:00", "05:00"]);
+    expect([minutes(DAY, NOW), minutes(DAY, NIGHT)]).toEqual([792, 1560]);
+    expect([timeAt(DAY, 1170), timeAt(DAY, MAX)]).toEqual([`${DAY}T19:30`, "2026-12-06T05:00"]);
   });
+  test("has what begins in it, what goes on at its start, and what has no time", () => {
+    const [from, to] = [`${DAY}T18:00`, `${DAY}T22:00`];
+    const at = (start: string | null, end: string | null = null) => inWindow(ev({ start, end }), from, to);
+    expect([at(`${DAY}T18:00`), at(`${DAY}T21:59`), at(`${DAY}T22:00`), at(`${DAY}T17:00`), at(`${DAY}T17:00`, `${DAY}T18:30`), at(`${DAY}T17:00`, `${DAY}T18:00`), at(null)]).toEqual([true, true, false, false, true, false, true]);
+  });
+  test("parts the list: on at its start, later, no time", () => {
+    const s = sections([ev({ id: "on", start: `${DAY}T17:00`, end: `${DAY}T20:00` }), ev({ id: "at", start: `${DAY}T18:00` }), ev({ id: "none", start: null })], `${DAY}T18:00`);
+    expect([s.going, s.later, s.untimed].map((x) => x.map((e) => e.id))).toEqual([["on"], ["at"], ["none"]]);
+  });
+});
+
+describe("the list", () => {
   test("where it is, always", () => {
     expect(where(pl())).toBe("Planted Hus, Planted Gade 1");
     expect(where(pl({ address: null }))).toBe("Planted Hus, Valby");
@@ -62,8 +82,8 @@ describe("the list", () => {
     for (const between of [", ", " , ", "\n"]) expect(where(pl({ address: `Planted Hus${between}Planted Gade 1` }))).toBe("Planted Hus, Planted Gade 1");
     expect(whereMore(pl({ name: "Vesterbro", address: "Vesterbrogade 3, 1620 København V" }))).toBe("Vesterbrogade 3, 1620 København V · Valby");
   });
-  test("in grey: the end, the price, sold out, not on the map", () => {
-    expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "known", min: 50, max: 50, text: null }, soldOut: true }), pl({ point: null }))).toBe("til 21:00 · 50 kr. · udsolgt · ikke på kortet");
+  test("in grey: the end, the price, not on the map", () => {
+    expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "known", min: 50, max: 50, text: null }, soldOut: true }), pl({ point: null }))).toBe("til 21:00 · 50 kr. · ikke på kortet");
     expect(meta(ev(), pl())).toBe("");
     expect(meta(ev(), undefined)).toBe("ikke på kortet");
     expect(meta(ev({ price: { kind: "known", min: 1, max: 2, text: "9 kr. ".repeat(40) } }), pl()).length).toBeLessThanOrEqual(60);
@@ -116,15 +136,17 @@ describe("the filters", () => {
   test("each category's count is what the other filters leave", () => {
     expect([...kindCounts(all, places, { ...NO_FILTERS, kinds: ["koncert"], free: true })]).toEqual([["scene", 1], ["foredrag", 1]]);
   });
-  test("the category button and the marks under an event", () => {
-    expect([kindsLabel([]), kindsLabel(["scene"]), kindsLabel(["koncert", "mad", "film"])]).toEqual(["Alle slags", "Scene", "Koncert +2"]);
-    expect(tags(puppets)).toEqual(["Gratis", "Børn 3+"]);
-    expect(tags(ev({ analysis: { ...A, forKids: true, adultsOnly: false, language: "en" } }))).toEqual(["For børn", "Engelsk"]);
-    expect(tags(ev({ analysis: { ...A, adultsOnly: true } }))).toEqual(["18+"]);
-    expect(tags(fresh)).toEqual([]);
+  test("the marks under an event, each of its kind, and the colour of its category", () => {
+    const marks = (e: Event) => tags(e).map((x) => `${x.kind}:${x.text}`);
+    expect(marks(puppets)).toEqual(["free:Gratis", "kids:Børn 3+"]);
+    expect(marks(ev({ analysis: { ...A, forKids: true, adultsOnly: false, language: "en" } }))).toEqual(["kids:For børn", "english:Engelsk"]);
+    expect(marks(ev({ analysis: { ...A, adultsOnly: true } }))).toEqual(["adults:18+"]);
+    expect(marks(ev({ soldOut: true }))).toEqual(["sold:Udsolgt"]);
+    expect(marks(fresh)).toEqual([]);
     // the price says it already
-    expect(tags(talk)).toEqual(["Engelsk"]);
+    expect(marks(talk)).toEqual(["english:Engelsk"]);
     expect(meta(puppets, pl())).toMatch(/^Scene/);
+    expect([colorOf(jazz), colorOf(fresh)]).toEqual(["#e11d48", "#94a3b8"]);
   });
 });
 
@@ -132,13 +154,8 @@ describe("the pins", () => {
   const over = ev({ id: "over", start: `${DAY}T10:00` });
   const going = ev({ id: "going", start: `${DAY}T10:00`, end: `${DAY}T15:00` });
   const ids = (by: Map<string, Event[]>) => [...by].map(([p, at]) => [p, at.map((e) => e.id)]);
-  test("today: what has not begun or goes on, and what is pressed", () => {
-    expect(ids(pins([over, going, ev(), ev({ id: "untimed", start: null })], of(pl()), NOW, null))).toEqual([["p", ["going", "a", "untimed"]]]);
-    expect(ids(pins([over], of(pl()), NOW, null))).toEqual([]);
-    expect(ids(pins([over], of(pl()), NOW, "over"))).toEqual([["p", ["over"]]]);
-  });
-  test("another day: all of them, but only those with a point", () => {
-    expect(ids(pins([over, ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: null })], of(pl(), pl({ id: "q", point: null })), null, null))).toEqual([["p", ["over"]]]);
+  test("the events listed, by their place, but only those with a point", () => {
+    expect(ids(pins([over, going, ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: null })], of(pl(), pl({ id: "q", point: null }))))).toEqual([["p", ["over", "going"]]]);
   });
 });
 
@@ -222,9 +239,10 @@ describe("in English", () => {
     expect([heading(DAY, NOW), heading(DAY, NIGHT)]).toEqual(["Saturday 5 Dec", "Saturday night"]);
     expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW), dayChoice(DAY, 0, NIGHT)]).toEqual([{ main: "Today", sub: "5 Dec" }, { main: "Tomorrow", sub: "6 Dec" }, { main: "Monday", sub: "7 Dec" }, { main: "Tonight", sub: "5 Dec" }]);
     expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["Tomorrow", "Monday 7 Dec"]);
+    expect([stripDay("2026-12-07", 2, NOW), dayTitle(DAY, 0, NOW)]).toEqual([{ main: "Mon", num: "7" }, "Today · Saturday 5 Dec"]);
   });
   test("the list and the card", () => {
-    expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "free", min: 0, max: 0, text: null }, soldOut: true }), pl({ point: null }))).toBe("until 21:00 · free · sold out · not on the map");
+    expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "free", min: 0, max: 0, text: null }, soldOut: true }), pl({ point: null }))).toBe("until 21:00 · free · not on the map");
     expect(where(undefined)).toBe("Place not given");
     expect(detail(ev({ start: `${DAY}T10:00`, end: `${DAY}T15:00`, links: [{ source: "billetto", url: "https://www.example.test/1" }, { source: "kultunaut", url: "https://other.test/" }] }), pl(), DAY, NOW)).toMatchObject({
       time: "10:00–15:00", timeNote: "Saturday 5 December, on now", price: "Price not given", link: { label: "Read more on example.test" }, from: "Found on Billetto and KultuNaut",
