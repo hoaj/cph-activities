@@ -1,0 +1,311 @@
+{
+  "operation": "GET /wp-json/wp/v2/cpt_event",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "absaloncph.dk",
+  "method": "GET",
+  "path": "/wp-json/wp/v2/cpt_event",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "include": {
+          "type": "string"
+        },
+        "per_page": {
+          "type": "string"
+        },
+        "_fields": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-headers": null,
+        "access-control-expose-headers": null,
+        "allow": null,
+        "alt-svc": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "fastcgi-cache": null,
+        "link": null,
+        "nel": null,
+        "priority": null,
+        "referrer-policy": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-robots-tag": null,
+        "x-wp-total": null,
+        "x-wp-totalpages": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "number"
+              },
+              "content": {
+                "type": "object",
+                "fields": {
+                  "rendered": {
+                    "type": "string"
+                  },
+                  "protected": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "[].content.rendered",
+          "outline": [
+            {
+              "tag": "div",
+              "classes": [
+                "has-global-padding",
+                "is-layout-constrained",
+                "wp-block-group"
+              ],
+              "many": true,
+              "children": [
+                {
+                  "tag": "h2",
+                  "classes": [
+                    "has-medium-font-size",
+                    "wp-block-heading"
+                  ],
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "text": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "p",
+                  "classes": [
+                    "wp-block-paragraph"
+                  ],
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "text": true,
+                      "many": true,
+                      "children": [
+                        {
+                          "tag": "br"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "br",
+                      "many": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "h2",
+                  "classes": [
+                    "wp-block-heading"
+                  ],
+                  "text": true
+                },
+                {
+                  "tag": "div",
+                  "attrs": [
+                    "data-book-button-label",
+                    "data-company-id",
+                    "data-exclude-soldout",
+                    "data-experience-ids",
+                    "data-items-per-page",
+                    "data-layout",
+                    "data-localization-language",
+                    "data-show-extra-details",
+                    "data-show-filters",
+                    "data-show-load-more",
+                    "data-show-read-more",
+                    "data-storefront-id"
+                  ],
+                  "children": [
+                    {
+                      "tag": "div",
+                      "children": [
+                        {
+                          "tag": "div",
+                          "many": true,
+                          "children": [
+                            {
+                              "tag": "div",
+                              "children": [
+                                {
+                                  "tag": "div",
+                                  "many": true,
+                                  "children": [
+                                    {
+                                      "tag": "div",
+                                      "children": [
+                                        {
+                                          "tag": "span",
+                                          "classes": [
+                                            "understory-skeleton"
+                                          ]
+                                        },
+                                        {
+                                          "tag": "div",
+                                          "classes": [
+                                            "understory-skeleton"
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    {
+                                      "tag": "span",
+                                      "classes": [
+                                        "understory-skeleton"
+                                      ],
+                                      "attrs": [
+                                        "aria-disabled",
+                                        "href",
+                                        "width"
+                                      ],
+                                      "many": true
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "ul",
+                  "classes": [
+                    "wp-block-list"
+                  ],
+                  "children": [
+                    {
+                      "tag": "li",
+                      "text": true,
+                      "many": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "classes": [
+                    "has-global-padding",
+                    "is-layout-constrained",
+                    "wp-block-group"
+                  ],
+                  "children": [
+                    {
+                      "tag": "h2",
+                      "classes": [
+                        "wp-block-heading"
+                      ],
+                      "text": true
+                    },
+                    {
+                      "tag": "p",
+                      "classes": [
+                        "wp-block-paragraph"
+                      ],
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "br"
+                        }
+                      ],
+                      "many": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "h2",
+                  "classes": [
+                    "has-text-align-center",
+                    "wp-block-heading"
+                  ],
+                  "text": true
+                }
+              ]
+            },
+            {
+              "tag": "p",
+              "classes": [
+                "wp-block-paragraph"
+              ],
+              "text": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "br"
+                    }
+                  ]
+                }
+              ],
+              "many": true
+            },
+            {
+              "tag": "h2",
+              "classes": [
+                "wp-block-heading"
+              ],
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

@@ -1,0 +1,18 @@
+{
+  "task": "availability-list",
+  "startPath": "/begivenhed/:id/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /companies/:id/upcoming",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "bfui7akuui.execute-api.eu-west-1.amazonaws.com",
+      "path": "/companies/:id/upcoming",
+      "file": "GET-companies-id-upcoming.shape.json",
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

@@ -74,6 +74,27 @@ describe("normalise", () => {
     expect(rows[0]).toMatchObject({ kind: "show", priceText: "100–300 kr.", priceMin: 100, ageFrom: 6, audience: ["børn"], indoor: true, url: "https://t", extra: { premiere: true } });
   });
 
+  test("absalon: sold out when Understory's times of its experiences at its start have no seat left (#141)", () => {
+    const D = "2030-12-11";
+    const ev = (o: object = {}) => ({ title: "PLANTED", date: D, time: "17:00", experienceIds: ["e1"], ...o });
+    const slot = (o: object = {}) => ({ experienceId: "e1", date: D, time: "17:00", soldOut: true, ...o });
+    const onSale = (e: object, slots?: object[]) => N.absalon({ events: [e] }, D, slots as any)[0]!.extra.onSale;
+    expect(onSale(ev(), [slot()])).toBe(false);
+    expect(onSale(ev(), [slot({ soldOut: false })])).toBeUndefined();
+    // the date's only time, though it starts at another hour
+    expect(onSale(ev(), [slot({ time: "18:00" })])).toBe(false);
+    // two times that day, none at its start: unknown
+    expect(onSale(ev(), [slot({ time: "12:00" }), slot({ time: "18:00" })])).toBeUndefined();
+    // two experiences at its start (two levels): sold out only when both are
+    expect(onSale(ev({ experienceIds: ["e1", "e2"] }), [slot(), slot({ experienceId: "e2", soldOut: false })])).toBeUndefined();
+    expect(onSale(ev({ experienceIds: ["e1", "e2"] }), [slot(), slot({ experienceId: "e2" })])).toBe(false);
+    // another experience, another date, no ids, no answer from Understory
+    expect(onSale(ev(), [slot({ experienceId: "e9" })])).toBeUndefined();
+    expect(onSale(ev(), [slot({ date: "2030-12-12" })])).toBeUndefined();
+    expect(onSale(ev({ experienceIds: [] }), [slot()])).toBeUndefined();
+    expect(onSale(ev(), undefined)).toBeUndefined();
+  });
+
   test("absalon: free events and the ude-af-huset category", () => {
     const [r] = N.absalon({ events: [{ title: "Fællesspisning", date: "2026-11-21", time: "18:00", free: false, price: "75 kr.", categories: ["ude-af-huset"] }] }, "2026-11-21");
     expect(r).toMatchObject({ priceMin: 75, indoor: false });
