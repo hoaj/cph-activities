@@ -2,7 +2,7 @@
 name: facebook
 description: Use when the user asks what a café, venue or club that posts its events only on Facebook has coming up, given its Facebook page (ANKER2450, or the page's link), on a day or in a period. Reads each page's public events tab signed out, in Chrome: start, place, host, cancelled state and the event's Facebook link. Read only.
 ---
-<!-- version: 0.34.0 -->
+<!-- version: 0.35.0 -->
 
 # facebook
 
@@ -17,7 +17,7 @@ description: Use when the user asks what a café, venue or club that posts its e
 | Command | Flags | Does |
 |---|---|---|
 | `facebook event list` | `--page <page>...` a Facebook page, as its name in the address (ANKER2450) or its link; repeat for several<br>`[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--include-cancelled]` also events Facebook marks as cancelled<br>`[--limit <n>]` most events to return (default 40) | Upcoming events hosted by the Facebook pages you name (a café, a venue, a club), read signed out from each page's events tab, on a day or period, soonest first, with start, place, host, cancelled state and the event's Facebook link |
-| `facebook event show` | `--url <url>` the event's link: a `url` from `event list`, or the number in it | One Facebook event's own page, read signed out: what `event list` lacks. The host's whole text (e-mail addresses and phone numbers replaced by [e-mail] and [telefon]), its end time when it ends within a day, the price from the text's price line ("Entré: 140 kr."; a price elsewhere in the text is not read) and the ticket link the host gave |
+| `facebook event show` | `--url <url>` the event's link: a `url` from `event list`, or the number in it | One Facebook event's own page, read signed out: what `event list` lacks. The host's whole text (e-mail addresses and phone numbers replaced by [e-mail] and [telefon]), the start the page shows and its end time when it ends within a day, the price from the text's price line ("Entré: 140 kr."; a price elsewhere in the text is not read) and the ticket link the host gave |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
