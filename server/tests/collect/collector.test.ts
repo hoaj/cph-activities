@@ -1,4 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { createCollector, type CollectorOptions } from "../../src/collect/collector";
 import type { DayFetch, SourceError } from "../../src/collect/fetch-day";
 import type { DriftReport } from "../../src/collect/issues";
@@ -104,7 +107,11 @@ describe("days", () => {
   });
   test("a skill that sends from its own Chrome gets no fetch, which would replace its Chrome", async () => {
     const given = new Map<Source, boolean>();
-    await collector({ sources: ["kultunaut", "facebook"], fetchDay: async (s, d, o) => (given.set(s, !!o?.deps?.fetch), result(s, d, [])) }).round();
+    await collector({
+      sources: ["kultunaut", "facebook"], stateRoot: mkdtempSync(join(tmpdir(), "collector-test-")), facebookPages: ["planted"],
+      fetchDay: async (s, d, o) => (given.set(s, !!o?.deps?.fetch), result(s, d, [])),
+      runSkill: async (s, _argv, deps) => (given.set(s, !!deps?.fetch), { ok: true, output: { events: [] } }),
+    }).round();
     expect(Object.fromEntries(given)).toEqual({ kultunaut: true, facebook: false });
   });
 });

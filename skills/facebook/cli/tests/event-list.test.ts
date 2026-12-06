@@ -155,6 +155,10 @@ describe("event list", () => {
     expect(await asked("2030-12-19")).toBe(true);
     expect(await asked("2030-12-20")).toBe(false);
     expect((await run(() => page([], true), { page: ["a"], from: "2030-12-01", to: "2030-12-02" })).out.complete).toBe(false);
+    // and says from which day, so one call over a long period tells its whole days apart
+    expect((await run(() => page(shown, true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" })).out.wholeBefore).toBe("2030-12-20");
+    expect((await run(() => page([], true), { page: ["a"], from: "2030-12-01", to: "2030-12-02" })).out.wholeBefore).toBe("2030-12-01");
+    expect((await run(() => page(shown), { page: ["a"], from: "2030-12-01", to: "2030-12-31" })).out.wholeBefore).toBeNull();
     // the rule holds only while Facebook lists them by start
     const unordered = [ev({ id: "b", start_timestamp: T + 14 * 86400 }), ev({ id: "a" })];
     expect((await run(() => page(unordered, true), { page: ["a"], from: "2030-12-01", to: "2030-12-02" })).out.complete).toBe(false);
