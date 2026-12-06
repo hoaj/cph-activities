@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "visitorservice",
   repo: "hoaj/cph-activities",
-  version: "0.36.0",
+  version: "0.37.0",
   generatedWith: "0.35.1",
   origin: "https://visitorservice.kk.dk",
   graphqlPath: "/graphql",
