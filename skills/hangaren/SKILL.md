@@ -2,7 +2,7 @@
 name: hangaren
 description: Use when the user asks for club nights, DJs or electronic music at Hangaren (Refshaleøen, Copenhagen), or what is on there on a day, a weekend or in a period, by time, price or artist. Reads Hangaren's own events page on hangaren.dk: start and end, line-up, entry price and age limit when stated, and links to the event and its ticket seller. Read only.
 ---
-<!-- version: 0.31.0 -->
+<!-- version: 0.32.0 -->
 
 # hangaren
 
@@ -52,6 +52,7 @@ A failure is `{"error": {"kind", "message", "next", ...}}` with a fixed exit cod
 | 4 | session | Run `hangaren login`; the user signs in in the Chrome window; rerun the command (only skills with `login` exit 4) |
 | 5 | network | Tell the user the site isn't responding, and stop |
 | 5, error has `blocked` | network | Tell the user the site refused the request as automated traffic, and stop; do not retry to find out. Ask the user whether it happens every time; if so, offer a bug report with `cph-activities-feedback` (the site blocks the CLI). File only on a yes |
+| 5, `blocked` is `sign-in-wall` | network | Tell the user the site showed its sign-in page instead, as it does to busy signed-out visitors, and stop; do not retry now or work around it. Try again in a few hours; offer a bug report only if it still happens after a day |
 | The CLI can't do what the user asked | | Offer a feature request with `cph-activities-feedback` |
 | The user asks whether it works, or a failure looks odd | | Run `hangaren check` and report what it prints |
 

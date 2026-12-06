@@ -2,7 +2,7 @@
 name: cph-activities-feedback
 description: Files a problem with the cph-activities plugin as a GitHub issue on hoaj/cph-activities, after the user approves the text. Use when a cph-activities CLI exits 3 (drift) or 1 (bug), when the plugin keeps being refused as automated traffic (exit 5 with `blocked`; a bug) or cannot do a Task the user needs (a feature request), or when the user says "report this" about it. Not for exit 2 (input), 4 (session) or other exit 5 (network).
 ---
-<!-- version: 0.31.0 -->
+<!-- version: 0.32.0 -->
 
 # cph-activities feedback
 
@@ -15,7 +15,7 @@ A CLI skill in this plugin hit Drift or a bug, or it lacks a Task the user needs
 | exit 3, `kind: "drift"` | drift | the envelope's `fingerprint` (one per entry in `drifts` for `check`) |
 | exit 1, `kind: "bug"` | bug | the envelope's `fingerprint` (the bug key) |
 | the plugin has no command for what the user asked | feature | none |
-| exit 5 with `blocked`, every time the user tries (the site refuses the CLI as automated traffic) | bug | `<plugin>:<skill>:blocked:<blocked>`, from the envelope's `blocked` (one per skill and protection) |
+| exit 5 with `blocked`, every time the user tries (the site refuses the CLI as automated traffic); for `sign-in-wall`, still after a day | bug | `<plugin>:<skill>:blocked:<blocked>`, from the envelope's `blocked` (one per skill and protection) |
 | the user says "report this" about the plugin | whichever fits | as above |
 
 Exit 2 (input), 4 (session) and 5 (network) without `blocked` never come here: the CLI skill's own table handles them.

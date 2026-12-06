@@ -7,8 +7,8 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "facebook",
   repo: "hoaj/cph-activities",
-  version: "0.31.0",
-  generatedWith: "0.30.0",
+  version: "0.32.0",
+  generatedWith: "0.33.0",
   origin: "https://www.facebook.com",
   graphqlPath: "/graphql",
   auth: "none" as Auth,
@@ -23,6 +23,10 @@ export default defineSite({
   // Plain fetch gets HTTP 400 from Facebook; a Chrome tab gets the page.
   transport: "browser",
   bootstrap: async () => ({ headers: {} }),
+  // Facebook shows a signed-out address that has asked much lately its sign-in page instead of the page (measured
+  // 2026-12-06: a 302 to /login/?next=…, or that page in place): a block that passes with time, not Drift. The form's
+  // id was read off the real sign-in page; a page's events tab holds no <form> at all.
+  signInWall: { paths: ["/login", "/login.php"], selector: "form#login_form" },
   // Non-GET requests the pages send that change no data (token refresh, post-login), so
   // check --writes lets them through; every other non-GET is aborted while a trigger runs.
   readOnlyRequests: [],

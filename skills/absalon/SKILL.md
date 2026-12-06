@@ -2,7 +2,7 @@
 name: absalon
 description: "Use when the user asks what is on at Folkehuset Absalon (Vesterbro, Copenhagen): daily communal dinners (fællesspisning), dance, yoga, workshops, ceramics, bingo and quiz, parties and concerts, markets, children's activities and films, on a day or period, in a category, free ones or at a time of day. Lists occurrences from absaloncph.dk with a link to each event's own page, where the user reads more and signs up themselves."
 ---
-<!-- version: 0.31.0 -->
+<!-- version: 0.32.0 -->
 
 # absalon
 
@@ -38,6 +38,7 @@ A failure is `{"error": {"kind", "message", "next", ...}}` with a fixed exit cod
 | 4 | session | Run `absalon login`; the user signs in in the Chrome window; rerun the command (only skills with `login` exit 4) |
 | 5 | network | Tell the user the site isn't responding, and stop |
 | 5, error has `blocked` | network | Tell the user the site refused the request as automated traffic, and stop; do not retry to find out. Ask the user whether it happens every time; if so, offer a bug report with `cph-activities-feedback` (the site blocks the CLI). File only on a yes |
+| 5, `blocked` is `sign-in-wall` | network | Tell the user the site showed its sign-in page instead, as it does to busy signed-out visitors, and stop; do not retry now or work around it. Try again in a few hours; offer a bug report only if it still happens after a day |
 | The CLI can't do what the user asked | | Offer a feature request with `cph-activities-feedback` |
 | The user asks whether it works, or a failure looks odd | | Run `absalon check` and report what it prints |
 
