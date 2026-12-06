@@ -1,0 +1,223 @@
+{
+  "operation": "GET /companies/:id/upcoming",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "bfui7akuui.execute-api.eu-west-1.amazonaws.com",
+  "method": "GET",
+  "path": "/companies/:id/upcoming",
+  "request": {
+    "headers": {
+      "accept": "application/json, text/plain, */*",
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "service-name": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "language": {
+          "type": "string"
+        },
+        "filterLanguages": {
+          "type": "string"
+        },
+        "from": {
+          "type": "string"
+        },
+        "experienceIds": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "apigw-requestid": null,
+        "content-length": null,
+        "content-type": "application/json",
+        "date": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "times": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "time": {
+                          "type": "string"
+                        },
+                        "endTime": {
+                          "type": "string"
+                        },
+                        "startDateTime": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "endDateTime": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "eventId": {
+                          "type": "string"
+                        },
+                        "locationId": {
+                          "type": "string"
+                        },
+                        "location": {
+                          "type": "object",
+                          "fields": {
+                            "address": {
+                              "type": "string"
+                            },
+                            "city": {
+                              "type": "string"
+                            },
+                            "zipCode": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "state": {
+                              "type": "string"
+                            },
+                            "country": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "languages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "availableSeats": {
+                          "type": "object",
+                          "fields": {
+                            "total": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "totalSeats": {
+                          "type": "object",
+                          "fields": {
+                            "total": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "displayPrice": {
+                          "type": "number"
+                        },
+                        "displayPriceCents": {
+                          "type": "number"
+                        },
+                        "imageUrl": {
+                          "type": "string"
+                        },
+                        "information": {
+                          "type": "string"
+                        },
+                        "resourceManagement": {
+                          "type": "object",
+                          "fields": {
+                            "ticketsAvailability": {
+                              "type": "object",
+                              "fields": {}
+                            }
+                          }
+                        },
+                        "capacity": {
+                          "type": "object",
+                          "fields": {
+                            "bookingMin": {
+                              "type": "number"
+                            },
+                            "bookingMax": {
+                              "type": "number"
+                            },
+                            "eventMax": {
+                              "type": "number"
+                            },
+                            "eventRemaining": {
+                              "type": "number"
+                            },
+                            "multipleOf": {
+                              "type": "number"
+                            }
+                          }
+                        },
+                        "sessions": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "fields": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "startDateTime": {
+                                "type": "string",
+                                "format": "datetime"
+                              },
+                              "endDateTime": {
+                                "type": "string",
+                                "format": "datetime"
+                              },
+                              "locationId": {
+                                "type": "string"
+                              },
+                              "languages": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

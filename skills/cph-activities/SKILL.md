@@ -2,7 +2,7 @@
 name: cph-activities
 description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, loppemarkeder, facebook) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.33.0 -->
+<!-- version: 0.34.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -90,7 +90,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | brugbyen | `brugbyen event list` (`filter list`; `event show --url <url>` for one event's price, address, days and text) | The municipality's culture houses, libraries and halls; filters on the site for audience, free, category and district; no prices in the list; sometimes slow | Link to the event's brugbyen page |
 | teaterbilletter | `teaterbilletter show list` (`category list`) | Theatre, revue, stand-up, musicals, opera, ballet, children's theatre, new circus at 100+ theatres; price range and age limit (`ageFrom`) | The seller's ticket page (`bookingUrl`) |
 | kglteater | `kglteater show list` (`genre list`, `stage list`) | Det Kongelige Teater (Operaen, Gamle Scene, Skuespilhuset): opera, ballet, plays, musicals, dance, concerts; cheapest price and availability, top price and age with `--details`; not part of teaterbilletter | The performance's page on kglteater.dk (`url`) or the ticket link (`bookingUrl`) |
-| absalon | `absalon event list` (`category list`) | Folkehuset Absalon (Vesterbro): communal dinners, dance, yoga, workshops, ceramics, bingo, quiz, parties, concerts, markets, children's activities | The event's page on absaloncph.dk |
+| absalon | `absalon event list` (`category list`; `understory availability list --company 9cb90a4674d340d1962b92603c06db31 --experience <id> --from <day>` for whether an event's `experienceIds` are sold out that day) | Folkehuset Absalon (Vesterbro): communal dinners, dance, yoga, workshops, ceramics, bingo, quiz, parties, concerts, markets, children's activities | The event's page on absaloncph.dk |
 | wannasport | `wannasport slot search --sport <slug>` (`sport list`) | Free times to play a sport: padel, tennis, squash, table tennis, badminton … | The venue's booking page |
 | culturebox | `culturebox event list` | Club nights at Culture Box (18+): opening hours past midnight, lineup per room, entrance price; a night stays on the date it opens | The night's page (`url`) or the ticket link (`ticketUrl`, often ra.co: never fetch it) |
 | visitorservice | `visitorservice market list` | Christmas markets from the municipality's Visitor Service: each open day's hours, place, price, `indoor` when the page says; no flea markets | The market's page on visitorservice.kk.dk |

@@ -8,7 +8,7 @@ import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
 import { join } from "node:path";
-import { FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
+import { EXTRA_SKILL, FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
 import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
 import { PAGED, pageArgs, toPage } from "./pages";
@@ -55,7 +55,7 @@ const DAY_TIMEOUT_MS = 300_000;
 export const FROM_CHROME: readonly Source[] = ["facebook"];
 
 /** Read when a report needs it, and never the reason a visit stops: "unknown" when it cannot be read. */
-const skillVersion = (source: Source): string => {
+const skillVersion = (source: string): string => {
   try {
     return String(JSON.parse(readFileSync(new URL(`../../../skills/${source}/cli/package.json`, import.meta.url), "utf8")).version);
   } catch {
@@ -98,8 +98,8 @@ export function createCollector(o: CollectorOptions) {
   /** Failed turns in a row, by subject. */
   const failing = new Map<string, number>();
   /** Subjects that may have an open issue from before this start, closed when they first work. */
-  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`]), "places", "prune", "analyse"]);
-  function turnFailed(subject: string, source: Source | null, errors: { kind: string; fingerprint?: string }[]) {
+  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`, ...(EXTRA_SKILL[s] ? [EXTRA_SKILL[s]!] : [])]), "places", "prune", "analyse"]);
+  function turnFailed(subject: string, source: string | null, errors: { kind: string; fingerprint?: string }[]) {
     const n = (failing.get(subject) ?? 0) + 1;
     failing.set(subject, n);
     if (n < 2) return;
@@ -122,11 +122,12 @@ export function createCollector(o: CollectorOptions) {
   }
 
   /** One date of a source; what failed, or nothing. */
-  async function collectDay(source: Source, date: string): Promise<SourceError[]> {
+  async function collectDay(source: Source, date: string, warnings: SourceError[]): Promise<SourceError[]> {
     const c = counted();
     const started = now();
     const at = iso();
     const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch) });
+    warnings.push(...r.warnings);
     if (r.ok) {
       store.saveDay(source, date, r.items, at, r.complete);
       changed = true;
@@ -136,6 +137,7 @@ export function createCollector(o: CollectorOptions) {
     log(r.ok ? "day_collected" : "day_failed", {
       source, date, rows: r.items.length, requests: c.requests, ms: now() - started, ...(!r.complete && { complete: false }),
       ...(!r.ok && { errors: r.errors.map((e) => ({ kind: e.kind, command: e.command, message: e.message.slice(0, 200) })) }),
+      ...(r.warnings.length > 0 && { warnings: r.warnings.map((e) => ({ kind: e.kind, command: e.command, message: e.message.slice(0, 200) })) }),
     });
     return r.ok ? [] : r.errors;
   }
@@ -292,17 +294,22 @@ export function createCollector(o: CollectorOptions) {
       return;
     }
     const errors: SourceError[] = [];
+    const warnings: SourceError[] = [];
     try {
       const todo = dueOf(source);
       for (const d of todo) {
         if (abort.signal.aborted) return;
-        errors.push(...(await collectDay(source, d.date)));
+        errors.push(...(await collectDay(source, d.date, warnings)));
       }
       if (todo.length) {
         log("source_done", { source, fetched: todo.length });
         // a visit counts as one turn: failed when any date failed
         if (errors.length) turnFailed(source, source, errors);
         else turnWorked(source);
+        // the extra skill is a subject of its own, so its issue names it, and a failing source does not hide it
+        const extra = EXTRA_SKILL[source];
+        if (extra && warnings.length) turnFailed(extra, extra, warnings);
+        else if (extra && !errors.length) turnWorked(extra);
       }
     } catch (e) {
       broken.set(source, now() + HOUR);
