@@ -1,7 +1,7 @@
 /** The page (hoaj/cph-activities#89, #145): the day, the time, the filters, the list, the map, the pressed event and a place's coming days. */
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
-import { createMap, still, type CityMap } from "./map";
+import { createMap, type CityMap } from "./map";
 import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindCounts, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, reportUrl, sections, stateOf, stripDay, tags, timeAt, timeNow, todayOf, where, whereMore, type Category, type Day, type Event, type Filters, type Place, type Time } from "./model";
 
 const REFRESH_MS = 10 * 60_000;
@@ -127,6 +127,8 @@ function renderTime(): void {
   toInput.setAttribute("aria-valuetext", hm(win.b));
   fromInput.parentElement!.style.setProperty("--a", share(win.a));
   fromInput.parentElement!.style.setProperty("--b", share(win.b));
+  // two ends close together at the right: the start's is on top, or it could not be moved left
+  fromInput.style.zIndex = win.a > (MIN + MAX) / 2 ? "1" : "";
   const on = presetOf();
   for (const el of $("presets").children as HTMLCollectionOf<HTMLElement>) {
     el.setAttribute("aria-pressed", String(el.dataset.preset === on));
@@ -317,11 +319,13 @@ async function enterVenue(id: string): Promise<void> {
 }
 function exitVenue(): void {
   if (!venue) return;
+  const focused = $("venue").contains(document.activeElement);
   venue = null;
   clear();
   render();
   map?.area(area);
   scroller.scrollTop = 0;
+  if (focused) list.focus({ preventScroll: true });
 }
 function renderVenue(): void {
   const box = $("venue");
@@ -462,7 +466,8 @@ function close(): void {
 }
 const pinElement = (id: string) => document.querySelector<HTMLElement>(`.pin[data-place="${CSS.escape(id)}"]`);
 // a card first, then a place's coming days
-document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (eventId || placeId ? close() : exitVenue()));
+// (Escape in the search clears it, and no more)
+document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
 
 const pinned = () => pins(listed(), venue ? venuePlaces() : byId);
 const cardOf = () => document.querySelector<HTMLElement>(".card");
