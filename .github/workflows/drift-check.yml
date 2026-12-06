@@ -118,15 +118,15 @@ jobs:
           echo "The website answers, and its newest data of $day is $hours hours old"
           [ -z "$open" ] || gh issue close "$open" --reason completed --comment "The website answers again, and its newest data of $day is $hours hours old. Run: $run" >/dev/null
 
-  # Hands the check's open issues to the drift fixer, a VM where Claude runs fix mode (fixer/README.md). SSH wakes the
-  # VM and stays connected, so it sleeps again after the last issue. It opens a pull request, which the
-  # maintainer merges. fixer/report says on the issue how it ended and assigns the maintainer.
+  # Hands the check's open issues to the drift fixer, a Claude Code routine that runs fix mode on them one at a time
+  # (fixer/README.md): this job starts it, and does not wait. It opens a pull request, which drift-fixer.yml checks and
+  # the maintainer merges. fixer/report says on each issue how it ended and assigns the maintainer.
   fix:
     needs: check
     if: ${{ !cancelled() && needs.check.result != 'skipped' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     environment: drift-fixer
-    timeout-minutes: 350
+    timeout-minutes: 15
     permissions:
       contents: read
       issues: write
@@ -134,13 +134,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Fix each open issue of the daily check
+      - name: Start the fixer when an issue of the daily check is open
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          SSH_KEY: ${{ secrets.DRIFT_FIXER_SSH_KEY }}
-          SSH_TARGET: ${{ secrets.DRIFT_FIXER_SSH_TARGET }}
-          KNOWN_HOSTS: ${{ vars.DRIFT_FIXER_KNOWN_HOSTS }}
+          ROUTINE: ${{ vars.DRIFT_FIXER_ROUTINE }}
+          ROUTINE_TOKEN: ${{ secrets.DRIFT_FIXER_ROUTINE_TOKEN }}
         run: |
           open="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
             sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") | not)
@@ -148,18 +147,23 @@ jobs:
             | (if .title | startswith("check:") and endswith("(blocked)") then "blocked" else "fix" end) + " \(.number)"')"
           failed=0
           fixer/report labels # without them no issue can be marked as done, so the job ends here
-          # Issues of a site that blocks this runner go to the maintainer, without the VM.
+          # Issues of a site that blocks this runner go to the maintainer, without the fixer.
           blocked="$(sed -n 's/^blocked //p' <<<"$open")"
           for n in $blocked; do fixer/report "$n" "RESULT blocked" || failed=1; done
           issues="$(sed -n 's/^fix //p' <<<"$open")"
           [ -n "$issues" ] || { echo "nothing to fix"; exit $failed; }
-          umask 077; dir="$(mktemp -d)"; printf '%s\n' "$SSH_KEY" >"$dir/key"; printf '%s\n' "$KNOWN_HOSTS" >"$dir/hosts"
-          vm() { ssh -F /dev/null -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/hosts" -o ConnectTimeout=90 -o ServerAliveInterval=30 -o ServerAliveCountMax=6 "$SSH_TARGET" "$@"; }
-          tar -C fixer -cf - . | vm 'mkdir -p /usr/local/lib/drift-fixer && tar -C /usr/local/lib/drift-fixer --no-same-owner -xf -' || { [ $? = 255 ] && down="the VM could not be reached" || down="the fixer could not be copied to the VM"; }
-          for n in $issues; do
-            [ -z "${down:-}" ] || { fixer/report "$n" "RESULT retry $down" || failed=1; continue; }
-            vm "/usr/local/lib/drift-fixer/fix-issue $n" </dev/null | tee "$dir/out" || true
-            result="$(grep '^RESULT ' "$dir/out" | tail -1)"; result="${result:-RESULT retry the connection to the VM was lost}"
-            fixer/report "$n" "$result" || failed=1
-          done
+          # One start for all of them: the routine takes them in turn (fixer/next). No text: it reads the issues itself. Not
+          # tried again here: each start is a run of its own, and the next daily check starts it anyway.
+          answer="$(curl -sS --max-time 60 -w '\n%{http_code}' -X POST \
+            "https://api.anthropic.com/v1/claude_code/routines/$ROUTINE/fire" \
+            -H "Authorization: Bearer $ROUTINE_TOKEN" -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" -H "content-type: application/json" -d '{}' 2>&1)"
+          code="$(tail -1 <<<"$answer")"
+          if [ "$code" = 200 ]; then
+            echo "The fixer started for $(wc -w <<<"$issues") issue(s): $(head -n -1 <<<"$answer" | jq -r .claude_code_session_url)" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            why="the fixer's routine could not be started (HTTP ${code:-none})"; echo "::error::$why"
+            for n in $issues; do fixer/report "$n" "RESULT retry $why" || failed=1; done
+            failed=1
+          fi
           exit $failed

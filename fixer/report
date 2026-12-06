@@ -1,46 +1,60 @@
 #!/bin/bash
 # Says on the issue how a run of the fixer ended, and assigns it to the maintainer, so that GitHub tells them. Run by
-# drift-check.yml, with GH_TOKEN, GH_REPO and GITHUB_REPOSITORY_OWNER; exits 1 when
-# the run should be red, and 3 when GitHub did not take all of it.
+# drift-check.yml and drift-fixer.yml, and in the fixer's routine by `next` and `stop`, with GH_REPO (owner/name). Only
+# GitHub's REST API (`gh api`), since the routine's GitHub proxy refuses GraphQL. Exits 1 when the run should be red,
+# and 3 when GitHub did not take all of it.
 #   report labels                  makes sure the labels exist
-#   report <issue> <RESULT line>   the last line of fix-issue
+#   report <issue> <RESULT line>   RESULT <kind> <why>
 set -uo pipefail
-STOPPED=fixer-stopped; YOU=needs-you; GENERATOR=site-cli-creator; R1=fixer-retry-1; R2=fixer-retry-2
+STOPPED=fixer-stopped; YOU=needs-you; GENERATOR=site-cli-creator; R1=fixer-retry-1; R2=fixer-retry-2; WORKING=fixer-working
+R="${GH_REPO:?GH_REPO is owner/name}"; OWNER="${GITHUB_REPOSITORY_OWNER:-${R%%/*}}"
 # Each call to GitHub gets three tries.
 try() { gh "$@" || { sleep "${PAUSE:-5}"; gh "$@"; } || { sleep "${PAUSE:-5}"; gh "$@"; }; }
 if [ "${1:-}" = labels ]; then
-  have="$(try label list --limit 500 --json name --jq '.[].name')" || exit 1
-  bad=0; add() { grep -qxF "$1" <<<"$have" || try label create "$1" --color "$2" --description "$3" >/dev/null || bad=1; }
+  have="$(try api --paginate "repos/$R/labels" --jq '.[].name')" || exit 1
+  bad=0; add() { grep -qxF "$1" <<<"$have" || try api -X POST "repos/$R/labels" -f name="$1" -f color="$2" -f description="$3" >/dev/null || bad=1; }
   add $STOPPED cfd3d7 "The drift fixer is done here; remove the label to let it try again"
   add $YOU fbca04 "The drift fixer needs something only the maintainer can do or decide"
   add $GENERATOR 5319e7 "The fault is in the code that site-cli-creator generates"
   add $R1 ededed "The drift fixer met an outage here in its last run"
   add $R2 ededed "The drift fixer met an outage here in its last two runs"
+  add $WORKING ededed "The drift fixer is working on this issue, or its last run on it did not finish"
   exit $bad
 fi
 n="$1"; line="$2"; kind="$(cut -d' ' -f2 <<<"$line")"; why="$(cut -d' ' -f3- <<<"$line")"; red=1
 failed() { red=3; }
-edit() { try issue edit "$n" "$@" >/dev/null || failed; }
+has() { try api "repos/$R/issues/$n" --jq '.labels[].name'; }
+# relabel <labels to put on> <labels to take off>, each comma-separated: only those the issue has are taken off.
+relabel() {
+  local l now put=()
+  if [ -n "$2" ]; then
+    if now="$(has)"; then
+      for l in ${2//,/ }; do grep -qxF "$l" <<<"$now" || continue; try api -X DELETE "repos/$R/issues/$n/labels/$l" >/dev/null || failed; done
+    else failed; fi
+  fi
+  for l in ${1//,/ }; do put+=(-f "labels[]=$l"); done
+  [ -z "$1" ] || try api -X POST "repos/$R/issues/$n/labels" "${put[@]}" >/dev/null || failed
+}
+run="${RUN_URL:-}"; [ -n "$run" ] || [ -z "${GITHUB_RUN_ID:-}" ] || run="${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/$GITHUB_RUN_ID"
 # finish <label or nothing> <text> [<how to go on>]: a comment, the maintainer assigned (anew, or GitHub says nothing), and
 # the labels, also when something before them failed: an issue gets one try. The red run then tells the maintainer.
 finish() {
-  try issue comment "$n" --body "$(printf '%s\n\n%s\n\nRun: %s' "$2" "${3:-Remove the label $STOPPED to let the fixer try again.}" "${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/${GITHUB_RUN_ID:-}")" >/dev/null || failed
-  edit --remove-assignee "$GITHUB_REPOSITORY_OWNER"
-  edit --add-assignee "$GITHUB_REPOSITORY_OWNER"
-  edit --remove-label "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 | grep -vxF "${1:--}" | paste -sd, -)"
-  edit --add-label "$STOPPED${1:+,$1}"
+  try api -X POST "repos/$R/issues/$n/comments" -f body="$(printf '%s\n\n%s' "$2" "${3:-Remove the label $STOPPED to let the fixer try again.}")${run:+$(printf '\n\nRun: %s' "$run")}" >/dev/null || failed
+  try api -X DELETE "repos/$R/issues/$n/assignees" -f "assignees[]=$OWNER" >/dev/null || failed
+  try api -X POST "repos/$R/issues/$n/assignees" -f "assignees[]=$OWNER" >/dev/null || failed
+  relabel "$STOPPED${1:+,$1}" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING | grep -vxF "${1:--}" | paste -sd, -)"
 }
 case "$kind" in
   opened) red=0; finish "" "The drift fixer opened $why for you to read and merge." "If you close it instead, remove the label $STOPPED to let the fixer try again.";;
-  skipped) red=0; edit --remove-label "$YOU,$GENERATOR,$R1,$R2";;
+  skipped) red=0; relabel "" "$YOU,$GENERATOR,$R1,$R2,$WORKING";;
   blocked) red=0; finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no fix changes." "Leave the skill out of the daily check with \`dailyCheck: false\` in its \`site.ts\`, or leave this issue open. The fixer does not try it.";;
   needs-you) finish $YOU "The drift fixer needs you: $why." "It cannot read an answer here: fix it yourself, or with an agent you work with. Remove the label $STOPPED only when the fixer would now end differently.";;
   generator) finish $GENERATOR "The drift fixer stopped: $why.";;
   gave-up) finish "" "The drift fixer stopped: $why.";;
-  *) # an outage: tried again after the next daily check, three times in a row at most
-    if ! has="$(try issue view "$n" --json labels --jq '.labels[].name')"; then failed
-    elif grep -qxF $R2 <<<"$has"; then finish $YOU "The drift fixer needs you: it could not finish three times in a row. The last time: ${why:-no answer}."
-    elif grep -qxF $R1 <<<"$has"; then edit --add-label $R2; edit --remove-label "$R1,$YOU,$GENERATOR"
-    else edit --add-label $R1; edit --remove-label "$YOU,$GENERATOR"; fi;;
+  *) # an outage: tried again by the fixer's next run, three times in a row at most
+    if ! now="$(has)"; then failed
+    elif grep -qxF $R2 <<<"$now"; then finish $YOU "The drift fixer needs you: it could not finish three times in a row. The last time: ${why:-no answer}."
+    elif grep -qxF $R1 <<<"$now"; then relabel $R2 "$R1,$YOU,$GENERATOR,$WORKING"
+    else relabel $R1 "$YOU,$GENERATOR,$WORKING"; fi;;
 esac
 exit $red

@@ -1,6 +1,7 @@
-// fixer/report: what an issue says about how the drift fixer ended, with a stand-in for gh.
+// fixer/report and fixer/stop: what an issue says about how the drift fixer ended, with a stand-in for gh; and which
+// issues the fixer takes (fixer/lib.sh).
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -9,25 +10,43 @@ let dir: string;
 
 beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "fixer-report-"));
+  // GitHub's REST API as gh api calls it; one file of labels stands for the repo's and the issue's. FAIL names a call as
+  // "<method> <what>" (and a label made, "POST labels <name>").
   writeFileSync(join(dir, "gh"), `#!/bin/bash
 cd "${dir}"
-case "\${FAIL:-}" in "$1 $2"|"$1 $2 $3"|"$1 $2 $4") exit 1;; esac
-if [ -n "\${FLAKY:-}" ] && [ "$(cat flaky 2>/dev/null | wc -l)" -lt 2 ]; then echo x >> flaky; exit 1; fi
-case "$1 $2" in
-  "issue view"|"label list") cat labels; exit;;
-  "label create") echo "$3" >> labels; exit;;
-  "issue comment") echo "$5" >> comments; exit;;
-esac
-shift 3
+[ "$1" = api ] || exit 9
+m=GET; p=; f=()
 while [ $# -gt 0 ]; do
   case "$1" in
-    --add-label) tr , '\\n' <<<"$2" >> labels; sort -u -o labels labels;;
-    --remove-label) for l in \${2//,/ }; do grep -vxF "$l" labels > l2; mv l2 labels; done;;
-    --add-assignee) echo "+$2" >> assigned;;
-    --remove-assignee) echo "-$2" >> assigned;;
+    api|--paginate) ;;
+    -X) m="$2"; shift;;
+    -f) f+=("$2"); shift;;
+    --jq) shift;;
+    *) p="$1";;
   esac
-  shift 2
+  shift
 done
+case "$p" in
+  */issues/*/labels/*) k=issue-label;;
+  */issues/*/labels) k=issue-labels;;
+  */labels) k=labels;;
+  */comments) k=comments;;
+  */assignees) k=assignees;;
+  */issues/*) k=issue;;
+  *) exit 9;;
+esac
+case "\${FAIL:-}" in "$m $k"|"$m $k \${f[0]#name=}") exit 1;; esac
+if [ -n "\${FLAKY:-}" ] && [ "$(cat flaky 2>/dev/null | wc -l)" -lt 2 ]; then echo x >> flaky; exit 1; fi
+case "$m $k" in
+  "GET labels"|"GET issue") cat labels;;
+  "POST labels") echo "\${f[0]#name=}" >> labels;;
+  "POST comments") echo "\${f[0]#body=}" >> comments;;
+  "DELETE assignees") echo "-\${f[0]#assignees[]=}" >> assigned;;
+  "POST assignees") echo "+\${f[0]#assignees[]=}" >> assigned;;
+  "DELETE issue-label") grep -vxF "\${p##*/}" labels > l2; mv l2 labels;;
+  "POST issue-labels") for x in "\${f[@]}"; do echo "\${x#labels[]=}"; done >> labels; sort -u -o labels labels;;
+  *) exit 9;;
+esac
 exit 0
 `);
   chmodSync(join(dir, "gh"), 0o755);
@@ -41,7 +60,7 @@ beforeEach(() => {
 const read = (f: string) => readFileSync(join(dir, f), "utf8");
 const labels = () => read("labels").trim().split("\n").sort().join(" ");
 const run = (args: string[], env: Record<string, string> = {}) =>
-  Bun.spawnSync([join(FIXER, "report"), ...args], { env: { PATH: `${dir}:${process.env.PATH}`, GITHUB_REPOSITORY_OWNER: "owner", PAUSE: "0", ...env } }).exitCode;
+  Bun.spawnSync([join(FIXER, "report"), ...args], { env: { PATH: `${dir}:${process.env.PATH}`, GH_REPO: "owner/repo", PAUSE: "0", ...env } }).exitCode;
 const report = (line: string, env?: Record<string, string>) => run(["7", line], env);
 
 describe("report", () => {
@@ -97,16 +116,17 @@ describe("report", () => {
     expect(labels()).toBe("drift fixer-retry-1");
   });
   test("labels that can't be read are not counted as none", () => {
-    expect(report("RESULT retry down", { FAIL: "issue view" })).toBe(3);
+    expect(report("RESULT retry down", { FAIL: "GET issue" })).toBe(3);
     expect(labels()).toBe("drift");
   });
-  for (const call of ["issue comment", "issue edit --add-assignee", "issue edit --remove-assignee", "issue edit --remove-label"])
+  for (const call of ["POST comments", "POST assignees", "DELETE assignees", "DELETE issue-label"])
     for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT blocked", "RESULT gave-up x"])
       test(`${line}, when ${call} keeps failing: told apart, and still one try`, () => {
+        writeFileSync(join(dir, "labels"), "drift\nfixer-working\n");
         expect(report(line, { FAIL: call })).toBe(3);
         expect(labels()).toContain("fixer-stopped");
       });
-  test("a label that can't be put on is told apart", () => expect(report("RESULT gave-up x", { FAIL: "issue edit --add-label" })).toBe(3));
+  test("a label that can't be put on is told apart", () => expect(report("RESULT gave-up x", { FAIL: "POST issue-labels" })).toBe(3));
   test("a call that fails twice is tried again", () => {
     rmSync(join(dir, "flaky"), { force: true });
     expect(report("RESULT opened #12", { FLAKY: "1" })).toBe(0);
@@ -127,7 +147,7 @@ describe("report", () => {
   });
   test("a third outage that can't be told ends it all the same", () => {
     for (const _ of [1, 2]) report("RESULT retry down");
-    expect(report("RESULT retry down", { FAIL: "issue comment" })).toBe(3);
+    expect(report("RESULT retry down", { FAIL: "POST comments" })).toBe(3);
     expect(labels()).toBe("drift fixer-stopped needs-you");
   });
   for (const line of ["RESULT skipped x", "RESULT retry down"])
@@ -140,8 +160,8 @@ describe("report", () => {
     report("RESULT opened #12");
     expect(read("comments")).toContain("If you close it instead, remove the label fixer-stopped");
   });
-  for (const l of ["fixer-stopped", "needs-you", "site-cli-creator", "fixer-retry-1", "fixer-retry-2"])
-    test(`says so when the label ${l} can't be made`, () => expect(run(["labels"], { FAIL: `label create ${l}` })).not.toBe(0));
+  for (const l of ["fixer-stopped", "needs-you", "site-cli-creator", "fixer-retry-1", "fixer-retry-2", "fixer-working"])
+    test(`says so when the label ${l} can't be made`, () => expect(run(["labels"], { FAIL: `POST labels ${l}` })).not.toBe(0));
   test("the comment links to the run", () => {
     report("RESULT gave-up x", { GITHUB_SERVER_URL: "https://g", GITHUB_REPOSITORY: "o/r", GITHUB_RUN_ID: "5" });
     expect(read("comments")).toContain("Run: https://g/o/r/actions/runs/5");
@@ -149,17 +169,69 @@ describe("report", () => {
   test("makes each label once", () => {
     expect(run(["labels"])).toBe(0);
     expect(run(["labels"])).toBe(0);
-    expect(labels()).toBe("drift fixer-retry-1 fixer-retry-2 fixer-stopped needs-you site-cli-creator");
+    expect(labels()).toBe("drift fixer-retry-1 fixer-retry-2 fixer-stopped fixer-working needs-you site-cli-creator");
+  });
+  for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT gave-up x", "RESULT skipped x", "RESULT retry down"])
+    test(`${line}: the issue is no longer being worked on`, () => {
+      writeFileSync(join(dir, "labels"), "drift\nfixer-working\n");
+      report(line);
+      expect(labels()).not.toContain("fixer-working");
+    });
+  test("no run line when the run is not known", () => {
+    report("RESULT gave-up x");
+    expect(read("comments")).not.toContain("Run:");
+  });
+  test("a run given by RUN_URL", () => {
+    report("RESULT gave-up x", { RUN_URL: "https://claude.ai/code/session_1" });
+    expect(read("comments")).toContain("Run: https://claude.ai/code/session_1");
   });
 });
 
-describe("stopped", () => {
-  const stopped = (word: string) => Bun.spawnSync([join(FIXER, "bin/stopped"), word], { env: { PATH: process.env.PATH!, HOME: dir } }).exitCode;
-  test("takes the words of its list, and nothing else", () => {
-    for (const w of ["site-cli-creator", "decision", "login", "captcha"]) { expect(stopped(w)).toBe(0); expect(read("reason")).toBe(`${w}\n`); }
-    expect(stopped("none")).toBe(0);
-    expect(read("reason")).toBe("");
-    for (const w of ["", "other", "decision; id", "sk-ant-x"]) expect(stopped(w)).toBe(2);
-    expect(read("reason")).toBe("");
+describe("stop", () => {
+  const stop = (n: string, word: string) =>
+    Bun.spawnSync([join(FIXER, "stop"), n, word], { env: { PATH: `${dir}:${process.env.PATH}`, HOME: dir, GH_REPO: "owner/repo", PAUSE: "0" } }).exitCode;
+  const handOut = (n: string) => { mkdirSync(join(dir, ".drift-fixer", n), { recursive: true }); writeFileSync(join(dir, ".drift-fixer", n, "base"), "abc\n"); };
+  test("each word of its list ends the issue as fix-issue did", () => {
+    handOut("7");
+    const ends: [string, string, string][] = [
+      ["site-cli-creator", "drift fixer-stopped site-cli-creator", "the code that site-cli-creator generates"],
+      ["decision", "drift fixer-stopped needs-you", "needs a decision from you"],
+      ["login", "drift fixer-stopped needs-you", "needs a sign-in on the site"],
+      ["captcha", "drift fixer-stopped needs-you", "asks for a captcha"],
+      ["gave-up", "drift fixer-stopped", "Claude opened no pull request"],
+    ];
+    for (const [word, after, says] of ends) {
+      writeFileSync(join(dir, "labels"), "drift\nfixer-working\n");
+      writeFileSync(join(dir, "comments"), "");
+      expect(stop("7", word)).toBe(0);
+      expect(labels()).toBe(after);
+      expect(read("comments")).toContain(says);
+    }
+  });
+  test("takes nothing else, and only an issue next handed out", () => {
+    handOut("7");
+    for (const w of ["", "other", "decision; id", "sk-ant-x", "none"]) expect(stop("7", w)).toBe(2);
+    expect(stop("8", "decision")).toBe(2);
+    expect(stop("7; x", "decision")).toBe(2);
+    expect([labels(), read("comments")]).toEqual(["drift", ""]);
+  });
+});
+
+describe("kind_of", () => {
+  const kind = (title: string, labels: string) => {
+    const p = Bun.spawnSync(["bash", "-c", `. "${FIXER}/lib.sh"; kind_of "$1" "$2"; echo "$? $kind $skill $failure"`, "_", title, labels]);
+    return p.stdout.toString().trim();
+  };
+  test("a Fingerprint with the label drift", () => {
+    expect(kind("cph-activities:vega:listEvents:zod:data[].start:invalid_type", "drift")).toBe("0 drift vega");
+    expect(kind("cph-activities:vega:listEvents:zod:data[].start:invalid_type", "bug")).toBe("1");
+  });
+  test("a failed daily check, and the blocked one it leaves to the maintainer", () => {
+    expect(kind("check: cph-activities:dmi: the daily check failed (timeout)", "bug")).toBe("0 check dmi timeout");
+    expect(kind("check: cph-activities:absalon: the daily check failed (blocked)", "bug")).toBe("2 check absalon blocked");
+  });
+  test("no title the shell could misread", () => {
+    for (const t of ["cph-activities:vega:x`id`", "cph-activities:vega:$(id)", "cph-activities:vega:a;b", "other:vega:x", "bug: cph-activities:vega:bug:x"])
+      expect(kind(t, "drift")).toBe("1");
   });
 });

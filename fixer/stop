@@ -1,0 +1,21 @@
+#!/bin/bash
+# How Claude ends an issue without a pull request: fixer/stop <issue> <word>, one word of a fixed list, so that nothing
+# it writes is published. report says it on the issue.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. fixer/lib.sh
+n="${1:-}"; word="${2:-}"
+seen="(the explanation is in the fixer's session on claude.ai)"
+case "$word" in
+  site-cli-creator) line="generator the fault is in the code that site-cli-creator generates, which the fixer does not change $seen";;
+  decision) line="needs-you the fix needs a decision from you $seen";;
+  login) line="needs-you the fix needs a sign-in on the site $seen";;
+  captcha) line="needs-you the site asks for a captcha $seen";;
+  gave-up) line="gave-up Claude opened no pull request $seen";;
+  *) echo "usage: fixer/stop <issue> <site-cli-creator|decision|login|captcha|gave-up>" >&2; exit 2;;
+esac
+[[ "$n" =~ ^[0-9]{1,6}$ ]] && [ -s "$HOME/.drift-fixer/$n/base" ] || { echo "fixer/next did not hand out #$n in this run" >&2; exit 2; }
+fixer/report "$n" "RESULT $line"
+echo "ended: $line"
+exit 0
