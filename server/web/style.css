@@ -143,6 +143,7 @@ select option { background: #fff; color: var(--text); }
 .pin b { position: absolute; left: 12px; top: -13px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #fff; color: var(--ink); font: 700 12px/20px Inter, sans-serif; text-align: center; box-shadow: 0 1px 3px rgb(15 23 42 / 0.4); }
 .pin.now { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 18%, transparent), 0 1px 6px rgb(15 23 42 / 0.4); }
 .pin.on { width: 30px; height: 30px; border-width: 3px; box-shadow: 0 0 0 6px var(--c), 0 4px 14px rgb(15 23 42 / 0.45); }
+.pin.on b { left: 22px; top: -16px; }
 /* where the visitor is: red */
 .maplibregl-user-location-dot, .maplibregl-user-location-dot::before { background-color: var(--red); }
 .maplibregl-popup { z-index: 70; }
@@ -166,6 +167,8 @@ select option { background: #fff; color: var(--text); }
 .back:hover { background: #eef3fe; }
 .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 28px 28px; }
+/* the body scrolls; what is in it keeps its height */
+.body > * { flex-shrink: 0; }
 .bar:not(.solo) + .body { padding-top: 12px; }
 .card:has(.bar.solo) .body > :first-child { padding-right: 52px; }
 .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: -14px; }
