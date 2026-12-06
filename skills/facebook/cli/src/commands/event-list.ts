@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listUpcomingEvents from "../operations/listUpcomingEvents";
-import { isRealDate, pagePath, selectEvents, type FbEvent } from "../lib/events";
+import { dayOfTimestamp, isRealDate, pagePath, selectEvents, type FbEvent } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
@@ -52,13 +52,19 @@ export default defineCommand({
       if (!pages.includes(path)) pages.push(path);
     }
     const read: { page: string; hostName: string | null; events: FbEvent[] }[] = [];
-    let truncated = false;
+    let wholeBefore: string | null = null;
     for (const page of pages) {
       const r = await call(listUpcomingEvents, { page });
       if (!r.section) inputFailure(`Facebook shows no page ${page} to a visitor who is not signed in: check the name, or the page is not public.`);
       read.push({ page, hostName: r.pageName, events: r.section.events });
-      if (r.section.hasNextPage) truncated = true;
+      if (r.section.hasNextPage) {
+        // Facebook lists upcoming events by start: the days before the last one shown are whole; in any other order, none is
+        const starts = r.section.events.map((e) => e.start_timestamp);
+        const ordered = starts.every((t, i) => i === 0 || starts[i - 1]! <= t);
+        const day = ordered && starts.length > 0 ? dayOfTimestamp(starts.at(-1)!) : "";
+        if (wholeBefore === null || day < wholeBefore) wholeBefore = day;
+      }
     }
-    return selectEvents(read, { today: now, from, to, includeCancelled: args.includeCancelled, limit: args.limit, truncated });
+    return selectEvents(read, { today: now, from, to, includeCancelled: args.includeCancelled, limit: args.limit, wholeBefore });
   },
 });

@@ -28,6 +28,9 @@ export type Row = {
 const DAY = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", year: "numeric", month: "2-digit", day: "2-digit" });
 const CLOCK = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
+/** The Copenhagen date of a Unix time. */
+export const dayOfTimestamp = (t: number): string => DAY.format(new Date(t * 1000));
+
 export function isRealDate(s: string): boolean {
   const d = new Date(`${s}T00:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
@@ -66,8 +69,8 @@ export function toRow(e: FbEvent, page: string, hostName: string | null): Row | 
     title,
     date: DAY.format(start),
     time: CLOCK.format(start),
-    // an address names no venue: the host's own name stands in for it
-    venue: (address ? null : place) ?? host,
+    // an address names no venue: the page's own name stands in for it, not a band that co-hosts on its list
+    venue: (address ? null : place) ?? hostName ?? host,
     address,
     host,
     page,
@@ -83,8 +86,11 @@ export type Selection = {
   to: string;
   includeCancelled: boolean;
   limit: number;
-  /** A page had more upcoming events than its first load holds. */
-  truncated: boolean;
+  /**
+   * A page had more upcoming events than its first load holds, which are the soonest: only the days before the last
+   * one it shows are whole. The earliest such day over the pages, "" when such a page showed none; null when none was cut.
+   */
+  wholeBefore: string | null;
 };
 
 export function selectEvents(pages: readonly { page: string; hostName: string | null; events: readonly FbEvent[] }[], sel: Selection) {
@@ -111,7 +117,7 @@ export function selectEvents(pages: readonly { page: string; hostName: string | 
     source: "Facebook pages",
     total: rows.length,
     // whether an event leaves "upcoming" once it has started is not known: a period that takes in today may miss some
-    complete: sel.from > sel.today && !sel.truncated && unreadable === 0 && rows.length <= sel.limit,
+    complete: sel.from > sel.today && (sel.wholeBefore === null || sel.to < sel.wholeBefore) && unreadable === 0 && rows.length <= sel.limit,
     unreadable,
     events: rows.slice(0, sel.limit),
   };
