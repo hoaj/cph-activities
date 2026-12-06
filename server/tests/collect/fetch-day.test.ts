@@ -67,3 +67,39 @@ describe("fetchDay", () => {
     for (const call of [/N\.kglteater/, /N\.hangaren/, /N\.vega/, /N\.loppemarkeder/]) expect(source.split("\n").find((l) => call.test(l))).toContain("--include-cancelled");
   });
 });
+
+describe("absalon and Understory (#141)", () => {
+  const D = "2030-12-11";
+  // planted values only
+  const calendar = [
+    { title: "PLANTED JULEFROKOST", start: `${D}T17:00:00`, end: `${D}T23:00:00`, details: "350 kr.", permalink: "https://absaloncph.dk/begivenhed/a/", postId: 11, classNames: [] },
+    { title: "PLANTED YOGA", start: `${D}T09:00:00`, end: `${D}T10:00:00`, details: "100 kr.", permalink: "https://absaloncph.dk/begivenhed/b/", postId: 12, classNames: [] },
+    { title: "PLANTED BAR", start: `${D}T22:00:00`, end: `${D}T23:00:00`, details: "Gratis", permalink: "https://absaloncph.dk/begivenhed/c/", postId: 13, classNames: [] },
+  ];
+  const widget = (ids: string) => `<p>x</p><div class="understory-availability-widget" data-experience-ids="${ids}"></div>`;
+  const posts = [{ id: 11, content: { rendered: widget("exp-1") } }, { id: 12, content: { rendered: widget("exp-2") } }, { id: 13, content: { rendered: "<p>no widget</p>" } }];
+  const seats = (id: string, time: string, left: number) => ({ id, name: "N", time, endTime: null, availableSeats: { total: left }, totalSeats: { total: 10 }, displayPrice: null });
+  const upcoming = { items: [{ date: D, times: [seats("exp-1", "17:00", 0), seats("exp-2", "09:00", 4)] }] };
+  const site = (understory: () => Response) =>
+    (async (input: RequestInfo | URL) => {
+      const u = new URL(String(input instanceof Request ? input.url : input));
+      if (u.hostname.endsWith("amazonaws.com")) return understory();
+      if (u.pathname.startsWith("/wp-json/")) return Response.json(posts);
+      return new Response(`<!doctype html><html><body><script>let piecalAJAX = {}; recurringEvents = ${JSON.stringify(calendar)};</script></body></html>`, { headers: { "content-type": "text/html" } });
+    }) as typeof fetch;
+
+  test("an occurrence whose Understory time has no seat left is sold out", async () => {
+    const r = await fetchDay("absalon", D, { deps: { fetch: site(() => Response.json(upcoming)), stateRoot, retryDelays: [] } });
+    expect(r).toMatchObject({ ok: true, calls: 2, warnings: [] });
+    const onSale = Object.fromEntries(r.items.map((i) => [i.title, i.extra.onSale]));
+    expect(onSale).toEqual({ "PLANTED JULEFROKOST": false, "PLANTED YOGA": undefined, "PLANTED BAR": undefined });
+  });
+
+  test("Understory down: the day keeps Absalon's events, without sold out, and says so as a warning", async () => {
+    const r = await fetchDay("absalon", D, { deps: { fetch: site(() => new Response("down", { status: 503 })), stateRoot, retryDelays: [] } });
+    expect(r).toMatchObject({ ok: true, complete: true, errors: [] });
+    expect(r.items).toHaveLength(3);
+    expect(r.items.some((i) => i.extra.onSale === false)).toBe(false);
+    expect(r.warnings).toEqual([expect.objectContaining({ kind: "network", command: "understory availability list" })]);
+  });
+});

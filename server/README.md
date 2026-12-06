@@ -94,7 +94,7 @@ A reported event that was wrong (`event-report` issues, from «Meld fejl») is f
 import { fetchDay } from "./src/collect/fetch-day";
 
 const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data" } });
-// r = { source, date, ok, items: Item[], errors: SourceError[], rawCount, calls }
+// r = { source, date, ok, items: Item[], errors: SourceError[], warnings: SourceError[], rawCount, calls }
 ```
 
 - Sources: kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, visitorservice (Christmas markets), culturebox and hangaren (club nights), vega (concerts), loppemarkeder (flea and Christmas markets), and facebook (the upcoming events of the Facebook pages in `data/facebook-pages.json`, chosen by hand; read from Chrome, so the collector hands it no fetch). Signed out, Facebook shows a page only its 8 soonest upcoming events, so a day from the last of them on is incomplete: its rows are added and updated, never removed).
@@ -102,6 +102,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 - `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/cph-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`.
 - It never throws for a source. A failing call becomes an entry in `errors` with the envelope's `kind` (never `instanceof`: each skill has its own runtime copy): `drift` (exit 3, with `fingerprint`), `network` (5), `input` (2: a missing Chrome, not Drift), `session` (4), `bug` (1) and `timeout` (the call took longer than `opts.timeoutMs`, default 120 s). Calls that did succeed still return their items.
 - brugbyen filters on the site by audience: `opts.audience` makes one call for one group (børn, unge, voksne); without it all three are asked and merged. kultunaut reads the whole day (`--all`, 20 to 50 requests), without what lasts three days or more; one that does not go on to its end is not `complete`.
+- absalon's day also asks the understory skill for the times of Absalon's company that date (`EXTRA_SKILL`). An occurrence is sold out (`onSale: false`) when the times of its `experienceIds` at its start, or that date's only one, have no seat left. A failing Understory call is a `warning`, not an error: the day keeps its rows, without sold-out, and the collector reports it as the subject `understory`.
 - `runSkill(source, argv, deps)` runs one other command of a skill, such as an event's page.
 
 ## toEvents

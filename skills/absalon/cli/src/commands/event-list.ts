@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listCalendar from "../operations/listCalendar";
+import listEventPages from "../operations/listEventPages";
 import { CATEGORY_NAMES, resolveCategories, selectEvents } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD");
@@ -9,7 +10,8 @@ const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/C
 
 export default defineCommand({
   name: "event list",
-  summary: "What is on at Folkehuset Absalon (Vesterbro) on a day or period: dinners, dance, yoga, workshops, parties and more, with a link to each event",
+  summary:
+    "What is on at Folkehuset Absalon (Vesterbro) on a day or period: dinners, dance, yoga, workshops, parties and more, with a link to each event and the Understory experiences its booking widget asks for (`experienceIds`: `understory availability list --company 9cb90a4674d340d1962b92603c06db31 --experience <id>` tells whether a time is sold out)",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: the same as --from)"),
@@ -21,7 +23,7 @@ export default defineCommand({
     query: z.string().optional().describe("words to find in the title or description"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
   }),
-  uses: [listCalendar],
+  uses: [listCalendar, listEventPages],
   run: async (args, { call }) => {
     const from = args.from ?? today();
     const to = args.to ?? from;
@@ -33,8 +35,16 @@ export default defineCommand({
       categories = r.slugs;
     }
     const { events } = await call(listCalendar, {});
+    const selected = selectEvents(events, { from, to, categories, excludeKids: args.excludeKids, free: args.free, fromTime: args.fromTime, toTime: args.toTime, query: args.query, limit: args.limit });
+    // each post's booking widget, from WordPress's REST list of the posts, 100 at a time
+    const posts = [...new Set(selected.events.map((e) => e.postId))];
+    const experiences = new Map<number, string[]>();
+    for (let i = 0; i < posts.length; i += 100) {
+      for (const p of await call(listEventPages, { include: posts.slice(i, i + 100).join(",") })) experiences.set(p.postId, p.experienceIds);
+    }
     return {
-      ...selectEvents(events, { from, to, categories, excludeKids: args.excludeKids, free: args.free, fromTime: args.fromTime, toTime: args.toTime, query: args.query, limit: args.limit }),
+      total: selected.total,
+      events: selected.events.map(({ postId, ...e }) => ({ ...e, experienceIds: experiences.get(postId) ?? [] })),
       complete: true,
     };
   },

@@ -46,6 +46,50 @@
         "kind": "html",
         "outline": [
           {
+            "tag": "script",
+            "id": ":id",
+            "jsVars": {
+              "piecalVarsPro": {
+                "type": "object",
+                "fields": {
+                  "enabledProviders": {
+                    "type": "record",
+                    "values": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "piecalVars": {
+                "type": "object",
+                "fields": {
+                  "useAdaptiveTimezones": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "siteTimezoneString": {
+                    "type": "string"
+                  },
+                  "siteGMTOffset": {
+                    "type": "string"
+                  }
+                }
+              },
+              "understoryAdClickBridge": {
+                "type": "object",
+                "fields": {
+                  "storefrontHosts": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "many": true
+          },
+          {
             "tag": "body",
             "classes": [
               "page",
@@ -669,6 +713,72 @@
                               {
                                 "tag": "div",
                                 "children": [
+                                  {
+                                    "tag": "script",
+                                    "jsVars": {
+                                      "alreadyExpandedOccurrences": {
+                                        "type": "array"
+                                      },
+                                      "recurringEvents": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "fields": {
+                                            "title": {
+                                              "type": "string"
+                                            },
+                                            "start": {
+                                              "type": "string",
+                                              "format": "datetime"
+                                            },
+                                            "end": {
+                                              "type": "string",
+                                              "format": "datetime"
+                                            },
+                                            "details": {
+                                              "type": "string"
+                                            },
+                                            "permalink": {
+                                              "type": "string"
+                                            },
+                                            "postType": {
+                                              "type": "string"
+                                            },
+                                            "postId": {
+                                              "type": "number"
+                                            },
+                                            "color": {
+                                              "type": "string"
+                                            },
+                                            "textColor": {
+                                              "type": "string"
+                                            },
+                                            "classNames": {
+                                              "type": "array",
+                                              "items": {
+                                                "type": "string"
+                                              }
+                                            },
+                                            "rset": {
+                                              "type": "string"
+                                            },
+                                            "extendedProps": {
+                                              "type": "object",
+                                              "fields": {
+                                                "isRecurringInstance": {
+                                                  "type": "boolean"
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "optional": [
+                                            "extendedProps",
+                                            "rset"
+                                          ]
+                                        }
+                                      }
+                                    }
+                                  },
                                   {
                                     "tag": "div",
                                     "classes": [

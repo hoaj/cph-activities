@@ -69,6 +69,12 @@ export function isFree(details: string | null | undefined): boolean | null {
   return p === null ? null : p === "gratis";
 }
 
+/** The Understory experiences a post's booking widget asks for: `data-experience-ids="<id>,<id>"`, each widget's in order, once each. */
+export function experienceIdsOf(html: string): string[] {
+  const ids = [...html.matchAll(/\bdata-experience-ids\s*=\s*["']([^"']*)["']/g)].flatMap((m) => m[1]!.split(","));
+  return [...new Set(ids.map((s) => s.trim()).filter(Boolean))];
+}
+
 export const VENUE = "Folkehuset Absalon";
 export const ADDRESS = "Sønder Boulevard 73, 1720 København V";
 const KIDS = "boern-familie";
@@ -135,6 +141,8 @@ export function selectEvents(rows: readonly Occurrence[], sel: Selection) {
           area: away ? "unknown" : "cph",
           description: details ? details.slice(0, 200) : null,
           url: e.permalink,
+          /** The post the occurrence is of; the command swaps it for the post's experienceIds. */
+          postId: e.postId,
         },
       };
     })

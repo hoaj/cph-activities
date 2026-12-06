@@ -2,7 +2,7 @@
 name: absalon
 description: "Use when the user asks what is on at Folkehuset Absalon (Vesterbro, Copenhagen): daily communal dinners (fællesspisning), dance, yoga, workshops, ceramics, bingo and quiz, parties and concerts, markets, children's activities and films, on a day or period, in a category, free ones or at a time of day. Lists occurrences from absaloncph.dk with a link to each event's own page, where the user reads more and signs up themselves."
 ---
-<!-- version: 0.33.0 -->
+<!-- version: 0.34.0 -->
 
 # absalon
 
@@ -17,7 +17,7 @@ description: "Use when the user asks what is on at Folkehuset Absalon (Vesterbro
 | Command | Flags | Does |
 |---|---|---|
 | `absalon category list` |  | Absalon's event categories with the number of occurrences from today on |
-| `absalon event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--category <category>]...` category slug or Danish name from `category list` (any case); repeat or comma-separate for several<br>`[--exclude-kids]` leave out events in the category Børn & familie<br>`[--free]` only events whose text says they are free<br>`[--from-time <from-time>]` only events starting at or after HH:MM<br>`[--to-time <to-time>]` only events starting at or before HH:MM<br>`[--query <query>]` words to find in the title or description<br>`[--limit <n>]` most events to return (default 40) | What is on at Folkehuset Absalon (Vesterbro) on a day or period: dinners, dance, yoga, workshops, parties and more, with a link to each event |
+| `absalon event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--category <category>]...` category slug or Danish name from `category list` (any case); repeat or comma-separate for several<br>`[--exclude-kids]` leave out events in the category Børn & familie<br>`[--free]` only events whose text says they are free<br>`[--from-time <from-time>]` only events starting at or after HH:MM<br>`[--to-time <to-time>]` only events starting at or before HH:MM<br>`[--query <query>]` words to find in the title or description<br>`[--limit <n>]` most events to return (default 40) | What is on at Folkehuset Absalon (Vesterbro) on a day or period: dinners, dance, yoga, workshops, parties and more, with a link to each event and the Understory experiences its booking widget asks for (`experienceIds`: `understory availability list --company 9cb90a4674d340d1962b92603c06db31 --experience <id>` tells whether a time is sold out) |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.

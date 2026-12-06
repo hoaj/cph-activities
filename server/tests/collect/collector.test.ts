@@ -26,7 +26,7 @@ beforeEach(() => {
 });
 afterEach(() => store.close());
 
-const result = (source: Source, date: string, items: Item[], errors: SourceError[] = []): DayFetch => ({ source, date, ok: !errors.length, complete: true, items, errors, rawCount: items.length, calls: 1 });
+const result = (source: Source, date: string, items: Item[], errors: SourceError[] = [], warnings: SourceError[] = []): DayFetch => ({ source, date, ok: !errors.length, complete: true, items, errors, warnings, rawCount: items.length, calls: 1 });
 const drift = (fingerprint = FP): SourceError => ({ kind: "drift", code: 3, message: "no longer matches", command: "event list", fingerprint });
 const network: SourceError = { kind: "network", code: 5, message: "no answer", command: "event list" };
 const unread = () => store.unread("kultunaut", "2026-12-01", "2026-01-01");
@@ -168,6 +168,23 @@ describe("issues", () => {
     await visit(c, "19");
     expect(resolved).not.toContain("kultunaut");
   });
+  test("absalon's Understory is a subject of its own: its failure keeps the days and files under its name; working again closes it", async () => {
+    let warnings: SourceError[] = [{ ...network, command: "understory availability list" }];
+    const c = collector({ sources: ["absalon"], fetchDay: async (s, d) => result(s, d, [], [], warnings) });
+    for (const day of ["01", "02"]) {
+      time = Date.parse(`2026-12-${day}T12:00:00+01:00`);
+      await c.round();
+    }
+    expect(filed.map((r) => [r.source, r.kind, r.skillVersion !== undefined])).toEqual([["understory", "network", true]]);
+    // the days are kept: collected, with the warning in the log
+    expect(logs.some(([e, f]) => e === "day_collected" && (f as any).warnings?.[0]?.command === "understory availability list")).toBe(true);
+    expect(logs.some(([e]) => e === "day_failed")).toBe(false);
+    warnings = [];
+    time = Date.parse("2026-12-03T12:00:00+01:00");
+    await c.round();
+    expect(resolved).toContain("understory");
+    expect(resolved).toContain("absalon");
+  });
   test("a visit that works in between starts the count again", async () => {
     let n = 0;
     const c = collector({ fetchDay: async (s, d) => result(s, d, [], n % 2 ? [] : [network]) });
@@ -184,6 +201,11 @@ describe("issues", () => {
     resolved = [];
     await visit(c, "13");
     expect(resolved).toEqual([]);
+  });
+  test("at the start, a source's extra skill (absalon's understory) that works closes what may be open from before", async () => {
+    const c = collector({ sources: ["absalon"] });
+    await visit(c, "12");
+    expect(resolved).toContain("understory");
   });
   test("a visit that threw counts as failed: crash", async () => {
     const c = collector({ fetchDay: async () => { throw new Error("planted"); } });
