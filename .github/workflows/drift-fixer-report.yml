@@ -2,7 +2,8 @@
 # maintainer: in the routine GitHub sees the maintainer act, and tells nobody of their own comment. Main's own file, and
 # it runs only main's fixer/, never the change's code.
 #   judge   after drift-fixer.yml checked a pull request: the gate again, here, then that run's verdict. The pull
-#           request stays for the maintainer to merge, or is closed with its branch.
+#           request gets the status drift-fixer/verified on that commit, which fixer/merge waits for, or is closed
+#           with its branch.
 #   relay   a comment `drift-fixer: RESULT …` that the routine left (fixer/relay): taken off, and handed to report.
 name: drift-fixer-report
 
@@ -25,6 +26,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+      statuses: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,6 +76,8 @@ jobs:
           else verdict=retry; why="the check against the live site did not finish"; fi
           if [ "$verdict" = ok ]; then
             gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="With this change it typechecks, and $why." >/dev/null || true
+            gh api -X POST "repos/$GH_REPO/statuses/$SHA" -f state=success -f context=drift-fixer/verified \
+              -f description="The gate and check against the live site passed" >/dev/null || echo "::error::could not mark $SHA verified"
             exec fixer/report "$ISSUE" "RESULT opened #$pr"
           fi
           gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="The drift fixer's check of this change: $why. Closed; the issue says how it goes on." >/dev/null || true

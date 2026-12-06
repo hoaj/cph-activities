@@ -64,11 +64,18 @@ const run = (args: string[], env: Record<string, string> = {}) =>
 const report = (line: string, env?: Record<string, string>) => run(["7", line], env);
 
 describe("report", () => {
-  test("a pull request: green, labelled and assigned anew", () => {
+  test("a pull request: green and labelled, but nobody assigned, since the fixer merges it", () => {
     expect(report("RESULT opened #12")).toBe(0);
     expect(labels()).toBe("drift fixer-stopped");
-    expect(read("comments")).toContain("The drift fixer opened #12 for you to read and merge.");
-    expect(read("assigned")).toBe("-owner\n+owner\n");
+    expect(read("comments")).toContain("The drift fixer opened #12, and it passed the check against the live site.");
+    expect(read("assigned")).toBe("");
+  });
+  test("merged: green, said on the issue, the fixer's own labels taken off, nobody assigned", () => {
+    writeFileSync(join(dir, "labels"), "drift\nfixer-stopped\nfixer-working\n");
+    expect(report("RESULT merged #12, released as v1.2.3")).toBe(0);
+    expect(labels()).toBe("drift fixer-stopped");
+    expect(read("comments")).toContain("The drift fixer merged #12, released as v1.2.3.");
+    expect(read("assigned")).toBe("");
   });
   test("the generator's fault", () => {
     expect(report("RESULT generator the fault is there")).toBe(1);
@@ -120,16 +127,18 @@ describe("report", () => {
     expect(labels()).toBe("drift");
   });
   for (const call of ["POST comments", "POST assignees", "DELETE assignees", "DELETE issue-label"])
-    for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT blocked", "RESULT gave-up x"])
+    for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT blocked", "RESULT gave-up x"]) {
+      if (call.includes("assignees") && line.includes("opened")) continue; // nobody is assigned a pull request the fixer merges
       test(`${line}, when ${call} keeps failing: told apart, and still one try`, () => {
         writeFileSync(join(dir, "labels"), "drift\nfixer-working\n");
         expect(report(line, { FAIL: call })).toBe(3);
         expect(labels()).toContain("fixer-stopped");
       });
+    }
   test("a label that can't be put on is told apart", () => expect(report("RESULT gave-up x", { FAIL: "POST issue-labels" })).toBe(3));
   test("a call that fails twice is tried again", () => {
     rmSync(join(dir, "flaky"), { force: true });
-    expect(report("RESULT opened #12", { FLAKY: "1" })).toBe(0);
+    expect(report("RESULT gave-up x", { FLAKY: "1" })).toBe(1);
     expect([labels(), read("assigned")]).toEqual(["drift fixer-stopped", "-owner\n+owner\n"]);
   });
   test("a site that blocks GitHub", () => {
@@ -156,10 +165,6 @@ describe("report", () => {
       report(line);
       expect(labels()).not.toMatch(/needs-you|site-cli-creator/);
     });
-  test("a pull request's comment says when to remove the label", () => {
-    report("RESULT opened #12");
-    expect(read("comments")).toContain("If you close it instead, remove the label fixer-stopped");
-  });
   for (const l of ["fixer-stopped", "needs-you", "site-cli-creator", "fixer-retry-1", "fixer-retry-2", "fixer-working"])
     test(`says so when the label ${l} can't be made`, () => expect(run(["labels"], { FAIL: `POST labels ${l}` })).not.toBe(0));
   test("the comment links to the run", () => {
@@ -197,6 +202,7 @@ describe("stop", () => {
       ["decision", "drift fixer-stopped needs-you", "needs a decision from you"],
       ["login", "drift fixer-stopped needs-you", "needs a sign-in on the site"],
       ["captcha", "drift fixer-stopped needs-you", "asks for a captcha"],
+      ["review", "drift fixer-stopped needs-you", "review of the fix found a critical problem"],
       ["gave-up", "drift fixer-stopped", "Claude opened no pull request"],
     ];
     for (const [word, after, says] of ends) {

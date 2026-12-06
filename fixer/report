@@ -1,5 +1,6 @@
 #!/bin/bash
-# Says on the issue how a run of the fixer ended, and assigns it to the maintainer, so that GitHub tells them. Run by
+# Says on the issue how a run of the fixer ended, and assigns it to the maintainer when they have something to do, so
+# that GitHub tells them. Run by
 # drift-check.yml and drift-fixer.yml, and in the fixer's routine by `next` and `stop`, with GH_REPO (owner/name). Only
 # GitHub's REST API (`gh api`), since the routine's GitHub proxy refuses GraphQL. Exits 1 when the run should be red,
 # and 3 when GitHub did not take all of it.
@@ -44,8 +45,14 @@ finish() {
   try api -X POST "repos/$R/issues/$n/assignees" -f "assignees[]=$OWNER" >/dev/null || failed
   relabel "$STOPPED${1:+,$1}" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING | grep -vxF "${1:--}" | paste -sd, -)"
 }
+# note <label or nothing> <text>: a comment and the labels, where the maintainer has nothing to do.
+note() {
+  try api -X POST "repos/$R/issues/$n/comments" -f body="$2${run:+$(printf '\n\nRun: %s' "$run")}" >/dev/null || failed
+  relabel "$1" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING | grep -vxF "${1:--}" | paste -sd, -)"
+}
 case "$kind" in
-  opened) red=0; finish "" "The drift fixer opened $why for you to read and merge." "If you close it instead, remove the label $STOPPED to let the fixer try again.";;
+  opened) red=0; note $STOPPED "The drift fixer opened $why, and it passed the check against the live site. The fixer merges it once CI is green, and says so here.";;
+  merged) red=0; note "" "The drift fixer merged $why.";;
   skipped) red=0; relabel "" "$YOU,$GENERATOR,$R1,$R2,$WORKING";;
   blocked) red=0; finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no fix changes." "Leave the skill out of the daily check with \`dailyCheck: false\` in its \`site.ts\`, or leave this issue open. The fixer does not try it.";;
   needs-you) finish $YOU "The drift fixer needs you: $why." "It cannot read an answer here: fix it yourself, or with an agent you work with. Remove the label $STOPPED only when the fixer would now end differently.";;
