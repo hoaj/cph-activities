@@ -2,7 +2,7 @@
 name: kultunaut
 description: Use when the user asks what is on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or in a period. KultuNaut is the broadest calendar (concerts, theatre, exhibitions, talks, sport, church, children), and every event links to its KultuNaut page. Its list gives no prices; `event show` reads one event's, with its address and whole text.
 ---
-<!-- version: 0.31.0 -->
+<!-- version: 0.32.0 -->
 
 # kultunaut
 
@@ -43,6 +43,7 @@ A failure is `{"error": {"kind", "message", "next", ...}}` with a fixed exit cod
 | 4 | session | Run `kultunaut login`; the user signs in in the Chrome window; rerun the command (only skills with `login` exit 4) |
 | 5 | network | Tell the user the site isn't responding, and stop |
 | 5, error has `blocked` | network | Tell the user the site refused the request as automated traffic, and stop; do not retry to find out. Ask the user whether it happens every time; if so, offer a bug report with `cph-activities-feedback` (the site blocks the CLI). File only on a yes |
+| 5, `blocked` is `sign-in-wall` | network | Tell the user the site showed its sign-in page instead, as it does to busy signed-out visitors, and stop; do not retry now or work around it. Try again in a few hours; offer a bug report only if it still happens after a day |
 | The CLI can't do what the user asked | | Offer a feature request with `cph-activities-feedback` |
 | The user asks whether it works, or a failure looks odd | | Run `kultunaut check` and report what it prints |
 
