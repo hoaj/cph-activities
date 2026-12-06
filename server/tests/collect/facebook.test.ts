@@ -3,7 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FACEBOOK_PAGES, fetchDay } from "../../src/collect/fetch-day";
+import { facebookArgs } from "../../src/collect/facebook";
+import { FACEBOOK_PAGES, runSkill } from "../../src/collect/fetch-day";
 import * as N from "../../src/collect/normalise";
 import { SOURCES } from "../../src/collect/types";
 
@@ -57,17 +58,17 @@ describe("facebook", () => {
     expect(N.facebook({ events: [row()] }, "2026-12-07")).toEqual([]);
   });
 
-  test("fetchDay runs the real command over every chosen page and maps its rows", async () => {
+  test("the collector's command runs for real over one page and the website's dates, and maps its rows", async () => {
     const urls: string[] = [];
     const fake = (async (input: RequestInfo | URL) => {
       urls.push(String(input instanceof Request ? input.url : input));
       // 2026-12-06 13:00 UTC is 14:00 in Copenhagen
       return new Response(page([{ id: "111", name: "Planted Funk", start: Date.UTC(2026, 11, 6, 13) / 1000 }]), { headers: { "content-type": "text/html; charset=utf-8" } });
     }) as unknown as typeof fetch;
-    const r = await fetchDay("facebook", DATE, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
-    expect(r.errors).toEqual([]);
-    expect(r.calls).toBe(1);
-    expect(urls.map((u) => new URL(u).pathname)).toEqual(FACEBOOK_PAGES.map((p) => `/${p}/upcoming_hosted_events`));
-    expect(r.items).toMatchObject([{ id: "facebook:111", source: "facebook", title: "Planted Funk", time: "14:00", venue: "Planted Café" }]);
+    const r = await runSkill("facebook", facebookArgs("plantedcafe", DATE, "2026-12-20"), { fetch: fake, stateRoot, retryDelays: [] });
+    if (!r.ok) throw new Error(r.error.message);
+    expect(urls.map((u) => new URL(u).pathname)).toEqual(["/plantedcafe/upcoming_hosted_events"]);
+    expect(r.output.wholeBefore).toBeNull();
+    expect(N.facebook(r.output, DATE)).toMatchObject([{ id: "facebook:111", source: "facebook", title: "Planted Funk", time: "14:00", venue: "Planted Café" }]);
   });
 });

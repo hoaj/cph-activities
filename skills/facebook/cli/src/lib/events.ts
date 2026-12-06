@@ -118,6 +118,8 @@ export function selectEvents(pages: readonly { page: string; hostName: string | 
     total: rows.length,
     // whether an event leaves "upcoming" once it has started is not known: a period that takes in today may miss some
     complete: sel.from > sel.today && (sel.wholeBefore === null || sel.to < sel.wholeBefore) && unreadable === 0 && rows.length <= sel.limit,
+    // so one call over a long period can say which of its days are whole: none from this day on ("" holds none)
+    wholeBefore: sel.wholeBefore === "" ? sel.from : sel.wholeBefore,
     unreadable,
     events: rows.slice(0, sel.limit),
   };
