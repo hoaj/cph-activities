@@ -7,13 +7,15 @@ import { defineCommand } from "../src/runtime/command";
 import { ContractError } from "../src/runtime/envelope";
 import { defineOperation } from "../src/runtime/operation";
 import { assertOutputSchema, outputJsonSchema } from "../src/runtime/output";
-import { saveSession } from "../src/runtime/session";
-import { callTool, errorOf as err, fakeFetch, json, loginSite, makeApp, makeDeps, makeSite, quiet, renameItem, tempHome, textOf, type Recorded } from "./helpers";
+import { loadSession, saveSession, stateDir } from "../src/runtime/session";
+import { callTool, errorOf as err, fakeFetch, getCustomer, getItem, json, loginSite, makeApp, makeDeps, makeSite, quiet, renameItem, tempHome, textOf, type Recorded } from "./helpers";
 
 let home: ReturnType<typeof tempHome>;
 beforeEach(() => (home = tempHome()));
 afterEach(() => home.cleanup());
 
+const RAN = "Tell the user the write ran on the site and was not sent again. Do not run it again";
+const WRITE_NOT_RESENT = "Tell the user the write may already have taken effect and was not sent again, and ask them to check on the site. Do not run it again until they confirm it did not take effect.";
 const PREFIX = "The write was sent and the site answered with success, so it may have taken effect. Check on the site before running it again.";
 
 const gqlWrite = defineOperation({
@@ -103,6 +105,120 @@ describe("GraphQL partial success", () => {
       const r = await exec(body);
       expect(r.code).not.toBe(0);
       expect(err(r.output).writeSent).toBeUndefined();
+    }
+  });
+
+  test("a non-null root field with UNAUTHENTICATED below it, which is not sent again, is still marked writeSent: CLI and MCP (#155)", async () => {
+    const ran = () => json({ data: { addThing: { id: 7 } }, errors: [{ message: "not signed in", path: ["addThing", "id"], extensions: { code: "UNAUTHENTICATED" } }] });
+    saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" } });
+    const { app, f } = appOf([gql], ran, [gqlWrite], loginSite());
+    const r = await run(["--confirm", "thing", "add"], app);
+    // The run's first Operation: nothing proved the Session current, so it may have expired (session, exit 4; #154 review).
+    expect(r.code).toBe(4);
+    expect(err(r.output).kind).toBe("session");
+    expect(err(r.output).writeSent).toBe(true);
+    expect(err(r.output).writeNotResent).toBe(true);
+    expect(err(r.output).writeRan).toBe(true);
+    expect(err(r.output).next).toStartWith(RAN);
+    expect(f.calls).toHaveLength(1);
+    const m: any = await callTool(mcpServer(appOf([gql], ran, [gqlWrite], loginSite()).app), "thing_add", { confirm: true });
+    expect(textOf(m).error.writeSent).toBe(true);
+    expect(textOf(m).error.writeRan).toBe(true);
+    expect(textOf(m).error.next).toStartWith(RAN);
+  });
+
+  test("a write that ran is told so without a hedge, on the CLI and MCP, whatever the run then fails with (#156)", async () => {
+    const ran = () => json({ data: { addThing: { id: 7 } }, errors: [{ message: "not signed in", path: ["addThing", "id"], extensions: { code: "UNAUTHENTICATED" } }] });
+    // A command that catches the write's failure and then throws something else (a bug) still ends with the notice.
+    const catches = defineCommand({ name: "thing add", summary: "x", args: z.object({}), uses: [gqlWrite], run: async (_a, { call }) => {
+      await call(gqlWrite, { name: "n" }).catch(() => undefined);
+      throw new Error("after the write");
+    } });
+    for (const command of [gql, catches]) {
+      saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" }, refresh: { token: "r1" } });
+      const cli = err((await run(["--confirm", "thing", "add"], appOf([command], ran, [gqlWrite], loginSite()).app)).output);
+      saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" }, refresh: { token: "r1" } });
+      const mcp = textOf(await callTool(mcpServer(appOf([command], ran, [gqlWrite], loginSite()).app), "thing_add", { confirm: true })).error;
+      for (const e of [cli, mcp]) {
+        expect(e.writeRan).toBe(true);
+        expect(e.next).toStartWith(RAN);
+        expect(e.next).not.toContain("may");
+        expect(e.next).not.toContain("run it again.");
+        expect(e.next).not.toContain("then run it again");
+      }
+    }
+  });
+  test("a later write that gets a sign-in page in the same run keeps WRITE_RAN's no-rerun next, its own check in its message, on the CLI and MCP (#156 review)", async () => {
+    const ran = () => json({ data: { addThing: { id: 7 } }, errors: [{ message: "not signed in", path: ["addThing", "id"], extensions: { code: "UNAUTHENTICATED" } }] });
+    const handler = (r: Recorded) => (r.method === "POST" ? ran() : new Response(null, { status: 303, headers: { location: "https://login.example.test/authorize" } }));
+    // The command catches the first write's failure and sends a second write, which lands on a login host.
+    const both = defineCommand({ name: "thing add", summary: "x", args: z.object({}), uses: [gqlWrite, renameItem], run: async (_a, { call }) => {
+      await call(gqlWrite, { name: "n" }).catch(() => undefined);
+      await call(renameItem, { id: "I1", name: "n" });
+    } });
+    saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" } });
+    const cli = err((await run(["--confirm", "thing", "add"], appOf([both], handler, [gqlWrite, renameItem], loginSite()).app)).output);
+    saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" } });
+    const mcp = textOf(await callTool(mcpServer(appOf([both], handler, [gqlWrite, renameItem], loginSite()).app), "thing_add", { confirm: true })).error;
+    for (const e of [cli, mcp]) {
+      expect(e.kind).toBe("session");
+      expect(e.writeRan).toBe(true);
+      expect(e.message).toContain("check on the site");
+      expect(e.next).toStartWith(RAN);
+      expect(e.next).not.toContain("If it did not");
+      expect(e.next).not.toContain("run it again.");
+      expect(e.next).not.toContain("then run it again");
+    }
+  });
+  test("WRITE_RAN does not swallow another write's hedge: a later write's sign-in page or success keeps its own warning after it, on the CLI and MCP (review)", async () => {
+    const ran = () => json({ data: { addThing: { id: 7 } }, errors: [{ message: "not signed in", path: ["addThing", "id"], extensions: { code: "UNAUTHENTICATED" } }] });
+    const cases = [
+      { hedge: WRITE_NOT_RESENT, later: () => new Response(null, { status: 303, headers: { location: "https://login.example.test/authorize" } }) },
+      { hedge: PREFIX, later: () => json({ ok: true }) },
+    ];
+    for (const { hedge, later } of cases) {
+      const handler = (r: Recorded) => (r.method === "POST" ? ran() : later());
+      // The command catches the first write's failure, sends a second write, then fails on its own.
+      const both = defineCommand({ name: "thing add", summary: "x", args: z.object({}), uses: [gqlWrite, renameItem], run: async (_a, { call }) => {
+        await call(gqlWrite, { name: "n" }).catch(() => undefined);
+        await call(renameItem, { id: "I1", name: "n" });
+        throw new Error("after both writes");
+      } });
+      saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" } });
+      const cli = err((await run(["--confirm", "thing", "add"], appOf([both], handler, [gqlWrite, renameItem], loginSite()).app)).output);
+      saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" } });
+      const mcp = textOf(await callTool(mcpServer(appOf([both], handler, [gqlWrite, renameItem], loginSite()).app), "thing_add", { confirm: true })).error;
+      for (const e of [cli, mcp]) {
+        expect(e.writeRan).toBe(true);
+        expect(e.next).toStartWith(RAN);
+        expect(e.next).toContain(`For another write of the same run: ${hedge}`);
+      }
+    }
+    // A write that ran alone keeps WRITE_RAN alone.
+    saveSession(home.dir, { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" } });
+    const alone = err((await run(["--confirm", "thing", "add"], appOf([gql], ran, [gqlWrite], loginSite()).app)).output);
+    expect(alone.next).not.toContain("another write");
+  });
+});
+
+describe("a GraphQL write that ran and got UNAUTHENTICATED on auth none (#153)", () => {
+  const gql = defineCommand({ name: "thing add", summary: "x", args: z.object({}), uses: [gqlWrite], output: z.object({ ok: z.boolean() }), run: async (_a, { call }) => (await call(gqlWrite, { name: "n" }), { ok: true }) });
+  const ran = () => json({ data: { addThing: { id: 7 } }, errors: [{ message: "not signed in", path: ["addThing", "id"], extensions: { code: "UNAUTHENTICATED" } }] });
+
+  test("never exits 4 and never names a login it does not have, on the CLI and MCP", async () => {
+    const site = () => makeSite({ bootstrap: async () => ({ headers: { "x-csrf": "t1" } }) });
+    const { app, f } = appOf([gql], ran, [gqlWrite], site());
+    const r = await run(["--confirm", "thing", "add"], app);
+    expect(r.code).not.toBe(4);
+    expect(f.calls).toHaveLength(1);
+    // The MCP call reuses the CLI run's bootstrap, which nothing in its run proves current: rerun, and network, not Drift (review).
+    const mcp = textOf(await callTool(mcpServer(appOf([gql], ran, [gqlWrite], site()).app), "thing_add", { confirm: true })).error;
+    expect(err(r.output).kind).toBe("drift");
+    expect(mcp.kind).toBe("network");
+    for (const e of [err(r.output), mcp]) {
+      expect(e.writeRan).toBe(true);
+      expect(e.next).toStartWith(RAN);
+      expect(`${e.message} ${e.next}`).not.toMatch(/login|sign in again/);
     }
   });
 });
@@ -311,6 +427,111 @@ describe("a write not sent again keeps WRITE_NOT_RESENT whatever fails after it 
     const plain = await run(["--confirm", "item", "rename"], appOf([rename], () => toLoginHost(), [renameItem], loginSite()).app);
     expect(err(plain.output).writeNotResent).toBe(true);
     expect(err(plain.output).signInRenewed).toBeUndefined();
+  });
+
+  // A site hook sends a write through its ctx.call (a Client of its own) and catches what it ends with (#200).
+  const hookSending = () =>
+    loginSite({
+      login: {
+        ...loginSite().login!,
+        postLogin: async (ctx) => {
+          try {
+            await ctx.call(renameItem, { id: "I1", name: "A" });
+          } catch {}
+          return { customerId: "C-1" };
+        },
+      },
+    });
+  const onlyItsWrite = (answer: () => Response) => (req: Recorded) => (req.method === "PATCH" ? answer() : json({ id: "I1" }));
+  const reading = (output: z.ZodType) => defineCommand({ name: "item show", summary: "x", args: z.object({}), uses: [getItem], output, run: async (_a, { call }) => call(getItem, { id: "I1" }) });
+  const hookApp = (answer: () => Response, commands: ReturnType<typeof defineCommand>[] = [reading(z.object({ id: z.string() }))]) => {
+    const f = fakeFetch(onlyItsWrite(answer));
+    return { f, app: makeApp(hookSending(), makeDeps(f.fetch, home.dir, [{ authorization: "Bearer t" }]).deps, { commands, operations: [getItem, renameItem] }) };
+  };
+
+  test("a postLogin that catches its own write's not-resent failure still ends the Task with it, before the Task sends anything (#200)", async () => {
+    const { f, app } = hookApp(toLoginHost);
+    const r = await run(["item", "show"], app);
+    expect(r.code).toBe(4);
+    expect(err(r.output).kind).toBe("session");
+    expect(err(r.output).writeNotResent).toBe(true);
+    expect(err(r.output).next).toStartWith(NOT_RESENT);
+    expect(f.calls.map((c) => c.method)).toEqual(["PATCH"]);
+  });
+
+  test("the login built-in: the same, on the CLI and the MCP login tool (#200)", async () => {
+    const cli = await run(["login"], hookApp(toLoginHost).app);
+    expect(cli.code).toBe(4);
+    expect(err(cli.output).writeNotResent).toBe(true);
+    expect(err(cli.output).next).toStartWith(NOT_RESENT);
+    const m: any = await callTool(mcpServer(hookApp(toLoginHost).app), "login", {});
+    expect(m.isError).toBe(true);
+    expect(textOf(m).error.writeNotResent).toBe(true);
+    expect(textOf(m).error.next).toStartWith(NOT_RESENT);
+  });
+
+  test("a write postLogin sent and the site answered with success marks whatever the Task then fails with (#200)", async () => {
+    const r = await run(["item", "show"], hookApp(() => json({ ok: true }), [reading(z.object({ id: z.number() }))]).app);
+    expect(err(r.output).kind).toBe("drift");
+    expect(err(r.output).writeSent).toBe(true);
+    expect(err(r.output).next).toStartWith(PREFIX);
+  });
+
+  test("what a postLogin returned after catching it is still saved, so the next Task does not run the hook and its write again (#200 review)", async () => {
+    const { f, app } = hookApp(toLoginHost);
+    const login = await run(["login"], app);
+    expect(login.code).toBe(4);
+    expect(err(login.output).writeNotResent).toBe(true);
+    expect(loadSession(stateDir(app.site, { SITE_CLI_HOME: home.dir }))!.ids).toEqual({ customerId: "C-1" });
+    const task = await run(["item", "show"], app);
+    expect(task.code).toBe(0);
+    expect(f.calls.map((c) => c.method)).toEqual(["PATCH", "GET"]);
+  });
+
+  // The hook catches the not-resent failure and then fails in some other way: still marked, on every step that runs it.
+  const catchingThenThrowing = () =>
+    loginSite({
+      login: {
+        ...loginSite().login!,
+        postLogin: async (ctx) => {
+          try {
+            await ctx.call(renameItem, { id: "I1", name: "A" });
+          } catch {}
+          throw new Error("no customer id");
+        },
+      },
+    });
+  const throwingApp = (answer: () => Response = toLoginHost, handler: (req: Recorded) => Response = onlyItsWrite(answer)) =>
+    makeApp(catchingThenThrowing(), makeDeps(fakeFetch(handler).fetch, home.dir, [{ authorization: "Bearer t" }]).deps, {
+      commands: [reading(z.object({ id: z.string() }))],
+      operations: [getCustomer, getItem, renameItem],
+    });
+
+  test("a postLogin that catches it and then throws something else is still marked writeNotResent: login, the login tool, check and a Task (#200 review)", async () => {
+    for (const argv of [["login"], ["check"], ["item", "show"]]) {
+      const r = await run(argv, throwingApp());
+      expect(err(r.output).kind).toBe("bug");
+      expect(err(r.output).writeNotResent).toBe(true);
+      expect(err(r.output).next).toStartWith(NOT_RESENT);
+    }
+    const login: any = await callTool(mcpServer(throwingApp()), "login", {});
+    // The check tool signs in again (headless, postLogin included) only for a saved sign-in the site refuses.
+    saveSession(stateDir(loginSite(), { SITE_CLI_HOME: home.dir }), { headers: { authorization: "Bearer old" }, ids: { customerId: "C-1" } });
+    const expired = (req: Recorded) => (req.method === "PATCH" ? toLoginHost() : json({}, 401));
+    const check: any = await callTool(mcpServer(throwingApp(toLoginHost, expired)), "check", {});
+    for (const m of [login, check]) {
+      expect(m.isError).toBe(true);
+      expect(textOf(m).error.kind).toBe("bug");
+      expect(textOf(m).error.writeNotResent).toBe(true);
+      expect(textOf(m).error.next).toStartWith(NOT_RESENT);
+    }
+  });
+
+  test("a write postLogin sent and the site answered with success marks what login then fails with (#200 review)", async () => {
+    const r = await run(["login"], throwingApp(() => json({ ok: true })));
+    expect(err(r.output).kind).toBe("bug");
+    expect(err(r.output).writeSent).toBe(true);
+    expect(err(r.output).next).toStartWith(PREFIX);
   });
 });
 

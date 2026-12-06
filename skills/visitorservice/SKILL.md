@@ -2,7 +2,7 @@
 name: visitorservice
 description: Use when the user asks which Christmas markets (julemarkeder) are open in Copenhagen (Københavns and Frederiksberg Kommune) on a day, a weekend or in December. Reads the municipality's Copenhagen Visitor Service calendar: each open day's hours, place, price, indoor or outdoor when the page says so, and a link. Has no flea markets.
 ---
-<!-- version: 0.31.0 -->
+<!-- version: 0.32.0 -->
 
 # visitorservice
 
@@ -44,6 +44,7 @@ A failure is `{"error": {"kind", "message", "next", ...}}` with a fixed exit cod
 | 4 | session | Run `visitorservice login`; the user signs in in the Chrome window; rerun the command (only skills with `login` exit 4) |
 | 5 | network | Tell the user the site isn't responding, and stop |
 | 5, error has `blocked` | network | Tell the user the site refused the request as automated traffic, and stop; do not retry to find out. Ask the user whether it happens every time; if so, offer a bug report with `cph-activities-feedback` (the site blocks the CLI). File only on a yes |
+| 5, `blocked` is `sign-in-wall` | network | Tell the user the site showed its sign-in page instead, as it does to busy signed-out visitors, and stop; do not retry now or work around it. Try again in a few hours; offer a bug report only if it still happens after a day |
 | The CLI can't do what the user asked | | Offer a feature request with `cph-activities-feedback` |
 | The user asks whether it works, or a failure looks odd | | Run `visitorservice check` and report what it prints |
 

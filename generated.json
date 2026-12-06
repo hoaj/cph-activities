@@ -1,6 +1,23 @@
 {
-  "generatedWith": "0.30.0",
+  "generatedWith": "0.33.0",
   "maintainer": "hoaj",
   "pluginDir": ".",
-  "tagPrefix": "v"
+  "tagPrefix": "v",
+  "skills": {
+    "absalon": "0.33.0",
+    "billetto": "0.33.0",
+    "brugbyen": "0.33.0",
+    "culturebox": "0.33.0",
+    "dmi": "0.33.0",
+    "facebook": "0.33.0",
+    "hangaren": "0.33.0",
+    "kglteater": "0.33.0",
+    "kultunaut": "0.33.0",
+    "kulturkbh": "0.33.0",
+    "loppemarkeder": "0.33.0",
+    "teaterbilletter": "0.33.0",
+    "vega": "0.33.0",
+    "visitorservice": "0.33.0",
+    "wannasport": "0.33.0"
+  }
 }
