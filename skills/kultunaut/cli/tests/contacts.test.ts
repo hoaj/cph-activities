@@ -10,5 +10,5 @@ test("e-mail addresses and phone numbers are removed", () => {
   }
 });
 test("dates, times, years, prices and addresses of pages stay", () => {
-  for (const t of ["05.12.2026", "kl. 10.30 12.30", "10.30-12.30", "2025 2026", "2026-12-05", "1.250 kr", "2400 Kbh NV", "https://example.dk/12345678", "ArrNr=20497565", "10, 12, 14 og 16", "12 34 56"]) expect(w(t)).toBe(t);
+  for (const t of ["05.12.2026", "kl. 10.30 12.30", "10.30-12.30", "2025 2026", "2025-2026", "1000-1600", "2026-12-05", "1.250 kr", "2400 Kbh NV", "https://example.dk/12345678", "ArrNr=20497565", "10, 12, 14 og 16", "12 34 56"]) expect(w(t)).toBe(t);
 });

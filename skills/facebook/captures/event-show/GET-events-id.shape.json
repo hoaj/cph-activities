@@ -1,0 +1,58 @@
+{
+  "operation": "GET /events/:id/",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.facebook.com",
+  "method": "GET",
+  "path": "/events/:id/",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 302,
+      "contentType": "text/html",
+      "headers": {
+        "alt-svc": null,
+        "cache-control": null,
+        "content-length": null,
+        "content-security-policy": null,
+        "content-type": "text/html",
+        "cross-origin-opener-policy": null,
+        "cross-origin-resource-policy": null,
+        "date": null,
+        "document-policy": null,
+        "expires": null,
+        "location": null,
+        "origin-agent-cluster": null,
+        "permissions-policy": null,
+        "pragma": null,
+        "priority": null,
+        "report-to": null,
+        "reporting-endpoints": null,
+        "server-timing": null,
+        "set-login": null,
+        "strict-transport-security": null,
+        "x-content-type-options": null,
+        "x-fb-connection-quality": null,
+        "x-fb-debug": null,
+        "x-frame-options": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "empty"
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

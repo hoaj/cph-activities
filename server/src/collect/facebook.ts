@@ -11,7 +11,10 @@
  * - a visit stops at the first failure, since every further reading only makes the IP warmer; the pages left are
  *   first the next time (oldest attempt first), so one page that never reads holds none of the others back;
  * - a day is made of every page's last good events, KEEP_FOR at most, so a page Facebook walled this time keeps
- *   its events on the map instead of taking them off until the next reading that works.
+ *   its events on the map instead of taking them off until the next reading that works;
+ * - after a wall, on a page or an event's page, nothing is read for RETRY_AFTER (`walledUntil`, kept across restarts);
+ * - each event's own page (its text, end, price and ticket link) is read once, after the pages, at most one every
+ *   EVENT_PAGE_EVERY.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -25,6 +28,8 @@ export const RETRY_AFTER = 2 * HOUR;
 export const FRESH_FOR = 24 * HOUR;
 /** A page's events are shown this long after its last good reading, and dropped after. */
 export const KEEP_FOR = 3 * 24 * HOUR;
+/** Between two event pages: a backlog of a hundred takes most of a day, and a day's new events a few readings. */
+export const EVENT_PAGE_EVERY = HOUR / 6;
 
 /** One page's last good `event list`: when, the Copenhagen date it was made on, the period it asked for, and its output. */
 export interface Reading {
@@ -43,6 +48,8 @@ export interface Attempt {
 export interface PagesState {
   readings: Record<string, Reading>;
   attempts: Record<string, Attempt>;
+  /** Nothing is read before this time: the last wall, plus RETRY_AFTER. */
+  walledUntil?: number;
 }
 
 /** The skill's command for one page over the website's dates. */

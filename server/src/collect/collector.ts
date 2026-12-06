@@ -9,7 +9,7 @@ import type { Log } from "../log";
 import type { Store } from "../store";
 import { join } from "node:path";
 import { FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
-import { daysOf, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore } from "./facebook";
+import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
@@ -194,9 +194,11 @@ export function createCollector(o: CollectorOptions) {
    * Facebook's pages, each on its own and kept from its last good reading (see ./facebook): the pages due, until the
    * first that fails, then every date of the website from what each page last gave.
    */
-  async function readFacebook(): Promise<void> {
-    const todo = pagesDue(facebookPages, facebook.state.attempts, now());
-    if (!todo.length) return;
+  const walled = () => now() < (facebook.state.walledUntil ?? 0);
+  /** Returns how many pages it read. */
+  async function readFacebook(): Promise<number> {
+    const todo = walled() ? [] : pagesDue(facebookPages, facebook.state.attempts, now());
+    if (!todo.length) return 0;
     const c = counted();
     const from = copenhagen(now()).slice(0, 10);
     const dates = days(from, DAYS + 1);
@@ -210,6 +212,8 @@ export function createCollector(o: CollectorOptions) {
       const r = await (o.runSkill ?? runSkill)("facebook", facebookArgs(page, from, to), depsFor("facebook", c.fetch), DAY_TIMEOUT_MS);
       facebook.state.attempts[page] = r.ok ? { at: now(), ok: true } : { at: now(), ok: false, kind: r.error.kind };
       if (r.ok) facebook.state.readings[page] = { at: now(), day: from, from, to, output: r.output };
+      // the next readings would only make Facebook's wall likelier: the pages left are first after RETRY_AFTER, and no event page before then
+      else facebook.state.walledUntil = now() + RETRY_AFTER;
       // after each page: a deploy that stops the visit midway must not have it read again what it has read
       facebook.save();
       if (r.ok) {
@@ -220,7 +224,6 @@ export function createCollector(o: CollectorOptions) {
       errors.push(r.error);
       failedPage = page;
       log("page_failed", { source: "facebook", id: page, kind: r.error.kind, message: r.error.message.slice(0, 200) });
-      // the next readings would only make Facebook's wall likelier: the pages left are first the next time
       break;
     }
     const at = iso();
@@ -238,6 +241,38 @@ export function createCollector(o: CollectorOptions) {
     else if (now() - newest > FRESH_FOR) turnFailed("facebook", "facebook", errors);
     // and a page is failing once its events have left the map, whatever the others do
     for (const g of pagesGone(facebookPages, facebook.state, now())) if (g.page === failedPage) turnFailed(`facebook ${g.page}`, "facebook", [{ kind: g.kind }]);
+    return read;
+  }
+
+  /** When the next Facebook event page may be read. */
+  let facebookEventAt = 0;
+  /**
+   * One Facebook event's own page not read yet (see ./facebook): its text, end, price and ticket link. Facebook answers
+   * an event that is gone with its sign-in page too, so an event page that does not read is left for a day, and after a
+   * wall nothing of Facebook's is read for RETRY_AFTER.
+   */
+  async function readFacebookEvent(pagesRead: number): Promise<void> {
+    if (walled() || now() < facebookEventAt) return;
+    const row = store.unread("facebook", today(now()), new Date(now() - DAY).toISOString()).find((r) => r.url && inScope(r) && !paused(r.id));
+    if (!row) return;
+    if (pagesRead) await sleep(o.facebookPauseMs ?? 5_000);
+    const c = counted();
+    const r = await (o.runSkill ?? runSkill)("facebook", pageArgs(row), depsFor("facebook", c.fetch), DAY_TIMEOUT_MS);
+    facebookEventAt = now() + EVENT_PAGE_EVERY;
+    if (r.ok || r.error.kind === "input") {
+      store.savePage(row.id, r.ok ? toPage(r.output) : { page: null, point: null }, iso());
+      changed = true;
+      log("pages_read", { source: "facebook", read: r.ok ? 1 : 0, gone: r.ok ? 0 : 1, failed: 0, requests: c.requests });
+      if (r.ok) turnWorked("facebook pages");
+      return;
+    }
+    pauses.set(row.id, now() + DAY);
+    log("page_failed", { source: "facebook", id: row.id, kind: r.error.kind, message: r.error.message.slice(0, 200) });
+    // a wall is routine, and holds every reading back; anything else (Drift, a bug) is filed
+    if (r.error.kind === "network") {
+      facebook.state.walledUntil = now() + RETRY_AFTER;
+      facebook.save();
+    } else turnFailed("facebook pages", "facebook", [r.error]);
   }
 
   /** Everything of a source that is due, then its pages not yet read. One at a time; a second call joins the one under way. */
@@ -248,7 +283,7 @@ export function createCollector(o: CollectorOptions) {
     if (now() < (broken.get(source) ?? 0)) return;
     if (source === "facebook") {
       try {
-        await readFacebook();
+        await readFacebookEvent(await readFacebook());
       } catch (e) {
         broken.set(source, now() + HOUR);
         turnFailed(source, source, [{ kind: "crash" }]);
