@@ -13,7 +13,7 @@ export default defineOperation({
     id: z.string().regex(/^\d+$/),
   }),
   response: z.object({
-    city: z.string(),
+    city: z.number(),
     timezone: z.string().nullish(),
     sunrise: z.string().nullish(),
     sunset: z.string().nullish(),
