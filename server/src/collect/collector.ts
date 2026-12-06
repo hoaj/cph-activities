@@ -98,7 +98,7 @@ export function createCollector(o: CollectorOptions) {
   /** Failed turns in a row, by subject. */
   const failing = new Map<string, number>();
   /** Subjects that may have an open issue from before this start, closed when they first work. */
-  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`]), "places", "prune", "analyse"]);
+  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`, ...(EXTRA_SKILL[s] ? [EXTRA_SKILL[s]!] : [])]), "places", "prune", "analyse"]);
   function turnFailed(subject: string, source: string | null, errors: { kind: string; fingerprint?: string }[]) {
     const n = (failing.get(subject) ?? 0) + 1;
     failing.set(subject, n);

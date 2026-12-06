@@ -29,6 +29,6 @@ export default defineOperation({
     experienceIds: z.string().optional(),
   }),
   // Folkehuset Absalon, whose event pages show the widget
-  needs: { id: { value: "9cb90a4674d340d1962b92603c06db31" }, from: { value: new Date().toISOString().slice(0, 10) } },
+  needs: { id: { value: "9cb90a4674d340d1962b92603c06db31" }, from: { value: new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" }) } },
   response: z.object({ items: z.array(z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), times: z.array(slot) })) }),
 });

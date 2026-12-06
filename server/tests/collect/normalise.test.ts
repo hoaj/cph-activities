@@ -88,6 +88,9 @@ describe("normalise", () => {
     // two experiences at its start (two levels): sold out only when both are
     expect(onSale(ev({ experienceIds: ["e1", "e2"] }), [slot(), slot({ experienceId: "e2", soldOut: false })])).toBeUndefined();
     expect(onSale(ev({ experienceIds: ["e1", "e2"] }), [slot(), slot({ experienceId: "e2" })])).toBe(false);
+    // the date's only time is not another occurrence's of the same post that day: only the one at that time is sold out
+    const two = N.absalon({ events: [ev({ time: "15:00" }), ev({ time: "16:15" })] }, D, [slot({ time: "16:15" })] as any);
+    expect(two.map((i) => i.extra.onSale)).toEqual([undefined, false]);
     // another experience, another date, no ids, no answer from Understory
     expect(onSale(ev(), [slot({ experienceId: "e9" })])).toBeUndefined();
     expect(onSale(ev(), [slot({ date: "2030-12-12" })])).toBeUndefined();

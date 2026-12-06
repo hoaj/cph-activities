@@ -202,6 +202,11 @@ describe("issues", () => {
     await visit(c, "13");
     expect(resolved).toEqual([]);
   });
+  test("at the start, a source's extra skill (absalon's understory) that works closes what may be open from before", async () => {
+    const c = collector({ sources: ["absalon"] });
+    await visit(c, "12");
+    expect(resolved).toContain("understory");
+  });
   test("a visit that threw counts as failed: crash", async () => {
     const c = collector({ fetchDay: async () => { throw new Error("planted"); } });
     await visit(c, "12");

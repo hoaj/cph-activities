@@ -212,7 +212,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
         const timeout = new Promise<"timeout">((res) => { timer = setTimeout(() => res("timeout"), timeoutMs); });
         const r = await Promise.race([run, timeout]);
         if (r === "timeout") {
-          errors.push({ kind: "timeout", code: 0, command, message: `${source} ${command} took longer than ${timeoutMs} ms` });
+          errors.push({ kind: "timeout", code: 0, command, message: `${c.skill ?? source} ${c.argv.slice(0, 2).join(" ")} took longer than ${timeoutMs} ms` });
         } else if (r.code !== 0) {
           // the envelope's kind, never `instanceof`: each skill carries its own copy of the runtime
           const e = r.output?.error ?? {};
