@@ -1,0 +1,171 @@
+{
+  "operation": "GET /wp-json/mbm/v2/events",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "migogkbh.dk",
+  "method": "GET",
+  "path": "/wp-json/mbm/v2/events",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "record",
+      "values": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-headers": null,
+        "access-control-expose-headers": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "link": null,
+        "server": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-robots-tag": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "success": {
+              "type": "boolean"
+            },
+            "data": {
+              "type": "object",
+              "fields": {
+                "markup": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "data.markup",
+          "outline": [
+            {
+              "tag": "li",
+              "children": [
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href"
+                  ],
+                  "children": [
+                    {
+                      "tag": "picture"
+                    },
+                    {
+                      "tag": "img",
+                      "classes": [
+                        "advertisement-label"
+                      ],
+                      "attrs": [
+                        "alt",
+                        "src"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "classes": [
+                    "calendar-details"
+                  ],
+                  "children": [
+                    {
+                      "tag": "time",
+                      "text": true,
+                      "many": true,
+                      "children": [
+                        {
+                          "tag": "br"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "span",
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "a",
+                          "attrs": [
+                            "href",
+                            "rel"
+                          ],
+                          "text": true
+                        },
+                        {
+                          "tag": "br"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "h3",
+                  "children": [
+                    {
+                      "tag": "span",
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "a",
+                          "attrs": [
+                            "href",
+                            "rel"
+                          ],
+                          "text": true,
+                          "many": true
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "br"
+                    },
+                    {
+                      "tag": "a",
+                      "attrs": [
+                        "href"
+                      ],
+                      "text": true
+                    }
+                  ]
+                }
+              ],
+              "many": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
