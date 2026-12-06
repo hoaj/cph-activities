@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createCollector, type CollectorOptions } from "../../src/collect/collector";
-import { daysOf, KEEP_FOR, pagesDue, pagesGone, READ_EVERY, RETRY_AFTER, type Reading } from "../../src/collect/facebook";
+import { daysOf, EVENT_PAGE_EVERY, KEEP_FOR, pagesDue, pagesGone, READ_EVERY, RETRY_AFTER, type Reading } from "../../src/collect/facebook";
+import { placedDay } from "../../src/places";
 import type { SourceError } from "../../src/collect/fetch-day";
 import { Store } from "../../src/store";
 
@@ -65,13 +66,14 @@ describe("pagesGone", () => {
 });
 
 describe("the collector's Facebook", () => {
-  let store: Store, time: number, stateRoot: string, asked: string[], filed: string[];
+  let store: Store, time: number, stateRoot: string, asked: string[], filed: string[], shown: string[];
   beforeEach(() => {
     store = new Store(":memory:");
     time = START;
     stateRoot = mkdtempSync(join(tmpdir(), "facebook-pages-test-"));
     asked = [];
     filed = [];
+    shown = [];
   });
   afterEach(() => (store.close(), rmSync(stateRoot, { recursive: true, force: true })));
   const collector = (walled: (page: string) => boolean, o: Partial<CollectorOptions> = {}, date = "2026-12-03") =>
@@ -79,6 +81,11 @@ describe("the collector's Facebook", () => {
       store, log: () => {}, stateRoot, now: () => time, tickMs: 0, facebookPauseMs: 0, sources: ["facebook"], facebookPages: ["a", "b", "c"],
       filer: { file: async (r) => (filed.push(r.source), "created"), resolve: async () => 0 },
       runSkill: async (_s, argv) => {
+        if (argv[0] === "event" && argv[1] === "show") {
+          const url = argv[argv.indexOf("--url") + 1]!;
+          shown.push(url);
+          return eventPage(url);
+        }
         const page = argv[argv.indexOf("--page") + 1]!;
         asked.push(page);
         return walled(page) ? { ok: false, error: wall } : { ok: true, output: { events: [ev(page, date)], unreadable: 0, total: 1, wholeBefore: null } };
@@ -86,6 +93,10 @@ describe("the collector's Facebook", () => {
       geocode: async () => null, geocodePauseMs: 0,
       ...o,
     });
+  let eventPage: (url: string) => Awaited<ReturnType<NonNullable<CollectorOptions["runSkill"]>>>;
+  beforeEach(() => {
+    eventPage = (url) => ({ ok: true, output: { id: url, title: "Planted", description: `Planted text of ${url}`, endTime: "23:00", price: null, ticketUrl: null, url } });
+  });
 
   test("one reading per page for every date, then none until READ_EVERY", async () => {
     const c = collector(() => false);
@@ -158,5 +169,64 @@ describe("the collector's Facebook", () => {
     // the second failed visit after a day without any page read
     for (let i = 0; i < 3; i++) (time += READ_EVERY), await d.round();
     expect(filed).toEqual(["facebook"]);
+  });
+  test("each event's own page once, one every EVENT_PAGE_EVERY, after the pages (#159)", async () => {
+    const c = collector(() => false);
+    await c.round();
+    expect(shown).toEqual(["https://www.facebook.com/events/a-2026-12-03/"]);
+    await c.round();
+    expect(shown).toHaveLength(1);
+    time += EVENT_PAGE_EVERY;
+    await c.round();
+    time += EVENT_PAGE_EVERY;
+    await c.round();
+    time += EVENT_PAGE_EVERY;
+    await c.round();
+    expect(shown.slice(1)).toEqual(["https://www.facebook.com/events/b-2026-12-03/", "https://www.facebook.com/events/c-2026-12-03/"]);
+  });
+  test("the reported event has its text, its end and the ticket link as «Læs mere» on the website (#159)", async () => {
+    eventPage = (url) => ({ ok: true, output: { id: url, title: "Planted", description: "Uffe vender tilbage!\nEntré: Gratis", endTime: "23:00", price: { text: "Gratis", minDKK: 0, maxDKK: 0, free: true }, ticketUrl: "https://tickets.example/1", url } });
+    await collector(() => false, { facebookPages: ["a"] }).round();
+    const [e] = placedDay(store, "2026-12-03").events;
+    expect(e).toMatchObject({ description: "Uffe vender tilbage! Entré: Gratis", end: "2026-12-03T23:00", price: { kind: "free" }, home: "https://tickets.example/1" });
+  });
+  test("no event page after a page hit the wall, nor for RETRY_AFTER after an event page did; that event waits a day", async () => {
+    let walled = true;
+    const c = collector((p) => walled && p === "a");
+    await c.round();
+    expect(shown).toEqual([]);
+    walled = false;
+    time += RETRY_AFTER;
+    await c.round();
+    expect(shown).toHaveLength(1);
+    eventPage = () => ({ ok: false, error: { kind: "network", code: 5, message: "the site showed its sign-in page instead", command: "event show" } });
+    time += EVENT_PAGE_EVERY;
+    await c.round();
+    expect(shown).toHaveLength(2);
+    time += RETRY_AFTER - 1;
+    await c.round();
+    expect(shown).toHaveLength(2);
+    eventPage = (url) => ({ ok: true, output: { id: url, title: "Planted", description: "x", endTime: null, price: null, ticketUrl: null, url } });
+    time += 1;
+    await c.round();
+    // not the one that walled, but the next
+    expect(shown[2]).not.toBe(shown[1]);
+    expect(filed).toEqual([]);
+  });
+  test("an event Facebook no longer shows is gone, and Drift on an event page is filed", async () => {
+    eventPage = () => ({ ok: false, error: { kind: "input", code: 2, message: "Facebook shows no event", command: "event show" } });
+    const c = collector(() => false);
+    await c.round();
+    time += EVENT_PAGE_EVERY;
+    eventPage = () => ({ ok: false, error: { kind: "drift", code: 3, message: "drift", fingerprint: "cph-activities:facebook:GET /events/:id/:zod:event.id:invalid_type", command: "event show" } });
+    await c.round();
+    // the gone one is not asked again
+    expect(new Set(shown).size).toBe(2);
+    expect(filed).toEqual([]);
+    // the collector files a failure the second time in a row
+    time += RETRY_AFTER;
+    await c.round();
+    expect(new Set(shown).size).toBe(3);
+    expect(filed).toEqual(["facebook pages"]);
   });
 });

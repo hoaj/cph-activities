@@ -16,6 +16,8 @@ export interface RowPage {
   address?: string | null;
   /** The organiser's own page, when the page links to it. */
   home?: string | null;
+  /** The end, HH:MM, when the list row has none (Facebook). */
+  endTime?: string | null;
   /** The days the page lists (brugbyen): for a row that shows another day than the one it was found on, or only the first of a day's times. */
   days?: { date: string; time: string | null; endTime: string | null }[];
 }
@@ -54,7 +56,7 @@ export function showings(row: Row): Showing[] {
   let next = false;
   return times.map((t, i) => {
     // without their own ends, only the last of several showings has the row's
-    const end = row.endTimes ? (row.endTimes.find((e, k) => e !== null && row.times![k] === t) ?? null) : i === times.length - 1 ? row.endTime : null;
+    const end = row.endTimes ? (row.endTimes.find((e, k) => e !== null && row.times![k] === t) ?? null) : i === times.length - 1 ? (row.endTime ?? row.page?.endTime ?? null) : null;
     // "22 & 00.30": listed after an evening showing, the early ones are the next morning's
     next ||= i > 0 && t !== null && t < "05:00" && times[i - 1]! >= "05:00";
     return showing(row, next && t! < "05:00" ? addDays(row.date, 1) : row.date, t, end);

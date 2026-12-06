@@ -9,7 +9,7 @@ import type { Log } from "../log";
 import type { Store } from "../store";
 import { join } from "node:path";
 import { FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
-import { daysOf, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore } from "./facebook";
+import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
@@ -220,7 +220,8 @@ export function createCollector(o: CollectorOptions) {
       errors.push(r.error);
       failedPage = page;
       log("page_failed", { source: "facebook", id: page, kind: r.error.kind, message: r.error.message.slice(0, 200) });
-      // the next readings would only make Facebook's wall likelier: the pages left are first the next time
+      // the next readings would only make Facebook's wall likelier: the pages left are first the next time, and no event page for a while
+      facebookEventAt = now() + RETRY_AFTER;
       break;
     }
     const at = iso();
@@ -240,6 +241,33 @@ export function createCollector(o: CollectorOptions) {
     for (const g of pagesGone(facebookPages, facebook.state, now())) if (g.page === failedPage) turnFailed(`facebook ${g.page}`, "facebook", [{ kind: g.kind }]);
   }
 
+  /** When the next Facebook event page may be read. */
+  let facebookEventAt = 0;
+  /**
+   * One Facebook event's own page not read yet (see ./facebook): its text, end, price and ticket link. Facebook answers
+   * an event that is gone with its sign-in page too, so an event page that does not read is left for a day, and the
+   * others for RETRY_AFTER.
+   */
+  async function readFacebookEvent(): Promise<void> {
+    if (now() < facebookEventAt) return;
+    const row = store.unread("facebook", today(now()), new Date(now() - DAY).toISOString()).find((r) => r.url && inScope(r) && !paused(r.id));
+    if (!row) return;
+    const c = counted();
+    const r = await (o.runSkill ?? runSkill)("facebook", pageArgs(row), depsFor("facebook", c.fetch), DAY_TIMEOUT_MS);
+    facebookEventAt = now() + (r.ok || r.error.kind === "input" ? EVENT_PAGE_EVERY : RETRY_AFTER);
+    if (r.ok || r.error.kind === "input") {
+      store.savePage(row.id, r.ok ? toPage(r.output) : { page: null, point: null }, iso());
+      changed = true;
+      log("pages_read", { source: "facebook", read: r.ok ? 1 : 0, gone: r.ok ? 0 : 1, failed: 0, requests: c.requests });
+      if (r.ok) turnWorked("facebook pages");
+      return;
+    }
+    pauses.set(row.id, now() + DAY);
+    log("page_failed", { source: "facebook", id: row.id, kind: r.error.kind, message: r.error.message.slice(0, 200) });
+    // a wall is routine; anything else (Drift, a bug) is filed
+    if (r.error.kind !== "network") turnFailed("facebook pages", "facebook", [r.error]);
+  }
+
   /** Everything of a source that is due, then its pages not yet read. One at a time; a second call joins the one under way. */
   const flights = new Map<Source, Promise<void>>();
   const broken = new Map<Source, number>();
@@ -249,6 +277,7 @@ export function createCollector(o: CollectorOptions) {
     if (source === "facebook") {
       try {
         await readFacebook();
+        await readFacebookEvent();
       } catch (e) {
         broken.set(source, now() + HOUR);
         turnFailed(source, source, [{ kind: "crash" }]);
