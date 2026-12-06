@@ -75,10 +75,16 @@ jobs:
             [[ "$verdict" =~ ^(ok|gave-up|generator|needs-you|retry)$ ]] || { verdict=retry; why="the check's verdict could not be read"; }
           else verdict=retry; why="the check against the live site did not finish"; fi
           if [ "$verdict" = ok ]; then
-            gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="With this change it typechecks, and $why." >/dev/null || true
-            gh api -X POST "repos/$GH_REPO/statuses/$SHA" -f state=success -f context=drift-fixer/verified \
-              -f description="The gate and check against the live site passed" >/dev/null || echo "::error::could not mark $SHA verified"
-            exec fixer/report "$ISSUE" "RESULT opened #$pr"
+            # fixer/merge waits for this status: without it, the change is closed as an outage, tried again later.
+            for _ in 1 2 3; do
+              if gh api -X POST "repos/$GH_REPO/statuses/$SHA" -f state=success -f context=drift-fixer/verified \
+                -f description="The gate and check against the live site passed" >/dev/null; then
+                gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="With this change it typechecks, and $why." >/dev/null || true
+                exec fixer/report "$ISSUE" "RESULT opened #$pr"
+              fi
+              sleep 5
+            done
+            verdict=retry; why="GitHub did not take the status drift-fixer/verified"
           fi
           gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="The drift fixer's check of this change: $why. Closed; the issue says how it goes on." >/dev/null || true
           gh api -X PATCH "repos/$GH_REPO/pulls/$pr" -f state=closed >/dev/null || echo "::warning::could not close #$pr"
