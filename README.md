@@ -10,7 +10,7 @@ A plugin for coding agents (Claude Code, Cursor, Codex, GitHub Copilot CLI). Eac
 
 - `curl`, which macOS, Linux and Git Bash on Windows already have. The CLI binaries download over HTTPS from this repo's public releases, with no GitHub account.
 - [GitHub CLI](https://cli.github.com), logged in (`gh auth login`), only to report a problem with the Feedback skill, or to install from [`hoaj/cph-activities`](https://github.com/hoaj/cph-activities) if it is private (then you also need read access).
-- [Google Chrome](https://www.google.com/chrome/), for CLI skills that sign in to a site or have write commands, and for `billetto`, which opens it unseen to read billetto.dk's search settings. The skill tells you when it needs it.
+- [Google Chrome](https://www.google.com/chrome/), for CLI skills that sign in to a site, have write commands, or send requests from or read the site's pages in Chrome (`billetto` opens it unseen to read billetto.dk's search settings). The skill tells you when it needs it.
 - macOS (Apple silicon or Intel), Linux (x64 or arm64) or Windows x64. On Windows the install step runs in Git Bash.
 
 ## Install
@@ -71,5 +71,7 @@ Every CLI skill is in it unless its `site.ts` says `dailyCheck: false` (the answ
 A site whose sign-in lasts only hours, or that rotates its refresh token on every renewal, needs this again when the check opens a `ci-session` issue.
 
 A CI login with several accounts is checked for the one in the secret `ACCOUNT_<PLUGIN>_<SKILL>` (an id as `--account` takes it), passed in the same way; without it, `check` stops at the account choice and the run opens a `check: … (input)` issue.
+
+A site that shows signed-out visitors its sign-in page now and then (`signInWall` in `site.ts`) is only in the run's summary on such a day; when the check has seen that page on every run for a day, it opens a `check: … (sign-in-wall)` issue: the site may now want a sign-in for that content.
 
 A run that could not check a skill at all (no released binary to install, a crash) is red, so GitHub tells you. GitHub turns a scheduled workflow off after 60 days with no activity in the repo; turn it back on with `gh workflow enable drift-check.yml --repo hoaj/cph-activities`.
