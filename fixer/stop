@@ -12,8 +12,9 @@ case "$word" in
   decision) line="needs-you the fix needs a decision from you $seen";;
   login) line="needs-you the fix needs a sign-in on the site $seen";;
   captcha) line="needs-you the site asks for a captcha $seen";;
+  review) line="needs-you the review of the fix found a critical problem the fixer could not fix $seen";;
   gave-up) line="gave-up Claude opened no pull request $seen";;
-  *) echo "usage: fixer/stop <issue> <site-cli-creator|decision|login|captcha|gave-up>" >&2; exit 2;;
+  *) echo "usage: fixer/stop <issue> <site-cli-creator|decision|login|captcha|review|gave-up>" >&2; exit 2;;
 esac
 [[ "$n" =~ ^[0-9]{1,6}$ ]] && [ -s "$HOME/.drift-fixer/$n/base" ] || { echo "fixer/next did not hand out #$n in this run" >&2; exit 2; }
 rm -f "$HOME/.drift-fixer/$n/base"
