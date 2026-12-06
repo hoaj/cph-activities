@@ -1,8 +1,9 @@
 #!/bin/bash
 # How Claude ends an issue with a fix: fixer/open-pr <issue>. Takes the branch fix/<issue> over as one commit of its own
 # on the main that next checked out, asks the gate, searches it for this machine's tokens, and only then pushes it as
-# drift-fixer/<issue>-<time> and opens the pull request. Title and text are fixed: nothing Claude wrote is published but
-# the change itself. drift-fixer.yml then checks it against the live site and says on the issue how it ended.
+# claude/drift-fixer-<issue>-<time> and opens the pull request. Title and text are fixed: nothing Claude wrote is
+# published but the change itself. drift-fixer.yml and drift-fixer-report.yml then check it against the live site and
+# say on the issue how it ended. An issue ends once: it is no longer handed out afterwards.
 set -uo pipefail
 exec </dev/null
 cd "$(dirname "$0")/.." || exit 1
@@ -11,12 +12,12 @@ n="${1:-}"; [[ "$n" =~ ^[0-9]{1,6}$ ]] || { echo "usage: fixer/open-pr <issue>" 
 d="$HOME/.drift-fixer/$n"
 [ -s "$d/base" ] || { echo "fixer/next did not hand out #$n in this run" >&2; exit 2; }
 base="$(cat "$d/base")"; skill="$(cat "$d/skill")"; title="$(jq -r .title "$d/issue.json")"
-end() { fixer/report "$n" "RESULT $1 $2"; echo "ended: $1 $2"; exit 0; }
+end() { rm -f "$d/base"; fixer/relay "$n" "RESULT $1 $2"; echo "ended: $1 $2"; exit 0; }
 
 git rev-parse -q --verify "refs/heads/fix/$n" >/dev/null || { echo "there is no branch fix/$n: commit the fix there first" >&2; exit 2; }
 git merge-base --is-ancestor "$base" "fix/$n" || { echo "fix/$n does not start from main $base" >&2; exit 2; }
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "there are changes not committed to fix/$n" >&2; exit 2; }
-branch="drift-fixer/$n-$(date -u +%Y%m%dT%H%M%S)" # a name of its own for every try, so that nothing on GitHub is overwritten
+branch="$BRANCH_PREFIX$n-$(date -u +%Y%m%dT%H%M%S)" # a name of its own for every try, so that nothing on GitHub is overwritten
 git checkout -q -f -B "$branch" "$base" &&
   git merge -q --squash "fix/$n" >/dev/null &&
   git -c user.name=hoaj -c user.email=hoaj@users.noreply.github.com -c core.hooksPath=/dev/null commit -q --no-verify -m "fix #$n" ||
@@ -44,6 +45,7 @@ for name, value in os.environ.items():
 sys.exit(1 if re.search(rb"sk-ant-|github_pat_|gh[pousr]_[A-Za-z0-9]{20}|(AKIA|ASIA)[A-Z0-9]{16}", change) else 0)
 PY
 
+rm -f "$d/base" # from here on it is this pull request's, whatever happens
 git push -q origin "HEAD:refs/heads/$branch" || end gave-up "could not push $branch"
 body="Fixes #$n
 
@@ -52,4 +54,4 @@ Made by the drift fixer (\`fixer/\`) and read by nobody yet. \`check\` failed on
 Before merging, look for a field that means something else now, a Contract made looser, and anything that isn't this Drift."
 pr="$(gh api -X POST "repos/$REPO/pulls" -f title="fix: $title" -f head="$branch" -f base=main -f body="$body" --jq .number)" ||
   end gave-up "could not open the pull request from $branch, which is pushed"
-echo "opened #$pr from $branch: drift-fixer.yml checks it and says on #$n how it ended"
+echo "opened #$pr from $branch: drift-fixer.yml checks it, and the issue says how it ended"

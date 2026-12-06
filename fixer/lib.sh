@@ -1,6 +1,8 @@
 # What next, open-pr, stop and verify share. Sourced, never run.
 REPO="${GH_REPO:-hoaj/cph-activities}"
 export GH_REPO="$REPO"
+# The drift fixer's branches: claude/, since a routine may push to no other branch unless told so.
+BRANCH_PREFIX=claude/drift-fixer-
 
 # kind_of <title> <labels, one a line>: sets kind (drift|check), skill and failure. Returns 1 for a title or label the
 # fixer does not take, and 2 for a site that blocks GitHub's runner, which no fix changes.

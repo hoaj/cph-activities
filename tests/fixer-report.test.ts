@@ -191,8 +191,7 @@ describe("stop", () => {
   const stop = (n: string, word: string) =>
     Bun.spawnSync([join(FIXER, "stop"), n, word], { env: { PATH: `${dir}:${process.env.PATH}`, HOME: dir, GH_REPO: "owner/repo", PAUSE: "0" } }).exitCode;
   const handOut = (n: string) => { mkdirSync(join(dir, ".drift-fixer", n), { recursive: true }); writeFileSync(join(dir, ".drift-fixer", n, "base"), "abc\n"); };
-  test("each word of its list ends the issue as fix-issue did", () => {
-    handOut("7");
+  test("each word of its list is relayed, and ends the issue as fix-issue did", () => {
     const ends: [string, string, string][] = [
       ["site-cli-creator", "drift fixer-stopped site-cli-creator", "the code that site-cli-creator generates"],
       ["decision", "drift fixer-stopped needs-you", "needs a decision from you"],
@@ -201,12 +200,26 @@ describe("stop", () => {
       ["gave-up", "drift fixer-stopped", "Claude opened no pull request"],
     ];
     for (const [word, after, says] of ends) {
+      handOut("7");
       writeFileSync(join(dir, "labels"), "drift\nfixer-working\n");
       writeFileSync(join(dir, "comments"), "");
       expect(stop("7", word)).toBe(0);
+      // the routine leaves one comment, and changes no label: drift-fixer-report.yml hands the line to report
+      const left = read("comments").trim();
+      expect(left).toStartWith("drift-fixer: RESULT ");
+      expect(left).toContain(says);
+      expect(labels()).toBe("drift fixer-working");
+      writeFileSync(join(dir, "comments"), "");
+      report(left.replace(/^drift-fixer: /, ""));
       expect(labels()).toBe(after);
       expect(read("comments")).toContain(says);
     }
+  });
+  test("ends an issue once", () => {
+    handOut("7");
+    expect(stop("7", "decision")).toBe(0);
+    expect(stop("7", "gave-up")).toBe(2);
+    expect(read("comments").trim().split("\n")).toHaveLength(1);
   });
   test("takes nothing else, and only an issue next handed out", () => {
     handOut("7");
@@ -214,6 +227,22 @@ describe("stop", () => {
     expect(stop("8", "decision")).toBe(2);
     expect(stop("7; x", "decision")).toBe(2);
     expect([labels(), read("comments")]).toEqual(["drift", ""]);
+  });
+});
+
+describe("relay", () => {
+  const relay = (...a: string[]) => Bun.spawnSync([join(FIXER, "relay"), ...a], { env: { PATH: `${dir}:${process.env.PATH}`, GH_REPO: "owner/repo", PAUSE: "0" } }).exitCode;
+  test("one comment, which drift-fixer-report.yml knows by its start", () => {
+    expect(relay("7", "RESULT gave-up x")).toBe(0);
+    expect(read("comments")).toBe("drift-fixer: RESULT gave-up x\n");
+  });
+  test("nothing but an issue and a RESULT line", () => {
+    for (const a of [["x", "RESULT gave-up x"], ["7", "gave-up x"], ["7"]]) expect(relay(...a)).toBe(2);
+    expect(read("comments")).toBe("");
+  });
+  test("told apart when GitHub does not take it", () => {
+    const failing = Bun.spawnSync([join(FIXER, "relay"), "7", "RESULT gave-up x"], { env: { PATH: `${dir}:${process.env.PATH}`, GH_REPO: "owner/repo", PAUSE: "0", FAIL: "POST comments" } });
+    expect(failing.exitCode).toBe(3);
   });
 });
 

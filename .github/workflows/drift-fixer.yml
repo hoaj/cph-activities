@@ -1,128 +1,72 @@
-# Checks each pull request of the drift fixer (fixer/README.md), from a branch drift-fixer/<issue>-<time> of this repo,
-# as the fixer's VM did before it opened one: the gate and a token search, then `check --writes` against the live site on
-# main and on the change. Then fixer/report says on the issue how it ended: the pull request stays for the maintainer to
-# merge, or is closed, with its branch, when the change does not pass.
-# pull_request_target, so that main's workflow and fixer/ judge the change, not the change's own. Only the job `check`
-# runs the change's code, and it has no token and no secret.
+# The live half of checking a drift fixer's pull request (fixer/README.md), from a branch claude/drift-fixer-<issue>-<time>
+# of this repo: `check --writes` against the live site on main and on the change, as the fixer's VM did before it opened
+# one. It runs the change's code, so it runs as pull_request: with no token, no secret, and caches of the pull request's
+# own. Its verdict goes on as the artifact `verdict`; drift-fixer-report.yml, main's own, asks the gate again and has the
+# issue told. A change to this file is the gate's to refuse there.
 name: drift-fixer
 
 on:
   # Only as the fixer opened it: what the maintainer pushes to it later is theirs, and CI checks it.
-  pull_request_target:
+  pull_request:
     types: [opened]
     branches: [main]
 
 permissions: {}
 
-concurrency:
-  group: drift-fixer-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
-  gate:
-    if: ${{ startsWith(github.event.pull_request.head.ref, 'drift-fixer/') && github.event.pull_request.head.repo.full_name == github.repository }}
+  check:
+    if: ${{ startsWith(github.event.pull_request.head.ref, 'claude/drift-fixer-') && github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     permissions:
-      contents: read
       issues: read
-    outputs:
-      issue: ${{ steps.issue.outputs.issue }}
-      verdict: ${{ steps.gate.outputs.verdict }}
-      why: ${{ steps.gate.outputs.why }}
-      skill: ${{ steps.gate.outputs.skill }}
-      kind: ${{ steps.gate.outputs.kind }}
-      failure: ${{ steps.gate.outputs.failure }}
-      title: ${{ steps.gate.outputs.title }}
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: main
           path: main
           persist-credentials: false
-      # The change as data: its files are read by main's gate, never run.
       - uses: actions/checkout@v7
         with:
           path: pr
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - id: issue
-        env:
-          REF: ${{ github.event.pull_request.head.ref }}
-        run: |
-          [[ "$REF" =~ ^drift-fixer/([0-9]{1,6})-[0-9]{8}T[0-9]{6}$ ]] || { echo "::error::not a branch of the drift fixer: $REF"; exit 1; }
-          echo "issue=${BASH_REMATCH[1]}" >>"$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.3"
+      # main's verify: which issue, and the gate first, so that a change it refuses never runs
       - id: gate
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          ISSUE: ${{ steps.issue.outputs.issue }}
-        run: main/fixer/verify gate pr "$ISSUE"
-
-  check:
-    needs: gate
-    if: ${{ needs.gate.outputs.verdict == 'ok' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions: {}
-    outputs:
-      verdict: ${{ steps.check.outputs.verdict }}
-      why: ${{ steps.check.outputs.why }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          path: main
-          persist-credentials: false
-      - uses: actions/checkout@v7
-        with:
-          path: pr
-          ref: ${{ github.event.pull_request.head.sha }}
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: "1.4.3"
+          REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          [[ "$REF" =~ ^claude/drift-fixer-([0-9]{1,6})-[0-9]{8}T[0-9]{6}$ ]] || { echo "::error::not a branch of the drift fixer: $REF"; exit 1; }
+          main/fixer/verify gate pr "${BASH_REMATCH[1]}"
+      # The change's code runs here, with no token in its environment.
       - id: check
+        if: ${{ steps.gate.outputs.verdict == 'ok' }}
         env:
           SITE_CLI_CHROME: /usr/bin/google-chrome
-          SKILL: ${{ needs.gate.outputs.skill }}
-          KIND: ${{ needs.gate.outputs.kind }}
-          FAILURE: ${{ needs.gate.outputs.failure }}
-          TITLE: ${{ needs.gate.outputs.title }}
+          SKILL: ${{ steps.gate.outputs.skill }}
+          KIND: ${{ steps.gate.outputs.kind }}
+          FAILURE: ${{ steps.gate.outputs.failure }}
+          TITLE: ${{ steps.gate.outputs.title }}
         run: main/fixer/verify check main pr
-
-  report:
-    needs: [gate, check]
-    if: ${{ !cancelled() && needs.gate.result != 'skipped' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-      issues: write
-      pull-requests: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-          ISSUE: ${{ needs.gate.outputs.issue }}
-          PR: ${{ github.event.pull_request.number }}
-          BRANCH: ${{ github.event.pull_request.head.ref }}
-          GATE: ${{ needs.gate.outputs.verdict }}
-          GATE_WHY: ${{ needs.gate.outputs.why }}
-          CHECK: ${{ needs.check.outputs.verdict }}
-          CHECK_WHY: ${{ needs.check.outputs.why }}
+      - if: ${{ always() }}
+        env:
+          GATE: ${{ steps.gate.outputs.verdict }}
+          GATE_WHY: ${{ steps.gate.outputs.why }}
+          CHECK: ${{ steps.check.outputs.verdict }}
+          CHECK_WHY: ${{ steps.check.outputs.why }}
+        # a gate that let it through is no verdict on the change: without check's, there is none
         run: |
-          [ -n "$ISSUE" ] || { echo "::error::the gate did not say which issue this is"; exit 1; }
-          fixer/report labels || true
-          if [ "$GATE" != ok ]; then verdict="${GATE:-retry}"; why="${GATE_WHY:-the gate did not finish}"
-          else verdict="${CHECK:-retry}"; why="${CHECK_WHY:-the check against the live site did not finish}"; fi
-          if [ "$verdict" = ok ]; then
-            gh api -X POST "repos/$GH_REPO/issues/$PR/comments" -f body="With this change it typechecks, and $why." >/dev/null || true
-            exec fixer/report "$ISSUE" "RESULT opened #$PR"
-          fi
-          gh api -X POST "repos/$GH_REPO/issues/$PR/comments" -f body="The drift fixer's check of this change: $why. Closed; the issue says how it goes on." >/dev/null || true
-          gh api -X PATCH "repos/$GH_REPO/pulls/$PR" -f state=closed >/dev/null || echo "::warning::could not close #$PR"
-          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" >/dev/null || echo "::warning::could not delete $BRANCH"
-          exec fixer/report "$ISSUE" "RESULT $verdict $why"
+          if [ "$GATE" = ok ]; then verdict="$CHECK"; why="$CHECK_WHY"; else verdict="$GATE"; why="$GATE_WHY"; fi
+          mkdir verdict && jq -n --arg verdict "$verdict" --arg why "$why" '{verdict: $verdict, why: $why}' >verdict/verdict.json
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: verdict
+          path: verdict/verdict.json
+          retention-days: 7
