@@ -122,6 +122,10 @@ const httpUrl = (s: string | null | undefined): string | null => {
   }
 };
 
+/** Hours from one Copenhagen clock to another (both local, so a summer-time change may shift it by one). */
+const hoursBetween = (a: { date: string; time: string }, b: { date: string; time: string }): number =>
+  (Date.parse(`${b.date}T${b.time}:00Z`) - Date.parse(`${a.date}T${a.time}:00Z`)) / 3_600_000;
+
 const CANCELLED = /^\s*(?:aflyst|cancell?ed)\b/i;
 
 export type Outcome = { row: Row } | { skip: "severalDays" | "unreadable" };
@@ -135,6 +139,8 @@ export function toRow(item: Item, detail: Detail | undefined): Outcome {
   const title = item.title?.trim() || plain(detail.title.rendered);
   if (!start || !title) return { skip: "unreadable" };
   const end = detail.only_show_start_time === "1" ? null : momentOf(detail.end_time);
+  // a run over more than a day that the site did not mark as one (a weekend market): no single day to show it on
+  if (end && hoursBetween(start, end) > 24) return { skip: "severalDays" };
   const places = item.places.map((p) => p.trim()).filter(Boolean);
   const stated = priceOf(detail.tickets_0_price);
   // a 0 the site does not show as "Gratis" is a ticket field left empty
@@ -188,7 +194,8 @@ export function selectEvents(items: readonly Item[], details: ReadonlyMap<string
   return {
     source: "MigogKBH (migogkbh.dk/kalender)",
     total: rows.length,
-    // The calendar lists only events from today on, so a period that starts earlier misses the past days.
+    // A day before today is never complete: the calendar's list is made for what is to come, and nothing says it
+    // keeps every past event, so the collector must not delete stored rows on its word.
     complete: !sel.stoppedEarly && skipped.unreadable === 0 && sel.from >= sel.today && rows.length <= sel.limit,
     skipped,
     events: rows.slice(0, sel.limit),

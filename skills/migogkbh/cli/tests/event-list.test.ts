@@ -136,6 +136,13 @@ describe("rows", () => {
     const night = { slug: "u", detail: { start_time: "2030-12-10 22:00:00", end_time: "2030-12-11 02:00:00" } };
     expect(toRow(item(night), detail(night))).toMatchObject({ row: { date: "2030-12-10", endTime: "02:00" } });
   });
+  test("a run over more than a day is multi-day even when the site does not mark it so", () => {
+    // a weekend market: Saturday 11:00 to Sunday 16:00, with several_days left empty
+    const weekend = { slug: "w", detail: { start_time: "2030-12-14 11:00:00", end_time: "2030-12-15 16:00:00" } };
+    expect(toRow(item(weekend), detail(weekend))).toEqual({ skip: "severalDays" });
+    const fullDay = { slug: "d", detail: { start_time: "2030-12-14 20:00:00", end_time: "2030-12-15 20:00:00" } };
+    expect(toRow(item(fullDay), detail(fullDay))).toMatchObject({ row: { endTime: "20:00" } });
+  });
   test("0 kr. is free when the site shows its free label, else no stated price", () => {
     const free = { slug: "f", detail: { tickets_0_price: "0" } };
     expect(toRow(item(free), detail(free))).toMatchObject({ row: { priceDKK: 0, free: true } });
@@ -195,7 +202,7 @@ describe("event list", () => {
     expect(out.skipped).toEqual({ severalDays: 1, unreadable: 0 });
     expect(out.complete).toBe(true);
   });
-  test("is not complete when a day before today is asked for: the calendar lists only what is to come", async () => {
+  test("is not complete when a day before today is asked for: nothing says the calendar keeps every past event", async () => {
     const { out } = await run(siteOf([{ slug: "a" }]), { from: "2020-01-01", to: "2030-12-31" });
     expect(out.complete).toBe(false);
   });
