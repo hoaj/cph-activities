@@ -10,7 +10,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "wannasport",
   repo: "hoaj/cph-activities",
-  version: "0.29.0",
+  version: "0.30.0",
   generatedWith: "0.30.0",
   origin: "https://wsapi.wannasport.com",
   graphqlPath: "/graphql",

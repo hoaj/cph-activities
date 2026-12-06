@@ -62,8 +62,10 @@ export default defineOperation({
   variables: z.object({ page: z.string().min(1) }),
   needs: { page: { value: "ANKER2450" } },
   response: z.object({ title: z.string().nullable(), scripts: z.array(z.string()) }).transform((v, ctx) => {
-    // "ANKER | Facebook" on a page; only "Facebook" when the page does not exist or is not public
-    const pageName = v.title?.match(/^(.+?)\s*\|\s*Facebook$/)?.[1]?.trim() || null;
+    // the page's name as served ("ANKER"; the page's script adds " | Facebook" later); only "Facebook" when the
+    // page does not exist or is not public
+    const title = v.title?.replace(/\s*\|\s*Facebook$/, "").trim() ?? "";
+    const pageName = title && title !== "Facebook" ? title : null;
     const text = v.scripts.find((s) => s.includes('"section_type":"EVENTS"'));
     if (!text) {
       if (pageName) {

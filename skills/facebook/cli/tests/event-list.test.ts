@@ -110,6 +110,10 @@ describe("rows", () => {
     expect(toRow(ev({ event_place: { __typename: "Page", contextual_name: "Enghave Plads" } }), "ANKER2450", "ANKER")).toMatchObject({ venue: "Enghave Plads", address: null });
     expect(toRow(ev({ event_place: null, event_creator: null }), "ANKER2450", "ANKER")).toMatchObject({ venue: "ANKER", address: null, host: "ANKER" });
   });
+  test("an event a band created on the page's own list is at the page, not at the band", () => {
+    expect(toRow(ev({ event_creator: { name: "Trainman Blues" }, event_place: null }), "MojoBluesbar", "Mojo Blues Bar")).toMatchObject({ venue: "Mojo Blues Bar", host: "Trainman Blues", address: null });
+    expect(toRow(ev({ event_creator: { name: "Fried Okra" }, event_place: { __typename: "FreeformPlace", contextual_name: "Løngangstræde 21 C" } }), "MojoBluesbar", "Mojo Blues Bar")).toMatchObject({ venue: "Mojo Blues Bar", address: "Løngangstræde 21 C" });
+  });
   test("a typed place with no house number is a venue's name, not an address", () => {
     expect(toRow(ev({ event_place: { __typename: "FreeformPlace", contextual_name: "Café Intime" } }), "ANKER2450", "ANKER")).toMatchObject({ venue: "Café Intime", address: null });
   });
@@ -136,9 +140,21 @@ describe("event list", () => {
     const all = await run(() => page(events), { page: ["a"], from: "2030-12-01", to: "2030-12-31", includeCancelled: true });
     expect(all.out.events).toHaveLength(3);
   });
+  test("the page's name is its title as Facebook serves it, with no \" | Facebook\" after it, and stands in for a missing place", async () => {
+    const band = ev({ event_creator: { name: "Trainman Blues" }, event_place: null });
+    const { out } = await run(() => page([band], false, "Mojo Blues Bar "), { page: ["MojoBluesbar"], from: "2030-12-01", to: "2030-12-31" });
+    expect(out.events[0]).toMatchObject({ venue: "Mojo Blues Bar", host: "Trainman Blues" });
+  });
   test("a page with no upcoming events gives none, and is complete", async () => {
     const { out } = await run(() => page(null));
     expect(out).toMatchObject({ total: 0, complete: true, events: [] });
+  });
+  test("a page with more events than its first load is whole only before the day of the last one it shows", async () => {
+    const shown = [ev({ id: "a" }), ev({ id: "b", start_timestamp: T + 14 * 86400 })]; // 6 and 20 December
+    const asked = async (to: string) => (await run(() => page(shown, true), { page: ["a"], from: "2030-12-01", to })).out.complete;
+    expect(await asked("2030-12-19")).toBe(true);
+    expect(await asked("2030-12-20")).toBe(false);
+    expect((await run(() => page([], true), { page: ["a"], from: "2030-12-01", to: "2030-12-02" })).out.complete).toBe(false);
   });
   test("is not complete when a page has more events than its first load, or the period takes in today", async () => {
     expect((await run(() => page([ev()], true))).out.complete).toBe(false);
