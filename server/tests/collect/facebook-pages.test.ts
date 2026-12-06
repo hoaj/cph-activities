@@ -185,10 +185,28 @@ describe("the collector's Facebook", () => {
     expect(shown.slice(1)).toEqual(["https://www.facebook.com/events/b-2026-12-03/", "https://www.facebook.com/events/c-2026-12-03/"]);
   });
   test("the reported event has its text, its end and the ticket link as «Læs mere» on the website (#159)", async () => {
-    eventPage = (url) => ({ ok: true, output: { id: url, title: "Planted", description: "Uffe vender tilbage!\nEntré: Gratis", endTime: "23:00", price: { text: "Gratis", minDKK: 0, maxDKK: 0, free: true }, ticketUrl: "https://tickets.example/1", url } });
+    eventPage = (url) => ({ ok: true, output: { id: url, title: "Planted", description: "Uffe vender tilbage!\nEntré: Gratis", start: "2026-12-03T20:00", endTime: "23:00", price: { text: "Gratis", minDKK: 0, maxDKK: 0, free: true }, ticketUrl: "https://tickets.example/1", url } });
     await collector(() => false, { facebookPages: ["a"] }).round();
     const [e] = placedDay(store, "2026-12-03").events;
     expect(e).toMatchObject({ description: "Uffe vender tilbage! Entré: Gratis", end: "2026-12-03T23:00", price: { kind: "free" }, home: "https://tickets.example/1" });
+  });
+  test("an end the page gives for another start (another date of a series) is not the row's", async () => {
+    eventPage = (url) => ({ ok: true, output: { id: url, title: "Planted", description: "x", start: "2026-12-10T20:00", endTime: "23:00", price: null, ticketUrl: null, url } });
+    await collector(() => false, { facebookPages: ["a"] }).round();
+    expect(placedDay(store, "2026-12-03").events[0]!.end).toBeNull();
+  });
+  test("a wall on an event page holds the pages' readings back for RETRY_AFTER too, also across a restart", async () => {
+    await collector(() => false).round();
+    expect(asked).toHaveLength(3);
+    eventPage = () => ({ ok: false, error: { kind: "network", code: 5, message: "the site showed its sign-in page instead", command: "event show" } });
+    time += READ_EVERY;
+    await collector(() => false, { facebookPages: [] }).round();
+    // a restart, with every page due
+    await collector(() => false).round();
+    expect(asked).toHaveLength(3);
+    time += RETRY_AFTER;
+    await collector(() => false).round();
+    expect(asked).toHaveLength(6);
   });
   test("no event page after a page hit the wall, nor for RETRY_AFTER after an event page did; that event waits a day", async () => {
     let walled = true;

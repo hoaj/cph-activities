@@ -3,18 +3,22 @@ import { withoutContacts } from "./contacts";
 
 export type Price = { text: string; minDKK: number | null; maxDKK: number | null; free: boolean | null };
 
-/** The first object anywhere in `v` that `match` accepts. */
-export function findObject(v: unknown, match: (o: Record<string, unknown>) => boolean): Record<string, unknown> | undefined {
-  if (!v || typeof v !== "object") return undefined;
-  if (!Array.isArray(v) && match(v as Record<string, unknown>)) return v as Record<string, unknown>;
-  for (const x of Object.values(v)) {
-    const found = findObject(x, match);
-    if (found) return found;
+/** Every object anywhere in `v` that `match` accepts, in document order (one inside another is not looked into). */
+export function findObjects(v: unknown, match: (o: Record<string, unknown>) => boolean, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
+  if (!v || typeof v !== "object") return out;
+  if (!Array.isArray(v) && match(v as Record<string, unknown>)) {
+    out.push(v as Record<string, unknown>);
+    return out;
   }
-  return undefined;
+  for (const x of Object.values(v)) findObjects(x, match, out);
+  return out;
 }
 
 const CLOCK = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const DAY = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen", year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** A Unix time as Copenhagen's "YYYY-MM-DDTHH:MM"; null for none. */
+export const startOf = (t: number | null): string | null => (t ? `${DAY.format(new Date(t * 1000))}T${CLOCK.format(new Date(t * 1000))}` : null);
 
 /** The Copenhagen HH:MM of the end, when there is one and it is less than a day after the start: a longer event's end is no time of its day. */
 export function endTimeOf(start: number | null, end: number | null): string | null {
@@ -22,10 +26,10 @@ export function endTimeOf(start: number | null, end: number | null): string | nu
   return CLOCK.format(new Date(end * 1000));
 }
 
-/** A line that labels the price: "Entré: 140 kr.", "🎟 Pris - 100,-", "Tickets: gratis". */
-const LABELLED = /^[^\p{L}\d]*(?:entré|entre|entrée|pris|priser|price|billet|billetter|ticket|tickets|admission|indgang)\s*[:–-]\s*(.+)$/iu;
-/** "Gratis", "Fri entré", "Free entry": a short line that says it is free. */
-const SAYS_FREE = /^[^\p{L}\d]*((?:fri entré|gratis|free(?: entry| entrance)?)(?!\p{L}).{0,40})$/iu;
+/** A line that labels the price: "Entré: 140 kr.", "🎟 Pris: 100,-", "Tickets: gratis". */
+const LABELLED = /^[^\p{L}\d]*(?:entré|entre|entrée|pris|priser|price|billet|billetter|ticket|tickets|admission)\s*:\s*(.+)$/iu;
+/** A line that is nothing but "Gratis", "Fri entré", "Free entry": not "Gratis parkering ved hallen". */
+const FREE_LINE = /^[^\p{L}\d]*((?:fri entré|gratis(?: entré| adgang)?|free(?: entry| entrance| admission)?))[\s!.]*$/iu;
 /** "Gratis billetter", not "Gratis for medlemmer" or "Gratis, men 20 kr i garderobe". */
 const FREE = /^(?:fri entré|gratis|free(?: entry| entrance)?)(?!\p{L})(?:(?!(?<!\p{L})(?:for|men|but|under)(?!\p{L}))\D)*$/iu;
 const NUMBER = "(?:\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:,\\d{2}|\\.\\d{2}(?!\\d))?";
@@ -37,16 +41,18 @@ const UNCLEAR = /\d|\+\s*$|(?<!\p{L})(?:rabat|medlem(?:mer)?|members?|studerende
 
 const number = (s: string) => Number(s.replace(/\.(?=\d{3})/g, "").replace(",", "."));
 
-/** The text's first price line, as KultuNaut's pages read theirs: null when there is none. Numbers only where every part of it is understood. */
+/** A price line's value names an amount or says it is free: "150 kr", "Gratis", not "salget åbner fredag". */
+const saysPrice = (t: string) => FREE.test(t) || [...t.matchAll(AMOUNT)].length > 0;
+
+/**
+ * The text's price line, as KultuNaut's pages read theirs: the first labelled line that names an amount or says free,
+ * else the first labelled one, else a line that is only "Gratis"; null when there is none. Numbers only where every
+ * part of it is understood.
+ */
 export function priceOf(description: string | null): Price | null {
-  let text = "";
-  for (const line of (description ?? "").split("\n").map((l) => l.trim())) {
-    const m = LABELLED.exec(line) ?? SAYS_FREE.exec(line);
-    if (m) {
-      text = withoutContacts(m[1]!).trim();
-      break;
-    }
-  }
+  const lines = (description ?? "").split("\n").map((l) => l.trim());
+  const labelled = lines.flatMap((l) => LABELLED.exec(l)?.[1] ?? []).map((t) => withoutContacts(t).trim()).filter(Boolean);
+  const text = labelled.find(saysPrice) ?? labelled[0] ?? lines.flatMap((l) => FREE_LINE.exec(l)?.[1] ?? [])[0] ?? "";
   if (!text) return null;
   if (FREE.test(text)) return { text, minDKK: 0, maxDKK: 0, free: true };
   const unknown = { text, minDKK: null, maxDKK: null, free: null };

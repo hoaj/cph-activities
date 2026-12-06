@@ -12,8 +12,9 @@
  *   first the next time (oldest attempt first), so one page that never reads holds none of the others back;
  * - a day is made of every page's last good events, KEEP_FOR at most, so a page Facebook walled this time keeps
  *   its events on the map instead of taking them off until the next reading that works;
- * - each event's own page (its text, end, price and ticket link) is read once, at most one every EVENT_PAGE_EVERY, and
- *   none for RETRY_AFTER after a page or an event page that did not read.
+ * - after a wall, on a page or an event's page, nothing is read for RETRY_AFTER (`walledUntil`, kept across restarts);
+ * - each event's own page (its text, end, price and ticket link) is read once, after the pages, at most one every
+ *   EVENT_PAGE_EVERY.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -47,6 +48,8 @@ export interface Attempt {
 export interface PagesState {
   readings: Record<string, Reading>;
   attempts: Record<string, Attempt>;
+  /** Nothing is read before this time: the last wall, plus RETRY_AFTER. */
+  walledUntil?: number;
 }
 
 /** The skill's command for one page over the website's dates. */

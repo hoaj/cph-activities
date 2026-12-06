@@ -21,7 +21,7 @@ export function toPage(output: any): StoredPage {
       address: output.address ?? null,
       // Facebook's ticket link is the organiser's own booking page
       home: output.home ?? output.ticketUrl ?? null,
-      ...(output.endTime && { endTime: output.endTime }),
+      ...(output.endTime && output.start && { start: output.start, endTime: output.endTime }),
       ...(output.days && { days: output.days }),
     },
     point: output.point ?? null,

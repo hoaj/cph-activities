@@ -14,12 +14,12 @@ const START = Date.UTC(2030, 11, 6, 14) / 1000;
 const END = Date.UTC(2030, 11, 6, 16) / 1000;
 
 /** An event page as Facebook serves it signed out: the event and its times in Relay data, deep in `require` lists. */
-const page = (event: Record<string, unknown> | null, times = { start_timestamp: START, end_timestamp: END }, title = "Planted koncert | Facebook") =>
+const page = (event: Record<string, unknown> | Record<string, unknown>[] | null, times = { start_timestamp: START, end_timestamp: END }, title = "Planted koncert | Facebook") =>
   new Response(
     `<!DOCTYPE html><html><head><title>${title}</title></head><body>${[
       { require: [["x"]] },
       { require: [[0, 0, 0, [{ __bbox: { result: { data: { tz_display_name: "UTC+01", viewer_in_event_tz: true, ...times } } } }]]] },
-      ...(event ? [{ require: [[0, 0, 0, [{ __bbox: { result: { data: { event } } } }]]] }] : []),
+      ...(event ? [event].flat().map((e) => ({ require: [[0, 0, 0, [{ __bbox: { result: { data: { event: e } } } }]]] })) : []),
       { require: [[0, 0, 0, [{ __bbox: { result: { data: { event_suggested_events: { edges: [{ node: { id: "999", start_timestamp: START } }] } } } } }]]] },
     ]
       .map((s) => `<script type="application/json">${JSON.stringify(s)}</script>`)
@@ -43,6 +43,7 @@ describe("event show", () => {
       id: "111",
       title: "Planted koncert",
       description: "Planted tekst.\nEntré: 140 kr. (inkl. gebyr)",
+      start: "2030-12-06T15:00",
       endTime: "17:00",
       price: { text: "140 kr. (inkl. gebyr)", minDKK: 140, maxDKK: 140, free: false },
       ticketUrl: "https://tickets.example/e/1",
@@ -51,14 +52,26 @@ describe("event show", () => {
   });
   test("no text, no end and no ticket link are null, not empty", async () => {
     const { out } = await run(() => page(ev({ event_description: { text: "  " } }), { start_timestamp: START, end_timestamp: 0 }));
-    expect(out).toMatchObject({ description: null, endTime: null, price: null, ticketUrl: null });
+    expect(out).toMatchObject({ description: null, start: "2030-12-06T15:00", endTime: null, price: null, ticketUrl: null });
   });
   test("e-mail addresses and phone numbers are taken out of the text", async () => {
     const { out } = await run(() => page(ev({ event_description: { text: "Skriv til planted@example.dk eller ring 12 34 56 78." } })));
     expect(out.description).toBe("Skriv til [e-mail] eller ring [telefon].");
+    const { out: seasons } = await run(() => page(ev({ event_description: { text: "Sæson 2025-2026, åbent 1000-1600." } })));
+    expect(seasons.description).toBe("Sæson 2025-2026, åbent 1000-1600.");
   });
-  test("a page with no event is no event: an input failure, which the collector reads as gone", async () => {
-    await expect(run(() => page(null))).rejects.toMatchObject({ kind: "input" });
+  test("a page that shows no event (no title of its own) is an input failure, which the collector reads as gone", async () => {
+    await expect(run(() => page(null, undefined, "Facebook"))).rejects.toMatchObject({ kind: "input" });
+  });
+  test("an event's page whose event Facebook has moved elsewhere in its data is Drift, not a gone event", async () => {
+    await expect(run(() => page(null))).rejects.toMatchObject({ kind: "drift" });
+    await expect(run(() => page({ id: "111", description: { text: "renamed" } }))).rejects.toMatchObject({ kind: "drift" });
+  });
+  test("the event asked for, when the page holds another with a text too; a series' link takes its only one", async () => {
+    const two = [ev({ id: "222", event_description: { text: "Another date" } }), ev()];
+    expect((await run(() => page(two))).out).toMatchObject({ id: "111", description: "Planted tekst.\nEntré: 140 kr. (inkl. gebyr)" });
+    expect((await run(() => page(ev({ id: "333" })))).out.id).toBe("333");
+    await expect(run(() => page([ev({ id: "222" }), ev({ id: "333" })]))).rejects.toMatchObject({ kind: "input" });
   });
   test("a recurring event's link reads the date's own event", () => {
     expect(eventIdOf("https://www.facebook.com/events/1909715073773016/1909715077106349/?active_tab=about")).toBe("1909715077106349");
@@ -84,7 +97,7 @@ describe("price", () => {
     expect(priceOf("Venue: Blågårds Apotek\nShow: 15:00\nEntré: Gratis")).toEqual({ text: "Gratis", minDKK: 0, maxDKK: 0, free: true });
     expect(priceOf("▄▄▄\nEntré: 140 kr. (inkl. gebyr)")).toMatchObject({ minDKK: 140, maxDKK: 140, free: false });
     expect(priceOf("🎟 Billetter: 100-150 kr")).toMatchObject({ minDKK: 100, maxDKK: 150 });
-    expect(priceOf("Pris - 120,-")).toMatchObject({ minDKK: 120 });
+    expect(priceOf("Pris: 120,-")).toMatchObject({ minDKK: 120 });
     expect(priceOf("Tickets: DKK 85")).toMatchObject({ minDKK: 85 });
     expect(priceOf("Fri entré")).toMatchObject({ free: true, minDKK: 0 });
   });
@@ -92,6 +105,14 @@ describe("price", () => {
     expect(priceOf("Entré: 100 kr / 60 kr for medlemmer")).toEqual({ text: "100 kr / 60 kr for medlemmer", minDKK: null, maxDKK: null, free: null });
     expect(priceOf("Entré: Gratis for medlemmer")).toMatchObject({ free: null, minDKK: null });
     expect(priceOf("Entré: se link")).toMatchObject({ text: "se link", minDKK: null });
+  });
+  test("a line that is not about the price, before the price line, is passed over", () => {
+    expect(priceOf("Koncert med X\nGratis parkering ved hallen\nEntré: 150 kr")).toMatchObject({ text: "150 kr", minDKK: 150, free: false });
+    expect(priceOf("Indgang: via gården\nEntré: 150 kr")).toMatchObject({ minDKK: 150 });
+    expect(priceOf("Billetter: salget åbner fredag\nEntré: 150 kr")).toMatchObject({ minDKK: 150 });
+    expect(priceOf("Billetter - salget åbner fredag")).toBeNull();
+    expect(priceOf("Gratis parkering ved hallen")).toBeNull();
+    expect(priceOf("Koncert\nGratis!")).toMatchObject({ free: true });
   });
   test("no price line is no price, whatever the text says elsewhere", () => {
     expect(priceOf("Kom og hør! Pladen koster 200 kr i baren.")).toBeNull();
