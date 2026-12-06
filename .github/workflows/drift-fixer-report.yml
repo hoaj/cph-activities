@@ -1,0 +1,106 @@
+# Has an issue of the drift fixer (fixer/README.md) told how it ended, as github-actions, so that GitHub tells the
+# maintainer: in the routine GitHub sees the maintainer act, and tells nobody of their own comment. Main's own file, and
+# it runs only main's fixer/, never the change's code.
+#   judge   after drift-fixer.yml checked a pull request: the gate again, here, then that run's verdict. The pull
+#           request stays for the maintainer to merge, or is closed with its branch.
+#   relay   a comment `drift-fixer: RESULT …` that the routine left (fixer/relay): taken off, and handed to report.
+name: drift-fixer-report
+
+on:
+  workflow_run:
+    workflows: [drift-fixer]
+    types: [completed]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  judge:
+    if: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request' && startsWith(github.event.workflow_run.head_branch, 'claude/drift-fixer-') && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: main
+          persist-credentials: false
+      # The change as data: main's gate reads its files, and nothing of it runs.
+      - uses: actions/checkout@v7
+        with:
+          path: pr
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          [[ "$BRANCH" =~ ^claude/drift-fixer-([0-9]{1,6})-[0-9]{8}T[0-9]{6}$ ]] || { echo "::error::not a branch of the drift fixer: $BRANCH"; exit 1; }
+          echo "issue=${BASH_REMATCH[1]}" >>"$GITHUB_OUTPUT"
+          main/fixer/verify gate pr "${BASH_REMATCH[1]}"
+      - uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: verdict
+          path: verdict
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - working-directory: main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ steps.gate.outputs.issue }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          GATE: ${{ steps.gate.outputs.verdict }}
+          GATE_WHY: ${{ steps.gate.outputs.why }}
+        run: |
+          pr="$(gh api "repos/$GH_REPO/pulls?state=open&head=${GH_REPO%%/*}:$BRANCH" --jq "map(select(.head.sha == \"$SHA\"))[0].number // empty")"
+          [ -n "$pr" ] || { echo "no open pull request from $BRANCH at $SHA: nothing to judge"; exit 0; }
+          fixer/report labels || true
+          if [ "$GATE" != ok ]; then verdict="${GATE:-retry}"; why="${GATE_WHY:-the gate did not finish}"
+          elif [ -s ../verdict/verdict.json ]; then
+            # The check ran the change's code, so its verdict is read as data: a known word, and plain text.
+            verdict="$(jq -r .verdict ../verdict/verdict.json)"; why="$(jq -r .why ../verdict/verdict.json | tr -cd 'A-Za-z0-9 .,;:()#/`_-' | cut -c1-300)"
+            [[ "$verdict" =~ ^(ok|gave-up|generator|needs-you|retry)$ ]] || { verdict=retry; why="the check's verdict could not be read"; }
+          else verdict=retry; why="the check against the live site did not finish"; fi
+          if [ "$verdict" = ok ]; then
+            gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="With this change it typechecks, and $why." >/dev/null || true
+            exec fixer/report "$ISSUE" "RESULT opened #$pr"
+          fi
+          gh api -X POST "repos/$GH_REPO/issues/$pr/comments" -f body="The drift fixer's check of this change: $why. Closed; the issue says how it goes on." >/dev/null || true
+          gh api -X PATCH "repos/$GH_REPO/pulls/$pr" -f state=closed >/dev/null || echo "::warning::could not close #$pr"
+          gh api -X DELETE "repos/$GH_REPO/git/refs/heads/$BRANCH" >/dev/null || echo "::warning::could not delete $BRANCH"
+          exec fixer/report "$ISSUE" "RESULT $verdict $why"
+
+  relay:
+    if: >-
+      ${{ github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.comment.user.login == github.repository_owner
+      && startsWith(github.event.comment.body, 'drift-fixer: RESULT ') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: drift-fixer-relay-${{ github.event.issue.number }}
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENT: ${{ github.event.comment.id }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          gh api -X DELETE "repos/$GH_REPO/issues/comments/$COMMENT" >/dev/null || echo "::warning::could not take the comment off"
+          exec fixer/report "$ISSUE" "$(head -1 <<<"${BODY#drift-fixer: }")"

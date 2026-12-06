@@ -1,0 +1,72 @@
+# The live half of checking a drift fixer's pull request (fixer/README.md), from a branch claude/drift-fixer-<issue>-<time>
+# of this repo: `check --writes` against the live site on main and on the change, as the fixer's VM did before it opened
+# one. It runs the change's code, so it runs as pull_request: with no token, no secret, and caches of the pull request's
+# own. Its verdict goes on as the artifact `verdict`; drift-fixer-report.yml, main's own, asks the gate again and has the
+# issue told. A change to this file is the gate's to refuse there.
+name: drift-fixer
+
+on:
+  # Only as the fixer opened it: what the maintainer pushes to it later is theirs, and CI checks it.
+  pull_request:
+    types: [opened]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    if: ${{ startsWith(github.event.pull_request.head.ref, 'claude/drift-fixer-') && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      issues: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: main
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          path: pr
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.3"
+      # main's verify: which issue, and the gate first, so that a change it refuses never runs
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          [[ "$REF" =~ ^claude/drift-fixer-([0-9]{1,6})-[0-9]{8}T[0-9]{6}$ ]] || { echo "::error::not a branch of the drift fixer: $REF"; exit 1; }
+          main/fixer/verify gate pr "${BASH_REMATCH[1]}"
+      # The change's code runs here, with no token in its environment.
+      - id: check
+        if: ${{ steps.gate.outputs.verdict == 'ok' }}
+        env:
+          SITE_CLI_CHROME: /usr/bin/google-chrome
+          SKILL: ${{ steps.gate.outputs.skill }}
+          KIND: ${{ steps.gate.outputs.kind }}
+          FAILURE: ${{ steps.gate.outputs.failure }}
+          TITLE: ${{ steps.gate.outputs.title }}
+        run: main/fixer/verify check main pr
+      - if: ${{ always() }}
+        env:
+          GATE: ${{ steps.gate.outputs.verdict }}
+          GATE_WHY: ${{ steps.gate.outputs.why }}
+          CHECK: ${{ steps.check.outputs.verdict }}
+          CHECK_WHY: ${{ steps.check.outputs.why }}
+        # a gate that let it through is no verdict on the change: without check's, there is none
+        run: |
+          if [ "$GATE" = ok ]; then verdict="$CHECK"; why="$CHECK_WHY"; else verdict="$GATE"; why="$GATE_WHY"; fi
+          mkdir verdict && jq -n --arg verdict "$verdict" --arg why "$why" '{verdict: $verdict, why: $why}' >verdict/verdict.json
+      - if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: verdict
+          path: verdict/verdict.json
+          retention-days: 7

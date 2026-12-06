@@ -2,7 +2,7 @@
 name: loppemarkeder
 description: Use when the user asks for flea markets (loppemarkeder), Christmas markets or other markets in Copenhagen or Frederiksberg on a day, a weekend or in a period. Reads the national calendar Loppemarkeder.dk, kept to Københavns and Frederiksberg Kommune: opening hours, place and address, the site's categories, and links to the market's page and the organiser's own. Read only.
 ---
-<!-- version: 0.35.0 -->
+<!-- version: 0.35.1 -->
 
 # loppemarkeder
 

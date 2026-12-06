@@ -1,0 +1,15 @@
+#!/bin/bash
+# How the routine has an issue told how it ended: relay <issue> <RESULT line>. In the routine GitHub sees the maintainer
+# act (through Claude's app), and GitHub tells nobody of their own comment or assignment; so this leaves one comment,
+# `drift-fixer: RESULT …`, which drift-fixer-report.yml takes off again and hands to report as github-actions, whose
+# comment and assignment GitHub does tell the maintainer of.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+. fixer/lib.sh
+[[ "${1:-}" =~ ^[0-9]{1,6}$ && "${2:-}" == "RESULT "* ]] || { echo "usage: fixer/relay <issue> <RESULT line>" >&2; exit 2; }
+for _ in 1 2 3; do
+  gh api -X POST "repos/$REPO/issues/$1/comments" -f body="drift-fixer: $2" >/dev/null && exit 0
+  sleep "${PAUSE:-5}"
+done
+echo "could not leave the result on #$1" >&2
+exit 3
