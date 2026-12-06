@@ -52,14 +52,15 @@ export class Store {
   /**
    * A fetch that succeeded: its rows replace the date's, so an event gone from the source is gone here. With `complete`
    * false the date's rows that it lacks stay, with the age they have; not one of the same title and venue as a row that
-   * was fetched, since that may be the same event with another time or cancelled.
+   * was fetched, since that may be the same event with another time or cancelled. With `whole` the rows replace the
+   * date's even so: they are all the source knows of the date, though not all it has (Facebook's last good readings).
    */
-  saveDay(source: Source, date: string, fetched: Item[], at: string, complete = true): void {
+  saveDay(source: Source, date: string, fetched: Item[], at: string, complete = true, whole = complete): void {
     this.version++;
     this.db.transaction(() => {
       const same = (i: Item) => [i.id, `${i.title}\n${i.venue}`];
       const known = new Set(fetched.flatMap(same));
-      const kept = complete ? [] : (this.db.query("SELECT item FROM rows WHERE source = ? AND date = ? ORDER BY n").all(source, date) as { item: string }[]).map((r) => JSON.parse(r.item) as Item).filter((i) => !same(i).some((k) => known.has(k)));
+      const kept = whole ? [] : (this.db.query("SELECT item FROM rows WHERE source = ? AND date = ? ORDER BY n").all(source, date) as { item: string }[]).map((r) => JSON.parse(r.item) as Item).filter((i) => !same(i).some((k) => known.has(k)));
       const items = [...fetched, ...kept];
       this.db.query("DELETE FROM rows WHERE source = ? AND date = ?").run(source, date);
       const insert = this.db.query("INSERT INTO rows (source, date, n, id, item) VALUES (?, ?, ?, ?, ?)");

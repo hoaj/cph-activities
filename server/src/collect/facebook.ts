@@ -37,11 +37,16 @@ export interface Reading {
 export interface Attempt {
   at: number;
   ok: boolean;
+  /** A failed one's kind (input, drift, network, ...). */
+  kind?: string;
 }
 export interface PagesState {
   readings: Record<string, Reading>;
   attempts: Record<string, Attempt>;
 }
+
+/** The skill's command for one page over the website's dates. */
+export const facebookArgs = (page: string, from: string, to: string): string[] => ["event", "list", "--page", page, "--from", from, "--to", to, "--limit", "300", "--include-cancelled"];
 
 /** The pages to read now, the one tried longest ago first. */
 export function pagesDue(pages: readonly string[], attempts: Record<string, Attempt>, now: number): string[] {
@@ -58,7 +63,7 @@ export function pagesDue(pages: readonly string[], attempts: Record<string, Atte
  * every page has a reading within FRESH_FOR that covers the date and is whole on it: by the skill's own rule, a date after
  * the day it was read on, before `wholeBefore`, with nothing unreadable and nothing cut by the limit.
  */
-export function daysOf(pages: readonly string[], readings: Record<string, Reading>, dates: readonly string[], now: number): { date: string; items: Item[]; complete: boolean }[] {
+export function daysOf(pages: readonly string[], readings: Record<string, Reading>, dates: readonly string[], now: number): { date: string; items: Item[]; complete: boolean; covered: boolean }[] {
   const kept = pages.map((p) => readings[p]).filter((r): r is Reading => !!r && now - r.at <= KEEP_FOR);
   const whole = (r: Reading | undefined, date: string) =>
     !!r &&
@@ -69,11 +74,25 @@ export function daysOf(pages: readonly string[], readings: Record<string, Readin
     (r.output.wholeBefore == null || date < r.output.wholeBefore) &&
     (r.output.unreadable ?? 0) === 0 &&
     (r.output.events?.length ?? 0) >= (r.output.total ?? 0);
-  return dates.map((date) => ({
-    date,
-    items: N.dedupe(kept.filter((r) => r.from <= date && date <= r.to).flatMap((r) => N.facebook(r.output, date))),
-    complete: pages.every((p) => whole(readings[p], date)),
-  }));
+  return dates.map((date) => {
+    const covering = kept.filter((r) => r.from <= date && date <= r.to);
+    return {
+      date,
+      items: N.dedupe(covering.flatMap((r) => N.facebook(r.output, date))),
+      complete: pages.every((p) => whole(readings[p], date)),
+      // no reading asked for the date: there is nothing to say about it
+      covered: covering.length > 0,
+    };
+  });
+}
+
+/** The pages whose events have left the map: the last attempt failed and no good reading is younger than KEEP_FOR. */
+export function pagesGone(pages: readonly string[], state: PagesState, now: number): { page: string; kind: string }[] {
+  return pages.flatMap((page) => {
+    const a = state.attempts[page];
+    const r = state.readings[page];
+    return a && !a.ok && (!r || now - r.at > KEEP_FOR) ? [{ page, kind: a.kind ?? "bug" }] : [];
+  });
 }
 
 /** The readings and attempts, kept in one file under the collector's state, so a restart does not ask every page again. */

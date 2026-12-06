@@ -55,6 +55,13 @@ describe("rows", () => {
     store.saveDay("kglteater", DAY, [at("a-20", "20:00", "A")], "2026-12-01T10:00:00.000Z");
     expect(ids()).toEqual(["a-20"]);
   });
+  test("an incomplete answer that is whole on what it holds replaces the rows, so a source dropped from it goes", () => {
+    store.saveDay("facebook", DAY, [row({ id: "a", source: "facebook" }), row({ id: "gone", source: "facebook" })], AT);
+    store.saveDay("facebook", DAY, [row({ id: "a", source: "facebook" })], "2026-12-01T10:00:00.000Z", false, true);
+    expect(store.rows(DAY).map((r) => r.id)).toEqual(["a"]);
+    expect(store.states(DAY, DAY)[0]).toMatchObject({ okAt: AT, error: "incomplete" });
+  });
+
   test("the first answer is the rows' age, complete or not", () => {
     store.saveDay("kultunaut", DAY, [], AT, false);
     expect(store.states(DAY, DAY)[0]).toMatchObject({ okAt: AT, error: "incomplete" });

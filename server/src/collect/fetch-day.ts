@@ -153,8 +153,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.loppemarkeder(o, D)); } });
       break;
     case "facebook":
-      // one call reads every page; with no pages there is nothing to ask
-      if (FACEBOOK_PAGES.length > 0) calls.push({ argv: ["event", "list", ...FACEBOOK_PAGES.flatMap((p) => ["--page", p]), "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.facebook(o, D)); } });
+      // read page by page by the collector, never by the day (./facebook.ts)
       break;
   }
 

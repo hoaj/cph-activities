@@ -9,7 +9,7 @@ import type { Log } from "../log";
 import type { Store } from "../store";
 import { join } from "node:path";
 import { FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
-import { daysOf, FRESH_FOR, pagesDue, pagesStore } from "./facebook";
+import { daysOf, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
@@ -188,6 +188,8 @@ export function createCollector(o: CollectorOptions) {
 
   const facebook = pagesStore(join(o.stateRoot, "facebook-readings.json"));
   const facebookPages = o.facebookPages ?? FACEBOOK_PAGES;
+  // an issue a page left open before a restart is closed by the page's first reading after it
+  if (sources.includes("facebook")) for (const p of facebookPages) maybeOpen.add(`facebook ${p}`);
   /**
    * Facebook's pages, each on its own and kept from its last good reading (see ./facebook): the pages due, until the
    * first that fails, then every date of the website from what each page last gave.
@@ -200,28 +202,33 @@ export function createCollector(o: CollectorOptions) {
     const dates = days(from, DAYS + 1);
     const to = dates.at(-1)!;
     let read = 0;
+    let failedPage: string | undefined;
     const errors: SourceError[] = [];
     for (const page of todo) {
       if (abort.signal.aborted) break;
       if (read) await sleep(o.facebookPauseMs ?? 5_000);
-      const r = await (o.runSkill ?? runSkill)("facebook", ["event", "list", "--page", page, "--from", from, "--to", to, "--limit", "300", "--include-cancelled"], depsFor("facebook", c.fetch), DAY_TIMEOUT_MS);
-      facebook.state.attempts[page] = { at: now(), ok: r.ok };
+      const r = await (o.runSkill ?? runSkill)("facebook", facebookArgs(page, from, to), depsFor("facebook", c.fetch), DAY_TIMEOUT_MS);
+      facebook.state.attempts[page] = r.ok ? { at: now(), ok: true } : { at: now(), ok: false, kind: r.error.kind };
+      if (r.ok) facebook.state.readings[page] = { at: now(), day: from, from, to, output: r.output };
+      // after each page: a deploy that stops the visit midway must not have it read again what it has read
+      facebook.save();
       if (r.ok) {
-        facebook.state.readings[page] = { at: now(), day: from, from, to, output: r.output };
         read++;
+        turnWorked(`facebook ${page}`);
         continue;
       }
       errors.push(r.error);
+      failedPage = page;
       log("page_failed", { source: "facebook", id: page, kind: r.error.kind, message: r.error.message.slice(0, 200) });
       // the next readings would only make Facebook's wall likelier: the pages left are first the next time
       break;
     }
-    facebook.save();
     const at = iso();
     const known = facebookPages.some((p) => facebook.state.readings[p]);
     for (const d of daysOf(facebookPages, facebook.state.readings, dates, now())) {
-      if (known) store.saveDay("facebook", d.date, d.items, at, d.complete);
-      else store.failDay("facebook", d.date, errors[0]?.kind ?? "bug", at);
+      // the rows are every page's last good events, all there is to show, so they replace the date's even when incomplete
+      if (d.covered) store.saveDay("facebook", d.date, d.items, at, d.complete, true);
+      else if (!known) store.failDay("facebook", d.date, errors[0]?.kind ?? "bug", at);
     }
     changed ||= known;
     log("source_done", { source: "facebook", read, failed: errors.length, left: todo.length - read - errors.length, requests: c.requests });
@@ -229,6 +236,8 @@ export function createCollector(o: CollectorOptions) {
     const newest = Math.max(0, ...facebookPages.map((p) => facebook.state.readings[p]?.at ?? 0));
     if (read) turnWorked("facebook");
     else if (now() - newest > FRESH_FOR) turnFailed("facebook", "facebook", errors);
+    // and a page is failing once its events have left the map, whatever the others do
+    for (const g of pagesGone(facebookPages, facebook.state, now())) if (g.page === failedPage) turnFailed(`facebook ${g.page}`, "facebook", [{ kind: g.kind }]);
   }
 
   /** Everything of a source that is due, then its pages not yet read. One at a time; a second call joins the one under way. */

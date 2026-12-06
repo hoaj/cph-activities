@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createCollector, type CollectorOptions } from "../../src/collect/collector";
-import { daysOf, KEEP_FOR, pagesDue, READ_EVERY, RETRY_AFTER, type Reading } from "../../src/collect/facebook";
+import { daysOf, KEEP_FOR, pagesDue, pagesGone, READ_EVERY, RETRY_AFTER, type Reading } from "../../src/collect/facebook";
 import type { SourceError } from "../../src/collect/fetch-day";
 import { Store } from "../../src/store";
 
@@ -50,6 +50,18 @@ describe("daysOf", () => {
     expect(complete({ ...fresh, b: reading("b", {}, { unreadable: 1 }) })).toBe(false);
     expect(complete({ ...fresh, b: reading("b", {}, { total: 2 }) })).toBe(false);
   });
+  test("a date no reading asked for is not covered", () => {
+    const [inside, outside] = daysOf(["a"], { a: reading("a") }, ["2026-12-03", "2026-12-16"], START);
+    expect([inside!.covered, outside!.covered]).toEqual([true, false]);
+  });
+});
+
+describe("pagesGone", () => {
+  test("a page whose last attempt failed and whose last good reading is older than KEEP_FOR", () => {
+    const state = { readings: { a: reading("a"), b: reading("b") }, attempts: { a: { at: START, ok: false, kind: "input" }, b: { at: START, ok: true }, c: { at: START, ok: false } } };
+    expect(pagesGone(["a", "b", "c"], state, START + KEEP_FOR)).toEqual([{ page: "c", kind: "bug" }]);
+    expect(pagesGone(["a", "b", "c"], state, START + KEEP_FOR + 1)).toEqual([{ page: "a", kind: "input" }, { page: "c", kind: "bug" }]);
+  });
 });
 
 describe("the collector's Facebook", () => {
@@ -62,14 +74,14 @@ describe("the collector's Facebook", () => {
     filed = [];
   });
   afterEach(() => (store.close(), rmSync(stateRoot, { recursive: true, force: true })));
-  const collector = (walled: (page: string) => boolean, o: Partial<CollectorOptions> = {}) =>
+  const collector = (walled: (page: string) => boolean, o: Partial<CollectorOptions> = {}, date = "2026-12-03") =>
     createCollector({
       store, log: () => {}, stateRoot, now: () => time, tickMs: 0, facebookPauseMs: 0, sources: ["facebook"], facebookPages: ["a", "b", "c"],
       filer: { file: async (r) => (filed.push(r.source), "created"), resolve: async () => 0 },
       runSkill: async (_s, argv) => {
         const page = argv[argv.indexOf("--page") + 1]!;
         asked.push(page);
-        return walled(page) ? { ok: false, error: wall } : { ok: true, output: { events: [ev(page, "2026-12-03")], unreadable: 0, total: 1, wholeBefore: null } };
+        return walled(page) ? { ok: false, error: wall } : { ok: true, output: { events: [ev(page, date)], unreadable: 0, total: 1, wholeBefore: null } };
       },
       geocode: async () => null, geocodePauseMs: 0,
       ...o,
@@ -100,6 +112,28 @@ describe("the collector's Facebook", () => {
     time += RETRY_AFTER;
     await c.round();
     expect(asked.slice(5)).toEqual(["c", "b"]);
+  });
+  test("a walled page's events leave the map after KEEP_FOR, the page's issue is filed, and the others stay", async () => {
+    let walled = false;
+    // a date still ahead once KEEP_FOR has passed
+    const c = collector((p) => walled && p === "a", {}, "2026-12-10");
+    await c.round();
+    walled = true;
+    while (time < START + KEEP_FOR + 1) (time += RETRY_AFTER), await c.round();
+    expect(store.rows("2026-12-10").map((r) => r.id).sort()).toEqual(["facebook:b-2026-12-10", "facebook:c-2026-12-10"]);
+    expect(filed).toEqual([]);
+    // the second failed visit since it left the map
+    (time += RETRY_AFTER), await c.round();
+    expect(filed).toEqual(["facebook a"]);
+  });
+  test("each page's reading is saved as it comes, so a crash later in the visit keeps it", async () => {
+    const c = collector((p) => {
+      if (p === "b") throw new Error("crash");
+      return false;
+    });
+    await c.round();
+    await collector(() => false).round();
+    expect(asked).toEqual(["a", "b", "b", "c"]);
   });
   test("a restart remembers what was read", async () => {
     await collector(() => false).round();
