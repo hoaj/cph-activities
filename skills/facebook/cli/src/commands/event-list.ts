@@ -58,9 +58,10 @@ export default defineCommand({
       if (!r.section) inputFailure(`Facebook shows no page ${page} to a visitor who is not signed in: check the name, or the page is not public.`);
       read.push({ page, hostName: r.pageName, events: r.section.events });
       if (r.section.hasNextPage) {
-        // Facebook lists upcoming events by start: the days before the last one shown are whole
-        const last = r.section.events.at(-1);
-        const day = last ? dayOfTimestamp(last.start_timestamp) : "";
+        // Facebook lists upcoming events by start: the days before the last one shown are whole; in any other order, none is
+        const starts = r.section.events.map((e) => e.start_timestamp);
+        const ordered = starts.every((t, i) => i === 0 || starts[i - 1]! <= t);
+        const day = ordered && starts.length > 0 ? dayOfTimestamp(starts.at(-1)!) : "";
         if (wholeBefore === null || day < wholeBefore) wholeBefore = day;
       }
     }

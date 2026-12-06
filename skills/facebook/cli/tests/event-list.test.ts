@@ -155,6 +155,9 @@ describe("event list", () => {
     expect(await asked("2030-12-19")).toBe(true);
     expect(await asked("2030-12-20")).toBe(false);
     expect((await run(() => page([], true), { page: ["a"], from: "2030-12-01", to: "2030-12-02" })).out.complete).toBe(false);
+    // the rule holds only while Facebook lists them by start
+    const unordered = [ev({ id: "b", start_timestamp: T + 14 * 86400 }), ev({ id: "a" })];
+    expect((await run(() => page(unordered, true), { page: ["a"], from: "2030-12-01", to: "2030-12-02" })).out.complete).toBe(false);
   });
   test("is not complete when a page has more events than its first load, or the period takes in today", async () => {
     expect((await run(() => page([ev()], true))).out.complete).toBe(false);
