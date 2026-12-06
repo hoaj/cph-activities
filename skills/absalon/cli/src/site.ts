@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "absalon",
   repo: "hoaj/cph-activities",
-  version: "0.35.2",
+  version: "0.35.3",
   generatedWith: "0.35.0",
   origin: "https://absaloncph.dk",
   graphqlPath: "/graphql",
