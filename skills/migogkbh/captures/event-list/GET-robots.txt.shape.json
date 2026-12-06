@@ -1,0 +1,42 @@
+{
+  "operation": "GET /robots.txt",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "migogkbh.dk",
+  "method": "GET",
+  "path": "/robots.txt",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "cookie": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/plain",
+      "headers": {
+        "accept-ranges": null,
+        "cache-control": null,
+        "content-length": null,
+        "content-type": "text/plain",
+        "date": null,
+        "etag": null,
+        "last-modified": null,
+        "server": null
+      },
+      "body": {
+        "kind": "empty"
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

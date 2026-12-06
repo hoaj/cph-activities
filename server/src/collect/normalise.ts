@@ -193,6 +193,27 @@ export function vega(raw: Raw, date: string): Item[] {
     );
 }
 
+/**
+ * An event from MigogKBH's calendar. One the calendar places only in a district ("København S", "Indre By") has
+ * no house to put on the map and is left out; the other sources list most such events with their place.
+ */
+export function migogkbh(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date && typeof e.venue === "string" && e.venue.trim() !== "")
+    .map((e: Raw) => {
+      const price = num(e.priceDKK);
+      const categories: string[] = (e.categories ?? []).filter((c: unknown) => typeof c === "string" && c);
+      return base({
+        id: `migogkbh:${e.id}`, source: "migogkbh", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue,
+        address: null, area: e.area ?? "cph",
+        // the site's price is its cheapest ticket ("Billet - Fra")
+        priceText: price === null ? null : price === 0 ? "Gratis" : `Fra ${price} kr.`, priceMin: price, priceMax: price === 0 ? 0 : null,
+        free: e.free === true ? true : null, audience: categories.some((c) => /^børn$/i.test(c)) ? ["børn"] : [], categories, url: e.url ?? null,
+        extra: { ...describe(e.description), ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
 /** A market day from Loppemarkeder.dk: one row per day it is held; a Christmas market by the site's category, else a flea market. */
 export function loppemarkeder(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])

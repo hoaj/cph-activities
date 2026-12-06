@@ -1,8 +1,8 @@
 ---
 name: cph-activities
-description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, loppemarkeder, facebook) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
+description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.36.0 -->
+<!-- version: 0.37.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -37,6 +37,7 @@ Ask only the sources the brief needs, with the filters that cut on the site. Run
 - **Time and budget:** `--from-time`/`--to-time` where a source has them; `--free` (kulturkbh, billetto, brugbyen, absalon, kglteater) for a free brief; `--max-price` on teaterbilletter and kglteater (it compares the cheapest ticket).
 - **By mood:**
   - culture, a night out: `kultunaut event list` (narrow with `--genre`, `--from-time`, `--limit`), `billetto event search`, `kulturkbh event list`, `brugbyen event list`, `teaterbilletter show list`.
+  - cosy, seasonal and family outings (Christmas events, workshops, bingo, small concerts, events at a skating rink or a library): `migogkbh event list --from <day> --to <day>`, MigogKBH's hand-picked calendar, with the cheapest ticket and the categories (`Børn` for children). An event it places only in a district (`venue` null, `district` set) needs its page (`url`) for where it is.
   - opera, ballet, big drama, classical concerts: `kglteater show list --genre opera,ballet,skuespil,koncert` (`--stage`, `--from-time`), with `--details` when the top price or age matters.
   - social, food, playful: `absalon event list` (communal dinners, bingo, quiz, workshops), `billetto event search --query <word>`, `brugbyen event list --category <name>` (`filter list` has the names).
   - active: `wannasport slot search --sport <slug>` for one to three sports that fit (`sport list` has 41); bowling has no source: give https://www.easybowl.com/bc/dgi/booking.
@@ -97,6 +98,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | hangaren | `hangaren event list` | Club nights at Hangaren (Refshaleøen): start and end (a night past midnight stays on its start date), line-up, price range, `ageFrom` | The event's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | vega | `vega event list` | Concerts at VEGA (Vesterbro): concert start and doors, hall, price, genres, `soldOut`, `cancelled` (also when moved) | The concert's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | loppemarkeder | `loppemarkeder event list` | Flea, swap and Christmas markets from the national calendar Loppemarkeder.dk, kept to Copenhagen: hours (a market over several days is a row per day), place, the site's categories; no prices | The market's page (`url`) or the organiser's own (`website`, often Facebook) |
+| migogkbh | `migogkbh event list` | MigogKBH's editorial calendar: single-day events (concerts, talks, markets, family and Christmas events), start and end, place or only a district, categories, cheapest ticket (`priceDKK`, 0 is free); multi-day runs only counted (`skipped.severalDays`) | The event's page on migogkbh.dk (`url`) or the ticket seller (`ticketUrl`), which the user opens |
 | facebook | `facebook event list` | The upcoming events of the Facebook pages named with `--page` (cafés, bars, small venues), read signed out: start, place (an address the host typed, or none), host, `cancelled`; no price or text | The event on Facebook (`url`), which the user opens; never fetch it |
 | dmi | `dmi forecast --date <day> [--from-time --to-time]` | The weather, not events: hour by hour for about 10 days, `verdict.outdoor` dry/showers/wet, temperature, wind, DMI's text and warnings | None |
 

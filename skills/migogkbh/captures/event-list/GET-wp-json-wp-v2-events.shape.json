@@ -1,0 +1,191 @@
+{
+  "operation": "GET /wp-json/wp/v2/events",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "migogkbh.dk",
+  "method": "GET",
+  "path": "/wp-json/wp/v2/events",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "record",
+      "values": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-headers": null,
+        "access-control-expose-headers": null,
+        "allow": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "server": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-robots-tag": null,
+        "x-wp-cached-call": null,
+        "x-wp-total": null,
+        "x-wp-totalpages": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "number"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "link": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "fields": {
+                  "rendered": {
+                    "type": "string"
+                  }
+                }
+              },
+              "content": {
+                "type": "object",
+                "fields": {
+                  "rendered": {
+                    "type": "string"
+                  },
+                  "protected": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "several_days": {
+                "type": "string"
+              },
+              "only_show_start_time": {
+                "type": "string",
+                "format": "numeric"
+              },
+              "start_time": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "end_time": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "tickets_0_price": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tickets_0_link": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "[].content.rendered",
+          "outline": [
+            {
+              "tag": "p",
+              "classes": [
+                "wp-block-paragraph"
+              ],
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "br"
+                    }
+                  ]
+                },
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href",
+                    "rel",
+                    "target"
+                  ],
+                  "text": true
+                },
+                {
+                  "tag": "em",
+                  "text": true,
+                  "many": true
+                }
+              ]
+            },
+            {
+              "tag": "h5",
+              "classes": [
+                "wp-block-heading"
+              ],
+              "text": true
+            },
+            {
+              "tag": "h2",
+              "classes": [
+                "wp-block-heading"
+              ],
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "br"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

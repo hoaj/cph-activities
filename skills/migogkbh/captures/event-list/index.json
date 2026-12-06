@@ -1,0 +1,52 @@
+{
+  "task": "event-list",
+  "startPath": "/robots.txt",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /robots.txt",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "migogkbh.dk",
+      "path": "/robots.txt",
+      "file": "GET-robots.txt.shape.json",
+      "pages": [
+        "/robots.txt"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /wp-json/mbm/v2/events",
+      "kind": "rest",
+      "effect": "read",
+      "html": true,
+      "method": "GET",
+      "host": "migogkbh.dk",
+      "path": "/wp-json/mbm/v2/events",
+      "file": "GET-wp-json-mbm-v2-events.shape.json",
+      "pages": [
+        "/robots.txt"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /wp-json/wp/v2/events",
+      "kind": "rest",
+      "effect": "read",
+      "html": true,
+      "method": "GET",
+      "host": "migogkbh.dk",
+      "path": "/wp-json/wp/v2/events",
+      "file": "GET-wp-json-wp-v2-events.shape.json",
+      "pages": [
+        "/robots.txt"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
