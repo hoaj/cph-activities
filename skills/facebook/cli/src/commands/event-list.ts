@@ -23,6 +23,8 @@ export default defineCommand({
     source: z.string().min(1),
     total: z.number().int().min(0),
     complete: z.boolean(),
+    /** A page was cut at its first load: no day from this one on is whole. null when no page was cut. */
+    wholeBefore: isoDate.nullable(),
     unreadable: z.number().int().min(0),
     events: z.array(
       z.object({
