@@ -102,17 +102,17 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   let before: { center: maplibregl.LngLat; zoom: number; pitch: number; bearing: number } | null = null;
   const markers = new Map<string, maplibregl.Marker>();
   let popup: maplibregl.Popup | null = null;
-  map.on("moveend", fit);
+  /** While the map moves to the pressed place the card keeps its full height; it is fitted when the map stops. */
+  let flying = false;
+  map.on("moveend", () => ((flying = false), fit()));
   map.on("resize", fit);
-  /** On the side of the pin with most room, and no higher than that. */
+  /** Always over its pin, however the map moves, and no higher than the room there. */
   function fit(): void {
     if (!popup) return;
     const { x, y } = map.project(popup.getLngLat());
-    const { clientWidth: w, clientHeight: h } = container;
-    const [above, below] = [y - GAP - 8, h - y - GAP - 32];
-    const up = above >= Math.min(CARD, below);
-    container.style.setProperty("--card", `${Math.max(160, Math.min(CARD, up ? above : below))}px`);
-    popup.options.anchor = `${up ? "bottom" : "top"}${x < 190 ? "-left" : x > w - 190 ? "-right" : ""}`;
+    const w = container.clientWidth;
+    container.style.setProperty("--card", `${flying ? CARD : Math.max(160, Math.min(CARD, y - GAP - 8))}px`);
+    popup.options.anchor = `bottom${x < 190 ? "-left" : x > w - 190 ? "-right" : ""}`;
     popup.setLngLat(popup.getLngLat());
   }
   return {
@@ -153,6 +153,8 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     show(place: Place, closer: boolean, down: number): void {
       const p = o.padding();
       const offset: [number, number] = [0, down + (p.top - p.bottom) / 2];
+      flying = !still.matches;
+      fit();
       if (!tilt) return void map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: still.matches ? 0 : 350 });
       before ??= { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
       map.flyTo({ center: place.point!, ...TILTED, offset, duration: still.matches ? 0 : 1600 });
