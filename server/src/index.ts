@@ -1,5 +1,6 @@
 // Entry point: PORT (default 8080), TRUST_PROXY, DATA_DIR (the collector runs when it is set) and LLM_API_KEY (with
-// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set). See server/README.md.
+// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set) and MAPBOX_TOKEN (a public token: the page uses Mapbox's map). See
+// server/README.md.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { llmFromEnv } from "./analyse";
@@ -23,7 +24,7 @@ const collector = dir && store ? createCollector({ store, filer: filerFromEnv(pr
 const server = startServer({
   port: Number(process.env.PORT ?? 8080),
   log,
-  site: await buildSite(),
+  site: await buildSite(undefined, process.env.MAPBOX_TOKEN),
   days: store && createDays(store),
   // Railway puts the client address last in X-Forwarded-For; set TRUST_PROXY=0 to use the socket.
   trustProxy: process.env.TRUST_PROXY !== "0",

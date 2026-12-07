@@ -120,9 +120,8 @@ describe("the filters", () => {
     expect(ids({ free: true })).toEqual(["puppets", "talk"]);
     expect(isFree(ev({ price: { kind: "known", min: 100, max: null, text: null }, analysis: { ...A, free: true } }))).toBe(false);
   });
-  test("«For børn» and «På engelsk» are the analysis's: only English, not what has no language", () => {
+  test("«For børn» is the analysis's", () => {
     expect(ids({ kids: true })).toEqual(["puppets"]);
-    expect(ids({ english: true })).toEqual(["talk"]);
   });
   test("the search: every word, in the title, the text, the place's name or its address, any case", () => {
     expect(ids({ q: "  JAZZ  night " })).toEqual(["jazz"]);

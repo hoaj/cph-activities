@@ -1,7 +1,7 @@
 /** The page (hoaj/cph-activities#89, #145): the day, the time, the filters, the list, the map, the pressed event and a place's coming days. */
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
-import { createMap, type CityMap } from "./map";
+import type { CityMap } from "./map";
 import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindCounts, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, reportUrl, sections, stateOf, stripDay, tags, timeAt, timeNow, todayOf, where, whereMore, type Category, type Day, type Event, type Filters, type Place, type Time } from "./model";
 
 const REFRESH_MS = 10 * 60_000;
@@ -271,7 +271,7 @@ const search = $<HTMLInputElement>("search");
 search.placeholder = t.searchHint;
 search.before(icon(18, '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'));
 $("search-clear").replaceChildren(icon(16, CLOSE));
-const TOGGLES = [["f-kids", "kids"], ["f-free", "free"], ["f-english", "english"]] as const;
+const TOGGLES = [["f-kids", "kids"], ["f-free", "free"]] as const;
 for (const [id] of TOGGLES) $(id).prepend(icon(16, CHECK));
 /** A chip for each category there is, and those chosen. */
 function renderFilterControls(): void {
@@ -632,13 +632,31 @@ foldCredit();
 
 // --- start, and the time that passes
 
-try {
-  map = createMap($("map"), { padding, onPin: pressPin, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) });
-} catch {
-  // no WebGL: the list is the page
-  $("map").replaceChildren(h("p", { class: "nomap" }, t.noMap));
-  $("zoom-out").hidden = true;
+/** Put in when the page is bundled (src/site.ts): the server's MAPBOX_TOKEN, or "". */
+declare const MAPBOX_TOKEN: string;
+const mapOptions = { padding, onPin: pressPin, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) };
+/** Mapbox's map when the server has its token, else ours, and ours when Mapbox's cannot be had. Each is loaded only when it is used. */
+async function startMap(mapbox: boolean): Promise<void> {
+  map = null;
+  try {
+    map = mapbox ? (await import("./mapbox")).createMapbox($("map"), mapOptions, MAPBOX_TOKEN, () => void startMap(false)) : (await import("./maplibre")).createMap($("map"), mapOptions);
+  } catch {
+    // what a library that could not start left in it
+    $("map").replaceChildren();
+    $("map").className = "";
+    if (mapbox) return startMap(false);
+    // no WebGL: the list is the page
+    $("map").replaceChildren(h("p", { class: "nomap" }, t.noMap));
+    $("zoom-out").hidden = true;
+    return;
+  }
+  // what was chosen while it loaded
+  if (area !== "all") map.area(area);
+  const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? byId.get(placeId) : undefined);
+  if (p?.point) map.show(p, true, PHONE.matches || venue ? 0 : 250);
+  select();
 }
+void startMap(MAPBOX_TOKEN !== "");
 function tick(): void {
   if (document.hidden) return;
   const before = now;

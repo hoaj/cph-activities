@@ -87,15 +87,14 @@ export function pins(events: Event[], places: Map<string, Place>): Map<string, E
 
 export const inArea = (events: Event[], places: Map<string, Place>, area: string): Event[] => (area === "all" ? events : events.filter((e) => e.placeId && places.get(e.placeId)?.area === area));
 
-/** The filters of #145. An event not yet analysed passes all but the categories, «For børn» and «På engelsk». */
+/** The filters of #145. An event not yet analysed passes all but the categories and «For børn». */
 export interface Filters {
   q: string;
   kinds: Category[];
   free: boolean;
   kids: boolean;
-  english: boolean;
 }
-export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false, english: false };
+export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false };
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
 /** Each category's colour: its chip's dot, the dot in the list and its pins. */
@@ -103,7 +102,7 @@ export const COLORS: Record<Category, string> = { koncert: "#e11d48", klub: "#be
 /** One not yet analysed is grey. */
 export const colorOf = (e: Event | undefined): string => (e?.analysis ? COLORS[e.analysis.category] : "#94a3b8");
 /** The search counts as one. */
-export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + Number(f.free) + Number(f.kids) + Number(f.english);
+export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + Number(f.free) + Number(f.kids);
 /** The price's own word, or the analysis's when the price says nothing. */
 export const isFree = (e: Event): boolean => e.price.kind === "free" || (e.price.kind === "unknown" && e.analysis?.free === true);
 const words = (q: string): string[] => q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -114,7 +113,7 @@ function found(e: Event, p: Place | undefined, w: string[]): boolean {
   return w.every((x) => text.includes(x));
 }
 const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>
-  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true) && (!f.english || e.analysis?.language === "en");
+  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true);
 export function filtered(events: Event[], places: Map<string, Place>, f: Filters): Event[] {
   const w = words(f.q);
   return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));

@@ -1,22 +1,20 @@
-/** The map: our own tiles, the areas, the pins and the card at a pin. */
-import { layers, namedFlavor } from "@protomaps/basemaps";
-import maplibregl, { type LayerSpecification } from "maplibre-gl";
-import { Protocol } from "pmtiles";
+/** The map, on our own tiles (maplibre.ts) or Mapbox's (mapbox.ts): the areas, the stations, the pins and the card at a pin. */
+import type maplibregl from "maplibre-gl";
+import type { LayerSpecification } from "maplibre-gl";
 import areas from "../data/areas-simple.geojson" with { type: "json" };
 import stations from "../data/stations.geojson" with { type: "json" };
 import lines from "../data/transit-lines.geojson" with { type: "json" };
-import { tag } from "../data/map.json";
-import { lang, t } from "./i18n";
+import { t } from "./i18n";
 import { AREAS, type Place } from "./model";
 
 type Box = [number, number, number, number];
 const CITY = AREAS.reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
-/** What there are tiles for: west, south, east, north. Outside it the map is empty. */
+/** What there are tiles for: west, south, east, north. Outside it our map is empty, and Mapbox's is kept to it too. */
 const BOX: Box = [12.42, 55.58, 12.77, 55.75];
 const CARD = 520;
 /** Between the pin and the card. */
 const GAP = 20;
-export const still = matchMedia("(prefers-reduced-motion: reduce)");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 /** The S-train's and the Metro's colours, for their stations and lines; quieter than the events' pins. */
 const LINE: Record<string, string> = { S: "#c0392b", M: "#475569" };
@@ -43,57 +41,53 @@ function badge(mode: string): ImageData {
   return g.getImageData(0, 0, c.width, c.height);
 }
 
-interface Padding { top: number; right: number; bottom: number; left: number }
-/** `color`: its first event's category; `now`: one of its events goes on now. */
-interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
-
-export function createMap(container: HTMLElement, o: { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void }) {
-  maplibregl.addProtocol("pmtiles", new Protocol().tile);
-  const root = `${location.origin}/map/${tag}`;
-  const base = layers("protomaps", namedFlavor("white"), { lang }).filter((l) => l.id !== "pois");
-  const labels = base.findIndex((l) => l.type === "symbol");
-  const map = new maplibregl.Map({
-    container,
-    style: {
-      version: 8,
-      glyphs: `${root}/fonts/{fontstack}/{range}.pbf`,
-      sprite: `${root}/sprites/white`,
-      sources: { protomaps: { type: "vector", url: `pmtiles://${root}/copenhagen.pmtiles` }, areas: { type: "geojson", data: areas as any }, stations: { type: "geojson", data: stations as any }, lines: { type: "geojson", data: lines as any } },
-      layers: [
-        ...base.slice(0, labels),
-        // the S-train's and the Metro's tracks, thin and under the base map's labels; the Metro's dashed, as it runs underground
-        ...["S", "M"].map((mode): LayerSpecification => ({
-          id: `lines-${mode}`, type: "line", source: "lines", filter: ["==", ["get", "mode"], mode], layout: { "line-join": "round" },
-          paint: { "line-color": LINE[mode]!, "line-opacity": 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 16, 2.5], ...(mode === "M" && { "line-dasharray": [3, 2] }) },
-        })),
-        ...base.slice(labels),
-        { id: "areas", type: "line", source: "areas", paint: { "line-color": "#1d4ed8", "line-opacity": 0.22, "line-width": 1 } },
-        { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#1d4ed8", "line-width": 2.5 } },
-        // S-train and Metro stations, over the base map's labels; their names when zoomed in
-        {
-          id: "stations", type: "symbol", source: "stations", minzoom: 11,
-          layout: {
-            "icon-image": ["get", "mode"], "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.7, 14, 1], "icon-allow-overlap": true,
-            "text-field": ["step", ["zoom"], "", 13, ["get", "name"]], "text-font": ["Noto Sans Medium"], "text-size": 11,
-            "text-anchor": "top", "text-offset": [0, 0.8], "text-optional": true,
-          },
-          paint: { "text-color": "#5b6779", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
-        },
-      ],
+/** Ours, on either map. */
+export const SOURCES = { areas: { type: "geojson", data: areas as any }, stations: { type: "geojson", data: stations as any }, lines: { type: "geojson", data: lines as any } } as const;
+/** The S-train's and the Metro's tracks, thin and under the base map's labels; the Metro's dashed, as it runs underground. */
+export const TRACKS = ["S", "M"].map((mode): LayerSpecification => ({
+  id: `lines-${mode}`, type: "line", source: "lines", filter: ["==", ["get", "mode"], mode], layout: { "line-join": "round" },
+  paint: { "line-color": LINE[mode]!, "line-opacity": 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 16, 2.5], ...(mode === "M" && { "line-dasharray": [3, 2] }) },
+}));
+/** Over the base map's labels: the areas, the chosen one, and the S-train and Metro stations, with their names when zoomed in. `font` is one the style has glyphs for. */
+export const over = (font: string[]): LayerSpecification[] => [
+  { id: "areas", type: "line", source: "areas", paint: { "line-color": "#1d4ed8", "line-opacity": 0.22, "line-width": 1 } },
+  { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#1d4ed8", "line-width": 2.5 } },
+  {
+    id: "stations", type: "symbol", source: "stations", minzoom: 11,
+    layout: {
+      "icon-image": ["get", "mode"], "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.7, 14, 1], "icon-allow-overlap": true,
+      "text-field": ["step", ["zoom"], "", 13, ["get", "name"]], "text-font": font, "text-size": 11,
+      "text-anchor": "top", "text-offset": [0, 0.8], "text-optional": true,
     },
-    bounds: CITY,
-    fitBoundsOptions: { padding: o.padding() },
-    maxBounds: BOX,
-    attributionControl: false, // index.html has it
-    dragRotate: false,
-    pitchWithRotate: false,
-    touchPitch: false,
-    locale: { "Map.Title": t.mapTitle, "GeolocateControl.FindMyLocation": t.findMe, "GeolocateControl.LocationNotAvailable": t.notFound },
-  });
+    paint: { "text-color": "#5b6779", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+  },
+];
+
+interface Padding { top: number; right: number; bottom: number; left: number }
+interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
+export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void }
+
+/** What both maps are made with, whichever draws them. */
+export const common = (o: Options) => ({
+  bounds: CITY,
+  fitBoundsOptions: { padding: o.padding() },
+  maxBounds: BOX,
+  attributionControl: false as const, // index.html has ours; mapbox.ts adds Mapbox's
+  dragRotate: false,
+  pitchWithRotate: false,
+  touchPitch: false,
+  locale: { "Map.Title": t.mapTitle, "GeolocateControl.FindMyLocation": t.findMe, "GeolocateControl.LocationNotAvailable": t.notFound },
+});
+
+/** The parts of MapLibre that Mapbox has as well: the page uses no more. */
+export type Lib = Pick<typeof maplibregl, "Marker" | "Popup" | "GeolocateControl">;
+
+/** The pins, the card and the moves, on a map either library has made. */
+export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: Options) {
   map.touchZoomRotate.disableRotation();
   map.on("styleimagemissing", ({ id }) => /^(S|M|SM)$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
   // where the visitor is: asked for only when the button is pressed; outside the tiles the map stays where it is
-  map.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 15 }, showAccuracyCircle: false }), "top-right");
+  map.addControl(new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 15 }, showAccuracyCircle: false }), "top-right");
   map.keyboard.disableRotation();
   map.on("click", o.onEmpty);
   let outlined = "";
@@ -128,7 +122,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
           el.type = "button";
           el.dataset.place = place.id;
           el.addEventListener("click", (e) => (e.stopPropagation(), o.onPin(place.id)));
-          m = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
+          m = new lib.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
           markers.set(place.id, m);
         }
         const el = m.setLngLat([lng, lat]).getElement();
@@ -147,7 +141,7 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
       popup?.remove();
       popup = null;
       if (!content || !place?.point) return;
-      popup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, maxWidth: "none", offset: GAP, anchor: "bottom" }).setDOMContent(content).setLngLat(place.point).addTo(map);
+      popup = new lib.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, maxWidth: "none", offset: GAP, anchor: "bottom" }).setDOMContent(content).setLngLat(place.point).addTo(map);
       fit();
     },
     /** Moves the place to the middle of what is seen of the map; `down`: so far below it, for the card above the pin. */
@@ -163,4 +157,4 @@ export function createMap(container: HTMLElement, o: { padding: () => Padding; o
     },
   };
 }
-export type CityMap = ReturnType<typeof createMap>;
+export type CityMap = ReturnType<typeof wire>;
