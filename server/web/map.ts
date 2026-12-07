@@ -82,8 +82,11 @@ export const common = (o: Options) => ({
 /** The parts of MapLibre that Mapbox has as well: the page uses no more. */
 export type Lib = Pick<typeof maplibregl, "Marker" | "Popup" | "GeolocateControl">;
 
-/** The pins, the card and the moves, on a map either library has made. */
-export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: Options) {
+/** Close, tilted and turned a little, where a map has buildings in 3D: they are seen then. */
+const TILTED = { zoom: 16.4, pitch: 60, bearing: -20 };
+
+/** The pins, the card and the moves, on a map either library has made. `tilt`: it has buildings in 3D (Mapbox's). */
+export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: Options, tilt = false) {
   map.touchZoomRotate.disableRotation();
   map.on("styleimagemissing", ({ id }) => /^(S|M|SM)$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
   // where the visitor is: asked for only when the button is pressed; outside the tiles the map stays where it is
@@ -95,6 +98,8 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   const outline = () => ready && map.setFilter("area", ["==", ["get", "id"], outlined]);
   map.once("load", () => ((ready = true), outline()));
 
+  /** Where the map was before it flew to a place in 3D: it goes back there when the card is closed. */
+  let before: { center: maplibregl.LngLat; zoom: number; pitch: number; bearing: number } | null = null;
   const markers = new Map<string, maplibregl.Marker>();
   let popup: maplibregl.Popup | null = null;
   map.on("moveend", fit);
@@ -147,13 +152,22 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     /** Moves the place to the middle of what is seen of the map; `down`: so far below it, for the card above the pin. */
     show(place: Place, closer: boolean, down: number): void {
       const p = o.padding();
-      map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset: [0, down + (p.top - p.bottom) / 2], duration: still.matches ? 0 : 350 });
+      const offset: [number, number] = [0, down + (p.top - p.bottom) / 2];
+      if (!tilt) return void map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: still.matches ? 0 : 350 });
+      before ??= { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+      map.flyTo({ center: place.point!, ...TILTED, offset, duration: still.matches ? 0 : 1600 });
+    },
+    /** Back to where the map was before it flew to a place. */
+    level(): void {
+      if (before) map.easeTo({ ...before, duration: still.matches ? 0 : 1200 });
+      before = null;
     },
     resize: (): void => void map.resize(),
     area(id: string): void {
       outlined = id;
       outline();
-      map.fitBounds(AREAS.find((a) => a.id === id)?.frame ?? CITY, { padding: o.padding(), duration: still.matches ? 0 : 400 });
+      before = null;
+      map.fitBounds(AREAS.find((a) => a.id === id)?.frame ?? CITY, { padding: o.padding(), duration: still.matches ? 0 : 400, ...(tilt && { pitch: 0, bearing: 0 }) });
     },
   };
 }
