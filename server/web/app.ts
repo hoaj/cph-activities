@@ -641,6 +641,9 @@ async function startMap(mapbox: boolean): Promise<void> {
   try {
     map = mapbox ? (await import("./mapbox")).createMapbox($("map"), mapOptions, MAPBOX_TOKEN, () => void startMap(false)) : (await import("./maplibre")).createMap($("map"), mapOptions);
   } catch {
+    // what a library that could not start left in it
+    $("map").replaceChildren();
+    $("map").className = "";
     if (mapbox) return startMap(false);
     // no WebGL: the list is the page
     $("map").replaceChildren(h("p", { class: "nomap" }, t.noMap));
@@ -649,6 +652,8 @@ async function startMap(mapbox: boolean): Promise<void> {
   }
   // what was chosen while it loaded
   if (area !== "all") map.area(area);
+  const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? byId.get(placeId) : undefined);
+  if (p?.point) map.show(p, true, PHONE.matches || venue ? 0 : 250);
   select();
 }
 void startMap(MAPBOX_TOKEN !== "");

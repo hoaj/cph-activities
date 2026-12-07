@@ -60,7 +60,7 @@ describe("the page", () => {
     const mapbox = await buildSite(map, "pk.planted");
     const csp = mapbox.headers["content-security-policy"]!;
     expect(csp).toContain("connect-src 'self' https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com;");
-    expect(csp).toContain("script-src 'self';");
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';");
     expect(text(mapbox, ".js").some(([, js]) => js.includes('"pk.planted"'))).toBe(true);
     // the page names its entry alone; the two maps are chunks of their own
     const none = await buildSite(map);

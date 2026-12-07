@@ -4,7 +4,7 @@ import type maplibregl from "maplibre-gl";
 import { lang } from "./i18n";
 import { common, over, SOURCES, TRACKS, wire, type Lib, type Options } from "./map";
 
-/** `fail`: Mapbox will not have the token (wrong, or its account stopped); the map is gone, and ours is made instead. */
+/** `fail`: Mapbox's map could not be had (a wrong token, its account stopped, no way to Mapbox); it is gone, and ours is made instead. */
 export function createMapbox(container: HTMLElement, o: Options, token: string, fail: () => void) {
   mapboxgl.accessToken = token;
   const map = new mapboxgl.Map({
@@ -25,9 +25,9 @@ export function createMapbox(container: HTMLElement, o: Options, token: string, 
   });
   let loaded = false;
   map.once("load", () => (loaded = true));
+  // before the map has loaded, any error but a tile's (which names its source) means there will be none
   map.on("error", (e) => {
-    const status = (e.error as { status?: number } | undefined)?.status;
-    if (loaded || ![401, 402, 403, 429].includes(status!)) return;
+    if (loaded || "sourceId" in e) return;
     loaded = true;
     map.remove();
     fail();

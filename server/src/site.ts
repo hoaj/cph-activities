@@ -17,9 +17,9 @@ const FONTS = ["inter", "space-grotesk"];
 const FOREVER = "public, max-age=31536000, immutable";
 /** Where Mapbox's map is read from, as its docs list them for a Content-Security-Policy. */
 const MAPBOX = "https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com";
-/** Only its own files, so that a text from a source can never load or run anything; with a Mapbox token, its map's data too. The map's worker is a blob and it sets styles. */
+/** Only its own files, so that a text from a source can never load or run anything; with a Mapbox token, its map's data too, and the WebAssembly its Standard style builds with (no `eval`). The map's worker is a blob and it sets styles. */
 const pageHeaders = (mapbox: boolean) => ({
-  "content-security-policy": `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'${mapbox ? ` ${MAPBOX}` : ""}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+  "content-security-policy": `default-src 'none'; script-src 'self'${mapbox ? " 'wasm-unsafe-eval'" : ""}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'${mapbox ? ` ${MAPBOX}` : ""}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-content-type-options": "nosniff",
 });

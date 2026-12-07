@@ -155,7 +155,8 @@ select option { background: #fff; color: var(--text); }
 #stage .card { width: 400px; max-width: calc(100vw - 32px); max-height: var(--card); }
 #corner { position: absolute; left: 16px; top: 80px; max-width: calc(100% - 32px); z-index: 71; }
 .nomap { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 24px; text-align: center; color: var(--mute); }
-#credit { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: 3px 8px; background: rgb(255 255 255 / 0.9); font-size: 12px; z-index: 2; }
+/* clear of Mapbox's logo and credit at the bottom left */
+#credit { position: absolute; right: 0; bottom: 0; max-width: calc(100% - 140px); padding: 3px 8px; background: rgb(255 255 255 / 0.9); font-size: 12px; z-index: 2; }
 #credit a { color: inherit; }
 #credit p { margin: 0; }
 #credit summary { display: none; }
