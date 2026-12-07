@@ -461,6 +461,8 @@ function close(): void {
   const back = opener;
   clear();
   select();
+  // in a place's coming days the map stays at the place
+  if (!venue) map?.level();
   const el = back?.event ? rowEl(back.event) : back?.place ? pinElement(back.place) : null;
   el?.focus({ preventScroll: !PHONE.matches });
 }

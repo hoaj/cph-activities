@@ -32,5 +32,5 @@ export function createMapbox(container: HTMLElement, o: Options, token: string, 
     map.remove();
     fail();
   });
-  return wire(mapboxgl as unknown as Lib, map as unknown as maplibregl.Map, container, o);
+  return wire(mapboxgl as unknown as Lib, map as unknown as maplibregl.Map, container, o, true);
 }
