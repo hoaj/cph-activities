@@ -106,14 +106,11 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   let flying = false;
   map.on("moveend", () => ((flying = false), fit()));
   map.on("resize", fit);
-  /** Always over its pin, however the map moves, and no higher than the room there. */
+  /** Always right over its pin, in the middle, however the map moves, and no higher than the room there. */
   function fit(): void {
     if (!popup) return;
-    const { x, y } = map.project(popup.getLngLat());
-    const w = container.clientWidth;
+    const { y } = map.project(popup.getLngLat());
     container.style.setProperty("--card", `${flying ? CARD : Math.max(160, Math.min(CARD, y - GAP - 8))}px`);
-    popup.options.anchor = `bottom${x < 190 ? "-left" : x > w - 190 ? "-right" : ""}`;
-    popup.setLngLat(popup.getLngLat());
   }
   return {
     pins(pins: Pin[]): void {
