@@ -9,17 +9,29 @@ export interface Site {
   files: Map<string, Asset>;
   /** By path, where the file is. Big, so they are read from the disk. */
   map: Map<string, string>;
+  /** The page's own. */
+  headers: Record<string, string>;
 }
 
 const FONTS = ["inter", "space-grotesk"];
 const FOREVER = "public, max-age=31536000, immutable";
-/** Only its own files, so that a text from a source can never load or run anything. MapLibre's worker is a blob and it sets styles. */
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-export const PAGE_HEADERS = { "content-security-policy": CSP, "referrer-policy": "strict-origin-when-cross-origin", "x-content-type-options": "nosniff" };
+/** Where Mapbox's map is read from, as its docs list them for a Content-Security-Policy. */
+const MAPBOX = "https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com";
+/** Only its own files, so that a text from a source can never load or run anything; with a Mapbox token, its map's data too. The map's worker is a blob and it sets styles. */
+const pageHeaders = (mapbox: boolean) => ({
+  "content-security-policy": `default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'${mapbox ? ` ${MAPBOX}` : ""}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+  "referrer-policy": "strict-origin-when-cross-origin",
+  "x-content-type-options": "nosniff",
+});
 
-export async function buildSite(mapDir = join(import.meta.dir, "..", "map")): Promise<Site> {
+/** `mapboxToken`: a public Mapbox token, put in the page, which then uses Mapbox's map; without one, ours. Each map is a chunk of its own, loaded only when it is used. */
+export async function buildSite(mapDir = join(import.meta.dir, "..", "map"), mapboxToken = ""): Promise<Site> {
   const web = join(import.meta.dir, "..", "web");
-  const built = await Bun.build({ entrypoints: [join(web, "app.ts"), join(web, "style.css")], minify: true, external: ["/fonts/*"], publicPath: "/", naming: "assets/[name]-[hash].[ext]" });
+  const built = await Bun.build({
+    entrypoints: [join(web, "app.ts"), join(web, "style.css")], minify: true, splitting: true, external: ["/fonts/*"], publicPath: "/",
+    naming: { entry: "assets/[name]-[hash].[ext]", chunk: "assets/[name]-[hash].[ext]", asset: "assets/[name]-[hash].[ext]" },
+    define: { MAPBOX_TOKEN: JSON.stringify(mapboxToken) },
+  });
   const files = new Map<string, Asset>();
   let html = readFileSync(join(web, "index.html"), "utf8");
   for (const out of built.outputs) {
@@ -33,7 +45,7 @@ export async function buildSite(mapDir = join(import.meta.dir, "..", "map")): Pr
   for (const f of readdirSync(mapDir, { recursive: true, withFileTypes: true })) {
     if (f.isFile()) map.set(`/map/${tag}/${join(f.parentPath, f.name).slice(mapDir.length + 1)}`, join(f.parentPath, f.name));
   }
-  return { files, map };
+  return { files, map, headers: pageHeaders(mapboxToken !== "") };
 }
 
 /** The map's files never change under their tag. Bun answers Range itself. */

@@ -43,11 +43,12 @@ From the [design](https://claude.ai/artifact/9eckNWWLPLJegkjTH36Tap) of December
 - **The page** asks again every 10 minutes while it is seen. It compares times as Copenhagen's text ("2026-12-05T13:12"), so a visitor's own time zone does not matter.
 - **«Læs mere»** goes to the organiser's own page when a source links to it (`home`: KultuNaut's «Se hjemmeside», Brug Byen's «Se eventet på …», a Christmas market's own site at Visitor Service), else to the lead's page. «Fundet hos» still names the sources. KultuNaut's and Brug Byen's pages are read once, so one read before the link was read keeps none.
 - **«Meld fejl»** at the foot of an event opens GitHub's form for a new issue, filled in with the event and labelled `event-report`: the maintainer's way to report a wrong event. It needs a GitHub login, and GitHub sets the label only for someone who may triage the repo; the page sends nothing itself.
-- **Beside the map**, in one scroll: the next five days and a button for all 14, the time (from now, this evening, the whole day, or a slider from 05:00 to 05:00), «For børn», «Gratis», «På engelsk», a chip for each category there is, the search, and the list: what goes on at the time's start, then what begins later. The area, «Zoom ud» and the language are buttons on the map. A pin has its first event's category's colour and the number of its events.
+- **Beside the map**, in one scroll: the next five days and a button for all 14, the time (from now, this evening, the whole day, or a slider from 05:00 to 05:00), «For børn», «Gratis», a chip for each category there is, the search, and the list: what goes on at the time's start, then what begins later. The area, «Zoom ud» and the language are buttons on the map. A pin has its first event's category's colour and the number of its events.
 - **A place's coming days**: «<sted> alle dage» on a card asks for the 14 days and lists the place's events by day; the filters still apply, the day and the time do not.
 - **A price** is the source's own words when they hold a number: a lowest price read out of them may be an age ("Børn 3-7 115 kr.").
 - **Old or missing:** a source whose last whole fetch of that date is more than 26 hours ago is named with the time, and one never fetched is named as missing.
 - **On a phone** (760 px or narrower) the map ends under the list's sheet, as nothing can be drawn outside the tiles and a place behind the sheet could not be moved out. The sheet has three heights, and one more while an event is shown.
+- **The map** is Mapbox's Standard style (no shops', stations' or roads' labels) when the server has `MAPBOX_TOKEN`, else ours (below). Either is a chunk of its own, loaded only when it is used; the S-train and Metro, the areas and the pins are the same on both (`web/map.ts`).
 - **Without WebGL** the list is the page.
 - Text from a source is only ever set as text, never as HTML.
 - **Danish or English** (`web/i18n.ts`): the visitor's own choice, kept in `localStorage`, else the first of the browser's languages that is either, else English. «EN»/«DA», a round button at the map's top right, stores the other and loads the page again, so the map's names change too. What a source says stays in its own words, and «Meld fejl»'s issue stays in Danish, for the maintainer.
@@ -160,6 +161,7 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 | `GITHUB_REPO` | The repository for those issues. Default `hoaj/cph-activities`. |
 | `LLM_API_KEY` | Secret. A DeepInfra API key (or one for `LLM_BASE_URL`). It turns the analysis on. |
 | `LLM_BASE_URL`, `LLM_MODEL` | An OpenAI-compatible chat endpoint and model. Defaults `https://api.deepinfra.com/v1/openai` and `deepseek-ai/DeepSeek-V4-Flash`. |
+| `MAPBOX_TOKEN` | A public Mapbox token (`pk.…`), best limited to `https://cphtoday.dk/*` in Mapbox's account. It is put in the page, which then uses Mapbox's map, and the page's Content-Security-Policy lets it read from Mapbox. Unset, or refused by Mapbox (401, 402, 403, 429), the page uses our own map. Mapbox charges past 50,000 map loads a month. |
 
 ## The logo
 

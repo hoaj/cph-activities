@@ -1,4 +1,5 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
+@import "mapbox-gl/dist/mapbox-gl.css";
 @font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url("/fonts/space-grotesk.woff2") format("woff2"); }
 
@@ -137,7 +138,7 @@ select option { background: #fff; color: var(--text); }
 /* the other language: its code, quiet, at the far end */
 .lang { flex: none; width: 48px; justify-content: center; margin-left: auto; padding: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--mute); }
 .lang:hover { color: var(--ink); }
-.maplibregl-ctrl-top-right { top: 64px; }
+.maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { top: 64px; }
 /* each pin in its first event's colour; the number of its events on a badge */
 .pin { --c: var(--blue); width: 22px; height: 22px; padding: 0; border: 2px solid #fff; border-radius: 99px; background: var(--c); box-shadow: 0 1px 6px rgb(15 23 42 / 0.4); }
 .pin b { position: absolute; left: 12px; top: -13px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #fff; color: var(--ink); font: 700 12px/20px Inter, sans-serif; text-align: center; box-shadow: 0 1px 3px rgb(15 23 42 / 0.4); }
@@ -145,12 +146,12 @@ select option { background: #fff; color: var(--text); }
 .pin.on { width: 30px; height: 30px; border-width: 3px; box-shadow: 0 0 0 6px var(--c), 0 4px 14px rgb(15 23 42 / 0.45); }
 .pin.on b { left: 22px; top: -16px; }
 /* where the visitor is: red */
-.maplibregl-user-location-dot, .maplibregl-user-location-dot::before { background-color: var(--red); }
-.maplibregl-popup { z-index: 70; }
+.maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: var(--red); }
+.maplibregl-popup, .mapboxgl-popup { z-index: 70; }
 /* the card's shell, at its pin and in the map's corner */
-.maplibregl-popup-content, #corner { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
-.maplibregl-popup-content { padding: 0; }
-.maplibregl-popup-tip { display: none; }
+.maplibregl-popup-content, .mapboxgl-popup-content, #corner { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
+.maplibregl-popup-content, .mapboxgl-popup-content { padding: 0; }
+.maplibregl-popup-tip, .mapboxgl-popup-tip { display: none; }
 #stage .card { width: 400px; max-width: calc(100vw - 32px); max-height: var(--card); }
 #corner { position: absolute; left: 16px; top: 80px; max-width: calc(100% - 32px); z-index: 71; }
 .nomap { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 24px; text-align: center; color: var(--mute); }
@@ -217,7 +218,9 @@ select option { background: #fff; color: var(--text); }
   .tool { height: 44px; padding: 0 16px; }
   select.tool { flex: 0 1 auto; padding-right: 36px; background-position: right 14px center; }
   .lang { width: 44px; padding: 0; }
-  .maplibregl-ctrl-top-right { top: 56px; }
+  .maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { top: 56px; }
+  /* Mapbox's logo and credit over the sheet's round corners */
+  .mapboxgl-ctrl-bottom-left { bottom: 24px; }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 -6px 24px rgb(15 23 42 / 0.14); transition: height 0.25s ease; }
   #side.dragged { transition: none; }
   #grip { flex: none; display: block; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }

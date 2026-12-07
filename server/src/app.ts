@@ -2,7 +2,7 @@
 import { send, type Asset } from "./assets";
 import { ICON_ROUTES } from "./icons";
 import type { Log } from "./log";
-import { PAGE_HEADERS, sendMap, type Site } from "./site";
+import { sendMap, type Site } from "./site";
 
 export type AppConfig = {
   log: Log;
@@ -59,7 +59,7 @@ export function createApp(cfg: AppConfig): Handler {
     if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));
     // one visit makes many of these
     if (map) return sendMap(map);
-    if (file) return done(send(req, file, path === "/" ? PAGE_HEADERS : {}));
+    if (file) return done(send(req, file, path === "/" ? cfg.site!.headers : {}));
     if (!cfg.days) return done(bare(503));
     const events = cfg.days(day!);
     return done(events ? send(req, events) : bare(404));
