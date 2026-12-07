@@ -581,13 +581,27 @@ let sheet: Sheet = "mid";
 const side = $("side");
 const height = (s: Sheet): number => ({ low: 76, mid: innerHeight * 0.526, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
-/** The map is above the sheet, but no smaller than when an event is shown. */
+const stage = $("stage");
+let frame = 0;
+/** While the sheet is dragged the map follows its top, at most once a frame, and stays still. */
+function under(px: number): void {
+  cancelAnimationFrame(frame);
+  frame = requestAnimationFrame(() => {
+    const was = stage.offsetHeight;
+    stage.style.bottom = `${px - 24}px`;
+    map?.resize(stage.offsetHeight - was);
+  });
+}
+/** The map is above the sheet, but no smaller than when an event is shown; what is on it stays where it was. */
 function setSheet(s: Sheet): void {
   sheet = s;
+  cancelAnimationFrame(frame);
+  const was = stage.offsetHeight;
+  stage.style.removeProperty("bottom");
   side.style.removeProperty("--sheet");
   setPx(height(s));
   setPx(Math.min(height(s), height("open")), "--under");
-  map?.resize();
+  map?.resize(stage.offsetHeight - was);
 }
 setSheet("mid");
 let drag: { from: number; height: number; moved: boolean } | null = null;
@@ -604,7 +618,9 @@ for (const handle of [$("grip")]) {
     drag.moved = true;
     side.classList.add("dragged");
     // on the sheet alone while it moves: on the root every element's style would be worked out again
-    side.style.setProperty("--sheet", `${Math.round(Math.max(height("low"), Math.min(height("high"), drag.height + by)))}px`);
+    const h = Math.round(Math.max(height("low"), Math.min(height("high"), drag.height + by)));
+    side.style.setProperty("--sheet", `${h}px`);
+    under(Math.min(h, height("open")));
   });
   const end = () => {
     side.classList.remove("dragged");

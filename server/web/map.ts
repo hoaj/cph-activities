@@ -161,7 +161,11 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       if (before) map.easeTo({ ...before, duration: still.matches ? 0 : 1200 });
       before = null;
     },
-    resize: (): void => void map.resize(),
+    /** To its box; `grown`: the box grew down by so much, and what was on the map stays where it was. */
+    resize(grown = 0): void {
+      map.resize();
+      if (grown) map.panBy([0, grown / 2], { duration: 0 });
+    },
     area(id: string): void {
       outlined = id;
       outline();
