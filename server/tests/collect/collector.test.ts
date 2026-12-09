@@ -551,3 +551,17 @@ describe("analysis", () => {
     expect(resolved).toContain("analyse");
   });
 });
+
+describe("past days", () => {
+  test("are archived before their rows are pruned; when archiving fails, nothing is pruned", async () => {
+    store.saveDay("kultunaut", "2026-11-30", [row({ id: "a", date: "2026-11-30", title: "Planted past" })], "2026-11-30T03:00:00.000Z");
+    const archiveDay = store.archiveDay.bind(store);
+    store.archiveDay = () => { throw new Error("planted"); };
+    await collector({}).round();
+    expect(store.rowsFrom("2026-11-30").map((r) => r.id)).toEqual(["a"]);
+    store.archiveDay = archiveDay;
+    await collector({}).round();
+    expect(store.rowsFrom("2026-11-30")).toEqual([]);
+    expect(store.archived("2026-11-30").map((k) => k.event.title)).toEqual(["Planted past"]);
+  });
+});
