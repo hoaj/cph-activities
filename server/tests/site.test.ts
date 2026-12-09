@@ -48,19 +48,20 @@ describe("the page", () => {
     for (const f of fonts) expect([(await get(f)).status, (await get(f)).headers.get("content-type")]).toEqual([200, "font/woff2"]);
     expect(css).not.toMatch(/url\("?https?:/);
   });
-  test("may load and run nothing but what is here", async () => {
+  test("may load and run nothing but what is here, and Cloudflare's counter of page views", async () => {
     const csp = (await get("/")).headers.get("content-security-policy")!;
     expect(csp).toContain("default-src 'none'");
-    expect(csp).toContain("script-src 'self';");
-    expect(csp).not.toMatch(/https?:|\*/);
+    expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+    expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com;");
+    expect(csp.replaceAll(/https:\/\/(static\.)?cloudflareinsights\.com/g, "")).not.toMatch(/https?:|\*/);
   });
   test("with a Mapbox token, has it and may read Mapbox's map, but run nothing else; each map is loaded only when it is used", async () => {
     const text = (site: Awaited<ReturnType<typeof buildSite>>, ext: string) => [...site.files].filter(([p]) => p.endsWith(ext)).map(([p, a]) => [p, new TextDecoder().decode(a.body)] as const);
     const html = (site: Awaited<ReturnType<typeof buildSite>>) => new TextDecoder().decode(site.files.get("/")!.body);
     const mapbox = await buildSite(map, "pk.planted");
     const csp = mapbox.headers["content-security-policy"]!;
-    expect(csp).toContain("connect-src 'self' https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com;");
-    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval';");
+    expect(csp).toContain("connect-src 'self' https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com https://cloudflareinsights.com;");
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com;");
     expect(text(mapbox, ".js").some(([, js]) => js.includes('"pk.planted"'))).toBe(true);
     // the page names its entry alone; the two maps are chunks of their own
     const none = await buildSite(map);
