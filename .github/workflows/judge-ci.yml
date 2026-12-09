@@ -1,0 +1,27 @@
+# The weekly judge's pull requests (server/judge, branches claude/judge-*) may change only the analysis's PROMPT and
+# PROMPT_VERSION. main's copy of scripts/judge-gate.ts decides, so a pull request cannot change what checks it. The judge
+# merges only when this check and ci are green.
+name: judge-ci
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  judge-gate:
+    if: startsWith(github.head_ref, 'claude/judge-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.3"
+      - name: Only PROMPT and PROMPT_VERSION
+        run: |
+          git show origin/main:scripts/judge-gate.ts > "$RUNNER_TEMP/judge-gate.ts"
+          bun "$RUNNER_TEMP/judge-gate.ts" origin/main

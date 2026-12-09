@@ -1,10 +1,11 @@
 // Entry point: PORT (default 8080), TRUST_PROXY, DATA_DIR (the collector runs when it is set) and LLM_API_KEY (with
-// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set) and MAPBOX_TOKEN (a public token: the page uses Mapbox's map). See
-// server/README.md.
+// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set), MAPBOX_TOKEN (a public token: the page uses Mapbox's map) and
+// ARCHIVE_TOKEN (the weekly judge reads the archive with it). See server/README.md.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { llmFromEnv } from "./analyse";
 import { createDays } from "./api";
+import { judgedDay } from "./archive";
 import { createCollector } from "./collect/collector";
 import { filerFromEnv } from "./collect/issues";
 import { createLogger } from "./log";
@@ -26,6 +27,7 @@ const server = startServer({
   log,
   site: await buildSite(undefined, process.env.MAPBOX_TOKEN),
   days: store && createDays(store),
+  archive: store && process.env.ARCHIVE_TOKEN ? { token: process.env.ARCHIVE_TOKEN, day: (day) => judgedDay(store, day) } : undefined,
   // Railway puts the client address last in X-Forwarded-For; set TRUST_PROXY=0 to use the socket.
   trustProxy: process.env.TRUST_PROXY !== "0",
 });
