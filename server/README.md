@@ -7,7 +7,8 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | Folder | What |
 |---|---|
 | `src/collect` | The collector and its schedule, `fetchDay` (one source, one day), normalising, event pages, the Drift filer. |
-| `src/store` | What has been collected, and the analyses, in SQLite. |
+| `src/store` | What has been collected, the analyses, and the archive, in SQLite. |
+| `src/archive.ts` | Each past day's events, kept before its rows are pruned. |
 | `src/events` | Rows to events: `toEvents(rows, day)`, pure. |
 | `src/places` | Each house's point and area, and the places of a day. |
 | `src/analyse` | What an LLM reads out of each event, once: the prompt, the key, the step. |
@@ -61,7 +62,8 @@ With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it w
 - **How:** one date at a time per source, each source at its own pace. A source whose fetch throws (a store that cannot write) waits an hour. No limits on requests; they are counted in the log (`day_collected`, `pages_read`), without Billetto's Chrome start.
 - **A fetch that succeeded** replaces its source's rows of that date, so an event gone from the source is gone. **One that failed** leaves them, with the age they have (`okAt`). One the source calls incomplete updates and adds rows but removes none, and leaves the age.
 - **Event pages** (`src/collect/pages.ts`): each KultuNaut and brugbyen event in scope has its own page read once, when it is first seen, for price, point, address, text and days. Each Facebook event's page is read once too, for its text, end, price line and ticket link (which is «Læs mere»), at Facebook's own pace: after the pages' readings, one every 10 minutes, and an event whose page did not read is left for a day (Facebook answers an event that is gone with its sign-in page too). After a wall, on a page or an event's page, nothing of Facebook's is read for 2 hours, across a restart too. Its end is used only for the start the page names, since a series' page may hold another date's times. A page that has been taken down, or cannot be read, is asked for again after a day; three in a row that cannot be read end the source's reading for an hour. Days that are due come before pages.
-- **Kept but not served:** rows out of scope, categories, audience, age limit, and the whole text (`extra.text`, `page.text`). Past dates are dropped.
+- **Kept but not served:** rows out of scope, categories, audience, age limit, and the whole text (`extra.text`, `page.text`). Past dates are dropped, once their day is archived (below).
+- **The archive** (`src/archive.ts`, table `archive`): before the prune drops a date, the day's events are kept for good as the website showed them (`Event`, with its rows and their pages), each with its place and its analysis, or null when it had none. A day archived again replaces what it had, and a failure to archive prunes nothing. Not served; `store.archived(day)` reads a day.
 - **KultuNaut's text** on the website is the list's excerpt, and the page's only when the list has none.
 
 ## Places

@@ -1,9 +1,10 @@
-/** What the collector has fetched, in SQLite: the rows of each source and date, when they were fetched, the events' own pages, and what an LLM read out of each event. */
+/** What the collector has fetched, in SQLite: the rows of each source and date, when they were fetched, the events' own pages, what an LLM read out of each event, and the past days' events. */
 import { Database } from "bun:sqlite";
 import { addDays } from "../clock";
 import type { Item, Point, Source } from "../collect/types";
 import type { Analysis } from "../analyse";
-import type { Row, RowPage } from "../events";
+import type { Event, Row, RowPage } from "../events";
+import type { Place } from "../places";
 
 /** An event's own page, read once. `page` is null when the source has no such page (any more). */
 export interface StoredPage {
@@ -19,6 +20,13 @@ export interface FetchState {
   triedAt: string;
   /** How the last try failed, or "incomplete"; null when it succeeded. */
   error: string | null;
+}
+
+/** An event of a past day as the website showed it, with its place and its analysis (null when it had none). */
+export interface ArchivedEvent {
+  event: Event;
+  place: Place | null;
+  analysis: Analysis | null;
 }
 
 export class Store {
@@ -46,6 +54,9 @@ export class Store {
     ) WITHOUT ROWID`);
     this.db.run(`CREATE TABLE IF NOT EXISTS analyses (
       key TEXT PRIMARY KEY, result TEXT NOT NULL, model TEXT NOT NULL, at TEXT NOT NULL
+    ) WITHOUT ROWID`);
+    this.db.run(`CREATE TABLE IF NOT EXISTS archive (
+      day TEXT NOT NULL, n INTEGER NOT NULL, event TEXT NOT NULL, place TEXT, analysis TEXT, at TEXT NOT NULL, PRIMARY KEY (day, n)
     ) WITHOUT ROWID`);
   }
 
@@ -142,6 +153,26 @@ export class Store {
   saveAnalysis(key: string, analysis: Analysis, model: string, at: string): void {
     this.version++;
     this.db.query("INSERT OR REPLACE INTO analyses (key, result, model, at) VALUES (?, ?, ?, ?)").run(key, JSON.stringify(analysis), model, at);
+  }
+
+  /** The dates before `before` that the next prune drops. From `fetches`, which every date with rows is in: it runs every minute. */
+  pastDates(before: string): string[] {
+    return (this.db.query("SELECT DISTINCT date FROM fetches WHERE date < ? ORDER BY date").all(before) as { date: string }[]).map((r) => r.date);
+  }
+
+  /** A past day's events, kept for good; they replace what the day had. Not a change: the website shows no past day. */
+  archiveDay(day: string, events: ArchivedEvent[], at: string): void {
+    const json = (v: unknown) => (v === null ? null : JSON.stringify(v));
+    this.db.transaction(() => {
+      this.db.query("DELETE FROM archive WHERE day = ?").run(day);
+      const insert = this.db.query("INSERT INTO archive (day, n, event, place, analysis, at) VALUES (?, ?, ?, ?, ?, ?)");
+      for (const [n, e] of events.entries()) insert.run(day, n, JSON.stringify(e.event), json(e.place), json(e.analysis), at);
+    })();
+  }
+
+  archived(day: string): ArchivedEvent[] {
+    const found = this.db.query("SELECT event, place, analysis FROM archive WHERE day = ? ORDER BY n").all(day) as { event: string; place: string | null; analysis: string | null }[];
+    return found.map((r) => ({ event: JSON.parse(r.event), place: r.place === null ? null : JSON.parse(r.place), analysis: r.analysis === null ? null : JSON.parse(r.analysis) }));
   }
 
   /** Drops the dates before `before`, and the pages read 30 days before it that no row is of any more. */
