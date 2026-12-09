@@ -1,0 +1,28 @@
+# The weekly judge's pull requests (server/judge, branches claude/judge-*) may change only the analysis's PROMPT and
+# PROMPT_VERSION. pull_request_target runs main's copy of this file on a checkout of main, and the pull request is only
+# read with git, never run: so it cannot change what checks it (a PR's own workflow or bunfig.toml is not used). The
+# judge merges only when this check and ci are green.
+name: judge-ci
+
+on:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  judge-gate:
+    if: startsWith(github.head_ref, 'claude/judge-')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.4.3"
+      - name: Only PROMPT and PROMPT_VERSION
+        run: |
+          git fetch -q origin "pull/${{ github.event.pull_request.number }}/head:judged"
+          bun scripts/judge-gate.ts origin/main judged

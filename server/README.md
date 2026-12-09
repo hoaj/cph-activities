@@ -13,6 +13,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/places` | Each house's point and area, and the places of a day. |
 | `src/analyse` | What an LLM reads out of each event, once: the prompt, the key, the step. |
 | `src/api` | A day as the page gets it. |
+| `judge` | The weekly judge of the analysis: a routine on claude.ai, its prompt and settings. |
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
 | `public` | The logo. |
@@ -28,6 +29,7 @@ A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs 
 | `GET`/`HEAD /healthz` | `200 ok`. Starts no Chrome and calls no source; not logged. |
 | `GET`/`HEAD /`, `/assets/*`, `/fonts/*` | The page. Its files' names change with their content, so they are kept for good; the two fonts' do not. A Content-Security-Policy lets the page load and run nothing but what is here. |
 | `GET`/`HEAD /api/days/<YYYY-MM-DD>` | One of the 14 days from today's (which begins at 05:00), whole, as `Day` in `src/api`; else `404`. `503` without `DATA_DIR`. |
+| `GET /api/archive/<YYYY-MM-DD>` | A past day for the weekly judge ([`judge`](judge/README.md)): what the model read of each event and what it answered, never the rows. Only to `Authorization: Bearer <ARCHIVE_TOKEN>`, else `401`; `404` when the server has no `ARCHIVE_TOKEN`. |
 | `GET`/`HEAD /map/<tag>/*` | The map data, with Range requests. Kept for good, since the tag changes with it. Not logged: one visit makes many. |
 | `GET`/`HEAD /icon.svg`, `/icon.png` (512x512), `/icon-192.png`, `/favicon.ico` | The logo from `public/`, read once at start. `Cache-Control: public, max-age=86400`. |
 | anything else | a bare `404`. |
@@ -63,7 +65,7 @@ With `DATA_DIR` set the server collects into `DATA_DIR/events.sqlite` ([how it w
 - **A fetch that succeeded** replaces its source's rows of that date, so an event gone from the source is gone. **One that failed** leaves them, with the age they have (`okAt`). One the source calls incomplete updates and adds rows but removes none, and leaves the age.
 - **Event pages** (`src/collect/pages.ts`): each KultuNaut and brugbyen event in scope has its own page read once, when it is first seen, for price, point, address, text and days. Each Facebook event's page is read once too, for its text, end, price line and ticket link (which is «Læs mere»), at Facebook's own pace: after the pages' readings, one every 10 minutes, and an event whose page did not read is left for a day (Facebook answers an event that is gone with its sign-in page too). After a wall, on a page or an event's page, nothing of Facebook's is read for 2 hours, across a restart too. Its end is used only for the start the page names, since a series' page may hold another date's times. A page that has been taken down, or cannot be read, is asked for again after a day; three in a row that cannot be read end the source's reading for an hour. Days that are due come before pages.
 - **Kept but not served:** rows out of scope, categories, audience, age limit, and the whole text (`extra.text`, `page.text`). Past dates are dropped, once their day is archived (below).
-- **The archive** (`src/archive.ts`, table `archive`): before the prune drops a date, the day's events are kept for good as the website showed them (`Event`, with its rows and their pages), each with its place and its analysis, or null when it had none. A day archived again replaces what it had, and a failure to archive prunes nothing. Not served; `store.archived(day)` reads a day.
+- **The archive** (`src/archive.ts`, table `archive`): before the prune drops a date, the day's events are kept for good as the website showed them (`Event`, with its rows and their pages), each with its place and its analysis, or null when it had none. A day archived again replaces what it had, and a failure to archive prunes nothing. Not served, but to the weekly judge (`GET /api/archive/<day>`, [`judge`](judge/README.md)); `store.archived(day)` reads a day.
 - **KultuNaut's text** on the website is the list's excerpt, and the page's only when the list has none.
 
 ## Places
@@ -164,6 +166,7 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 | `LLM_API_KEY` | Secret. A DeepInfra API key (or one for `LLM_BASE_URL`). It turns the analysis on. |
 | `LLM_BASE_URL`, `LLM_MODEL` | An OpenAI-compatible chat endpoint and model. Defaults `https://api.deepinfra.com/v1/openai` and `deepseek-ai/DeepSeek-V4-Flash`. |
 | `MAPBOX_TOKEN` | A public Mapbox token (`pk.…`), best limited to `https://cphtoday.dk/*` in Mapbox's account. It is put in the page, which then uses Mapbox's map, and the page's Content-Security-Policy lets it read from Mapbox. Unset, or refused by Mapbox (401, 402, 403, 429), the page uses our own map. Mapbox charges past 50,000 map loads a month. |
+| `ARCHIVE_TOKEN` | A long random secret: the weekly judge reads `/api/archive/<day>` with it. Unset: that route is a 404. |
 
 ## The logo
 
