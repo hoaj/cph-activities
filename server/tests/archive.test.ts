@@ -30,7 +30,7 @@ test("a past day's events are kept as the website showed them, with their place 
   expect(store.archived(NEXT)).toEqual([]);
 });
 
-test("a day archived again replaces what it had: a prune that failed after it leaves no twice-kept events", () => {
+test("a day archived again replaces what it had: no event is kept twice", () => {
   store.saveDay("kultunaut", DAY, [row({ id: "a" }), row({ id: "b" })], AT);
   archivePast(store, NEXT, AT);
   store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);

@@ -392,9 +392,11 @@ export function createCollector(o: CollectorOptions) {
     })().finally(() => (analysing = undefined)));
   const prune = () => {
     try {
-      // the past days are kept before their rows go: a failure here prunes nothing
-      archivePast(store, today(now()), new Date(now()).toISOString());
-      store.prune(today(now()));
+      // the past days are kept before their rows go: a failure here prunes nothing. One today for both, or a day
+      // that begins in between would be pruned unkept
+      const before = today(now());
+      archivePast(store, before, new Date(now()).toISOString());
+      store.prune(before);
       turnWorked("prune");
     } catch (e) {
       turnFailed("prune", null, [{ kind: "failed" }]);
