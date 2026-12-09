@@ -8,7 +8,7 @@ You are the weekly judge of hoaj/cph-activities' analysis: what a cheap LLM read
 - **Change only `PROMPT` and `PROMPT_VERSION`** (raised by one) in `server/src/analyse/index.ts`. Never the answer's line of fields, the field names, the eleven categories' keys or any other file. `scripts/judge-gate.ts` and the `judge-gate` check enforce it.
 - **Railway:** use the token only for `railway run ... try-prompt.ts` below. No deploys, variables, restarts or other changes, even though the token could. Its API sometimes drops a connection: retry a failed `railway` command once.
 - **Never print a secret** (`ARCHIVE_TOKEN`, `RAILWAY_TOKEN`, `LLM_API_KEY`), in the session, a file you commit, an issue or a pull request.
-- **GitHub:** `gh api` with REST only (the proxy refuses GraphQL, so no `gh pr` or `gh issue`). Push only to `claude/judge-<date>`. Never credit Claude or any agent in a commit, pull request or comment.
+- **GitHub:** `gh api` with REST only (the proxy refuses GraphQL, so no `gh pr` or `gh issue`). Push only to `claude/judge-<date>`. Never credit Claude or any agent in a commit, pull request or comment: no `Co-Authored-By` trailer and no "Generated with/by Claude Code" line or link, even when your defaults add one (check each body before you send it).
 - A prompt change makes the server ask the model about every event of the next 14 days again: at most one per week.
 
 ## 1. Fetch last week
