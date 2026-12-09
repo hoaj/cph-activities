@@ -4,6 +4,7 @@
  */
 import { readFileSync } from "node:fs";
 import { analyseDays, type ask, type LlmConfig } from "../analyse";
+import { archivePast } from "../archive";
 import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
@@ -391,6 +392,8 @@ export function createCollector(o: CollectorOptions) {
     })().finally(() => (analysing = undefined)));
   const prune = () => {
     try {
+      // the past days are kept before their rows go: a failure here prunes nothing
+      archivePast(store, today(now()), new Date(now()).toISOString());
       store.prune(today(now()));
       turnWorked("prune");
     } catch (e) {
