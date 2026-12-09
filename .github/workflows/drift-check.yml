@@ -80,6 +80,10 @@ jobs:
   # labelled website, assigned to the maintainer (so GitHub tells them), and closed when the website is fine again.
   website:
     if: ${{ github.ref == 'refs/heads/main' }}
+    # one at a time across the hourly and the twice-daily runs: two at once could each open the issue
+    concurrency:
+      group: drift-check-website-job
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

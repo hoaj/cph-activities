@@ -198,4 +198,4 @@ The image is `oven/bun:1.4.3-debian` plus `google-chrome-stable` and `fonts-noto
 
 ## Railway
 
-One service from this folder's Dockerfile, with the repo root as build context: `RAILWAY_DOCKERFILE_PATH=/server/Dockerfile`, root directory unset, health check `/healthz`, one replica. It is taken down and not connected to GitHub until the website is deployed (see the map).
+One service from this folder's Dockerfile, with the repo root as build context: `RAILWAY_DOCKERFILE_PATH=/server/Dockerfile`, root directory unset, health check `/healthz`, one replica. Connected to GitHub: every merge to `main` deploys it.
