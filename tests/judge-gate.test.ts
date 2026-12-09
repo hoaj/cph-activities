@@ -29,4 +29,5 @@ test("the answer's shape stays, and the prompt stays plain text", () => {
   expect(problems([FILE], main, raised(main.replace('"reason": string}', '"reason": string, "x": number}')))).toEqual(["the answer's shape (the prompt's line of fields) changed"]);
   expect(problems([FILE], main, raised(rule(main).replace("A planted rule.", "A planted ${process.env.X}.")))).toEqual(["PROMPT may not interpolate"]);
   expect(problems([FILE], main, raised(main.replace("export const PROMPT = `", "export const PROMPT = String.raw`")))).toEqual(["PROMPT or PROMPT_VERSION is gone, or not a plain template"]);
+  expect(problems([FILE], main, raised(main.replace('otherwise "".`;', 'otherwise "".\\`;')))).toEqual(["PROMPT may not end with a backslash"]);
 });

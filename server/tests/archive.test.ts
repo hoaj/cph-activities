@@ -56,4 +56,7 @@ test("the judge gets what the model read and answered, whether under today's pro
   expect(judged[0]!.input).toBe(keys[0]!.input);
   expect(judged[0]).not.toHaveProperty("rows");
   expect(judgedDay(store, NEXT)).toEqual([]);
+  // asked again under a new prompt, after it was archived: the archived answer is no longer today's
+  store.saveAnalysis(keys[0]!.key, { ...ANSWER, category: "klub" }, "planted-model", AT);
+  expect(judgedDay(store, DAY)[0]!.current).toBe(false);
 });

@@ -9,9 +9,9 @@ Once a week a Claude Code routine (a cloud scheduled task on claude.ai), on Opus
 | `GET /api/archive/<day>` | that day, to `Authorization: Bearer $ARCHIVE_TOKEN`; 404 when the server has no `ARCHIVE_TOKEN` |
 | `../scripts/try-prompt.ts` | asks the cheap model with the checkout's `PROMPT`, so a change is tried before it is merged |
 | `/scripts/judge-gate.ts` | what the judge's pull request may change: `PROMPT`, and `PROMPT_VERSION` raised by one; tested by `/tests/judge-gate.test.ts` |
-| `/.github/workflows/judge-ci.yml` | runs main's copy of the gate on each `claude/judge-*` pull request, as the check `judge-gate` |
+| `/.github/workflows/judge-ci.yml` | runs the gate on each `claude/judge-*` pull request, as the check `judge-gate`: `pull_request_target`, so main's workflow and main's gate on a checkout of main, the pull request only read with git |
 
-**What is left:** the event texts it reads are public and untrusted, and it merges its own pull request. The gate keeps that to the prompt's text: not the answer's shape, not code. A bad rule would change what the site's filters show until it is reverted. It holds a Railway token of the production environment, which can do more than it is told to.
+**What is left:** the event texts it reads are public and untrusted, and it merges its own pull request. The gate keeps an honest judge to the prompt's text: not the answer's shape, not code. But nothing on GitHub makes the check required, so a judge talked into it by a text could merge without it: only the prompt's rules stand there, as with the drift fixer. A bad rule would change what the site's filters show until it is reverted. It holds a Railway token of the production environment (the maintainer's choice, so it can maintain the project), which can read every service variable and deploy.
 
 ## The routine
 

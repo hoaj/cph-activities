@@ -1,6 +1,6 @@
 // What a pull request of the weekly judge (server/judge) may change: the analysis's PROMPT and PROMPT_VERSION, raised by one,
 // and nothing else, not even the answer's shape. CI's judge-ci.yml runs main's copy of it on each claude/judge-* branch.
-//   bun scripts/judge-gate.ts <base-ref>     prints what is wrong, and exits 1 when anything is
+//   bun scripts/judge-gate.ts <base-ref> [<head-ref>, default HEAD]     prints what is wrong, and exits 1 when anything is
 const FILE = "server/src/analyse/index.ts";
 const PROMPT = /export const PROMPT = `([^`]*)`;/;
 const VERSION = /export const PROMPT_VERSION = (\d+);/;
@@ -20,20 +20,22 @@ export function problems(changed: string[], before: string, after: string): stri
   if (Number(v1[1]) !== Number(v0[1]) + 1) out.push(`PROMPT_VERSION must go from ${v0[1]} to ${Number(v0[1]) + 1}, not ${v1[1]}`);
   if (p1[1] === p0[1]) out.push("PROMPT is unchanged");
   if (p1[1]!.includes("${")) out.push("PROMPT may not interpolate");
+  // a backslash before the closing backtick would escape it, and the template would run on into the code
+  if (p1[1]!.endsWith("\\")) out.push("PROMPT may not end with a backslash");
   if (shapeOf(p1[1]!) !== shapeOf(p0[1]!)) out.push("the answer's shape (the prompt's line of fields) changed");
   return out;
 }
 
 if (import.meta.main) {
-  const base = process.argv[2];
-  if (!base) throw new Error("usage: bun scripts/judge-gate.ts <base-ref>");
+  const [base, head = "HEAD"] = process.argv.slice(2);
+  if (!base) throw new Error("usage: bun scripts/judge-gate.ts <base-ref> [<head-ref>]");
   const git = (...a: string[]) => {
     const p = Bun.spawnSync(["git", ...a]);
     if (!p.success) throw new Error(`git ${a.join(" ")}: ${p.stderr}`);
     return p.stdout.toString();
   };
-  const changed = git("diff", "--name-only", `${base}...HEAD`).split("\n").filter(Boolean);
-  const found = problems(changed, git("show", `${base}:${FILE}`), git("show", `HEAD:${FILE}`).toString());
+  const changed = git("diff", "--name-only", `${base}...${head}`).split("\n").filter(Boolean);
+  const found = problems(changed, git("show", `${base}:${FILE}`), changed.includes(FILE) ? git("show", `${head}:${FILE}`) : "");
   for (const p of found) console.log(p);
   process.exit(found.length ? 1 : 0);
 }

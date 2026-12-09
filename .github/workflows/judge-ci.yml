@@ -1,10 +1,11 @@
 # The weekly judge's pull requests (server/judge, branches claude/judge-*) may change only the analysis's PROMPT and
-# PROMPT_VERSION. main's copy of scripts/judge-gate.ts decides, so a pull request cannot change what checks it. The judge
-# merges only when this check and ci are green.
+# PROMPT_VERSION. pull_request_target runs main's copy of this file on a checkout of main, and the pull request is only
+# read with git, never run: so it cannot change what checks it (a PR's own workflow or bunfig.toml is not used). The
+# judge merges only when this check and ci are green.
 name: judge-ci
 
 on:
-  pull_request:
+  pull_request_target:
 
 permissions:
   contents: read
@@ -23,5 +24,5 @@ jobs:
           bun-version: "1.4.3"
       - name: Only PROMPT and PROMPT_VERSION
         run: |
-          git show origin/main:scripts/judge-gate.ts > "$RUNNER_TEMP/judge-gate.ts"
-          bun "$RUNNER_TEMP/judge-gate.ts" origin/main
+          git fetch -q origin "pull/${{ github.event.pull_request.number }}/head:judged"
+          bun scripts/judge-gate.ts origin/main judged

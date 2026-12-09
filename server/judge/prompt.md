@@ -19,9 +19,9 @@ Last week is the 7 Copenhagen dates before today (`TZ=Europe/Copenhagen date +%F
 curl -fsS -H "Authorization: Bearer $ARCHIVE_TOKEN" "https://cphtoday.dk/api/archive/$d" > "$d.json"
 ```
 
-Each is a JSON array of `{ title, start, sources, input, analysis, current }`: `input` is exactly what the model read, `analysis` its answer (null when never asked), and `current` whether that answer is under today's `PROMPT_VERSION`. Keep files outside the repo (`/tmp/judge`). If `ARCHIVE_TOKEN` is unset or a request fails with 401, stop and report it (step 6).
+Each is a JSON array of `{ title, start, sources, input, analysis, current }`: `input` is exactly what the model read, `analysis` its answer (null when never asked), and `current` whether that answer is under today's `PROMPT_VERSION`. Keep files outside the repo (`/tmp/judge`). If `ARCHIVE_TOKEN` is unset or any request does not answer 200 (401: wrong token; 404: the server has none), stop and report it (step 6): an empty day is `[]` with 200.
 
-The pool is the events with an analysis and `current` true, one per distinct `input`. Count, per day: events, analysed, current. Fewer than 60 in the pool: report and stop.
+The pool is the events with an analysis and `current` true, one per distinct `input`. Count, per day: events, analysed, current. Fewer than 100 in the pool: report and stop.
 
 ## 2. Sample and grade
 
@@ -48,16 +48,16 @@ Change the prompt only when **tune** has at least 3 mistakes of cause **prompt**
 4. The same command on the branch, to `/tmp/judge/new.json`.
 5. Grade `base.json` and `new.json` against the same correct answers from step 2.
 
-**Accept** only when, on **holdout**, the mistakes of all fields together fall by at least 10% from `base` and no field gets more than one more mistake; and tune improves too. Otherwise try another wording, at most three tries in all, each as a new commit on the branch. None accepted: drop the branch, step 6 with no change.
+**Accept** only when, on **holdout**, the mistakes of all fields together fall by at least 10% **and** at least 4 from `base`, and no field gets more than one more mistake; and tune improves too. The holdout is never used to choose a wording: grade it only for the wording that tune picked. Otherwise try another wording, at most three tries in all, each as a new commit on the branch. None accepted: drop the branch, step 6 with no change.
 
 ## 5. Pull request and merge
 
 Push the branch and open the pull request with `gh api repos/hoaj/cph-activities/pulls -f head=claude/judge-<date> -f base=main -f title="Analysis prompt v<N>: <what it fixes>" -f body=...`. The body: the pattern, with two or three short examples (title and the field, not whole texts); the rule changed; a table per field of holdout mistakes for base and new; the sample's size.
 
-Wait for the checks on the head commit (`gh api repos/hoaj/cph-activities/commits/<sha>/check-runs`, every minute, up to 30 minutes). Merge only when `judge-gate` and `test` both concluded `success` and none failed:
+Wait for the checks on the head commit `<sha>` (`gh api repos/hoaj/cph-activities/commits/<sha>/check-runs`, every minute, up to 30 minutes). Merge only when `judge-gate` and `test` both concluded `success` and no check failed, and only that commit:
 
 ```sh
-gh api -X PUT repos/hoaj/cph-activities/pulls/<n>/merge -f merge_method=squash -f commit_title="Analysis prompt v<N>: <what it fixes> (#<n>)" -f commit_message="<one paragraph: the pattern and the rule>"
+gh api -X PUT repos/hoaj/cph-activities/pulls/<n>/merge -f sha=<sha> -f merge_method=squash -f commit_title="Analysis prompt v<N>: <what it fixes> (#<n>)" -f commit_message="<one paragraph: the pattern and the rule>"
 ```
 
 A check that failed, or one still running after 30 minutes: leave the pull request open and say so in step 6. Railway deploys `main` by itself.

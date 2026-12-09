@@ -23,7 +23,7 @@ export interface Judged {
   /** What the model was asked, as `inputOf` makes it now. */
   input: string;
   analysis: Analysis | null;
-  /** Whether that input has an answer under today's PROMPT_VERSION: false for one asked under an older prompt. */
+  /** Whether `analysis` is the answer under today's PROMPT_VERSION: false for one asked under an older prompt. */
   current: boolean;
 }
 
@@ -34,6 +34,7 @@ export function judgedDay(store: Store, day: string): Judged[] {
   const answered = store.analyses(inputs.map(keyOf));
   return kept.map((k, i) => ({
     title: k.event.title, start: k.event.start, sources: [...new Set(k.event.rows.map((r) => r.source))],
-    input: inputs[i]!, analysis: k.analysis, current: answered.has(keyOf(inputs[i]!)),
+    // the same answer, not only an answer: a series asked again after a new prompt has both
+    input: inputs[i]!, analysis: k.analysis, current: k.analysis !== null && JSON.stringify(answered.get(keyOf(inputs[i]!))) === JSON.stringify(k.analysis),
   }));
 }
