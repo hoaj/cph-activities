@@ -128,7 +128,9 @@ What fails twice in a row gets a GitHub issue labelled `collector`, titled `coll
 
 The server files them with the maintainer's own token, and GitHub tells nobody about their own actions: `.github/workflows/collector-issues.yml` assigns each new one to the maintainer, which GitHub does tell them.
 
-From outside, the daily drift check asks the website for today's day twice a day. When it does not answer, or its newest data is 6 hours old or more, it opens `website: down or not collecting` (label `website`) assigned to the maintainer, and closes it when the website is fine again.
+From outside, the drift check's website job asks the website for today's day every hour. When it does not answer, or its newest data is 6 hours old or more, it opens `website: down or not collecting` (label `website`) assigned to the maintainer, and closes it when the website is fine again.
+
+That issue, and a `collector` issue of kind `bug`, `crash`, `timeout`, `input` or `failed`, starts the [crash fixer](crash-fixer/README.md): a routine that restarts a stuck server or merges a fix to `server/`, and says on the issue what it did.
 
 ## The map data
 

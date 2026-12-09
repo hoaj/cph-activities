@@ -13,6 +13,9 @@ on:
     # Twice a day: GitHub starts these hours late and may drop one, and each start checks.
     - cron: "17 5 * * *"
     - cron: "17 17 * * *"
+    # Every hour, only the website job: a server that is down is then found within the hour, and its issue starts
+    # the crash fixer (server/crash-fixer/README.md). The skills' check stays at twice a day.
+    - cron: "41 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,11 +23,13 @@ permissions:
   issues: write
 
 concurrency:
-  group: ${{ github.workflow }}
+  # The hourly website runs queue among themselves, never in place of a check.
+  group: ${{ github.workflow }}-${{ github.event.schedule == '41 * * * *' && 'website' || 'check' }}
   cancel-in-progress: false
 
 jobs:
   check:
+    if: ${{ github.event.schedule != '41 * * * *' }}
     runs-on: ubuntu-latest
     # Each skill may take up to 10 minutes (a 5-minute install, a 5-minute check), plus 60 s per gh call that files
     # its issues; rows are written as they finish.
