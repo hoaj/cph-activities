@@ -38,7 +38,7 @@ describe("daysOf", () => {
     const [day] = daysOf(["a"], { a: reading("a") }, ["2026-12-03"], START + KEEP_FOR + 1);
     expect(day!.items).toEqual([]);
   });
-  test("complete only when every page has a fresh reading that is whole on the date", () => {
+  test("complete only when every page has a fresh reading that covers the date", () => {
     const fresh = { a: reading("a"), b: reading("b") };
     const complete = (readings: Record<string, Reading>, date = "2026-12-03", now = START) => daysOf(["a", "b"], readings, [date], now)[0]!.complete;
     expect(complete(fresh)).toBe(true);
@@ -46,8 +46,8 @@ describe("daysOf", () => {
     expect(complete(fresh, "2026-12-03", START + 25 * HOUR)).toBe(false);
     // the day it was read on may have lost what had started
     expect(complete(fresh, "2026-12-01")).toBe(false);
-    expect(complete({ ...fresh, b: reading("b", {}, { wholeBefore: "2026-12-03" }) })).toBe(false);
-    expect(complete({ ...fresh, b: reading("b", {}, { wholeBefore: "2026-12-04" }) })).toBe(true);
+    // signed out a page shows only its soonest events: what lies past them is not known, and not old either
+    expect(complete({ ...fresh, b: reading("b", {}, { wholeBefore: "2026-12-03" }) })).toBe(true);
     expect(complete({ ...fresh, b: reading("b", {}, { unreadable: 1 }) })).toBe(false);
     expect(complete({ ...fresh, b: reading("b", {}, { total: 2 }) })).toBe(false);
   });
