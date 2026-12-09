@@ -1,4 +1,5 @@
-// The HTTP side: /healthz, the website, its events and its map. Anything else is a bare 404.
+// The HTTP side: /healthz, the website, its events and its map, and the archive for the weekly judge. Anything else is a bare 404.
+import { timingSafeEqual } from "node:crypto";
 import { send, type Asset } from "./assets";
 import { ICON_ROUTES } from "./icons";
 import type { Log } from "./log";
@@ -12,11 +13,18 @@ export type AppConfig = {
   site?: Site;
   /** Without it nothing is collected here, and the events are unavailable. */
   days?: (day: string) => Asset | null;
+  /** A past day for the weekly judge (server/judge), to a request with `Authorization: Bearer <token>`. Without it, 404. */
+  archive?: { token: string; day: (day: string) => unknown };
 };
 
 export type Handler = (req: Request, socketIp?: string) => Promise<Response>;
 
 const bare = (status: number, headers?: Record<string, string>) => new Response(null, { status, headers });
+
+const same = (a: string, b: string): boolean => {
+  const x = Buffer.from(a), y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+};
 
 /** A font's name has spaces in it. */
 function decode(path: string): string {
@@ -50,6 +58,14 @@ export function createApp(cfg: AppConfig): Handler {
     if (path === "/healthz") {
       if (req.method !== "GET" && req.method !== "HEAD") return bare(405, { allow: "GET, HEAD" });
       return new Response(req.method === "HEAD" ? null : "ok", { status: 200, headers: { "content-type": "text/plain" } });
+    }
+
+    const archived = path.startsWith("/api/archive/") && cfg.archive ? path.slice("/api/archive/".length) : null;
+    if (archived !== null) {
+      if (req.method !== "GET") return done(bare(405, { allow: "GET" }));
+      if (!same(req.headers.get("authorization") ?? "", `Bearer ${cfg.archive!.token}`)) return done(bare(401));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(archived)) return done(bare(404));
+      return done(Response.json(cfg.archive!.day(archived), { headers: { "cache-control": "no-store" } }));
     }
 
     const map = cfg.site?.map.get(decode(path));

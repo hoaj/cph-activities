@@ -79,3 +79,28 @@ describe("icons", () => {
     expect(p.status).toBe(405);
   });
 });
+
+describe("the archive", () => {
+  const ask = async (path: string, init: RequestInit = {}, archive = true) => {
+    const s = startServer({ port: 0, log: () => {}, ...(archive && { archive: { token: "planted-token", day: (day: string) => [{ day }] } }) });
+    try {
+      return await fetch(`http://localhost:${s.port}${path}`, init);
+    } finally {
+      s.stop(true);
+    }
+  };
+  const auth = { headers: { authorization: "Bearer planted-token" } };
+  test("a past day to the judge's token, never cached", async () => {
+    const r = await ask("/api/archive/2026-12-08", auth);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("cache-control")).toBe("no-store");
+    expect(await r.json()).toEqual([{ day: "2026-12-08" }]);
+  });
+  test("401 without the token or with another; 404 for what is not a date, and when the server has no token", async () => {
+    expect((await ask("/api/archive/2026-12-08")).status).toBe(401);
+    expect((await ask("/api/archive/2026-12-08", { headers: { authorization: "Bearer planted-tokem" } })).status).toBe(401);
+    expect((await ask("/api/archive/x", auth)).status).toBe(404);
+    expect((await ask("/api/archive/2026-12-08", auth, false)).status).toBe(404);
+    expect((await ask("/api/archive/2026-12-08", { ...auth, method: "POST" })).status).toBe(405);
+  });
+});

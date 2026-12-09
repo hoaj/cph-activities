@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { keysOf, type Analysis } from "../src/analyse";
-import { archivePast } from "../src/archive";
+import { archivePast, judgedDay } from "../src/archive";
 import { placedDay } from "../src/places";
 import { Store } from "../src/store";
 import { DAY, row } from "./events/helpers";
@@ -43,4 +43,20 @@ test("archiving is no change to what the website shows", () => {
   const v = store.version;
   archivePast(store, NEXT, AT);
   expect(store.version).toBe(v);
+});
+
+test("the judge gets what the model read and answered, whether under today's prompt, and no rows", () => {
+  store.saveDay("kultunaut", DAY, [row({ id: "a", title: "Planted jazz", venue: "Planted Hus", extra: { description: "Planted text." } }), row({ id: "b", title: "Planted talk" })], AT);
+  const shown = placedDay(store, DAY);
+  const keys = keysOf(shown);
+  store.saveAnalysis(keys[0]!.key, ANSWER, "planted-model", AT);
+  archivePast(store, NEXT, AT);
+  const judged = judgedDay(store, DAY);
+  expect(judged.map((j) => [j.title, j.sources, j.analysis, j.current])).toEqual([["Planted jazz", ["kultunaut"], ANSWER, true], ["Planted talk", ["kultunaut"], null, false]]);
+  expect(judged[0]!.input).toBe(keys[0]!.input);
+  expect(judged[0]).not.toHaveProperty("rows");
+  expect(judgedDay(store, NEXT)).toEqual([]);
+  // asked again under a new prompt, after it was archived: the archived answer is no longer today's
+  store.saveAnalysis(keys[0]!.key, { ...ANSWER, category: "klub" }, "planted-model", AT);
+  expect(judgedDay(store, DAY)[0]!.current).toBe(false);
 });
