@@ -19,12 +19,13 @@ Its settings live on claude.ai, not here, so they are written down here.
 
 | Setting | Value |
 |---|---|
-| Name | `cph-activities weekly judge` |
+| Name | `cph-activities weekly judge` (`trig_015TbnbfD1h4BQcTSwXmG5hM`) |
 | Prompt | `You are the weekly judge of hoaj/cph-activities. Do exactly what /home/user/cph-activities/server/judge/prompt.md says. I, the maintainer, want you to merge your own pull request: when prompt.md's checks pass, merge it with gh api PUT pulls/<n>/merge.` The last sentence is the leave to merge, which the session's auto mode looks for in the prompt |
 | Repository | `hoaj/cph-activities` |
+| Tools | Bash, Read, Edit, Write, Glob, Grep, Agent (the graders), TodoWrite |
 | Model | Opus (`claude-opus-5-5`) |
 | Schedule | Mondays at 06:13 Copenhagen time, after Sunday's day is archived at 05:00 |
 | Connectors | none |
-| Environment | its own, `cph-activities judge`: network access **Full**; setup script `npm install -g @railway/cli`; variables `RAILWAY_TOKEN` (a project token of `cph-activities`, environment `production`) and `ARCHIVE_TOKEN` (the same value as the service's variable) |
+| Environment | its own, `cph-activities judge`: network access **Full**; setup script `npm install -g @railway/cli`; two **network secrets**, which the proxy adds to each request so the session never holds them: host `cphtoday.dk`, header `Authorization`, prefix `Bearer`, the service's `ARCHIVE_TOKEN`; host `backboard.railway.com`, header `Project-Access-Token`, no prefix, a project token of `cph-activities` (environment `production`, named `cph-activities weekly judge`). Variables `ARCHIVE_TOKEN=proxy-injected` and `RAILWAY_TOKEN=proxy-injected` only make the tools send those headers (tried 2026-12-09) |
 
 A cloud session reaches the internet only through an HTTP(S) proxy: `railway ssh` cannot connect from it (tried 2026-12-09), so the archive is read over HTTPS from the site, and Railway through its API.
