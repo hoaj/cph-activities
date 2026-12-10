@@ -417,6 +417,39 @@ describe("pages", () => {
   });
 });
 
+describe("organisers' pages", () => {
+  const HOME = "https://planted.test/trine-therkelsen-juleminder/";
+  const said = (cancelled: boolean) => `<html><head><title>Trine Therkelsen | Planted Hall</title></head><body><p>01. december 2026 KL. 14.00</p>${cancelled ? "<p>Bemærk: Grundet sygdom er denne koncert desværre aflyst.</p>" : ""}</body></html>`;
+  test("#154: each one due is read once for all its rows, and a date it says is cancelled is gone from the day", async () => {
+    const asked: string[] = [];
+    let answer: () => Response = () => new Response(said(true), { headers: { "content-type": "text/html; charset=utf-8" } });
+    const rows = [row({ id: "trine", date: "2026-12-01", title: "Trine Therkelsen: Juleminder" }), row({ id: "other", date: "2026-12-01", title: "Planted Other" }), row({ id: "fb", date: "2026-12-01", title: "Planted Facebook" })];
+    const c = collector({
+      fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)),
+      runSkill: async (_s, argv) => ({ ok: true, output: { home: argv[3] === rows[2]!.url ? "https://www.facebook.com/events/1" : HOME } }),
+      fetch: (async (url: string) => (asked.push(url), answer())) as unknown as typeof fetch,
+    });
+    await c.round();
+    expect(asked).toEqual([HOME]);
+    expect(store.rows("2026-12-01").map((r) => [r.id, r.homeCancelled ?? false])).toEqual([["trine", true], ["other", false], ["fb", false]]);
+    expect(logs).toContainEqual(["homes_read", { read: 1, failed: 0, cancelled: 1, requests: 1 }]);
+    // today's are read again after 3 hours; one that cannot be read keeps what it said, and is no issue
+    time += 2 * 3600_000;
+    await c.round();
+    expect(asked).toHaveLength(1);
+    time += 3600_000;
+    answer = () => new Response("", { status: 503 });
+    await c.round();
+    expect(asked).toHaveLength(2);
+    expect(store.rows("2026-12-01")[0]!.homeCancelled).toBe(true);
+    expect(filed).toEqual([]);
+    time += 3 * 3600_000;
+    answer = () => new Response(said(false), { headers: { "content-type": "text/html" } });
+    await c.round();
+    expect(store.rows("2026-12-01")[0]).not.toHaveProperty("homeCancelled");
+  });
+});
+
 describe("places", () => {
   const at = (address: string) => row({ source: "absalon", date: "2026-12-02", address });
   const days = (rows: Item[]) => async (s: Source, d: string) => result(s, d, rows.filter((r) => r.date === d));

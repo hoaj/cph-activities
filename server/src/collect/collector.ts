@@ -1,6 +1,7 @@
 /**
  * Collects the sources' days into the store, on a schedule, reads each event page once, and has each event analysed
- * once (hoaj/cph-activities#144). The website reads only the store. One date at a time per source, each source at its own pace.
+ * once (hoaj/cph-activities#144), and reads the organisers' own pages again before each day, for a cancellation (#154).
+ * The website reads only the store. One date at a time per source, each source at its own pace.
  */
 import { readFileSync } from "node:fs";
 import { analyseDays, type ask, type LlmConfig } from "../analyse";
@@ -12,6 +13,7 @@ import { join } from "node:path";
 import { EXTRA_SKILL, FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
 import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
+import { homeOf, homesDue, homeSaysCancelled, readHome } from "./homes";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
 import { SOURCES, type Source } from "./types";
@@ -31,7 +33,7 @@ export interface CollectorOptions {
   fetch?: typeof fetch;
   fetchDay?: typeof fetchDay;
   runSkill?: typeof runSkill;
-  /** Between two event pages of one source. Default 500 ms. */
+  /** Between two event pages of one source, and two organisers' pages. Default 500 ms. */
   pagePauseMs?: number;
   /** Between two Facebook pages. Default 5 seconds. */
   facebookPauseMs?: number;
@@ -390,6 +392,34 @@ export function createCollector(o: CollectorOptions) {
         log("analyse_stopped", { message: (e as Error).message.slice(0, 300) });
       }
     })().finally(() => (analysing = undefined)));
+  let homing: Promise<void> | undefined;
+  /**
+   * The organisers' pages that are due (./homes), one at a time, each once for all the rows that link to it. A page that
+   * cannot be read keeps what it said before; one site's failure is none of ours, so it is only counted in the log.
+   */
+  const homes = (): Promise<void> =>
+    (homing ??= (async () => {
+      const c = counted();
+      const read = new Map<string, string | null>();
+      let cancelled = 0, failed = 0;
+      try {
+        for (const row of homesDue(store.rowsFrom(today(now())), now())) {
+          if (abort.signal.aborted) break;
+          const url = homeOf(row)!;
+          if (!read.has(url)) {
+            if (read.size) await sleep(o.pagePauseMs ?? 500);
+            read.set(url, await readHome(url, c.fetch).catch(() => (failed++, null)));
+          }
+          const html = read.get(url);
+          const says = html == null ? null : homeSaysCancelled(html, row.title, row.date);
+          if (says) cancelled++;
+          store.saveHome(row.id, row.date, says, iso());
+        }
+      } catch (e) {
+        log("homes_failed", { message: (e as Error).message.slice(0, 300) });
+      }
+      if (read.size) log("homes_read", { read: read.size, failed, cancelled, requests: c.requests });
+    })().finally(() => (homing = undefined)));
   const prune = () => {
     try {
       // the past days are kept before their rows go: a failure here prunes nothing. One today for both, or a day
@@ -411,6 +441,7 @@ export function createCollector(o: CollectorOptions) {
       await Promise.all(sources.map(visit));
       await places();
       await analyse();
+      await homes();
       await filing;
     },
     /** Visits every source, each at its own pace, until it is stopped. */
@@ -421,6 +452,7 @@ export function createCollector(o: CollectorOptions) {
             if (i === 0) prune();
             await visit(source);
             void places().then(analyse);
+            if (i === 0) void homes();
             await sleep(o.tickMs ?? 60_000);
           }
         }),

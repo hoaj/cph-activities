@@ -102,6 +102,24 @@ describe("pages", () => {
   });
 });
 
+describe("organisers' pages", () => {
+  test("a date its organiser's page says is cancelled; a page that could not be read keeps what it said", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.saveDay("kultunaut", NEXT, [row({ id: "a", date: NEXT })], AT);
+    expect(store.rowsFrom(DAY).map((r) => r.homeReadAt)).toEqual([null, null]);
+    store.saveHome("a", DAY, true, AT);
+    store.saveHome("a", NEXT, null, AT);
+    expect(store.rows(DAY).map((r) => [r.date, r.homeCancelled])).toEqual([[DAY, true], [NEXT, undefined]]);
+    store.saveHome("a", DAY, null, "2026-12-01T06:00:00.000Z");
+    expect(store.rowsFrom(DAY).map((r) => [r.homeCancelled, r.homeReadAt])).toEqual([[true, "2026-12-01T06:00:00.000Z"], [undefined, AT]]);
+    store.saveHome("a", DAY, false, AT);
+    expect(store.rows(DAY)[0]).not.toHaveProperty("homeCancelled");
+    store.prune(NEXT);
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    expect(store.rowsFrom(DAY)[0]!.homeReadAt).toBeNull();
+  });
+});
+
 test("prune drops past dates, and old pages no row is of any more", () => {
   store.saveDay("kultunaut", "2026-12-04", [row({ id: "a" })], AT);
   store.saveDay("kultunaut", DAY, [row({ id: "b" })], AT);

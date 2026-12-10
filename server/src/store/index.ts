@@ -1,4 +1,4 @@
-/** What the collector has fetched, in SQLite: the rows of each source and date, when they were fetched, the events' own pages, what an LLM read out of each event, and the past days' events. */
+/** What the collector has fetched, in SQLite: the rows of each source and date, when they were fetched, the events' own pages, what their organisers' pages say, what an LLM read out of each event, and the past days' events. */
 import { Database } from "bun:sqlite";
 import { addDays } from "../clock";
 import type { Item, Point, Source } from "../collect/types";
@@ -52,6 +52,9 @@ export class Store {
     this.db.run(`CREATE TABLE IF NOT EXISTS pages (
       id TEXT PRIMARY KEY, read_at TEXT NOT NULL, page TEXT, point TEXT
     ) WITHOUT ROWID`);
+    this.db.run(`CREATE TABLE IF NOT EXISTS homes (
+      id TEXT NOT NULL, date TEXT NOT NULL, read_at TEXT NOT NULL, cancelled INTEGER NOT NULL, PRIMARY KEY (id, date)
+    ) WITHOUT ROWID`);
     this.db.run(`CREATE TABLE IF NOT EXISTS analyses (
       key TEXT PRIMARY KEY, result TEXT NOT NULL, model TEXT NOT NULL, at TEXT NOT NULL
     ) WITHOUT ROWID`);
@@ -95,16 +98,19 @@ export class Store {
 
   /** What `toEvents` makes a day of: the rows of its date and of the next, whose early hours are the day's, with what their pages add. */
   rows(day: string): Row[] {
-    return this.select("r.date IN (?, ?)", day, addDays(day, 1)).map(({ pageRead: _, ...row }) => row);
+    return this.select("r.date IN (?, ?)", day, addDays(day, 1)).map(({ pageRead: _, homeReadAt: __, ...row }) => row);
   }
 
-  private select(where: string, ...values: string[]): (Row & { pageRead: boolean })[] {
+  private select(where: string, ...values: string[]): (Row & { pageRead: boolean; homeReadAt: string | null })[] {
     const found = this.db
-      .query(`SELECT r.item, p.page, p.point, p.id IS NOT NULL AS read FROM rows r LEFT JOIN pages p ON p.id = r.id WHERE ${where} ORDER BY r.date, r.source, r.n`)
-      .all(...values) as { item: string; page: string | null; point: string | null; read: number }[];
+      .query(`SELECT r.item, p.page, p.point, p.id IS NOT NULL AS read, h.read_at AS homeReadAt, h.cancelled FROM rows r LEFT JOIN pages p ON p.id = r.id LEFT JOIN homes h ON h.id = r.id AND h.date = r.date WHERE ${where} ORDER BY r.date, r.source, r.n`)
+      .all(...values) as { item: string; page: string | null; point: string | null; read: number; homeReadAt: string | null; cancelled: number | null }[];
     return found.map((r) => {
       const item = JSON.parse(r.item) as Item;
-      return { ...item, point: item.point ?? (r.point ? JSON.parse(r.point) : null), ...(r.page && { page: JSON.parse(r.page) as RowPage }), pageRead: r.read === 1 };
+      return {
+        ...item, point: item.point ?? (r.point ? JSON.parse(r.point) : null), ...(r.page && { page: JSON.parse(r.page) as RowPage }), ...(r.cancelled === 1 && { homeCancelled: true }),
+        pageRead: r.read === 1, homeReadAt: r.homeReadAt,
+      };
     });
   }
 
@@ -116,8 +122,8 @@ export class Store {
     return found.map((r) => JSON.parse(r.item));
   }
 
-  /** Every row from `from` on, with what its page adds, and whether its page has been asked for. */
-  rowsFrom(from: string): (Row & { pageRead: boolean })[] {
+  /** Every row from `from` on, with what its page adds, whether its page has been asked for, and when its organiser's page was read. */
+  rowsFrom(from: string): (Row & { pageRead: boolean; homeReadAt: string | null })[] {
     return this.select("r.date >= ?", from);
   }
 
@@ -137,6 +143,14 @@ export class Store {
     this.version++;
     const json = (v: unknown) => (v === null ? null : JSON.stringify(v));
     this.db.query("INSERT OR REPLACE INTO pages (id, read_at, page, point) VALUES (?, ?, ?, ?)").run(id, at, json(p.page), json(p.point));
+  }
+
+  /** What the organiser's page said of a row's date (collect/homes.ts); null when it could not be read, which keeps what it said before. */
+  saveHome(id: string, date: string, cancelled: boolean | null, at: string): void {
+    this.version++;
+    this.db
+      .query("INSERT INTO homes (id, date, read_at, cancelled) VALUES (?1, ?2, ?3, COALESCE(?4, 0)) ON CONFLICT DO UPDATE SET read_at = ?3, cancelled = COALESCE(?4, cancelled)")
+      .run(id, date, at, cancelled === null ? null : Number(cancelled));
   }
 
   /** The analyses of those keys that have one. Kept for good: what was asked once is never asked again. */
@@ -175,12 +189,13 @@ export class Store {
     return found.map((r) => ({ event: JSON.parse(r.event), place: r.place === null ? null : JSON.parse(r.place), analysis: r.analysis === null ? null : JSON.parse(r.analysis) }));
   }
 
-  /** Drops the dates before `before`, and the pages read 30 days before it that no row is of any more. */
+  /** Drops the dates before `before`, with what their organisers' pages said, and the pages read 30 days before it that no row is of any more. */
   prune(before: string): void {
     // it runs every minute: only what it removes is a change
     const removed = this.db.transaction(() =>
       this.db.query("DELETE FROM rows WHERE date < ?").run(before).changes +
       this.db.query("DELETE FROM fetches WHERE date < ?").run(before).changes +
+      this.db.query("DELETE FROM homes WHERE date < ?").run(before).changes +
       this.db.query("DELETE FROM pages WHERE read_at < ? AND id NOT IN (SELECT id FROM rows)").run(addDays(before, -30)).changes,
     )();
     if (removed) this.version++;
