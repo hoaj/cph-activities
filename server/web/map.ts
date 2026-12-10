@@ -172,6 +172,15 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     resize(grown = 0): void {
       map.resize();
       if (grown) map.panBy([0, grown / 2], { duration: 0 });
+      // drawn at once: a map made another size is blank, grey, until it is drawn, which it would do a frame later.
+      // MapLibre's redraw; Mapbox has none, but its own frame, which its types name
+      const m = map as unknown as { redraw?: () => void; _frame?: { cancel(): void } | null; _render?: (at: number) => void };
+      if (m.redraw) m.redraw();
+      else if (m._render) {
+        m._frame?.cancel();
+        m._frame = null;
+        m._render(performance.now());
+      }
     },
     areas(ids: string[]): void {
       outlined = ids;
