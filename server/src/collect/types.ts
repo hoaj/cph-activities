@@ -1,4 +1,4 @@
-/** Shared types: the fifteen sources and the normalised Item. */
+/** Shared types: the sixteen sources and the normalised Item. */
 
 export const SOURCES = [
   "kulturkbh",
@@ -16,6 +16,7 @@ export const SOURCES = [
   "facebook",
   "migogkbh",
   "parken",
+  "rort",
 ] as const;
 export type Source = (typeof SOURCES)[number];
 

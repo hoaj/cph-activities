@@ -44,6 +44,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   facebook: () => load(import("../../../skills/facebook/cli/src/main"), import("../../../skills/facebook/cli/src/site"), import("../../../skills/facebook/cli/src/registry")),
   migogkbh: () => load(import("../../../skills/migogkbh/cli/src/main"), import("../../../skills/migogkbh/cli/src/site"), import("../../../skills/migogkbh/cli/src/registry")),
   parken: () => load(import("../../../skills/parken/cli/src/main"), import("../../../skills/parken/cli/src/site"), import("../../../skills/parken/cli/src/registry")),
+  rort: () => load(import("../../../skills/rort/cli/src/main"), import("../../../skills/rort/cli/src/site"), import("../../../skills/rort/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
 };
 /** The Facebook pages whose events the map shows, chosen by hand: their names in the address. */
@@ -175,6 +176,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "loppemarkeder":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.loppemarkeder(o, D)); } });
+      break;
+    case "rort":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.rort(o, D)); } });
       break;
     case "migogkbh":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.migogkbh(o, D)); } });

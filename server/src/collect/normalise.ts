@@ -207,6 +207,25 @@ export function vega(raw: Raw, date: string): Item[] {
 }
 
 /**
+ * An event from Rört's "What's on" page (sauna, café and studio, Thoravej 35). A "Retreat & Festival" is held
+ * away from Rört (in Sweden) though the page gives Rört's address, so it is left out. A course of several days
+ * is one item on its first day, without an end time that belongs to another day.
+ */
+export function rort(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date && !/retreat/i.test(e.category ?? ""))
+    .map((e: Raw) =>
+      base({
+        id: `rort:${e.id}`, source: "rort", title: e.title, date: e.date, time: hhmm(e.time), endTime: e.endDate === e.date ? hhmm(e.endTime) : null,
+        venue: e.venue ?? null, address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null,
+        priceMin: e.free === true ? 0 : num(e.priceDKK), priceMax: e.free === true ? 0 : num(e.priceDKK), free: e.free ?? null, audience: /^family$/i.test(e.category ?? "") ? ["børn", "familie"] : [],
+        categories: [e.category].filter(Boolean), url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/**
  * An event from MigogKBH's calendar. One the calendar places only in a district ("København S", "Indre By") has
  * no house to put on the map and is left out; the other sources list most such events with their place.
  */
