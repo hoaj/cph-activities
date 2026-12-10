@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/shows",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /shows",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "icc.culmas.io",
+      "path": "/shows",
+      "file": "GET-shows.shape.json",
+      "pages": [
+        "/shows"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
