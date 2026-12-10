@@ -206,6 +206,20 @@ export function salsaacademy(raw: Raw, date: string): Item[] {
     );
 }
 
+/** An event at The Pond, a queer café and community space on Nørrebro, from its own events page. */
+export function thepond(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `thepond:${e.id}`, source: "thepond", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "The Pond",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK), priceMax: num(e.priceMaxDKK),
+        free: e.free ?? null, indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** A concert at VEGA: one row per hall and start; a moved concert is cancelled on its old date. */
 export function vega(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
