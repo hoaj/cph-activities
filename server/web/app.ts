@@ -371,9 +371,12 @@ function renderAsk(): void {
   if (focused?.slot) $("slots").querySelector<HTMLElement>(`[data-slot="${focused.slot}"]`)?.focus();
   $("next-when").textContent = seen ? show : t.nextWhat;
   $("back-when").replaceChildren(icon(18, BACK), h("span", {}, when));
-  $("kinds-list").replaceChildren(...KINDS().map((c) =>
+  // «For børn» and «Gratis» first, in the same flow as the kinds; one that is moved keeps its focus
+  const active = document.activeElement;
+  $("kinds-list").replaceChildren($("f-kids"), $("f-free"), ...KINDS().map((c) =>
     h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
   if (focused?.kind) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused.kind}"]`)?.focus();
+  if (active instanceof HTMLElement && active.classList.contains("flag")) active.focus();
   for (const [id, key] of TOGGLES) $(id).setAttribute("aria-pressed", String(filters[key]));
   $("show").textContent = show;
   $<HTMLButtonElement>("show").disabled = !waiting && n === 0;
@@ -687,8 +690,8 @@ function render(): void {
 /** Open is the height of a pressed event's card, which the questions and the list have too; high is the search's, above the keyboard. */
 type Sheet = "low" | "open" | "high";
 let sheet: Sheet = "open";
-/** «Hvornår?» has the card's height; «Hvad?», with all its kinds, the list and the search fill the page. */
-const listSheet = (): Sheet => (screen === "when" ? "open" : "high");
+/** The list and the search fill the page; the questions have the card's height. */
+const listSheet = (): Sheet => (screen === "list" || screen === "search" ? "high" : "open");
 const side = $("side");
 const height = (s: Sheet): number => ({ low: 76, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
