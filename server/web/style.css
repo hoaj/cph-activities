@@ -27,7 +27,6 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 #scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 /* the two questions, one at a time, each with a button on to the list */
 .ask { min-height: 100%; display: flex; flex-direction: column; gap: 20px; padding: 28px 28px 24px; }
-.ask-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .ask h2 { font: 700 32px/1.1 var(--head); letter-spacing: -0.01em; color: var(--ink); outline: none; }
 .hint { margin: 2px 0 0; font-size: 14px; color: var(--mute); }
 .skip { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--blue); font-size: 15px; font-weight: 600; }
@@ -44,6 +43,11 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .primary { flex: none; width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 20px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 600; }
 .primary:hover { background: #1e40af; }
 .primary:disabled { background: var(--line); color: var(--mute); cursor: default; }
+/* at a question's foot: the way back, a round arrow, and the way on */
+.ask-foot { display: flex; gap: 8px; margin-top: 8px; }
+.ask-foot .primary { flex: 1; min-width: 0; margin-top: 0; }
+.ask-foot .back { flex: none; width: 52px; height: auto; justify-content: center; padding: 0; background: #eef3fe; }
+.ask-foot .back:hover { background: #dfe8fd; }
 /* the answers over the list: each opens its question again */
 .answers { display: flex; gap: 8px; padding: 28px 28px 12px; }
 /* the answers, or the search, stay at the top of the list while it scrolls */
@@ -197,9 +201,6 @@ li.sold .title { text-decoration: line-through; }
 .back:hover { background: #eef3fe; }
 .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* the way on, at the top right of a question: the way back mirrored */
-.fwd { flex: none; }
-.fwd svg { transform: scaleX(-1); }
-.fwd:disabled { color: var(--mute); background: transparent; }
 .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 28px 28px; }
 /* the body scrolls; what is in it keeps its height */
 .body > * { flex-shrink: 0; }
@@ -258,18 +259,17 @@ li.sold .title { text-decoration: line-through; }
   #grip { flex: none; display: block; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
   .ask { gap: 16px; padding: 4px 20px 20px; }
-  .ask .primary { margin-top: auto; }
+  .ask-foot { margin-top: auto; }
   /* each question all in sight at the card's height, the map above; on a small phone what does not fit scrolls, and the button stays */
   .ask h2 { font-size: 26px; }
   .ask .hint { font-size: 13px; }
   .ask .primary { min-height: 48px; }
+  .ask-foot .back { width: 48px; }
   #ask-when { gap: 12px; padding-top: 0; }
-  #ask-when .ask-head { margin-bottom: -4px; }
-  #ask-when { padding-bottom: 16px; }
+  #ask-when, #ask-what, #ask-where { padding-bottom: 16px; }
   #ask-when .date, #ask-when #day { height: 54px; }
   .slot { min-height: 50px; padding: 4px 14px; }
   #ask-what, #ask-where { height: 100%; min-height: 0; gap: 8px; padding-top: 0; }
-  .ask-head .back { height: 32px; font-size: 14px; }
   #ask-what .kind, #ask-what .flag, #ask-where .kind { height: 34px; padding: 0 12px 0 11px; font-size: 14px; }
   .flags, #kinds-list, #areas { gap: 6px; }
   #kinds-list, #areas { flex: 1 1 auto; min-height: 88px; overflow-y: auto; align-content: flex-start; }
@@ -288,7 +288,7 @@ li.sold .title { text-decoration: line-through; }
   .part h3 { padding: 20px 20px 8px; }
   .part li button { padding: 16px 20px; }
   /* over the list, which is inert but keeps its place */
-  #panel { position: absolute; inset: 24px 0 0; display: flex; background: #fff; }
+  #panel { position: absolute; inset: 24px 0 0; z-index: 6; display: flex; background: #fff; }
   #panel .card { flex: 1; min-width: 0; padding-bottom: env(safe-area-inset-bottom); }
   #panel .bar { padding: 0 12px 0 8px; }
   #panel .body { padding: 12px 24px 28px; }
@@ -304,17 +304,19 @@ li.sold .title { text-decoration: line-through; }
 @media (max-width: 760px) and (max-height: 620px) {
   .ask, #ask-when, #ask-what, #ask-where { gap: 6px; padding-bottom: 8px; }
   .ask .hint { display: none; }
-  #ask-when .ask-head { margin-bottom: 0; }
   .ask h2 { font-size: 22px; }
   .ask .primary { min-height: 44px; }
+  .ask-foot .back { width: 44px; }
   #ask-when .date, #ask-when #day { height: 48px; }
   .slot { min-height: 44px; }
   #slots { gap: 6px; }
   #ask-what .kind, #ask-what .flag, #ask-where .kind { height: 30px; padding: 0 10px 0 9px; font-size: 13px; }
 }
 /* the smallest phone, 320 px wide: smaller chips still */
+@media (max-width: 360px) {
+  .ask .primary { padding: 8px 12px; font-size: 14px; }
+}
 @media (max-width: 360px) and (max-height: 620px) {
-  .ask-head .back { height: 28px; }
   #ask-what .kind, #ask-what .flag, #ask-where .kind { height: 28px; padding: 0 9px 0 8px; font-size: 12.5px; }
   .flags, #kinds-list, #areas { gap: 4px; }
 }
