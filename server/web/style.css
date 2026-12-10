@@ -314,6 +314,7 @@ li.sold .title { text-decoration: line-through; }
 }
 /* the smallest phone, 320 px wide: smaller chips still */
 @media (max-width: 360px) and (max-height: 620px) {
+  .ask-head .back { height: 28px; }
   #ask-what .kind, #ask-what .flag, #ask-where .kind { height: 28px; padding: 0 9px 0 8px; font-size: 12.5px; }
   .flags, #kinds-list, #areas { gap: 4px; }
 }
