@@ -107,6 +107,10 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   let flying = false;
   map.on("moveend", () => ((flying = false), fit()));
   map.on("resize", fit);
+  // zoomed out the pins are dots, so that many places close together do not crowd the map; zoomed in they are pins with their numbers
+  const scale = () => (container.dataset.zoom = map.getZoom() < 11 ? "far" : map.getZoom() < 13.5 ? "mid" : "near");
+  map.on("zoom", scale);
+  scale();
   /** Always right over its pin, in the middle, however the map moves, and no higher than the room there. */
   function fit(): void {
     if (!popup) return;

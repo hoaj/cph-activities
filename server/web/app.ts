@@ -245,6 +245,8 @@ function showDays(open: boolean): void {
   if (!open && !dayList.hidden) daysClosedAt = performance.now();
   dayList.hidden = !open;
   dayButton.setAttribute("aria-expanded", String(open));
+  // no lower than the panel's, or the sheet's, bottom: what does not fit scrolls
+  if (open) dayList.style.maxHeight = `${Math.max(150, Math.min(380, Math.min(innerHeight, $("side").getBoundingClientRect().bottom) - dayList.getBoundingClientRect().top - 12))}px`;
   if (open) (dayList.querySelector<HTMLElement>('[aria-selected="true"]') ?? dayList.querySelector("button"))?.focus();
 }
 /** The day chosen, pressed again, is every day. */

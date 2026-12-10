@@ -64,7 +64,7 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .date:hover, #day:hover { background: var(--hover); }
 .date[aria-pressed="true"], #day.on { background: var(--ink); color: #fff; }
 .date[aria-pressed="true"] span, #day.on span { color: rgb(255 255 255 / 0.8); }
-#days { position: absolute; z-index: 20; top: 72px; right: 0; width: 260px; max-height: min(380px, 60dvh); overflow-y: auto; padding: 6px 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); }
+#days { position: absolute; z-index: 20; top: 72px; right: 0; width: 260px; max-height: min(380px, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: 6px 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); }
 #days button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; border: 0; background: #fff; text-align: left; }
 #days button:hover { background: var(--soft); }
 #days button[aria-selected="true"] { background: #e8effd; }
@@ -152,6 +152,12 @@ select option { background: #fff; color: var(--text); }
 .pin.now { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 18%, transparent), 0 1px 6px rgb(15 23 42 / 0.4); }
 .pin.on { width: 30px; height: 30px; border-width: 3px; box-shadow: 0 0 0 6px var(--c), 0 4px 14px rgb(15 23 42 / 0.45); }
 .pin.on b { left: 22px; top: -16px; }
+/* zoomed out: dots, with no number or glow, and room around them to be pressed; the pressed one is a full pin */
+.pin::after { content: ""; position: absolute; inset: -8px; border-radius: 99px; }
+[data-zoom="far"] .pin:not(.on) { width: 12px; height: 12px; border-width: 2px; box-shadow: 0 1px 3px rgb(15 23 42 / 0.35); }
+[data-zoom="far"] .pin:not(.on) b { display: none; }
+[data-zoom="mid"] .pin:not(.on) { width: 16px; height: 16px; }
+[data-zoom="mid"] .pin:not(.on) b { left: 8px; top: -12px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; }
 /* where the visitor is: red */
 .maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: var(--red); }
 .maplibregl-popup, .mapboxgl-popup { z-index: 70; }
