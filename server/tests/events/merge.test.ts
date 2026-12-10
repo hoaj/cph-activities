@@ -29,6 +29,8 @@ describe("titles", () => {
     ["Roya (dk)", "Rosa (dk)", false],
     ["Omvisning (EN)", "Omvisning (DA)", false],
     ["Hamlet (EN)", "Hamlet (EN)", true],
+    // a compound written apart (#187)
+    ["Den Forrykte Julefreds Koncert 2026", "Den Forrykte Julefredskoncert - 2026 !", true],
   ])("%s / %s", (a, b, same) => {
     expect(likeness(a, b) > 0).toBe(same);
     expect(likeness(b, a) > 0).toBe(same);
@@ -57,6 +59,14 @@ describe("start", () => {
     const events = toEvents([row({ source: "kulturkbh", title: "Planted Show", venue: "Huset", time: null }), row({ title: "Planted Show", venue: "Huset", time: "20:00", endTime: "22:00" })], DAY);
     expect(events).toHaveLength(1);
     expect(events[0]).toMatchObject({ start: `${DAY}T20:00`, end: `${DAY}T22:00` });
+  });
+
+  test("a row without a time joins the showing whose title writes a word apart (#187)", () => {
+    const events = toEvents([
+      row({ source: "facebook", title: "Den Forrykte Julefredskoncert - 2026 !", venue: "Musik Loppen", time: "19:00" }),
+      row({ title: "Den Forrykte Julefreds Koncert 2026", venue: "Musikloppen", time: null }),
+    ], DAY);
+    expect(events.map((e) => [e.start, e.rows.length])).toEqual([[`${DAY}T19:00`, 2]]);
   });
 
   test("two rows without a time join only on the same title or one containing the other", () => {

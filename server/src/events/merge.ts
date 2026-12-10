@@ -34,7 +34,8 @@ type Likeness = 0 | 1 | 2 | 3;
 export function likeness(a: string, b: string, limits: Limits = LIMITS): Likeness {
   const [x, y] = keys(a, b);
   if (!x || !y) return 0;
-  if (x === y) return 3;
+  // "Julefreds Koncert" is "Julefredskoncert" (#187)
+  if (x === y || squash(x) === squash(y)) return 3;
   const [s, l] = x.length <= y.length ? [x, y] : [y, x];
   if (s.length >= 5 && containsWords(l, s)) return 2;
   if (numbers(s) && numbers(l) && numbers(s) !== numbers(l)) return 0;

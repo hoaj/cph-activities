@@ -35,6 +35,8 @@ export interface Analysis {
   belongs: boolean;
   /** One short sentence, for `belongs` false. */
   reason: string;
+  /** When the text says the event begins, "HH:MM"; the start of an event that no source gives one (#187). */
+  startTime: string | null;
 }
 
 export interface LlmConfig {
@@ -44,11 +46,11 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
-{"category": string, "forKids": boolean, "minAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "belongs": boolean, "reason": string}
+{"category": string, "forKids": boolean, "minAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "belongs": boolean, "reason": string, "startTime": string|null}
 
 category, exactly one of:
 - "koncert": live music, a concert, a choir, a jazz night
@@ -71,7 +73,8 @@ lowestPrice: the lowest full price for one adult in DKK as a number, when it say
 language: "en" when it is held in English, "da" in Danish, "none" when language does not matter (music, a market, a dance floor, an exhibition without talks). A Danish text about a talk, a play or a tour means "da" unless it says English. A film: the language spoken in it, when known.
 outdoor: true when it is outside, false inside, null when nothing says.
 belongs: false only for what the public cannot simply go to: a course one signs up for over several times, a class or training for its members, a church service, an event closed to the public (members only, for a school or day care), an advert. What recurs still belongs when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class); what is open for a time (an exhibition, a market) belongs. Otherwise true.
-reason: when belongs is false, one short sentence in Danish why; otherwise "".`;
+reason: when belongs is false, one short sentence in Danish why; otherwise "".
+startTime: when the text plainly says when this event begins, that time as "HH:MM" in 24 hours: the music's or the show's start rather than the doors', the doors' when that is all it says, a programme's first item. null when it names no time, or only the time of something else (a table booked before it, a deadline, an arrival of others).`;
 
 /** "Planted text " -> "planted text": what does not change the meaning does not change the key. */
 const squash = (s: string | null | undefined): string => (s ?? "").replace(/\s+/g, " ").trim();
@@ -109,6 +112,12 @@ export function keysOf({ events, places, placeIds }: PlacedDay): { input: string
 const isNumberOrNull = (v: unknown): v is number | null => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0);
 const isBoolOrNull = (v: unknown): v is boolean | null => v === null || typeof v === "boolean";
 
+/** "19.00", "9:30" -> "19:00", "09:30"; anything else is no time, not a wrong answer. */
+function clockTime(v: unknown): string | null {
+  const m = typeof v === "string" ? /^(\d{1,2})[:.](\d{2})$/.exec(v.trim()) : null;
+  return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? `${m[1]!.padStart(2, "0")}:${m[2]}` : null;
+}
+
 /** The model's answer, or null when it is not the shape asked for. */
 export function parseAnalysis(text: string): Analysis | null {
   let v: Record<string, unknown>;
@@ -118,13 +127,14 @@ export function parseAnalysis(text: string): Analysis | null {
     return null;
   }
   if (!v || typeof v !== "object") return null;
-  const { category, forKids, minAge, adultsOnly, free, lowestPrice, language, outdoor, belongs, reason } = v;
+  const { category, forKids, minAge, adultsOnly, free, lowestPrice, language, outdoor, belongs, reason, startTime } = v;
   if (!(CATEGORIES as readonly unknown[]).includes(category) || !(LANGUAGES as readonly unknown[]).includes(language)) return null;
   if (typeof forKids !== "boolean" || typeof adultsOnly !== "boolean" || typeof belongs !== "boolean") return null;
   if (!isNumberOrNull(minAge) || !isNumberOrNull(lowestPrice) || !isBoolOrNull(free) || !isBoolOrNull(outdoor)) return null;
   return {
     category: category as Category, forKids, minAge: minAge === null ? null : Math.round(minAge), adultsOnly, free,
     lowestPrice, language: language as Language, outdoor, belongs, reason: typeof reason === "string" ? reason.slice(0, 200) : "",
+    startTime: clockTime(startTime),
   };
 }
 

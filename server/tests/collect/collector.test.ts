@@ -518,7 +518,7 @@ describe("run", () => {
 
 describe("analysis", () => {
   const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted", model: "planted-model" };
-  const ANSWER = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "" };
+  const ANSWER = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "", startTime: null };
   const oneEvent = (s: Source, d: string) => result(s, d, d === "2026-12-02" ? [row({ id: "kultunaut:1", source: s, date: d, title: "Planted jazz" })] : []);
   test("asks for each event once the sources are done, and not again until the store changes", async () => {
     let asked = 0;
