@@ -199,6 +199,13 @@ export function meta(e: Event, p: Place | undefined): string {
 const span = (e: Event): string => (e.start ? `${clock(e.start)}${e.end ? `–${clock(e.end)}` : ""}` : "");
 
 /** The maintainer's way to report a wrong event: GitHub's form for a new issue, filled in. It needs a GitHub login. */
+/** The map's «Meld fejl eller manglende begivenhed»: GitHub's form for a new issue, as «Meld fejl» on an event, with what was looked at; in Danish, for the maintainer. */
+export function anyReportUrl(day: string, answers: string[]): string {
+  const body = ["**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", `Set på siden: ${[day, ...answers].join(" · ")}`].join("\n");
+  const q = new URLSearchParams({ title: "Fejl eller manglende begivenhed: ", labels: "event-report", body });
+  return `https://github.com/hoaj/cph-activities/issues/new?${q}`;
+}
+
 export function reportUrl(e: Event, p: Place | undefined, day: string): string {
   const body = [
     `**Begivenhed:** ${e.title}`,
