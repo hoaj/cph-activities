@@ -2,7 +2,7 @@
 name: understory
 description: Use when the user asks whether an event at a venue that books through Understory (Folkehuset Absalon on Vesterbro) is sold out, or how many seats are left on a day or in a period. Reads the public booking API the venue's booking widget uses: each time with its experience, seats left and sold-out state. Pair it with `absalon event list`, whose events name their experienceIds. Read only.
 ---
-<!-- version: 0.38.0 -->
+<!-- version: 0.38.1 -->
 
 # understory
 

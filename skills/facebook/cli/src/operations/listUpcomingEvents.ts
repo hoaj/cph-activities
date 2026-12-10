@@ -86,12 +86,13 @@ export default defineOperation({
       return z.NEVER;
     }
     const s = parsed.data;
-    // the tabs are known by their links: a tab without one, or with another, would read every page as empty
-    if (s.nav_collections.nodes.some((n) => !/\/(upcoming|past)_hosted_events/.test(n.url ?? ""))) {
+    // the tabs are known by their links: a tab without one, or with another, would read every page as empty. A page
+    // with only a numeric id links its tabs as /people/<name>/<id>/?sk=upcoming_hosted_events
+    if (s.nav_collections.nodes.some((n) => !/[/=](upcoming|past)_hosted_events/.test(n.url ?? ""))) {
       ctx.addIssue({ code: "custom", path: ["section", "nav_collections"], message: "a tab of the events section has no upcoming or past events link" });
       return z.NEVER;
     }
-    const upcomingId = s.nav_collections.nodes.find((n) => n.url?.includes("/upcoming_hosted_events"))?.id;
+    const upcomingId = s.nav_collections.nodes.find((n) => /[/=]upcoming_hosted_events/.test(n.url ?? ""))?.id;
     // no upcoming tab: the page has no upcoming events
     if (!upcomingId) return { pageName, section: { events: [], hasNextPage: false } };
     const collection = s.all_collections.nodes.find((n) => n.id === upcomingId)?.style_renderer.collection;

@@ -50,7 +50,7 @@ export default defineCommand({
     const pages: string[] = [];
     for (const p of args.page) {
       const path = pagePath(p);
-      if (!path) inputFailure(`--page ${p} is no Facebook page the skill can read: give its name in the address (ANKER2450) or its link; a page whose link is profile.php?id= has no name and cannot be read.`);
+      if (!path) inputFailure(`--page ${p} is no Facebook page the skill can read: give its name in the address (ANKER2450), its numeric id or its link.`);
       if (!pages.includes(path)) pages.push(path);
     }
     const read: { page: string; hostName: string | null; events: FbEvent[] }[] = [];

@@ -42,16 +42,18 @@ const text = (s: string | null | undefined): string | null => {
 };
 
 /**
- * "ANKER2450", "https://www.facebook.com/ANKER2450/" or "facebook.com/ANKER2450/events": the page's own path. A
- * `profile.php?id=` link has no name in the address, and its events tab is no path of its own: null.
+ * "ANKER2450", "https://www.facebook.com/ANKER2450/" or "facebook.com/ANKER2450/events": the page's own path. A page
+ * with only a numeric id is read by it: its link is `profile.php?id=<id>` or `people/<name>/<id>/`.
  */
 export function pagePath(s: string): string | null {
-  const p = s
-    .trim()
-    .replace(/^(https?:\/\/)?(www\.|m\.)?facebook\.com/i, "")
+  const t = s.trim().replace(/^(https?:\/\/)?(www\.|m\.)?facebook\.com/i, "");
+  const id = /^\/*profile\.php\?([^#]*&)?id=(\d+)/i.exec(t)?.[2];
+  if (id) return id;
+  const p = t
     .replace(/[?#].*$/, "")
     .replace(/\/(events|upcoming_hosted_events|past_hosted_events)?\/?$/, "")
-    .replace(/^\/+/, "");
+    .replace(/^\/+/, "")
+    .replace(/^people\/[^/]+\/(\d+)$/i, "$1");
   return /^[\w.-]+$/.test(p) && p.toLowerCase() !== "profile.php" ? p : null;
 }
 
