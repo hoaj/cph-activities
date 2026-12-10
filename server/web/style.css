@@ -265,6 +265,7 @@ li.sold .title { text-decoration: line-through; }
   .ask .primary { min-height: 48px; }
   #ask-when { gap: 12px; padding-top: 0; }
   #ask-when .ask-head { margin-bottom: -4px; }
+  #ask-when { padding-bottom: 16px; }
   #ask-when .date, #ask-when #day { height: 54px; }
   .slot { min-height: 50px; padding: 4px 14px; }
   #ask-what, #ask-where { height: 100%; min-height: 0; gap: 8px; padding-top: 0; }
