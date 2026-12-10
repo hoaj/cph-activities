@@ -491,9 +491,10 @@ function renderList(): void {
   } else {
     const { going, later, untimed } = sections(events, from());
     const live = fromNow();
+    // first what begins in the time chosen, by its start; then what goes on already at its start
     parts = [
+      later.length > 0 && part(null, later),
       going.length > 0 && part(live ? t.goingNow : t.goingAt(hm(spans()[0]![0])), going, live ? "going live" : "going"),
-      later.length > 0 && part(going.length || live ? t.later : null, later),
       untimed.length > 0 && part(t.untimed, untimed),
     ];
   }
