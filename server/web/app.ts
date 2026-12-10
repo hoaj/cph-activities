@@ -82,6 +82,16 @@ let eventId: string | null = null;
 let placeId: string | null = null;
 /** What was pressed to open the card: focus goes back there. */
 let opener: { event?: string; place?: string } | null = null;
+/** On a phone, the sheet's height before a card was opened. */
+let cardFrom: Sheet | null = null;
+/** The answers, kept in this page's history entry when an event's own page is opened in its place: back from it, they are as they were. A day that has passed is today. */
+type Kept = { screen: Screen; seen: boolean; chosen: string | null; everyDay: boolean; slot: Slot | null; filters: Filters; query: string };
+const keep = () => history.replaceState({ screen, seen, chosen, everyDay, slot, filters, query } satisfies Kept, "");
+const kept = history.state as Kept | null;
+if (kept?.screen) {
+  ({ screen, seen, everyDay, slot, filters, query } = kept);
+  chosen = kept.chosen && kept.chosen > todayOf(now) ? kept.chosen : null;
+}
 let map: CityMap | null = null;
 /** A place's events on the coming 14 days, and the day each is on: while it is open the list is of them. */
 let venue: { place: Place; events: Event[]; dayOf: Map<string, string>; state: "loading" | "failed" | "done" } | null = null;
@@ -300,6 +310,7 @@ $("zoom-out").onclick = () => map?.area(area);
 const SEARCH = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>';
 const search = $<HTMLInputElement>("search");
 search.placeholder = t.searchHint;
+search.value = query;
 search.before(icon(18, SEARCH));
 $("open-search").append(icon(20, SEARCH));
 const TOGGLES = [["f-kids", "kids"], ["f-free", "free"]] as const;
@@ -317,7 +328,7 @@ function go(s: Screen): void {
   if (s === "list" || s === "search") seen = true;
   if (s === "search") search.value = query = "";
   clear();
-  if (PHONE.matches) setSheet(s === "search" ? "high" : "open");
+  if (PHONE.matches) setSheet(listSheet());
   render();
   scroller.scrollTop = 0;
   if (multi()) void loadWeek();
@@ -381,7 +392,7 @@ async function enterVenue(id: string): Promise<void> {
   if (!place) return;
   const mine = { place, events: [] as Event[], dayOf: new Map<string, string>(), state: "loading" as "loading" | "failed" | "done" };
   venue = mine;
-  eventId = placeId = opener = null;
+  clear();
   if (PHONE.matches) setSheet("open");
   render();
   scroller.scrollTop = 0;
@@ -399,6 +410,7 @@ function exitVenue(): void {
   const focused = $("venue").contains(document.activeElement);
   venue = null;
   clear();
+  if (PHONE.matches) setSheet(listSheet());
   render();
   map?.area(area);
   scroller.scrollTop = 0;
@@ -533,8 +545,11 @@ function pressPin(id: string): void {
   open(placesNow().get(id), false);
 }
 function open(p: Place | undefined, closer: boolean): void {
-  // the search's height is for the keyboard; the card is shown at its own, with its pin above
-  if (PHONE.matches && (sheet !== "high" || screen === "search")) setSheet("open");
+  // the card is shown at its own height, with its pin above; closed, the sheet is as it was
+  if (PHONE.matches) {
+    cardFrom ??= sheet;
+    setSheet("open");
+  }
   select();
   if (p?.point) map?.show(p, closer, PHONE.matches ? 0 : 250);
   focusCard();
@@ -550,11 +565,12 @@ function select(): void {
 }
 /** Nothing is pressed. */
 function clear(): void {
-  eventId = placeId = opener = null;
+  eventId = placeId = opener = cardFrom = null;
 }
 function close(): void {
   if (!eventId && !placeId) return;
   const back = opener;
+  if (cardFrom) setSheet(cardFrom);
   clear();
   select();
   // in a place's coming days the map stays at the place
@@ -598,7 +614,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
         fact('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', t.time, d.time, d.timeNote),
         fact('<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>', t.where, place, d.address),
         fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', t.price, d.price, d.soldOut ? t.soldOut : "", "sold-out")),
-      d.link && h("a", { class: "more", href: d.link.url, target: "_blank", rel: "noopener" }, d.link.label, icon(16, OUT)),
+      d.link && h("a", { class: "more", href: d.link.url, click: keep }, d.link.label, icon(16, OUT)),
       d.text && h("p", { class: "text" }, d.text),
       h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, p, dayOf(e)), target: "_blank", rel: "noopener" }, t.report)),
       allDays(p)));
@@ -674,6 +690,8 @@ function render(): void {
 /** Open is the height of a pressed event's card, which the questions and the list have too; high is the search's, above the keyboard. */
 type Sheet = "low" | "open" | "high";
 let sheet: Sheet = "open";
+/** The list and the search fill the page; the questions have the card's height. */
+const listSheet = (): Sheet => (screen === "list" || screen === "search" ? "high" : "open");
 const side = $("side");
 const height = (s: Sheet): number => ({ low: 76, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
@@ -699,7 +717,7 @@ function setSheet(s: Sheet): void {
   setPx(Math.min(height(s), height("open")), "--under");
   map?.resize(stage.offsetHeight - was);
 }
-setSheet("open");
+setSheet(listSheet());
 let drag: { from: number; height: number; moved: boolean } | null = null;
 for (const handle of [$("grip")]) {
   handle.addEventListener("pointerdown", (e) => {
@@ -801,6 +819,7 @@ setInterval(tick, 5_000);
 document.addEventListener("visibilitychange", tick);
 renderFilters();
 void load();
+if (multi()) void loadWeek();
 // Page views go to Cloudflare Web Analytics, cookieless. Cloudflare adds the beacon itself on cphtoday.dk, which it proxies; *.hoaj.io is not proxied, so the page adds it there, with the hoaj.io site's token.
 if (location.hostname.endsWith(".hoaj.io")) {
   const beacon = h("script", { src: "https://static.cloudflareinsights.com/beacon.min.js", "data-cf-beacon": JSON.stringify({ token: "61da34ccbf7548349f350077aaa6c5ab" }) }) as HTMLScriptElement;
