@@ -84,8 +84,11 @@ describe("pages", () => {
     expect(pagePath("https://m.facebook.com/anker.sydhavnen/upcoming_hosted_events")).toBe("anker.sydhavnen");
     expect(pagePath("https://example.com/a/b")).toBeNull();
   });
-  test("a profile.php link has no name in the address, and is no page the skill can read", () => {
-    expect(pagePath("https://www.facebook.com/profile.php?id=100064")).toBeNull();
+  test("a page with only a numeric id is its id, given bare or as either of its links", () => {
+    expect(pagePath("61592530500765")).toBe("61592530500765");
+    expect(pagePath("https://www.facebook.com/people/Shuffle-Syndicate/61592530500765/")).toBe("61592530500765");
+    expect(pagePath("https://www.facebook.com/profile.php?id=61592530500765")).toBe("61592530500765");
+    expect(pagePath("facebook.com/profile.php?sk=events&id=61592530500765")).toBe("61592530500765");
     expect(pagePath("profile.php")).toBeNull();
   });
 });
@@ -151,6 +154,13 @@ describe("event list", () => {
     const { out, calls } = await run(() => html("Some Band", [s]), { page: ["61500000000000"], from: "2030-12-01", to: "2030-12-31" });
     expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/61500000000000/upcoming_hosted_events"]);
     expect(out.events.map((e: { id: string }) => e.id)).toEqual(["111"]);
+  });
+  test("a page with only a numeric id is read from its links too", async () => {
+    const links = ["https://www.facebook.com/people/Some-Band/61500000000000/", "https://www.facebook.com/profile.php?id=61500000000000"];
+    for (const link of links) {
+      const { calls } = await run(() => page([]), { page: [link], from: "2030-12-01", to: "2030-12-31" });
+      expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/61500000000000/upcoming_hosted_events"]);
+    }
   });
   test("a page with no upcoming events gives none, and is complete", async () => {
     const { out } = await run(() => page(null));
