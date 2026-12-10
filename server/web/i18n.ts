@@ -98,6 +98,8 @@ const da = {
   searchNoneMore: "Prøv et andet ord, eller gå tilbage til dine valg.",
   cancel: "Annullér",
   backToList: "Tilbage til listen",
+  /** The forward link at the top of a question, to the list. */
+  toList: "Listen",
   toSearch: "Til søgningen",
   noMatchBoth: "Intet passer til både tidspunkt og slags.",
   noMatchMore: "Prøv et andet tidspunkt, eller vælg flere slags.",
@@ -211,6 +213,7 @@ const en: typeof da = {
   searchNoneMore: "Try another word, or go back to your choices.",
   cancel: "Cancel",
   backToList: "Back to the list",
+  toList: "List",
   toSearch: "Back to search",
   noMatchBoth: "Nothing matches both the time and the kinds.",
   noMatchMore: "Try another time, or choose more kinds.",
