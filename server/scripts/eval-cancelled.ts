@@ -29,8 +29,8 @@ async function evaluate(name: string, r: Row, page: HomePage | null, expected: b
   if (!q && expected === null) return;
   if (q && expected === null) {
     // a row of another source with the same question is the same case
-    if (keys.has(homeKey(q.input))) return;
-    keys.add(homeKey(q.input));
+    if (keys.has(homeKey(q.input, ""))) return;
+    keys.add(homeKey(q.input, ""));
   }
   let answer = "-", quote = "", counted = false;
   if (q && llm) {
@@ -38,7 +38,7 @@ async function evaluate(name: string, r: Row, page: HomePage | null, expected: b
       const a = await askHome(llm, q.input);
       asked++;
       tokens += a.tokens;
-      [answer, quote, counted] = [a.cancelled, a.quote, quotedYes(a, q.text)];
+      [answer, quote, counted] = [a.cancelled, a.quote, quotedYes(a, q.text, r)];
     } catch (e) {
       answer = `failed (${(e as Error).message})`;
     }

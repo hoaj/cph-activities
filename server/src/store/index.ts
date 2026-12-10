@@ -158,6 +158,11 @@ export class Store {
       .run(id, date, at, cancelled === null ? null : Number(cancelled), key);
   }
 
+  /** Forgets what every organiser's page said: without the model nothing is dropped. */
+  forgetHomes(): void {
+    if (this.db.query("DELETE FROM homes").run().changes) this.version++;
+  }
+
   /** What the model said to a question of that key, for any row; undefined when it has not been asked. */
   homeVerdict(key: string): boolean | undefined {
     const found = this.db.query("SELECT cancelled FROM homes WHERE key = ? LIMIT 1").get(key) as { cancelled: number } | null;

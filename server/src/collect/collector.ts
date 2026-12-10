@@ -393,6 +393,8 @@ export function createCollector(o: CollectorOptions) {
         log("analyse_stopped", { message: (e as Error).message.slice(0, 300) });
       }
     })().finally(() => (analysing = undefined)));
+  // without the model nothing is dropped, nor by what it said before: removing its key undoes a wrong verdict
+  if (!o.llm) store.forgetHomes();
   let homing: Promise<void> | undefined;
   let homesBroken = 0;
   /** Failed questions by key, as the analysis keeps them. */
@@ -421,7 +423,7 @@ export function createCollector(o: CollectorOptions) {
           }
           const page = read.get(url);
           const q = page && homeQuestion(page, row);
-          const key = q ? homeKey(q.input) : null;
+          const key = q ? homeKey(q.input, llm.model) : null;
           let says: boolean | null = page === undefined ? null : false;
           if (q && key) {
             says = store.homeVerdict(key) ?? null;
@@ -429,7 +431,7 @@ export function createCollector(o: CollectorOptions) {
               asked++;
               try {
                 const a = await (o.askHome ?? askHome)(llm, q.input);
-                says = quotedYes(a, q.text);
+                says = quotedYes(a, q.text, row);
                 tokens += a.tokens;
                 inARow = 0;
                 homeTries.delete(key);

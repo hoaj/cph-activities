@@ -129,6 +129,16 @@ describe("organisers' pages", () => {
     store.saveHome("a", DAY, false, AT);
     expect(store.homeVerdict("k1")).toBeUndefined();
   });
+  test("what every organiser's page said is forgotten, a change only when there was any", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.saveHome("a", DAY, true, AT, "k1");
+    const v = store.version;
+    store.forgetHomes();
+    expect([store.rows(DAY)[0]!.homeCancelled, store.rowsFrom(DAY)[0]!.homeReadAt, store.homeVerdict("k1")]).toEqual([undefined, null, undefined]);
+    expect(store.version).toBe(v + 1);
+    store.forgetHomes();
+    expect(store.version).toBe(v + 1);
+  });
   test("a store whose table is from before the model opens, and keeps what it said", () => {
     const path = join(dir, "old.sqlite");
     const old = new Database(path);

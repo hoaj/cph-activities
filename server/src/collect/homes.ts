@@ -10,6 +10,7 @@ import type { LlmConfig } from "../analyse";
 import { addDays } from "../clock";
 import type { Row } from "../events";
 import { inScope } from "../events/scope";
+import { showings } from "../events/showings";
 import { norm, plainTitle } from "../events/text";
 import { USER_AGENT } from "../places/geocode";
 import { decode } from "./normalise";
@@ -87,6 +88,7 @@ function about(heading: string, title: string): boolean {
 }
 
 const MONTH = "(?:jan|feb|mar|apr|ma[jy]|jun|jul|aug|sep|o[ck]t|nov|dec)\\p{L}*\\.?";
+const MONTHS = ["jan", "feb", "mar", "apr", "ma", "jun", "jul", "aug", "sep", "o", "nov", "dec"];
 /** A date or a time: "6. december", "Dec 6", "06.12", "2026-12-06", "kl. 19", "19:30". */
 const WHEN = new RegExp(`(?<!\\d)\\d{1,2}\\.?\\s*${MONTH}|${MONTH}\\s+\\d{1,2}(?!\\d)|(?<!\\d)\\d{1,2}[./:]\\d{1,2}(?!\\d)|\\d{4}-\\d\\d-\\d\\d|(?<!\\p{L})kl\\.?\\s*\\d`, "iu");
 
@@ -105,10 +107,12 @@ const OTHERS =
   /^(?:(?:relaterede|lignende|andre|flere|mere|kommende|related|similar|other|more|upcoming)\s+(?:events?|arrangementer|begivenheder|koncerter|forestillinger|aktiviteter|oplevelser)|se også|du vil (?:måske )?også|you (?:may|might) also)(?!\p{L})/iu;
 /**
  * The page's own text: not links (other events' cards, menus) or footers, nor what follows «Relaterede events». What is
- * no link stays: DR's other start of the day, marked «Aflyst», is one.
+ * no link stays: DR's other start of the day, marked «Aflyst», is one. So does a link with a date or a time: another
+ * date's card, which tells the model that the page has several.
  */
 function ownText(page: string): string[] {
-  const text = lines(page.replace(/<(nav|footer)\b[^>]*>[\s\S]*?<\/\1\s*>|<a\b[^>]*\shref\b[^>]*>[\s\S]*?<\/a\s*>/gi, "\n"));
+  const own = page.replace(/<(nav|footer)\b[^>]*>[\s\S]*?<\/\1\s*>|<a\b[^>]*\shref\b[^>]*>[\s\S]*?<\/a\s*>/gi, (m, tag) => (!tag && WHEN.test(plain(m)) ? m : "\n"));
+  const text = lines(own);
   const end = text.findIndex((s) => OTHERS.test(s));
   return end < 0 ? text : text.slice(0, end);
 }
@@ -131,6 +135,9 @@ const NEAR = 3;
 const NEAR_WHEN = 1;
 const TEXT_MAX = 6000;
 
+/** The starts of the row's showings, as toEvents makes them: a brugbyen row has only the first of the day's times its page lists. */
+const startsOf = (row: Row): string[] => [...new Set(showings(row).flatMap((s) => (s.start ? [s.start.slice(11)] : [])))];
+
 /**
  * What the model is asked of a row, and the page's text in it; null when the page is not about the row's event: its
  * title or main heading is not the event's title, or its beginning. Pure.
@@ -141,7 +148,7 @@ export function homeQuestion(page: HomePage, row: Row): { input: string; text: s
   const keep = new Set(page.text.flatMap((s, i) => (CANCEL.test(s) ? around(i, NEAR) : WHEN.test(s) ? around(i, NEAR_WHEN) : [])));
   const near = page.text.map((s, i) => (keep.has(i) ? s : "…")).filter((s, i, all) => s !== "…" || all[i - 1] !== "…").join("\n");
   const text = near.length > TEXT_MAX ? near.slice(0, TEXT_MAX) + "…" : near;
-  const starts = row.times?.length ? row.times : row.time ? [row.time] : [];
+  const starts = startsOf(row);
   const day = new Date(`${row.date}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const input = [
     `Event: ${row.title}`,
@@ -157,8 +164,8 @@ export function homeQuestion(page: HomePage, row: Row): { input: string; text: s
 /** Raised when the prompt or what is sent changes, so every page is asked again. */
 export const HOME_PROMPT_VERSION = 1;
 
-/** The same question under the same prompt has one key: a page read again is asked only when what is sent changes. */
-export const homeKey = (input: string): string => createHash("sha256").update(`home ${HOME_PROMPT_VERSION}\n${input}`).digest("hex");
+/** The same question to the same model under the same prompt has one key: a page read again is asked only when what is sent changes. */
+export const homeKey = (input: string, model: string): string => createHash("sha256").update(`home ${HOME_PROMPT_VERSION} ${model}\n${input}`).digest("hex");
 
 export const HOME_PROMPT = `You read an event organiser's web page and tell whether it says that one showing of the event is cancelled. You get the showing (event title, date, start, place) and the page's text around the words that may say so, "…" where lines are left out. Answer with one JSON object, nothing else:
 {"cancelled": "yes"|"no"|"unsure", "quote": string}
@@ -169,6 +176,7 @@ export const HOME_PROMPT = `You read an event organiser's web page and tell whet
 - a part of the programme: a workshop, a support act, a guest, a soloist who is replaced, while the event goes ahead;
 - the event in another city or at another venue;
 - terms or conditions: refunds or tickets "if the event is cancelled", "unless the event is cancelled";
+- a reservation or a warning: "we reserve the right to cancel" ("vi tager forbehold for aflysninger"), "watch our Facebook page for any cancellations";
 - the past: "after being cancelled twice, the concert is back";
 - a denial: "the rumour that the concert is cancelled is wrong";
 - postponed or moved ("udsat", "flyttet", "postponed", "rescheduled"), unless the page also says this showing is cancelled.
@@ -207,6 +215,27 @@ export async function askHome(llm: LlmConfig, input: string, f: typeof fetch = f
   return { ...answer, tokens: body.usage?.total_tokens ?? 0 };
 }
 
-/** Cancelled only on a yes whose quote is the page's own words, with a cancel word in them. Pure. */
-export const quotedYes = (answer: HomeAnswer, text: string): boolean =>
-  answer.cancelled === "yes" && CANCEL.test(answer.quote) && squash(text).includes(squash(answer.quote));
+/**
+ * Whether a quote names a date or a time that is not the row's showing's: «Koncerten den 13. december er aflyst» of the
+ * 20th, or «kl. 19.00 er aflyst» of the 14:00. Its end is the showing's too. A row with no start has no time to compare.
+ */
+function namesOther(quote: string, row: Row): boolean {
+  const shows = showings(row);
+  const dates = [row.date, ...shows.flatMap((s) => (s.start ? [s.start.slice(0, 10)] : []))];
+  const times = shows.flatMap((s) => [s.start, s.end]).flatMap((t) => (t ? [t.slice(11)] : []));
+  const date = (d: string, m: number) => dates.some((x) => +x.slice(5, 7) === m && +x.slice(8) === +d);
+  const time = (h: string, min?: string) => !times.length || times.some((t) => +t.slice(0, 2) === +h && (min === undefined || +t.slice(3) === +min));
+  const month = (name: string) => 1 + MONTHS.findIndex((m) => name.toLowerCase().startsWith(m));
+  const all = (re: RegExp) => [...quote.matchAll(re)].map((m) => m.slice(1) as string[]);
+  return (
+    all(/(\d{4}-\d\d-\d\d)/g).some(([d]) => !dates.includes(d!)) ||
+    all(new RegExp(`(?<!\\d)(\\d{1,2})\\.?\\s*(${MONTH})`, "giu")).some(([d, m]) => !date(d!, month(m!))) ||
+    all(new RegExp(`(${MONTH})\\s+(\\d{1,2})(?!\\d|[.:]\\d)`, "giu")).some(([m, d]) => !date(d!, month(m!))) ||
+    all(/(?<![\d.:/])(\d{1,2})[./:](\d{1,2})(?!\d)/g).some(([a, b]) => !date(a!, +b!) && !time(a!, b!)) ||
+    all(/(?<!\p{L})kl\.?\s*(\d{1,2})(?![\d.:])/giu).some(([h]) => !time(h!))
+  );
+}
+
+/** Cancelled only on a yes whose quote is the page's own words, with a cancel word in them and no other date or time. Pure. */
+export const quotedYes = (answer: HomeAnswer, text: string, row: Row): boolean =>
+  answer.cancelled === "yes" && CANCEL.test(answer.quote) && squash(text).includes(squash(answer.quote)) && !namesOther(answer.quote, row);

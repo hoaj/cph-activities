@@ -1,7 +1,7 @@
 /**
  * Organisers' pages with what they say of one showing (#154): the evaluation of the model's verdict
  * (scripts/eval-cancelled.ts) and the tests of what reaches it. The pages saved here were served on 11 Dec 2026; the
- * rest are the review's cases that a rule of words got wrong. Every row is a showing, as a source lists it.
+ * rest are the review's cases that a rule of words, or the model, may get wrong. Every row is a showing, as a source lists it.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,11 +17,21 @@ export interface Case {
 const saved = (file: string): string => readFileSync(join(import.meta.dir, file), "utf8");
 const page = (title: string, body: string): string => `<!DOCTYPE html><html lang="da"><head><title>${title} | Planted Hus</title></head><body><h1>${title}</h1>${body}</body></html>`;
 const trine = { title: "Trine Therkelsen: Juleminder", date: "2026-12-06", endTime: null, venue: "DR Koncerthuset" };
+// #154's page before the day, when it is asked: no «Event er afholdt» yet
+const before = saved("dr-trine-therkelsen.html").replaceAll("Event er afholdt", "Køb billet");
 
 export const CASES: Case[] = [
   // #154: DR's page of the 14:00, which says it was held; its 19:00 is marked «Aflyst» under «flere datoer»
   { name: "#154 DR Trine Therkelsen, 14:00", html: saved("dr-trine-therkelsen.html"), row: { ...trine, time: "14:00" }, cancelled: false },
   { name: "#154 DR Trine Therkelsen, 19:00", html: saved("dr-trine-therkelsen.html"), row: { ...trine, time: "19:00" }, cancelled: true },
+  { name: "#154 DR Trine Therkelsen, 14:00, before the day", html: before, row: { ...trine, time: "14:00" }, cancelled: false },
+  { name: "#154 KultuNaut's row, 14:00 and 19:00, before the day", html: before, row: { ...trine, time: "14:00", times: ["14:00", "19:00"] }, cancelled: false },
+  {
+    name: "#154 DR Trine Therkelsen, 14:00, before the day, the 19:00 a link",
+    html: before.replaceAll('role="link" aria-disabled="true"', 'href="https://billetter.drkoncerthuset.dk/da/buyingflow/tickets/32830/99999/"'),
+    row: { ...trine, time: "14:00" },
+    cancelled: false,
+  },
   { name: "Bach XV, Vigerslev Kirke", html: saved("vigerslev-bach-xv.html"), row: { title: "Bach XV: Advents- og julemusik med Jakob Balling", date: "2026-12-16", time: "19:30", endTime: "20:30", venue: "Vigerslev Kirke" }, cancelled: true },
   { name: "Tangospirer: Milonga Firefly", html: saved("kk-milonga-firefly.html"), row: { title: "Tangospirer presents: Milonga Firefly", date: "2026-12-18", time: "20:00", endTime: "23:59", venue: "Osramhuset, Store Sal" }, cancelled: true },
   { name: "Rytmik i Rytterskolen", html: saved("kk-rytmik.html"), row: { title: "Rytmik i Rytterskolen", date: "2026-12-15", time: "10:30", endTime: "11:30", venue: "Rytterskolen" }, cancelled: true },
@@ -105,6 +115,21 @@ export const CASES: Case[] = [
     row: { title: "Planted Forestilling", date: "2026-12-13", time: "19:30", endTime: null, venue: "Planted Teater" },
     cancelled: false,
   },
+  {
+    name: "a series, another date named",
+    html: page("Planted Julekoncert", "<p>Søndag 13. december kl. 16.00</p><p>Søndag 20. december kl. 16.00</p><p>Koncerten den 13. december er aflyst.</p>"),
+    row: { title: "Planted Julekoncert", date: "2026-12-20", time: "16:00", endTime: null, venue: "Planted Kirke" },
+    cancelled: false,
+  },
+  {
+    name: "a series, this date named",
+    html: page("Planted Julekoncert", "<p>Søndag 13. december kl. 16.00</p><p>Søndag 20. december kl. 16.00</p><p>Koncerten den 13. december er aflyst.</p>"),
+    row: { title: "Planted Julekoncert", date: "2026-12-13", time: "16:00", endTime: null, venue: "Planted Kirke" },
+    cancelled: true,
+  },
+  // the store's two pages with a cancel word that cancel nothing
+  { name: "Slow Fashion Saturdays: watch Facebook for cancellations", html: saved("kk-slow-fashion.html"), row: { title: "Slow Fashion Saturdays", date: "2026-12-12", time: "12:00", endTime: "15:00", venue: "Sydhavn Genbrugscenter" }, cancelled: false },
+  { name: "Krea-café: «Vi tager forbehold for aflysninger»", html: saved("kk-krea-cafe.html"), row: { title: "Krea-café", date: "2026-12-20", time: "13:30", endTime: "15:30", venue: "Remiseparken Nærgenbrugsstation" }, cancelled: false },
   {
     name: "postponed",
     html: page("Lyd og poesi: JUL *UDSAT*", "<p>10. december kl. 11.00</p><p>Arrangementet er udsat til januar.</p>"),

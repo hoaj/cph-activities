@@ -477,10 +477,15 @@ describe("organisers' pages", () => {
       expect(cancelled()[0]).toEqual(["trine", false]);
     }
   });
-  test("without the model no page is read; a failed question keeps what was said, three in a row leave the model alone for an hour", async () => {
+  test("without the model no page is read, and what it said before drops nothing: removing its key undoes a wrong verdict", async () => {
+    await setUp({ page: () => html(said(QUOTE)) }).c.round();
+    expect(cancelled()[0]).toEqual(["trine", true]);
     const off = setUp({ page: () => html(said(QUOTE)), llm: null });
     await off.c.round();
     expect([off.asked, off.questions]).toEqual([[], []]);
+    expect(cancelled()[0]).toEqual(["trine", false]);
+  });
+  test("a failed question keeps what was said, three in a row leave the model alone for an hour", async () => {
     let down = false;
     const { c, questions } = setUp({ page: () => html(said(QUOTE)), answer: () => { if (down) throw new Error("LLM answered 500"); return { cancelled: "yes", quote: QUOTE }; } });
     await c.round();

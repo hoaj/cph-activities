@@ -58,6 +58,17 @@ describe("which pages are put to the model", () => {
   ])("not a page with %s", (_, html) => {
     expect(homePage(html)).toBeNull();
   });
+  test("another date's card stays, though it is a link: the model is to see that the page has several dates", () => {
+    const sibling = kk("Eventet er aflyst", `<a href="/det-sker/planted-milonga-19"><h3>Planted Milonga</h3><p>Lør. 19. dec. 2026</p></a>`);
+    expect(question(sibling, asRow("Planted Milonga", "2026-12-18"))!.text).toContain("Planted Milonga\nLør. 19. dec. 2026");
+    const link = CASES.find((c) => c.name.endsWith("the 19:00 a link"))!;
+    expect(question(link.html, row(link.row))!.text).toContain("Aflyst\nKoncertsalen\n06. december 2026 KL. 19.00");
+  });
+  test("a brugbyen row's starts are all the times its page lists that day, as toEvents shows them", () => {
+    const days = [{ date: "2026-12-15", time: "10:00", endTime: "12:00" }, { date: "2026-12-15", time: "14:00", endTime: "16:00" }];
+    const q = question(kk("Kl. 10 er aflyst, kl. 14 som planlagt."), asRow("Planted Milonga", "2026-12-15", { source: "brugbyen", time: "10:00", endTime: "12:00", page: { days } }))!;
+    expect(q.input).toContain("\nStart: 10:00, 14:00\nPlace:");
+  });
   test("not a page about something else: a front page whose calendar has a cancelled event, or a venue in the title", () => {
     const front = `<html><head><title>Planted Spillefolk</title></head><body><h1>Velkommen</h1><p>Fre. 18/12 Planted Milonga</p><p>AFLYST</p></body></html>`;
     expect(question(front, asRow("Planted Milonga", "2026-12-18"))).toBeNull();
@@ -71,25 +82,34 @@ describe("which pages are put to the model", () => {
       else expect(q?.input, c.name).toContain(`Event: ${c.row.title}\nDate: ${c.row.date}`);
     }
   });
-  test("the same question has the same key; another text, date or start another", () => {
+  test("the same question has the same key; another text, date, start or model another", () => {
     const r = asRow("Planted Milonga", "2026-12-18");
-    const key = (html: string, over: Partial<Row> = {}) => homeKey(question(html, { ...r, ...over })!.input);
+    const key = (html: string, over: Partial<Row> = {}, model = "planted-model") => homeKey(question(html, { ...r, ...over })!.input, model);
     expect(key(kk("Eventet er aflyst"))).toBe(key(kk("Eventet er aflyst")));
-    expect(new Set([key(kk("Eventet er aflyst")), key(kk("Eventet er desværre aflyst")), key(kk("Eventet er aflyst"), { time: "21:00" }), key(kk("Eventet er aflyst"), { title: "Planted Milonga 2" })]).size).toBe(4);
+    expect(new Set([key(kk("Eventet er aflyst")), key(kk("Eventet er desværre aflyst")), key(kk("Eventet er aflyst"), { time: "21:00" }), key(kk("Eventet er aflyst"), { title: "Planted Milonga 2" }), key(kk("Eventet er aflyst"), {}, "other-model")]).size).toBe(5);
   });
 });
 
 describe("the model's verdict", () => {
   const LLM = { baseUrl: "https://llm.test/v1", apiKey: "planted-key", model: "planted-model" };
   const text = "18. dec. 2026\nEventet er   aflyst\nKom med.";
+  const r = asRow("Planted Milonga", "2026-12-18");
   test("cancelled only on a yes whose quote is the page's own words, with a cancel word", () => {
-    expect(quotedYes({ cancelled: "yes", quote: "Eventet er aflyst" }, text)).toBe(true);
-    expect(quotedYes({ cancelled: "yes", quote: "Eventet  er\naflyst" }, text)).toBe(true);
-    expect(quotedYes({ cancelled: "yes", quote: "Eventet er desværre aflyst" }, text)).toBe(false);
-    expect(quotedYes({ cancelled: "yes", quote: "Kom med." }, text)).toBe(false);
-    expect(quotedYes({ cancelled: "yes", quote: "" }, text)).toBe(false);
-    expect(quotedYes({ cancelled: "unsure", quote: "Eventet er aflyst" }, text)).toBe(false);
-    expect(quotedYes({ cancelled: "no", quote: "Eventet er aflyst" }, text)).toBe(false);
+    expect(quotedYes({ cancelled: "yes", quote: "Eventet er aflyst" }, text, r)).toBe(true);
+    expect(quotedYes({ cancelled: "yes", quote: "Eventet  er\naflyst" }, text, r)).toBe(true);
+    expect(quotedYes({ cancelled: "yes", quote: "Eventet er desværre aflyst" }, text, r)).toBe(false);
+    expect(quotedYes({ cancelled: "yes", quote: "Kom med." }, text, r)).toBe(false);
+    expect(quotedYes({ cancelled: "yes", quote: "" }, text, r)).toBe(false);
+    expect(quotedYes({ cancelled: "unsure", quote: "Eventet er aflyst" }, text, r)).toBe(false);
+    expect(quotedYes({ cancelled: "no", quote: "Eventet er aflyst" }, text, r)).toBe(false);
+  });
+  test("not on a quote that names another date or time than the showing's", () => {
+    const yes = (quote: string, over: Partial<Row> = {}) => quotedYes({ cancelled: "yes", quote }, quote, { ...r, endTime: "23:59", ...over });
+    for (const quote of ["Koncerten den 18. december er aflyst.", "Fre. 18. dec. 2026 kl. 20 - 23.59: AFLYST", "Dec 18: cancelled", "Aflyst 18/12 kl. 20:00", "2026-12-18 aflyst"]) expect(yes(quote), quote).toBe(true);
+    for (const quote of ["Koncerten den 13. december er aflyst.", "Dec 13: cancelled", "Aflyst 13/12", "2026-12-13 aflyst", "Koncerten kl. 19.00 er aflyst.", "Kl. 19 er aflyst"]) expect(yes(quote), quote).toBe(false);
+    // its other start of the day, and one of a row with no start, is no other
+    expect(yes("Koncerten kl. 22.00 er aflyst.", { times: ["20:00", "22:00"] })).toBe(true);
+    expect(yes("Koncerten kl. 19.00 er aflyst.", { time: null, endTime: null })).toBe(true);
   });
   test("asked once at temperature 0 for JSON; an answer of another shape, or none, throws", async () => {
     let body: Record<string, unknown> = {};
