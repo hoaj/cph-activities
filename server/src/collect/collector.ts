@@ -401,9 +401,9 @@ export function createCollector(o: CollectorOptions) {
   const homeTries = new Map<string, number>();
   /**
    * The organisers' pages that are due (./homes), one at a time, each once for all the rows that link to it. A page about
-   * the row's event with a cancel word is put to the model, once per question. A page that cannot be read, or a question
-   * that fails, keeps what was said before; three failures in a row leave the model alone for an hour. One site's failure
-   * is none of ours, so it is only counted in the log. Off without the model.
+   * the row's event with a cancel word is put to the model, once per question. A page that cannot be read keeps what was
+   * said before; a question that fails shows the event until it is answered; three failures in a row leave the model alone
+   * for an hour. One site's failure is none of ours, so it is only counted in the log. Off without the model.
    */
   const homes = (): Promise<void> =>
     (homing ??= (async () => {
@@ -424,14 +424,17 @@ export function createCollector(o: CollectorOptions) {
           const page = read.get(url);
           const q = page && homeQuestion(page, row);
           const key = q ? homeKey(q.input, llm.model) : null;
+          // a page read whose question is not answered shows the event, though the page said before that it is cancelled
           let says: boolean | null = page === undefined ? null : false;
+          let answered: string | null = null;
           if (q && key) {
-            says = store.homeVerdict(key) ?? null;
-            if (says === null && (homeTries.get(key) ?? 0) < TRIES) {
+            const before = store.homeVerdict(key);
+            if (before !== undefined) [says, answered] = [before, key];
+            else if ((homeTries.get(key) ?? 0) < TRIES) {
               asked++;
               try {
                 const a = await (o.askHome ?? askHome)(llm, q.input);
-                says = quotedYes(a, q.text, row);
+                [says, answered] = [quotedYes(a, q.text, row), key];
                 tokens += a.tokens;
                 inARow = 0;
                 homeTries.delete(key);
@@ -448,7 +451,7 @@ export function createCollector(o: CollectorOptions) {
             }
           }
           if (says) cancelled++;
-          store.saveHome(row.id, row.date, says, iso(), key);
+          store.saveHome(row.id, row.date, says, iso(), answered);
         }
       } catch (e) {
         log("homes_failed", { message: (e as Error).message.slice(0, 300) });

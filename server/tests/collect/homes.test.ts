@@ -107,9 +107,31 @@ describe("the model's verdict", () => {
     const yes = (quote: string, over: Partial<Row> = {}) => quotedYes({ cancelled: "yes", quote }, quote, { ...r, endTime: "23:59", ...over });
     for (const quote of ["Koncerten den 18. december er aflyst.", "Fre. 18. dec. 2026 kl. 20 - 23.59: AFLYST", "Dec 18: cancelled", "Aflyst 18/12 kl. 20:00", "2026-12-18 aflyst"]) expect(yes(quote), quote).toBe(true);
     for (const quote of ["Koncerten den 13. december er aflyst.", "Dec 13: cancelled", "Aflyst 13/12", "2026-12-13 aflyst", "Koncerten kl. 19.00 er aflyst.", "Kl. 19 er aflyst"]) expect(yes(quote), quote).toBe(false);
-    // its other start of the day, and one of a row with no start, is no other
-    expect(yes("Koncerten kl. 22.00 er aflyst.", { times: ["20:00", "22:00"] })).toBe(true);
+    // a row of several starts: each is named; a row with no start has no time to compare
+    expect(yes("Koncerten kl. 22.00 er aflyst.", { times: ["20:00", "22:00"] })).toBe(false);
+    expect(yes("Koncerterne kl. 20.00 og 22.00 er aflyst.", { times: ["20:00", "22:00"] })).toBe(true);
     expect(yes("Koncerten kl. 19.00 er aflyst.", { time: null, endTime: null })).toBe(true);
+  });
+  test("when the text sent names another date or start, not on a quote that does not name the showing's", () => {
+    const yes = (name: string, quote: string, over: Partial<Row> = {}) => {
+      const c = CASES.find((x) => x.name === name)!;
+      const r = row({ ...c.row, ...over });
+      return quotedYes({ cancelled: "yes", quote }, question(c.html, r)!.text, r);
+    };
+    // #154 before the day: the 14:00 went ahead, the 19:00 is marked «Aflyst»
+    const before = "#154 DR Trine Therkelsen, 14:00, before the day";
+    for (const quote of ["Bemærk: Grundet sygdom er denne koncert desværre aflyst.", "Aflyst", "Trine Therkelsen Aflyst", "Aflyst Koncertsalen 06. december 2026 KL. 19.00"]) expect(yes(before, quote), quote).toBe(false);
+    // its own start, but five lines from the «Aflyst» of the other
+    expect(yes(before, "06. december 2026 KL. 14.00 flere datoer Trine Therkelsen Aflyst")).toBe(false);
+    expect(yes(before, "Aflyst Koncertsalen 06. december 2026 KL. 19.00", { time: "19:00" })).toBe(true);
+    expect(yes(before, "Aflyst", { time: "19:00" })).toBe(false);
+    expect(yes(before, "Aflyst Koncertsalen 06. december 2026 KL. 19.00", { times: ["14:00", "19:00"] })).toBe(false);
+    expect(yes("DR Vokalensemblet: a sibling date's page says «denne koncert» is cancelled", "Bemærk: Grundet sygdom er denne koncert desværre aflyst.")).toBe(false);
+    // Bach XV's page names the date it is moved to
+    expect(yes("Bach XV, Vigerslev Kirke", "AFLYST!!!")).toBe(false);
+    expect(yes("Bach XV, Vigerslev Kirke", "Desværre er der tekniske problemer med kirkens orgel, så vi er nødt til at aflyse den annoncerede Bach-koncert 16. december.")).toBe(true);
+    // one showing: a workshop's time, or the hours of a weekly class, are no other start
+    for (const name of ["Tangospirer: Milonga Firefly", "Rytmik i Rytterskolen", "Runway sessions på Støberiet"]) expect(yes(name, "Eventet er aflyst"), name).toBe(true);
   });
   test("asked once at temperature 0 for JSON; an answer of another shape, or none, throws", async () => {
     let body: Record<string, unknown> = {};

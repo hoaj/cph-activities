@@ -25,6 +25,8 @@ export const CASES: Case[] = [
   { name: "#154 DR Trine Therkelsen, 14:00", html: saved("dr-trine-therkelsen.html"), row: { ...trine, time: "14:00" }, cancelled: false },
   { name: "#154 DR Trine Therkelsen, 19:00", html: saved("dr-trine-therkelsen.html"), row: { ...trine, time: "19:00" }, cancelled: true },
   { name: "#154 DR Trine Therkelsen, 14:00, before the day", html: before, row: { ...trine, time: "14:00" }, cancelled: false },
+  // its quote has to name the 19:00, as the page has two starts
+  { name: "#154 DR Trine Therkelsen, 19:00, before the day", html: before, row: { ...trine, time: "19:00" }, cancelled: true },
   { name: "#154 KultuNaut's row, 14:00 and 19:00, before the day", html: before, row: { ...trine, time: "14:00", times: ["14:00", "19:00"] }, cancelled: false },
   {
     name: "#154 DR Trine Therkelsen, 14:00, before the day, the 19:00 a link",

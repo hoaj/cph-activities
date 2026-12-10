@@ -182,7 +182,7 @@ export const HOME_PROMPT = `You read an event organiser's web page and tell whet
 - postponed or moved ("udsat", "flyttet", "postponed", "rescheduled"), unless the page also says this showing is cancelled.
 When the page gives several dates or starts, words such as "tonight", "today", "i aften", "this concert" or "denne koncert" do not tell which one is cancelled: not "yes".
 "unsure" when it may be this showing, but the page does not make it plain.
-quote: for "yes", the page's own words that say this showing is cancelled, copied exactly from the page text, one line at most; otherwise "".
+quote: for "yes", the page's own words that say this showing is cancelled, copied exactly from the page text, at most 3 lines in a row; otherwise "". When the page gives several dates, the quote must name this showing's date; when it gives several starts, this showing's start (each of them, when the showing has several), such as "Aflyst\\nKoncertsalen\\n06. december 2026 KL. 19.00". A "yes" whose quote does not is not counted.
 Danish: "aflyst", "aflyses", "aflysning" mean cancelled; "udsat" means postponed; "afholdt" means held.`;
 
 export type HomeAnswer = { cancelled: "yes" | "no" | "unsure"; quote: string };
@@ -215,27 +215,49 @@ export async function askHome(llm: LlmConfig, input: string, f: typeof fetch = f
   return { ...answer, tokens: body.usage?.total_tokens ?? 0 };
 }
 
-/**
- * Whether a quote names a date or a time that is not the row's showing's: «Koncerten den 13. december er aflyst» of the
- * 20th, or «kl. 19.00 er aflyst» of the 14:00. Its end is the showing's too. A row with no start has no time to compare.
- */
-function namesOther(quote: string, row: Row): boolean {
-  const shows = showings(row);
-  const dates = [row.date, ...shows.flatMap((s) => (s.start ? [s.start.slice(0, 10)] : []))];
-  const times = shows.flatMap((s) => [s.start, s.end]).flatMap((t) => (t ? [t.slice(11)] : []));
-  const date = (d: string, m: number) => dates.some((x) => +x.slice(5, 7) === m && +x.slice(8) === +d);
-  const time = (h: string, min?: string) => !times.length || times.some((t) => +t.slice(0, 2) === +h && (min === undefined || +t.slice(3) === +min));
+const pad = (n: string | number): string => String(+n).padStart(2, "0");
+type When = { date?: string; time?: string };
+/** The dates ("12-06") and times ("19:00", or "19" with no minutes) a text names; "18.12" may be read as either, "19.30" only as a time. */
+function whens(s: string): When[] {
+  const day = (d: string, m: number) => (m >= 1 && m <= 12 && +d >= 1 && +d <= 31 ? `${pad(m)}-${pad(d)}` : undefined);
+  const at = (h: string, m?: string) => (+h <= 24 && (m === undefined || +m <= 59) ? pad(h) + (m === undefined ? "" : `:${pad(m)}`) : undefined);
   const month = (name: string) => 1 + MONTHS.findIndex((m) => name.toLowerCase().startsWith(m));
-  const all = (re: RegExp) => [...quote.matchAll(re)].map((m) => m.slice(1) as string[]);
-  return (
-    all(/(\d{4}-\d\d-\d\d)/g).some(([d]) => !dates.includes(d!)) ||
-    all(new RegExp(`(?<!\\d)(\\d{1,2})\\.?\\s*(${MONTH})`, "giu")).some(([d, m]) => !date(d!, month(m!))) ||
-    all(new RegExp(`(${MONTH})\\s+(\\d{1,2})(?!\\d|[.:]\\d)`, "giu")).some(([m, d]) => !date(d!, month(m!))) ||
-    all(/(?<![\d.:/])(\d{1,2})[./:](\d{1,2})(?!\d)/g).some(([a, b]) => !date(a!, +b!) && !time(a!, b!)) ||
-    all(/(?<!\p{L})kl\.?\s*(\d{1,2})(?![\d.:])/giu).some(([h]) => !time(h!))
-  );
+  const all = (re: RegExp) => [...s.matchAll(re)].map((m) => m.slice(1) as string[]);
+  const found: When[] = [
+    ...all(/\d{4}-(\d\d)-(\d\d)/g).map(([m, d]) => ({ date: day(d!, +m!) })),
+    ...all(new RegExp(`(?<!\\d)(\\d{1,2})\\.?\\s*(${MONTH})`, "giu")).map(([d, m]) => ({ date: day(d!, month(m!)) })),
+    ...all(new RegExp(`(${MONTH})\\s+(\\d{1,2})(?!\\d|[.:]\\d)`, "giu")).map(([m, d]) => ({ date: day(d!, month(m!)) })),
+    ...all(/(?<![\d.:/])(\d{1,2})[./:](\d{1,2})(?!\d)/g).map(([a, b]) => ({ date: day(a!, +b!), time: at(a!, b!) })),
+    ...all(/(?<!\p{L})kl\.?\s*(\d{1,2})(?![\d.:])/giu).map(([h]) => ({ time: at(h!) })),
+  ];
+  return found.filter((w) => w.date || w.time);
 }
 
-/** Cancelled only on a yes whose quote is the page's own words, with a cancel word in them and no other date or time. Pure. */
+/**
+ * Whether a yes's quote is of the row's showing. It names no date or time but the showing's (its start or end):
+ * «Koncerten den 13. december er aflyst» of the 20th, or «kl. 19.00 er aflyst» of the 14:00, are of another. When the
+ * text sent names another date, the quote names the showing's; when it names another start on a line with a date (DR's
+ * «06. december 2026 KL. 19.00» of the 14:00; not opening hours or a workshop's time), or the row has several starts, the
+ * quote names each of them. A row with no start has no time to compare.
+ */
+function ofShowing(quote: string, text: string, row: Row): boolean {
+  const shows = showings(row);
+  const dates = [row.date, ...shows.flatMap((s) => (s.start ? [s.start.slice(0, 10)] : []))].map((d) => d.slice(5));
+  const starts = startsOf(row);
+  const times = [...starts, ...shows.flatMap((s) => (s.end ? [s.end.slice(11)] : []))];
+  const ownDate = (w: When) => !!w.date && dates.includes(w.date);
+  const ownTime = (w: When, of = times) => !!w.time && of.some((t) => t.startsWith(w.time!));
+  const said = whens(quote);
+  if (said.some((w) => !ownDate(w) && !ownTime(w) && !(w.time && !times.length))) return false;
+  const named = text.split("\n").map(whens);
+  const otherDate = named.flat().some((w) => w.date && !ownDate(w));
+  const otherStart = named.some((ws) => ws.some((w) => w.date) && ws.some((w) => w.time && !w.date && !ownTime(w)));
+  return (!otherDate || said.some(ownDate)) && (!(otherStart || starts.length > 1) || starts.every((t) => said.some((w) => ownTime(w, [t]))));
+}
+
+/** The quote is in the text sent, whitespace aside, in three lines in a row at most. */
+const quoted = (quote: string, text: string): boolean => text.split("\n").some((_, i, all) => squash(all.slice(i, i + 3).join(" ")).includes(squash(quote)));
+
+/** Cancelled only on a yes whose quote is the page's own words, with a cancel word in them, and of the row's showing. Pure. */
 export const quotedYes = (answer: HomeAnswer, text: string, row: Row): boolean =>
-  answer.cancelled === "yes" && CANCEL.test(answer.quote) && squash(text).includes(squash(answer.quote)) && !namesOther(answer.quote, row);
+  answer.cancelled === "yes" && CANCEL.test(answer.quote) && quoted(answer.quote, text) && ofShowing(answer.quote, text, row);

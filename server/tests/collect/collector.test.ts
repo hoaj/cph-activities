@@ -515,6 +515,20 @@ describe("organisers' pages", () => {
     expect(filed).toEqual([]);
     rows.splice(3);
   });
+  test("a changed page whose question fails shows the event: a yes of the old page is not kept, and it is asked again when next read", async () => {
+    let [note, down] = [QUOTE, false];
+    const { c, questions } = setUp({ page: () => html(said(note)), answer: () => { if (down) throw new Error("LLM answered no verdict"); return { cancelled: "yes", quote: QUOTE }; } });
+    await c.round();
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    [note, down] = ["Opdatering: Koncerten er alligevel ikke aflyst, den gennemføres som planlagt.", true];
+    for (let i = 0; i < 4; i++) {
+      time += 3 * 3600_000;
+      await c.round();
+      expect(cancelled()[0]).toEqual(["trine", false]);
+    }
+    expect(questions).toHaveLength(1 + 3);
+    expect(logs.filter(([e]) => e === "home_ask_failed").at(-1)).toMatchObject(["home_ask_failed", { gaveUp: true }]);
+  });
 });
 
 describe("places", () => {
