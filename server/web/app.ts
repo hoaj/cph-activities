@@ -384,6 +384,10 @@ $("back-when").onclick = () => go("when");
 $("show").onclick = () => go(seen ? "list" : "where");
 $("back-what").onclick = () => go("what");
 $("show-where").onclick = () => go("list");
+// the forward links at the top do what the buttons at the foot do
+$("fwd-when").onclick = () => $("next-when").click();
+$("fwd-what").onclick = () => $("show").click();
+$("fwd-where").onclick = () => $("show-where").click();
 $("a-when").onclick = () => go("when");
 $("a-what").onclick = () => go("what");
 $("a-where").onclick = () => go("where");
@@ -434,6 +438,14 @@ function renderAsk(): void {
   }
   $("show-where").textContent = show;
   $<HTMLButtonElement>("show-where").disabled = none;
+  // at the top, the way back names the answer before, the way on the step after
+  const fwd = (id: string, to: string, foot: string) => {
+    $(id).replaceChildren(h("span", {}, to), icon(18, BACK));
+    $<HTMLButtonElement>(id).disabled = $<HTMLButtonElement>(foot).disabled;
+  };
+  fwd("fwd-when", seen ? t.toList : t.whatShort, "next-when");
+  fwd("fwd-what", seen ? t.toList : t.whereShort, "show");
+  fwd("fwd-where", t.toList, "show-where");
   $("a-when").querySelector("b")!.textContent = when;
   $("a-what").querySelector("b")!.textContent = whatLabel(filters);
   $("a-where").querySelector("b")!.textContent = whereLabel(areas);

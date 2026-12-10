@@ -20,9 +20,13 @@
 <div id="venue" hidden></div>
 <section id="ask-when" class="ask" aria-labelledby="when-title" hidden>
 <div class="ask-head">
-<h2 id="when-title" tabindex="-1" data-t="when">Hvornår vil du afsted?</h2>
+<span></span>
+<button type="button" id="fwd-when" class="back fwd"></button>
 </div>
+<div>
+<h2 id="when-title" tabindex="-1" data-t="when">Hvornår vil du afsted?</h2>
 <p id="when-hint" class="hint"></p>
+</div>
 <nav class="day" aria-label="Dag" data-t-label="day">
 <div id="strip"></div>
 <button type="button" id="day" aria-haspopup="listbox" aria-expanded="false" aria-controls="days"></button>
@@ -34,6 +38,7 @@
 <section id="ask-what" class="ask" aria-labelledby="what-title" hidden>
 <div class="ask-head">
 <button type="button" id="back-when" class="back"></button>
+<button type="button" id="fwd-what" class="back fwd"></button>
 </div>
 <div>
 <h2 id="what-title" tabindex="-1" data-t="what">Hvad vil du opleve?</h2>
@@ -49,6 +54,7 @@
 <section id="ask-where" class="ask" aria-labelledby="where-title" hidden>
 <div class="ask-head">
 <button type="button" id="back-what" class="back"></button>
+<button type="button" id="fwd-where" class="back fwd"></button>
 </div>
 <div>
 <h2 id="where-title" tabindex="-1" data-t="whereTitle">Hvor skal det være?</h2>
