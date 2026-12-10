@@ -183,7 +183,8 @@ a.tool { color: var(--ink); text-decoration: none; }
 [data-zoom="mid"] .pin:not(.on) { width: 16px; height: 16px; }
 [data-zoom="mid"] .pin:not(.on) b { left: 8px; top: -12px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; }
 /* where the visitor is: red */
-.maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: var(--red); }
+/* where the visitor is: sky blue, the colour of no category's pin */
+.maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: #0ea5e9; }
 .maplibregl-popup, .mapboxgl-popup { z-index: 70; }
 /* the card's shell, at its pin and in the map's corner */
 .maplibregl-popup-content, .mapboxgl-popup-content, #corner { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
