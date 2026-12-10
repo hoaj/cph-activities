@@ -1,0 +1,53 @@
+- generic [active] [ref=e1]:
+  - heading "cph today" [level=1] [ref=e2]
+  - main [ref=e3]:
+    - complementary "Events" [ref=e4]:
+      - button "Make the list bigger or smaller" [ref=e5]
+      - region "When are you heading out?" [ref=e7]:
+        - generic [ref=e8]:
+          - heading "When are you heading out?" [level=2] [ref=e9]
+          - paragraph [ref=e10]: Choose a day and one or more times.
+        - navigation "Day" [ref=e11]:
+          - generic [ref=e12]:
+            - button "Today, 10 Dec" [pressed] [ref=e13] [cursor=pointer]:
+              - generic [ref=e14]: Today
+              - generic [ref=e15]: "10"
+            - button "Tomorrow, 11 Dec" [ref=e16] [cursor=pointer]:
+              - generic [ref=e17]: Fri
+              - generic [ref=e18]: "11"
+            - button "Saturday, 12 Dec" [ref=e19] [cursor=pointer]:
+              - generic [ref=e20]: Sat
+              - generic [ref=e21]: "12"
+            - button "Sunday, 13 Dec" [ref=e22] [cursor=pointer]:
+              - generic [ref=e23]: Sun
+              - generic [ref=e24]: "13"
+            - button "Monday, 14 Dec" [ref=e25] [cursor=pointer]:
+              - generic [ref=e26]: Mon
+              - generic [ref=e27]: "14"
+          - button "Choose another day" [ref=e28] [cursor=pointer]
+        - group "Time" [ref=e32]:
+          - button "From now on from 23:39" [pressed] [ref=e33] [cursor=pointer]:
+            - generic [ref=e34]: From now on
+            - generic [ref=e35]: from 23:39
+          - button "Morning 05 to 10" [ref=e36] [cursor=pointer]:
+            - generic [ref=e37]: Morning
+            - generic [ref=e38]: 05 to 10
+          - button "Daytime 10 to 17" [ref=e39] [cursor=pointer]:
+            - generic [ref=e40]: Daytime
+            - generic [ref=e41]: 10 to 17
+          - button "Evening 17 to 23" [ref=e42] [cursor=pointer]:
+            - generic [ref=e43]: Evening
+            - generic [ref=e44]: 17 to 23
+          - button "Night 23 to 05" [ref=e45] [cursor=pointer]:
+            - generic [ref=e46]: Night
+            - generic [ref=e47]: 23 to 05
+        - 'button "Next: What do you fancy?" [ref=e49] [cursor=pointer]'
+    - generic [ref=e50]:
+      - generic:
+        - link "Report a bug or a missing event" [ref=e52] [cursor=pointer]:
+          - /url: https://github.com/hoaj/cph-activities/issues/new
+        - button "Show where I am" [ref=e55] [cursor=pointer]
+        - button "Zoom out" [ref=e60] [cursor=pointer]
+        - button "Dansk" [ref=e63] [cursor=pointer]: DA
+      - group [ref=e64]:
+        - generic "© OpenStreetMap et al." [ref=e65] [cursor=pointer]
