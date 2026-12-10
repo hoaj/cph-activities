@@ -374,8 +374,9 @@ function go(s: Screen): void {
   if (s === "search") search.value = query = "";
   clear();
   if (PHONE.matches) setSheet(listSheet());
-  render();
   scroller.scrollTop = 0;
+  atStart = s === "list";
+  render();
   if (multi()) void loadWeek();
   (s === "when" ? $("when-title") : s === "what" ? $("what-title") : s === "where" ? $("where-title") : s === "search" ? search : list).focus({ preventScroll: true });
 }
@@ -511,6 +512,8 @@ function rowOf(e: Event): HTMLElement {
         marks.length > 0 && h("span", { class: "tags" }, ...marks.map((x) => h("span", { class: x.kind }, x.text))))));
 }
 const part = (title: string | null, events: Event[], cls = "", count = "") => h("section", { class: `part ${cls}` }, title && h("h3", {}, title, count && h("small", {}, count)), h("ul", {}, ...events.map(rowOf)));
+/** The list was just opened, and is to begin at what begins once it is there. */
+let atStart = false;
 function renderList(): void {
   $("heading").textContent = venue ? `${t.venueKicker}: ${venue.place.name || t.unnamed}` : screen === "search" ? t.search : everyDay ? whenLabel(null, 0, times, now) : heading(day(), now);
   renderNotes();
@@ -530,15 +533,21 @@ function renderList(): void {
   } else {
     const { going, later, untimed } = sections(events, from());
     const live = fromNow();
-    // first what begins in the time chosen, by its start; then what goes on already at its start
+    // what goes on already at the time's start is above where the list opens: at what begins in it
     parts = [
-      later.length > 0 && part(null, later),
       going.length > 0 && part(live ? t.goingNow : t.goingAt(hm(spans()[0]![0])), going, live ? "going live" : "going"),
+      later.length > 0 && part(going.length ? t.comingUp : null, later, "later"),
       untimed.length > 0 && part(t.untimed, untimed),
     ];
   }
   list.replaceChildren(...parts.filter((x): x is HTMLElement => !!x));
   scroller.scrollTop = top;
+  // opened, the list begins at what begins, under the answers; what goes on already is above it
+  if (atStart && ready) {
+    atStart = false;
+    const first = list.querySelector<HTMLElement>(".part.later");
+    if (first) scroller.scrollTop += first.getBoundingClientRect().top - scroller.getBoundingClientRect().top - $("answers").offsetHeight;
+  }
   if (focused) rowEl(focused)?.focus({ preventScroll: true });
 }
 /** What the list says when it has nothing, and what may help. */
