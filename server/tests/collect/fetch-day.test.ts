@@ -61,10 +61,10 @@ describe("fetchDay", () => {
     expect(r).toMatchObject({ ok: true, complete: false });
   });
 
-  test("kglteater, hangaren, vega, parken, salsaacademy, loppemarkeder and migogkbh are asked for what is cancelled too, and billetto for the whole text", async () => {
+  test("kglteater, hangaren, vega, parken, salsaacademy, jernbanecafeen, loppemarkeder and migogkbh are asked for what is cancelled too, and billetto for the whole text", async () => {
     const source = await Bun.file(new URL("../../src/collect/fetch-day.ts", import.meta.url)).text();
     expect(source.split("\n").find((l) => /N\.billetto/.test(l))).toContain("--full-text");
-    for (const call of [/N\.kglteater/, /N\.hangaren/, /N\.vega/, /N\.parken/, /N\.salsaacademy/, /N\.loppemarkeder/, /N\.migogkbh/]) expect(source.split("\n").find((l) => call.test(l))).toContain("--include-cancelled");
+    for (const call of [/N\.kglteater/, /N\.hangaren/, /N\.vega/, /N\.parken/, /N\.salsaacademy/, /N\.jernbanecafeen/, /N\.loppemarkeder/, /N\.migogkbh/]) expect(source.split("\n").find((l) => call.test(l))).toContain("--include-cancelled");
   });
 });
 
