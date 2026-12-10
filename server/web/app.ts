@@ -340,7 +340,6 @@ function go(s: Screen): void {
 }
 $("next-when").onclick = () => go(seen ? "list" : "what");
 $("back-when").onclick = () => go("when");
-$("skip-what").onclick = () => ((filters = NO_FILTERS), go("list"));
 $("show").onclick = () => go("list");
 $("a-when").onclick = () => go("when");
 $("a-what").onclick = () => go("what");
@@ -688,8 +687,8 @@ function render(): void {
 /** Open is the height of a pressed event's card, which the questions and the list have too; high is the search's, above the keyboard. */
 type Sheet = "low" | "open" | "high";
 let sheet: Sheet = "open";
-/** The list and the search fill the page; the questions have the card's height. */
-const listSheet = (): Sheet => (screen === "list" || screen === "search" ? "high" : "open");
+/** «Hvornår?» has the card's height; «Hvad?», with all its kinds, the list and the search fill the page. */
+const listSheet = (): Sheet => (screen === "when" ? "open" : "high");
 const side = $("side");
 const height = (s: Sheet): number => ({ low: 76, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
