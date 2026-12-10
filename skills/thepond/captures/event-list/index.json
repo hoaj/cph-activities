@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/upcoming-events",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /upcoming-events",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.thepondcph.com",
+      "path": "/upcoming-events",
+      "file": "GET-upcoming-events.shape.json",
+      "pages": [
+        "/upcoming-events"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
