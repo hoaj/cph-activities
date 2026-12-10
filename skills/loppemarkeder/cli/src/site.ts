@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "loppemarkeder",
   repo: "hoaj/cph-activities",
-  version: "0.38.0",
+  version: "0.38.1",
   generatedWith: "0.35.1",
   origin: "https://loppemarkeder.dk",
   graphqlPath: "/graphql",
