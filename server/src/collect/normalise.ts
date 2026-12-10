@@ -206,6 +206,19 @@ export function vega(raw: Raw, date: string): Item[] {
     );
 }
 
+/** An improv comedy show of ICC – Improv Comedy Copenhagen, from its own shows page; the page states no price. */
+export function icc(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `icc:${e.id}`, source: "icc", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", ageFrom: num(e.ageFrom), categories: ["Comedy", "Improv"], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /**
  * An event from MigogKBH's calendar. One the calendar places only in a district ("København S", "Indre By") has
  * no house to put on the map and is left out; the other sources list most such events with their place.

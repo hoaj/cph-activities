@@ -1,8 +1,8 @@
 ---
 name: cph-activities
-description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, parken, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
+description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, icc, parken, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.38.1 -->
+<!-- version: 0.39.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -43,6 +43,7 @@ Ask only the sources the brief needs, with the filters that cut on the site. Run
   - active: `wannasport slot search --sport <slug>` for one to three sports that fit (`sport list` has 41); bowling has no source: give https://www.easybowl.com/bc/dgi/booking.
   - markets, a family weekend, late November and December: `visitorservice market list --from <day> --to <day>` for Christmas markets (`--indoor` on a wet or cold day, `--free`), plus `loppemarkeder event list --from <day> --to <day>` (Loppemarkeder.dk: flea, swap and Christmas markets with hours and the organiser's page), `kultunaut event list --genre Loppemarked/Genbrug` and `brugbyen event list --category Marked` for flea and neighbourhood markets.
   - one kind of thing (comedy, jazz, a talk): Billetto `--query`/`--category`, KultuNaut `--genre`, kulturKBH `--type`/`--query`.
+  - comedy in English, improv, a laugh for a group with non-Danish speakers: `icc event list --from <day> --to <day>` for ICC – Improv Comedy Copenhagen's own shows (The ICC Theatre, Frederiksholms Kanal 2; English-language improv, most nights Thursday to Sunday; `soldOut` says what can still be booked, `ageFrom` is usually 15; no price in the list), plus what Billetto and teaterbilletter list.
   - concerts (rock, pop, indie, hip hop, electronic, metal): `vega event list --from <day> --to <day>` for VEGA's own calendar (Store VEGA, Lille VEGA, Ideal Bar; `--query` for an artist or genre; `soldOut` and `cancelled` say what can still be booked), plus what Billetto and KultuNaut list.
   - a football match or a big stadium concert: `parken event list --from <day> --to <day>` for Parken's own calendar (F.C. København's matches there, stadium concerts; often only a few events, months apart), plus what KultuNaut lists.
   - a neighbourhood café, bar or small venue that posts its events only on Facebook: `facebook event list --page <page> --from <day> --to <day>`, a `--page` for each Facebook page the user names, and for the pages the map follows ([facebook-pages.json](https://github.com/hoaj/cph-activities/blob/main/server/data/facebook-pages.json)).
@@ -98,6 +99,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | visitorservice | `visitorservice market list` | Christmas markets from the municipality's Visitor Service: each open day's hours, place, price, `indoor` when the page says; no flea markets | The market's page on visitorservice.kk.dk |
 | hangaren | `hangaren event list` | Club nights at Hangaren (Refshaleøen): start and end (a night past midnight stays on its start date), line-up, price range, `ageFrom` | The event's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | vega | `vega event list` | Concerts at VEGA (Vesterbro): concert start and doors, hall, price, genres, `soldOut`, `cancelled` (also when moved) | The concert's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
+| icc | `icc event list` | English-language improv comedy shows of ICC – Improv Comedy Copenhagen (The ICC Theatre, Frederiksholms Kanal 2): start and end, venue, `soldOut`, `ageFrom`, description; no price | The show's booking page (`url`), which the user opens |
 | parken | `parken event list` | Parken Stadion (Østerbro): F.C. København's matches there and stadium concerts, date and start; no price or text | The event's page on parkenstadion.dk (`url`), which links to the ticket sale |
 | loppemarkeder | `loppemarkeder event list` | Flea, swap and Christmas markets from the national calendar Loppemarkeder.dk, kept to Copenhagen: hours (a market over several days is a row per day), place, the site's categories; no prices | The market's page (`url`) or the organiser's own (`website`, often Facebook) |
 | migogkbh | `migogkbh event list` | MigogKBH's editorial calendar: single-day events (concerts, talks, markets, family and Christmas events), start and end, place or only a district, categories, cheapest ticket (`priceDKK`, 0 is free); multi-day runs only counted (`skipped.severalDays`) | The event's page on migogkbh.dk (`url`) or the ticket seller (`ticketUrl`), which the user opens |
