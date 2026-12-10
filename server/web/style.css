@@ -163,13 +163,16 @@ li.sold .title { text-decoration: line-through; }
 .tool { height: 48px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border: 0; border-radius: 999px; background-color: #fff; box-shadow: 0 2px 10px rgb(15 23 42 / 0.16); font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .tool:hover { background-color: #f7f9fc; }
 /* the other language: its code, quiet, at the far end */
-/* «Zoom ud» and the language, round, at the far end */
+/* «Vis hvor jeg er», «Zoom ud» and the language, round, at the far end */
 .tool.icon { flex: none; width: 48px; justify-content: center; padding: 0; }
 a.tool { color: var(--ink); text-decoration: none; }
 #report-any { margin-left: auto; }
 .lang { flex: none; width: 48px; justify-content: center; padding: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--mute); }
 .lang:hover { color: var(--ink); }
-.maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { top: 64px; }
+.tool.busy, .tool:disabled { color: var(--mute); }
+.tool:disabled { background-color: #fff; cursor: default; }
+/* the map's own button for where the visitor is: #locate presses it */
+.maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { display: none; }
 /* each pin in its first event's colour; the number of its events on a badge */
 .pin { --c: var(--blue); width: 22px; height: 22px; padding: 0; border: 2px solid #fff; border-radius: 99px; background: var(--c); box-shadow: 0 1px 6px rgb(15 23 42 / 0.4); }
 .pin b { position: absolute; left: 12px; top: -13px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #fff; color: var(--ink); font: 700 12px/20px Inter, sans-serif; text-align: center; box-shadow: 0 1px 3px rgb(15 23 42 / 0.4); }
@@ -257,7 +260,6 @@ a.tool { color: var(--ink); text-decoration: none; }
   .tools { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); }
   .tool { height: 44px; padding: 0 16px; }
   .lang, .tool.icon { width: 44px; padding: 0; }
-  .maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { top: 56px; }
   /* Mapbox's logo and credit over the sheet's round corners */
   .mapboxgl-ctrl-bottom-left { bottom: 24px; }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 -6px 24px rgb(15 23 42 / 0.14); transition: height 0.25s ease; }
