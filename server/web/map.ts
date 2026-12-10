@@ -67,7 +67,8 @@ export const over = (font: string[]): LayerSpecification[] => [
 
 interface Padding { top: number; right: number; bottom: number; left: number }
 interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
-export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void }
+/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. */
+export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void }
 
 /** What both maps are made with, whichever draws them. */
 export const common = (o: Options) => ({
@@ -79,7 +80,7 @@ export const common = (o: Options) => ({
   dragRotate: false,
   pitchWithRotate: false,
   touchPitch: false,
-  locale: { "Map.Title": t.mapTitle, "GeolocateControl.FindMyLocation": t.findMe, "GeolocateControl.LocationNotAvailable": t.notFound },
+  locale: { "Map.Title": t.mapTitle },
 });
 
 /** The parts of MapLibre that Mapbox has as well: the page uses no more. */
@@ -92,8 +93,10 @@ const TILTED = { zoom: 16.4, pitch: 60, bearing: -20 };
 export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: Options, tilt = false) {
   map.touchZoomRotate.disableRotation();
   map.on("styleimagemissing", ({ id }) => /^(S|M|SM)$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
-  // where the visitor is: asked for only when the button is pressed; outside the tiles the map stays where it is
-  map.addControl(new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 15 }, showAccuracyCircle: false }), "top-right");
+  // where the visitor is: asked for only when the round button over the map is pressed (the control's own is hidden); outside the tiles the map stays where it is
+  const geolocate = new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 15 }, showAccuracyCircle: false });
+  map.addControl(geolocate, "top-right");
+  for (const type of ["geolocate", "outofmaxbounds", "error"]) geolocate.on(type, (e: { code?: number }) => o.onLocated(e.code === 1));
   map.keyboard.disableRotation();
   map.on("click", o.onEmpty);
   let outlined: string[] = [];
@@ -182,6 +185,8 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
         m._render(performance.now());
       }
     },
+    /** Looks for where the visitor is; false: the map is not ready to. */
+    locate: (): boolean => geolocate.trigger(),
     areas(ids: string[]): void {
       outlined = ids;
       outline();

@@ -338,7 +338,7 @@ function choose(d: string | null): void {
   void load();
 }
 
-// --- the map's buttons: the area chosen, all of it again, and the language
+// --- the map's buttons: the area chosen, all of it again, where the visitor is, and the language
 
 /** «Hele byen», or an area added or taken away under «Hvor skal det være?»; the map shows them. */
 function pickArea(id: string): void {
@@ -354,6 +354,15 @@ reportAny.prepend(icon(18, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2
 reportAny.title = t.reportAny;
 reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : day(), [whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
+// a crosshair: where the visitor is; faint while it is looked for, and off once they have said no
+const locate = $<HTMLButtonElement>("locate");
+locate.prepend(icon(18, '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'));
+locate.title = t.findMe;
+locate.onclick = () => map?.locate() && locate.classList.add("busy");
+function located(denied: boolean): void {
+  locate.classList.remove("busy");
+  if (denied) (locate.disabled = true), (locate.title = t.notFound), locate.setAttribute("aria-label", t.notFound);
+}
 
 // --- the two questions, the answers over the list, and the search
 
@@ -853,7 +862,7 @@ foldCredit();
 
 /** Put in when the page is bundled (src/site.ts): the server's MAPBOX_TOKEN, or "". */
 declare const MAPBOX_TOKEN: string;
-const mapOptions = { padding, onPin: pressPin, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) };
+const mapOptions = { padding, onPin: pressPin, onLocated: located, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) };
 /** Mapbox's map when the server has its token, else ours, and ours when Mapbox's cannot be had. Each is loaded only when it is used. */
 async function startMap(mapbox: boolean): Promise<void> {
   map = null;
@@ -867,6 +876,7 @@ async function startMap(mapbox: boolean): Promise<void> {
     // no WebGL: the list is the page
     $("map").replaceChildren(h("p", { class: "nomap" }, t.noMap));
     $("zoom-out").hidden = true;
+    locate.hidden = true;
     return;
   }
   // what was chosen while it loaded
