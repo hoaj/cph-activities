@@ -7,13 +7,28 @@ description: Use when adding a website as a new source of cph-activities, so its
 
 A new source is two halves in one PR: a CLI skill made with the `site-cli-creator` skill, and the website's collection in `server/` that runs that skill's command for each day. CI, the release and the daily drift check pick the skill up by themselves; Railway deploys `main` on every merge. [Vega's PR](https://github.com/hoaj/cph-activities/pull/131) is the worked example of every step.
 
-## 1. Generator
+## 1. Coverage
+
+Before building anything, check what the site would add that the other sources do not already bring. The map holds only the next 14 days (`server/src/collect/schedule.ts`), so count by those, not by a season:
+
+- **The site's events.** Its Copenhagen events in the next 14 days, and when the next ones come after that (a site can be empty for months).
+- **Which the map already has.** Look up each of those events on its live day, by title and by venue; the last column names the sources that already bring it:
+
+```sh
+curl -s https://cph-activities-production.up.railway.app/api/days/<YYYY-MM-DD> | jq -r '(.places | map({key: .id, value: .name}) | from_entries) as $p | .events[] | [.start, .title, $p[.placeId // ""], ([.links[].source] | join(","))] | @tsv' | grep -i '<title or venue>'
+```
+
+Tell the user both numbers per site, with the events that are missing and the sources that bring the rest. When the map already has most of them, or the site is empty for weeks, say so plainly and ask whether to build it.
+
+Done when the user has seen the numbers and asked for the source.
+
+## 2. Generator
 
 Run the `site-cli-creator` skill at the version in `generated.json` (`generatedWith`). An older installed version gives older tools and guidance: update the plugin first (`claude plugin marketplace update hoaj && claude plugin update site-cli-creator@hoaj`). A newer one runs its `upgrade` mode on this repo first, as its own PR, so the Starter code matches.
 
 Done when the generator's version equals `generatedWith`.
 
-## 2. The CLI skill
+## 3. The CLI skill
 
 Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none` and daily check on. For `never`, a calendar read with GET takes every POST/PUT/PATCH/DELETE on the site (hangaren, vega); one read with a POST search or GraphQL lists only the write paths (billetto), or `regen` refuses its own read.
 
@@ -29,7 +44,7 @@ Give each showing its own `id` (two starts on one day are two rows), and read cl
 
 Done when `check --writes` is `ok: true`, the skill's own tests cover the rows, `complete` and paging, and `bun src/main.ts event list --from <a day with events>` matches the site.
 
-## 3. The website's collection
+## 4. The website's collection
 
 Add the source to every place a source is listed. `grep -rni hangaren server skills/cph-activities` finds the names; the number of sources (`GLOSSARY.md`, the comment in `types.ts`) is edited by hand:
 
@@ -53,7 +68,7 @@ Done when `cd server && bun test tests/collect && bun run typecheck` pass and a 
 cd server && bun -e 'import { fetchDay } from "./src/collect/fetch-day"; const r = await fetchDay("<source>", "<YYYY-MM-DD>", {}); console.log(r.ok, r.complete, r.items.map((i) => [i.title, i.time, i.venue]))'
 ```
 
-## 4. PR, merge and the live map
+## 5. PR, merge and the live map
 
 1. Install like CI (`bun install` in `.`, `server` and every `skills/*/cli`), then `bun run bump minor` and `SITE_CLI_SKIP_BROWSER=1 bun test tests/version-sync.test.ts tests/guide-skill.test.ts tests/drift-check.test.ts`. The full suite runs in CI.
 2. Commit, push, `gh pr create --title "add-skill: <skill>"`, then review and merge as the generator's `reference/merge.md` says.
