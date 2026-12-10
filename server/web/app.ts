@@ -384,10 +384,6 @@ $("back-when").onclick = () => go("when");
 $("show").onclick = () => go(seen ? "list" : "where");
 $("back-what").onclick = () => go("what");
 $("show-where").onclick = () => go("list");
-// the forward links at the top do what the buttons at the foot do
-$("fwd-when").onclick = () => $("next-when").click();
-$("fwd-what").onclick = () => $("show").click();
-$("fwd-where").onclick = () => $("show-where").click();
 $("a-when").onclick = () => go("when");
 $("a-what").onclick = () => go("what");
 $("a-where").onclick = () => go("where");
@@ -419,7 +415,8 @@ function renderAsk(): void {
     h("b", {}, t.slots[s][0]!), h("span", {}, s === "now" ? t.fromTime(hm(startNow())) : t.slots[s][1]!))));
   if (focused?.slot) $("slots").querySelector<HTMLElement>(`[data-slot="${focused.slot}"]`)?.focus();
   $("next-when").textContent = seen ? show : t.nextWhat;
-  $("back-when").replaceChildren(icon(18, BACK), h("span", {}, when));
+  $("back-when").replaceChildren(icon(20, BACK));
+  $("back-when").setAttribute("aria-label", t.backTo(when));
   $("kinds-list").replaceChildren(...KINDS().map((c) =>
     h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
   if (focused?.kind) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused.kind}"]`)?.focus();
@@ -427,7 +424,8 @@ function renderAsk(): void {
   const none = !waiting && n === 0;
   $("show").textContent = seen || none ? show : t.nextWhere;
   $<HTMLButtonElement>("show").disabled = none;
-  $("back-what").replaceChildren(icon(18, BACK), h("span", {}, whatLabel(filters)));
+  $("back-what").replaceChildren(icon(20, BACK));
+  $("back-what").setAttribute("aria-label", t.backTo(whatLabel(filters)));
   // each area with how many there are in it, counted only while the question is asked
   if (ask === "where") {
     $("areas").replaceChildren(...[{ id: "all", name: t.allCity }, ...AREAS].map(({ id, name }) => {
@@ -438,14 +436,6 @@ function renderAsk(): void {
   }
   $("show-where").textContent = show;
   $<HTMLButtonElement>("show-where").disabled = none;
-  // at the top, the way back names the answer before, the way on the step after
-  const fwd = (id: string, to: string, foot: string) => {
-    $(id).replaceChildren(h("span", {}, to), icon(18, BACK));
-    $<HTMLButtonElement>(id).disabled = $<HTMLButtonElement>(foot).disabled;
-  };
-  fwd("fwd-when", seen ? t.toList : t.whatShort, "next-when");
-  fwd("fwd-what", seen ? t.toList : t.whereShort, "show");
-  fwd("fwd-where", t.toList, "show-where");
   $("a-when").querySelector("b")!.textContent = when;
   $("a-what").querySelector("b")!.textContent = whatLabel(filters);
   $("a-where").querySelector("b")!.textContent = whereLabel(areas);

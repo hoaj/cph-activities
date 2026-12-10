@@ -19,10 +19,6 @@
 <div id="scroll">
 <div id="venue" hidden></div>
 <section id="ask-when" class="ask" aria-labelledby="when-title" hidden>
-<div class="ask-head">
-<span></span>
-<button type="button" id="fwd-when" class="back fwd"></button>
-</div>
 <div>
 <h2 id="when-title" tabindex="-1" data-t="when">Hvornår vil du afsted?</h2>
 <p id="when-hint" class="hint"></p>
@@ -33,13 +29,11 @@
 <ul id="days" role="listbox" aria-label="Dag" data-t-label="day" hidden></ul>
 </nav>
 <div id="slots" role="group" aria-label="Tidsrum" data-t-label="timeRange"></div>
+<div class="ask-foot">
 <button type="button" id="next-when" class="primary"></button>
+</div>
 </section>
 <section id="ask-what" class="ask" aria-labelledby="what-title" hidden>
-<div class="ask-head">
-<button type="button" id="back-when" class="back"></button>
-<button type="button" id="fwd-what" class="back fwd"></button>
-</div>
 <div>
 <h2 id="what-title" tabindex="-1" data-t="what">Hvad vil du opleve?</h2>
 <p class="hint" data-t="whatHint">Vælg en eller flere slags, eller ingen for det hele.</p>
@@ -49,19 +43,21 @@
 <button type="button" id="f-free" class="flag" aria-pressed="false" data-t="freeFilter">Gratis</button>
 </div>
 <div id="kinds-list" role="group" aria-label="Hvad slags" data-t-label="kinds"></div>
+<div class="ask-foot">
+<button type="button" id="back-when" class="back"></button>
 <button type="button" id="show" class="primary"></button>
+</div>
 </section>
 <section id="ask-where" class="ask" aria-labelledby="where-title" hidden>
-<div class="ask-head">
-<button type="button" id="back-what" class="back"></button>
-<button type="button" id="fwd-where" class="back fwd"></button>
-</div>
 <div>
 <h2 id="where-title" tabindex="-1" data-t="whereTitle">Hvor skal det være?</h2>
 <p class="hint" data-t="whereHint">Vælg et område, eller hele byen.</p>
 </div>
 <div id="areas" role="group" aria-label="Hvor skal det være?" data-t-label="whereTitle"></div>
+<div class="ask-foot">
+<button type="button" id="back-what" class="back"></button>
 <button type="button" id="show-where" class="primary"></button>
+</div>
 </section>
 <div id="answers" class="answers" hidden>
 <button type="button" id="a-when" class="answer"><span data-t="whenShort">Hvornår</span><b></b></button>
