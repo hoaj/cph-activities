@@ -4,7 +4,7 @@
  * The website reads only the store. One date at a time per source, each source at its own pace.
  */
 import { readFileSync } from "node:fs";
-import { analyseDays, type ask, type LlmConfig } from "../analyse";
+import { analyseDays, FAILURES, TRIES, type ask, type LlmConfig } from "../analyse";
 import { archivePast } from "../archive";
 import { inScope } from "../events/scope";
 import type { Log } from "../log";
@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { EXTRA_SKILL, FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
 import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
-import { homeOf, homesDue, homeSaysCancelled, readHome } from "./homes";
+import { askHome, homeKey, homeOf, homePage, homeQuestion, homesDue, quotedYes, readHome, type HomePage } from "./homes";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
 import { SOURCES, type Source } from "./types";
@@ -44,9 +44,10 @@ export interface CollectorOptions {
   geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
   tickMs?: number;
-  /** The analysis is off without it. */
+  /** The analysis, and the organisers' pages, are off without it. */
   llm?: LlmConfig | null;
   ask?: typeof ask;
+  askHome?: typeof askHome;
 }
 
 const HOUR = 3600_000;
@@ -393,32 +394,64 @@ export function createCollector(o: CollectorOptions) {
       }
     })().finally(() => (analysing = undefined)));
   let homing: Promise<void> | undefined;
+  let homesBroken = 0;
+  /** Failed questions by key, as the analysis keeps them. */
+  const homeTries = new Map<string, number>();
   /**
-   * The organisers' pages that are due (./homes), one at a time, each once for all the rows that link to it. A page that
-   * cannot be read keeps what it said before; one site's failure is none of ours, so it is only counted in the log.
+   * The organisers' pages that are due (./homes), one at a time, each once for all the rows that link to it. A page about
+   * the row's event with a cancel word is put to the model, once per question. A page that cannot be read, or a question
+   * that fails, keeps what was said before; three failures in a row leave the model alone for an hour. One site's failure
+   * is none of ours, so it is only counted in the log. Off without the model.
    */
   const homes = (): Promise<void> =>
     (homing ??= (async () => {
+      const llm = o.llm;
+      if (!llm || now() < homesBroken) return;
       const c = counted();
-      const read = new Map<string, string | null>();
-      let cancelled = 0, failed = 0;
+      // only what is kept of each page: null when it has no cancel word, undefined when it could not be read
+      const read = new Map<string, HomePage | null | undefined>();
+      let cancelled = 0, failed = 0, asked = 0, tokens = 0, inARow = 0;
       try {
         for (const row of homesDue(store.rowsFrom(today(now())), now())) {
           if (abort.signal.aborted) break;
           const url = homeOf(row)!;
           if (!read.has(url)) {
             if (read.size) await sleep(o.pagePauseMs ?? 500);
-            read.set(url, await readHome(url, c.fetch).catch(() => (failed++, null)));
+            read.set(url, await readHome(url, c.fetch).then((html) => (html === null ? null : homePage(html)), () => (failed++, undefined)));
           }
-          const html = read.get(url);
-          const says = html == null ? null : homeSaysCancelled(html, row.title, row.date);
+          const page = read.get(url);
+          const q = page && homeQuestion(page, row);
+          const key = q ? homeKey(q.input) : null;
+          let says: boolean | null = page === undefined ? null : false;
+          if (q && key) {
+            says = store.homeVerdict(key) ?? null;
+            if (says === null && (homeTries.get(key) ?? 0) < TRIES) {
+              asked++;
+              try {
+                const a = await (o.askHome ?? askHome)(llm, q.input);
+                says = quotedYes(a, q.text);
+                tokens += a.tokens;
+                inARow = 0;
+                homeTries.delete(key);
+                if (says) log("home_cancelled", { title: row.title, date: row.date, url, quote: a.quote.slice(0, 300) });
+              } catch (e) {
+                const n = (homeTries.get(key) ?? 0) + 1;
+                homeTries.set(key, n);
+                log("home_ask_failed", { title: row.title, message: (e as Error).message.slice(0, 200), ...(n >= TRIES && { gaveUp: true }) });
+                if (++inARow >= FAILURES) {
+                  homesBroken = now() + HOUR;
+                  break;
+                }
+              }
+            }
+          }
           if (says) cancelled++;
-          store.saveHome(row.id, row.date, says, iso());
+          store.saveHome(row.id, row.date, says, iso(), key);
         }
       } catch (e) {
         log("homes_failed", { message: (e as Error).message.slice(0, 300) });
       }
-      if (read.size) log("homes_read", { read: read.size, failed, cancelled, requests: c.requests });
+      if (read.size) log("homes_read", { read: read.size, failed, cancelled, asked, tokens, requests: c.requests, ...(homesBroken > now() && { stopped: true }) });
     })().finally(() => (homing = undefined)));
   const prune = () => {
     try {

@@ -419,34 +419,96 @@ describe("pages", () => {
 
 describe("organisers' pages", () => {
   const HOME = "https://planted.test/trine-therkelsen-juleminder/";
-  const said = (cancelled: boolean) => `<html><head><title>Trine Therkelsen | Planted Hall</title></head><body><p>01. december 2026 KL. 14.00</p>${cancelled ? "<p>Bemærk: Grundet sygdom er denne koncert desværre aflyst.</p>" : ""}</body></html>`;
-  test("#154: each one due is read once for all its rows, and a date it says is cancelled is gone from the day", async () => {
-    const asked: string[] = [];
-    let answer: () => Response = () => new Response(said(true), { headers: { "content-type": "text/html; charset=utf-8" } });
-    const rows = [row({ id: "trine", date: "2026-12-01", title: "Trine Therkelsen: Juleminder" }), row({ id: "other", date: "2026-12-01", title: "Planted Other" }), row({ id: "fb", date: "2026-12-01", title: "Planted Facebook" })];
+  const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted", model: "planted-model" };
+  const ANALYSIS = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "", startTime: null };
+  const QUOTE = "Bemærk: Grundet sygdom er denne koncert desværre aflyst.";
+  const said = (note: string) => `<html><head><title>Trine Therkelsen | Planted Hall</title></head><body><p>01. december 2026 KL. 14.00</p><p>${note}</p></body></html>`;
+  const html = (page: string) => new Response(page, { headers: { "content-type": "text/html; charset=utf-8" } });
+  const rows = [row({ id: "trine", date: "2026-12-01", title: "Trine Therkelsen: Juleminder", time: "14:00" }), row({ id: "other", date: "2026-12-01", title: "Planted Other" }), row({ id: "fb", date: "2026-12-01", title: "Planted Facebook" })];
+  const setUp = (o: Partial<CollectorOptions> & { page: () => Response; answer?: () => { cancelled: "yes" | "no" | "unsure"; quote: string } }) => {
+    const asked: string[] = [], questions: string[] = [];
     const c = collector({
       fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)),
       runSkill: async (_s, argv) => ({ ok: true, output: { home: argv[3] === rows[2]!.url ? "https://www.facebook.com/events/1" : HOME } }),
-      fetch: (async (url: string) => (asked.push(url), answer())) as unknown as typeof fetch,
+      fetch: (async (url: string) => (asked.push(url), o.page())) as unknown as typeof fetch,
+      llm: LLM,
+      ask: async () => ({ analysis: ANALYSIS, tokens: 1 }),
+      askHome: async (_llm, input) => (questions.push(input), { ...(o.answer ?? (() => ({ cancelled: "yes", quote: QUOTE })))(), tokens: 700 }),
+      ...o,
     });
+    return { c, asked, questions };
+  };
+  const cancelled = () => store.rows("2026-12-01").map((r) => [r.id, r.homeCancelled ?? false]);
+
+  test("#154: each one due is read once for all its rows; one about the event with a cancel word is put to the model, whose yes drops the date", async () => {
+    let page = () => html(said(QUOTE));
+    const { c, asked, questions } = setUp({ page: () => page() });
     await c.round();
     expect(asked).toEqual([HOME]);
-    expect(store.rows("2026-12-01").map((r) => [r.id, r.homeCancelled ?? false])).toEqual([["trine", true], ["other", false], ["fb", false]]);
-    expect(logs).toContainEqual(["homes_read", { read: 1, failed: 0, cancelled: 1, requests: 1 }]);
-    // today's are read again after 3 hours; one that cannot be read keeps what it said, and is no issue
-    time += 2 * 3600_000;
-    await c.round();
-    expect(asked).toHaveLength(1);
-    time += 3600_000;
-    answer = () => new Response("", { status: 503 });
-    await c.round();
-    expect(asked).toHaveLength(2);
-    expect(store.rows("2026-12-01")[0]!.homeCancelled).toBe(true);
-    expect(filed).toEqual([]);
+    expect(questions).toHaveLength(1);
+    expect(questions[0]).toStartWith("Event: Trine Therkelsen: Juleminder\nDate: 2026-12-01 (Tuesday, 1 December 2026)\nStart: 14:00\n");
+    expect(cancelled()).toEqual([["trine", true], ["other", false], ["fb", false]]);
+    expect(logs).toContainEqual(["home_cancelled", { title: "Trine Therkelsen: Juleminder", date: "2026-12-01", url: HOME, quote: QUOTE }]);
+    expect(logs).toContainEqual(["homes_read", { read: 1, failed: 0, cancelled: 1, asked: 1, tokens: 700, requests: 1 }]);
+    // read again after 3 hours: the same question is not asked again
     time += 3 * 3600_000;
-    answer = () => new Response(said(false), { headers: { "content-type": "text/html" } });
     await c.round();
+    expect([asked.length, questions.length]).toEqual([2, 1]);
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    // one that cannot be read keeps what it said, and is no issue
+    time += 3 * 3600_000;
+    page = () => new Response("", { status: 503 });
+    await c.round();
+    expect(asked).toHaveLength(3);
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    expect(filed).toEqual([]);
+    // one with no cancel word is not asked, and says it goes ahead
+    time += 3 * 3600_000;
+    page = () => html(said("Kom og hør."));
+    await c.round();
+    expect(questions).toHaveLength(1);
     expect(store.rows("2026-12-01")[0]).not.toHaveProperty("homeCancelled");
+  });
+  test("a no, an unsure, or a yes in words the page does not have drops nothing", async () => {
+    for (const answer of [{ cancelled: "no" as const, quote: "" }, { cancelled: "unsure" as const, quote: QUOTE }, { cancelled: "yes" as const, quote: "Koncerten er aflyst." }]) {
+      store.close();
+      store = new Store(":memory:");
+      await setUp({ page: () => html(said(QUOTE)), answer: () => answer }).c.round();
+      expect(cancelled()[0]).toEqual(["trine", false]);
+    }
+  });
+  test("without the model no page is read; a failed question keeps what was said, three in a row leave the model alone for an hour", async () => {
+    const off = setUp({ page: () => html(said(QUOTE)), llm: null });
+    await off.c.round();
+    expect([off.asked, off.questions]).toEqual([[], []]);
+    let down = false;
+    const { c, questions } = setUp({ page: () => html(said(QUOTE)), answer: () => { if (down) throw new Error("LLM answered 500"); return { cancelled: "yes", quote: QUOTE }; } });
+    await c.round();
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    // three more events of the page, and the model is down
+    down = true;
+    const more = [1, 2, 3].map((k) => row({ id: `more${k}`, date: "2026-12-01", title: `Trine Therkelsen: Juleminder ${k}`, time: "14:00" }));
+    rows.push(...more);
+    time += 3 * 3600_000;
+    await c.round();
+    expect(questions).toHaveLength(1 + 3);
+    expect(logs.filter(([e]) => e === "home_ask_failed")).toHaveLength(3);
+    expect(logs.at(-1)).toMatchObject(["homes_read", { asked: 3, stopped: true }]);
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    time += 30 * 60_000;
+    await c.round();
+    expect(questions).toHaveLength(4);
+    // after the hour, the one it stopped at is asked; the two that failed are asked when their page is read again
+    down = false;
+    time += 31 * 60_000;
+    await c.round();
+    expect(questions).toHaveLength(5);
+    time += 3 * 3600_000;
+    await c.round();
+    expect(questions).toHaveLength(7);
+    expect(cancelled().filter(([, v]) => v)).toHaveLength(4);
+    expect(filed).toEqual([]);
+    rows.splice(3);
   });
 });
 

@@ -1,7 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { homeOf, homesDue, homeSaysCancelled, readHome } from "../../src/collect/homes";
+import { askHome, HOME_PROMPT, homeKey, homeOf, homePage, homeQuestion, homesDue, parseHomeAnswer, quotedYes, readHome } from "../../src/collect/homes";
 import type { Row } from "../../src/events";
 import { row } from "../events/helpers";
+import { CASES } from "./homes/cases";
 
 /** DR Koncerthuset's page of #154 as it was on 10 Dec 2026, its menus and scripts left out. */
 const DR = `<!DOCTYPE html><html lang="da"><head><title>Trine Therkelsen | DR Koncerthuset | K&#xF8;b billet nu</title>
@@ -26,44 +27,80 @@ const kk = (status: string, related = "") => `<html><head><title>Planted Milonga
 <div>Dato &amp; tid</div><div>Fre. 18. dec. 2026</div><div>Kl. 20 - 23.59</div><div>${status}</div>
 <p>Kom med til en begyndervenlig tango-danseaften.</p>${related}</body></html>`;
 
-describe("an organiser's page says the event is cancelled", () => {
-  test("#154: DR Koncerthuset's page of «Trine Therkelsen: Juleminder» on 6 December, which KultuNaut lists as going ahead", () => {
-    // with one showing that day, «denne koncert» is that one
-    const one = DR.replace(/<h3>flere datoer[\s\S]*?<\/a>/, "");
-    expect(homeSaysCancelled(one, "Trine Therkelsen: Juleminder", "2026-12-06")).toBe(true);
-    // the page itself names two, 14.00 («Event er afholdt») and 19.00 («Aflyst»), and its text is both's: either may be
-    // meant, and the row holds both times
-    expect(homeSaysCancelled(DR, "Trine Therkelsen: Juleminder", "2026-12-06")).toBe(false);
-    // a page of another date is not about this one
-    expect(homeSaysCancelled(one, "Trine Therkelsen: Juleminder", "2026-12-07")).toBe(false);
-    // nor a page of another event
-    expect(homeSaysCancelled(one, "Juleminder med DR Pigekoret", "2026-12-06")).toBe(false);
+const asRow = (title: string, date: string, over: Partial<Row> = {}) => row({ title, date, time: "20:00", venue: "Planted Hall", ...over });
+const question = (html: string, r: Row) => {
+  const page = homePage(html);
+  return page && homeQuestion(page, r);
+};
+
+describe("which pages are put to the model", () => {
+  test("#154: DR Koncerthuset's page of «Trine Therkelsen: Juleminder», with the other start's «Aflyst», which is no link", () => {
+    const q = question(DR, asRow("Trine Therkelsen: Juleminder", "2026-12-06", { times: ["14:00", "19:00"], endTime: "20:30", venue: "DR Koncerthuset" }))!;
+    expect(q.input).toStartWith("Event: Trine Therkelsen: Juleminder\nDate: 2026-12-06 (Sunday, 6 December 2026)\nStart: 14:00, 19:00\nPlace: DR Koncerthuset\nPage text:\n");
+    expect(q.text).toContain("Aflyst\nKoncertsalen 06. december 2026 KL. 19.00");
+    expect(q.text).toContain("Bemærk: Grundet sygdom er denne koncert desværre aflyst.");
+    // nor a script's words
+    expect(homePage(DR.replace(/<p><strong>[\s\S]*?<\/p>|<a [\s\S]*?<\/a>/g, ""))).toBeNull();
   });
-  test("a status line, a heading with a mark, or a statement in the text", () => {
-    expect(homeSaysCancelled(kk("Eventet er aflyst"), "Planted Milonga", "2026-12-18")).toBe(true);
-    const church = `<html><head><title>AFLYST!!! Bach XV  | Vigerslev Kirke</title></head><body><h1>AFLYST!!! Bach XV</h1><p>16. december 2026</p><p>kl. 19.30 – 20.30</p></body></html>`;
-    expect(homeSaysCancelled(church, "Bach XV: Advents- og julemusik med Jakob Balling", "2026-12-16")).toBe(true);
-    expect(homeSaysCancelled(kk("", "<p>OBS: Arrangementet er desværre aflyst året ud.</p>"), "Planted Milonga", "2026-12-18")).toBe(true);
-    expect(homeSaysCancelled(kk("", "<p>Unfortunately, this event has been cancelled.</p>"), "Planted Milonga", "2026-12-18")).toBe(true);
+  test("a cancel word of its own, in a heading, a status line, an aside or the text; only those lines, the dates and times are sent", () => {
+    expect(question(kk("Eventet er aflyst"), asRow("Planted Milonga", "2026-12-18"))?.text).toBe("…\nDato & tid\nFre. 18. dec. 2026\nKl. 20 - 23.59\nEventet er aflyst\nKom med til en begyndervenlig tango-danseaften.");
+    expect(homePage(`<html><head><title>AFLYST!!! Bach XV | Vigerslev Kirke</title></head><body><h1>Bach XV</h1></body></html>`)).not.toBeNull();
+    expect(homePage(kk("", "<aside>Arrangementet er annulleret.</aside>"))).not.toBeNull();
+    expect(homePage(kk("", "<p>The show was canceled.</p>"))).not.toBeNull();
+    const long = kk("Eventet er aflyst", Array.from({ length: 20 }, (_, i) => `<p>Linje ${i}.</p>`).join(""));
+    expect(question(long, asRow("Planted Milonga", "2026-12-18"))!.text).not.toContain("Linje 3.");
   });
   test.each([
-    ["a badge of a related event", kk("", "<h2>Relaterede events</h2><div>Aflyst</div><div>Planted Runway</div>")],
-    ["a related event's sentence", kk("", "<h2>Relaterede events</h2><h3>Planted Runway</h3><p>Arrangementet er desværre aflyst.</p>")],
+    ["no cancel word", kk("", "<p>For dig, der er udsat for vold.</p><p>Koncerten er udsolgt.</p>")],
+    ["a related event's", kk("", "<h2>Relaterede events</h2><div>Aflyst</div><div>Planted Runway</div>")],
     ["another event's card", kk("", `<a href="/det-sker/planted-runway"><h3>Planted Runway</h3><p>Arrangementet er desværre aflyst.</p></a>`)],
-    ["terms", kk("", "<p>Fuld returret, hvis showet aflyses.</p><p>Hvis arrangementet er aflyst, får du pengene retur.</p><p>Tickets are non-refundable unless the event is cancelled.</p>")],
-    ["another date of a series", kk("", "<p>Koncerten d. 12. dec er aflyst.</p><p>Fredagens koncert er aflyst.</p><p>Koncerten kl. 22 er aflyst.</p>")],
-    ["one evening of a series", kk("", "<p>Lør. 19. dec. 2026</p><p>Forestillingen i aften er desværre aflyst grundet sygdom.</p><p>Aftenens koncert er aflyst.</p><p>Tonight's show has been cancelled.</p>")],
-    ["a denial or a question", kk("", "<p>Koncerten er ikke aflyst.</p><p>Er koncerten aflyst?</p><p>Er koncerten aflyst, får du besked.</p>")],
-    ["another word", kk("", "<p>For dig, der er udsat for vold.</p><p>Koncerten er udsolgt.</p>")],
-  ])("not %s", (_, html) => {
-    expect(homeSaysCancelled(html, "Planted Milonga", "2026-12-18")).toBe(false);
+    ["a menu's or a footer's", kk("", "<nav>Aflyste arrangementer</nav><footer>Aflysninger</footer>")],
+  ])("not a page with %s", (_, html) => {
+    expect(homePage(html)).toBeNull();
   });
-  test("not a page about something else: a front page whose calendar has a cancelled event", () => {
-    const front = `<html><head><title>Planted Spillefolk</title></head><body><h1>Velkommen</h1><p>Fre. 18/12 Planted Milonga</p><p>Tir. 12/1</p><p>AFLYST</p><p>Koncerten er aflyst.</p></body></html>`;
-    expect(homeSaysCancelled(front, "Planted Milonga", "2026-12-18")).toBe(false);
-    // nor when the event's title names the venue: the title must begin with the page's
-    const venue = `<html><head><title>Kulturhuset Islands Brygge</title></head><body><h1>Kulturhuset Islands Brygge</h1><p>Lør. 12. dec.</p><p>Loppemarked</p><p>Koncerten er desværre aflyst.</p></body></html>`;
-    expect(homeSaysCancelled(venue, "Loppemarked i Kulturhuset Islands Brygge", "2026-12-12")).toBe(false);
+  test("not a page about something else: a front page whose calendar has a cancelled event, or a venue in the title", () => {
+    const front = `<html><head><title>Planted Spillefolk</title></head><body><h1>Velkommen</h1><p>Fre. 18/12 Planted Milonga</p><p>AFLYST</p></body></html>`;
+    expect(question(front, asRow("Planted Milonga", "2026-12-18"))).toBeNull();
+    const venue = `<html><head><title>Kulturhuset Islands Brygge</title></head><body><h1>Kulturhuset Islands Brygge</h1><p>Koncerten er desværre aflyst.</p></body></html>`;
+    expect(question(venue, asRow("Loppemarked i Kulturhuset Islands Brygge", "2026-12-12"))).toBeNull();
+  });
+  test("the fixed cases: each reaches the model with its own page's words, but a postponement, which has no cancel word", () => {
+    for (const c of CASES) {
+      const q = question(c.html, row(c.row));
+      if (c.name === "postponed") expect(q).toBeNull();
+      else expect(q?.input, c.name).toContain(`Event: ${c.row.title}\nDate: ${c.row.date}`);
+    }
+  });
+  test("the same question has the same key; another text, date or start another", () => {
+    const r = asRow("Planted Milonga", "2026-12-18");
+    const key = (html: string, over: Partial<Row> = {}) => homeKey(question(html, { ...r, ...over })!.input);
+    expect(key(kk("Eventet er aflyst"))).toBe(key(kk("Eventet er aflyst")));
+    expect(new Set([key(kk("Eventet er aflyst")), key(kk("Eventet er desværre aflyst")), key(kk("Eventet er aflyst"), { time: "21:00" }), key(kk("Eventet er aflyst"), { title: "Planted Milonga 2" })]).size).toBe(4);
+  });
+});
+
+describe("the model's verdict", () => {
+  const LLM = { baseUrl: "https://llm.test/v1", apiKey: "planted-key", model: "planted-model" };
+  const text = "18. dec. 2026\nEventet er   aflyst\nKom med.";
+  test("cancelled only on a yes whose quote is the page's own words, with a cancel word", () => {
+    expect(quotedYes({ cancelled: "yes", quote: "Eventet er aflyst" }, text)).toBe(true);
+    expect(quotedYes({ cancelled: "yes", quote: "Eventet  er\naflyst" }, text)).toBe(true);
+    expect(quotedYes({ cancelled: "yes", quote: "Eventet er desværre aflyst" }, text)).toBe(false);
+    expect(quotedYes({ cancelled: "yes", quote: "Kom med." }, text)).toBe(false);
+    expect(quotedYes({ cancelled: "yes", quote: "" }, text)).toBe(false);
+    expect(quotedYes({ cancelled: "unsure", quote: "Eventet er aflyst" }, text)).toBe(false);
+    expect(quotedYes({ cancelled: "no", quote: "Eventet er aflyst" }, text)).toBe(false);
+  });
+  test("asked once at temperature 0 for JSON; an answer of another shape, or none, throws", async () => {
+    let body: Record<string, unknown> = {};
+    const answering = (content: string, status = 200) =>
+      (async (_: string, init: RequestInit) => ((body = JSON.parse(String(init.body))), new Response(JSON.stringify({ choices: [{ message: { content } }], usage: { total_tokens: 900 } }), { status }))) as unknown as typeof fetch;
+    expect(await askHome(LLM, "Event: Planted", answering('```json\n{"cancelled": "yes", "quote": "Eventet er aflyst"}\n```'))).toEqual({ cancelled: "yes", quote: "Eventet er aflyst", tokens: 900 });
+    expect(body).toMatchObject({ model: "planted-model", temperature: 0, response_format: { type: "json_object" }, messages: [{ role: "system", content: HOME_PROMPT }, { role: "user", content: "Event: Planted" }] });
+    await expect(askHome(LLM, "x", answering('{"cancelled": "maybe", "quote": ""}'))).rejects.toThrow("no verdict");
+    await expect(askHome(LLM, "x", answering('{"cancelled": "yes"}'))).rejects.toThrow("no verdict");
+    await expect(askHome(LLM, "x", answering("", 503))).rejects.toThrow("503");
+    expect(parseHomeAnswer('{"cancelled": "unsure", "quote": ""}')).toEqual({ cancelled: "unsure", quote: "" });
   });
 });
 
@@ -101,5 +138,25 @@ describe("which pages are read", () => {
     expect(asked?.get("user-agent")).toContain("cph-activities");
     expect(await readHome("https://planted.test/x.pdf", (async () => new Response("%PDF", { headers: { "content-type": "application/pdf" } })) as unknown as typeof fetch)).toBeNull();
     await expect(readHome("https://planted.test/gone", (async () => new Response("", { status: 404 })) as unknown as typeof fetch)).rejects.toThrow("planted.test answered 404");
+  });
+  test("each redirect is followed by hand and checked as the first address is; a page is read to 2 MB", async () => {
+    const asked: string[] = [];
+    const site = (to: Record<string, string>) =>
+      (async (url: string, init: RequestInit) => {
+        asked.push(url);
+        expect(init.redirect).toBe("manual");
+        return to[url] ? new Response(null, { status: 302, headers: { location: to[url]! } }) : new Response("<h1>Planted</h1>", { headers: { "content-type": "text/html" } });
+      }) as unknown as typeof fetch;
+    expect(await readHome("https://planted.test/a", site({ "https://planted.test/a": "/b" }))).toBe("<h1>Planted</h1>");
+    expect(asked).toEqual(["https://planted.test/a", "https://planted.test/b"]);
+    for (const to of ["http://169.254.169.254/latest", "http://localhost/", "https://www.facebook.com/events/1"]) {
+      asked.length = 0;
+      expect(await readHome("https://planted.test/a", site({ "https://planted.test/a": to }))).toBeNull();
+      expect(asked).toEqual(["https://planted.test/a"]);
+    }
+    const loop = site({ "https://planted.test/a": "/b", "https://planted.test/b": "/a" });
+    expect(await readHome("https://planted.test/a", loop)).toBeNull();
+    const big = (async () => new Response("<p>" + "x".repeat(3_000_000), { headers: { "content-type": "text/html" } })) as unknown as typeof fetch;
+    expect((await readHome("https://planted.test/big", big))!.length).toBe(2_000_000);
   });
 });

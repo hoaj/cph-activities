@@ -53,8 +53,10 @@ export class Store {
       id TEXT PRIMARY KEY, read_at TEXT NOT NULL, page TEXT, point TEXT
     ) WITHOUT ROWID`);
     this.db.run(`CREATE TABLE IF NOT EXISTS homes (
-      id TEXT NOT NULL, date TEXT NOT NULL, read_at TEXT NOT NULL, cancelled INTEGER NOT NULL, PRIMARY KEY (id, date)
+      id TEXT NOT NULL, date TEXT NOT NULL, read_at TEXT NOT NULL, cancelled INTEGER NOT NULL, key TEXT, PRIMARY KEY (id, date)
     ) WITHOUT ROWID`);
+    // a store from before the model was asked
+    if (!this.db.query("SELECT 1 FROM pragma_table_info('homes') WHERE name = 'key'").get()) this.db.run("ALTER TABLE homes ADD COLUMN key TEXT");
     this.db.run(`CREATE TABLE IF NOT EXISTS analyses (
       key TEXT PRIMARY KEY, result TEXT NOT NULL, model TEXT NOT NULL, at TEXT NOT NULL
     ) WITHOUT ROWID`);
@@ -145,12 +147,21 @@ export class Store {
     this.db.query("INSERT OR REPLACE INTO pages (id, read_at, page, point) VALUES (?, ?, ?, ?)").run(id, at, json(p.page), json(p.point));
   }
 
-  /** What the organiser's page said of a row's date (collect/homes.ts); null when it could not be read, which keeps what it said before. */
-  saveHome(id: string, date: string, cancelled: boolean | null, at: string): void {
+  /**
+   * What the organiser's page said of a row's date (collect/homes.ts), and the key of the question the model answered, if
+   * any; null when it could not be read or asked, which keeps what it said before.
+   */
+  saveHome(id: string, date: string, cancelled: boolean | null, at: string, key: string | null = null): void {
     this.version++;
     this.db
-      .query("INSERT INTO homes (id, date, read_at, cancelled) VALUES (?1, ?2, ?3, COALESCE(?4, 0)) ON CONFLICT DO UPDATE SET read_at = ?3, cancelled = COALESCE(?4, cancelled)")
-      .run(id, date, at, cancelled === null ? null : Number(cancelled));
+      .query("INSERT INTO homes (id, date, read_at, cancelled, key) VALUES (?1, ?2, ?3, COALESCE(?4, 0), IIF(?4 IS NULL, NULL, ?5)) ON CONFLICT DO UPDATE SET read_at = ?3, cancelled = COALESCE(?4, cancelled), key = IIF(?4 IS NULL, key, ?5)")
+      .run(id, date, at, cancelled === null ? null : Number(cancelled), key);
+  }
+
+  /** What the model said to a question of that key, for any row; undefined when it has not been asked. */
+  homeVerdict(key: string): boolean | undefined {
+    const found = this.db.query("SELECT cancelled FROM homes WHERE key = ? LIMIT 1").get(key) as { cancelled: number } | null;
+    return found ? found.cancelled === 1 : undefined;
   }
 
   /** The analyses of those keys that have one. Kept for good: what was asked once is never asked again. */
