@@ -17,38 +17,56 @@
 <aside id="side" aria-label="Begivenheder" data-t-label="events">
 <button type="button" id="grip" aria-label="Gør listen større eller mindre" data-t-label="grip"></button>
 <div id="scroll">
-<div class="controls">
 <div id="venue" hidden></div>
-<div id="when">
+<section id="ask-when" class="ask" aria-labelledby="when-title" hidden>
+<div class="ask-head">
+<h2 id="when-title" tabindex="-1" data-t="when">Hvornår?</h2>
+<button type="button" id="skip-when" class="skip" data-t="anyway">Lige meget</button>
+</div>
+<p id="when-hint" class="hint"></p>
 <nav class="day" aria-label="Dag" data-t-label="day">
 <div id="strip"></div>
 <button type="button" id="day" aria-haspopup="listbox" aria-expanded="false" aria-controls="days"></button>
 <ul id="days" role="listbox" aria-label="Dag" data-t-label="day" hidden></ul>
 </nav>
-<div class="time" role="group" aria-labelledby="range">
-<p id="range"></p>
-<div id="presets"></div>
-<div class="slider"><i class="track"></i><i class="fill"></i><input type="range" id="from" aria-label="Fra" data-t-label="timeFrom"><input type="range" id="to" aria-label="Til" data-t-label="timeTo"></div>
-<div class="ticks" aria-hidden="true"></div>
+<div id="slots" role="group" aria-label="Tidsrum" data-t-label="timeRange"></div>
+<button type="button" id="next-when" class="primary"></button>
+</section>
+<section id="ask-what" class="ask" aria-labelledby="what-title" hidden>
+<div class="ask-head">
+<button type="button" id="back-when" class="back"></button>
+<button type="button" id="skip-what" class="skip" data-t="anyway">Lige meget</button>
 </div>
+<div>
+<h2 id="what-title" tabindex="-1" data-t="what">Hvad?</h2>
+<p class="hint" data-t="whatHint">Vælg en eller flere slags.</p>
 </div>
-<div class="filters">
 <div class="flags">
 <button type="button" id="f-kids" class="flag" aria-pressed="false" data-t="kidsFilter">For børn</button>
 <button type="button" id="f-free" class="flag" aria-pressed="false" data-t="freeFilter">Gratis</button>
 </div>
 <div id="kinds-list" role="group" aria-label="Hvad slags" data-t-label="kinds"></div>
+<button type="button" id="show" class="primary"></button>
+</section>
+<div id="answers" class="answers" hidden>
+<button type="button" id="a-when" class="answer"><span data-t="whenShort">Hvornår</span><b></b></button>
+<button type="button" id="a-what" class="answer"><span data-t="whatShort">Hvad</span><b></b></button>
+<button type="button" id="open-search" class="answer icon" aria-label="Søg" data-t-label="search"></button>
+</div>
+<div id="searchbar" hidden>
 <div class="search">
 <label for="search" class="sr" data-t="search">Søg</label>
 <input id="search" type="search" autocomplete="off" enterkeyhint="search">
-<button type="button" id="search-clear" data-t-label="clearSearch" hidden></button>
+<button type="button" id="search-cancel" class="skip" data-t="cancel">Annullér</button>
 </div>
-<button type="button" id="reset" class="reset" data-t="reset" hidden>Nulstil filtre</button>
+<p class="hint" data-t="searchAll">Søger i alle dage og alle slags</p>
 </div>
-</div>
+<div id="results">
 <h2 id="heading" class="sr"></h2>
 <div id="notes" role="status"></div>
+<p id="count" hidden></p>
 <div id="list" tabindex="-1"></div>
+</div>
 </div>
 <div id="panel" hidden></div>
 </aside>
