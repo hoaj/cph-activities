@@ -373,7 +373,13 @@ function go(s: Screen): void {
   if (s === "list" || s === "search") seen = true;
   if (s === "search") search.value = query = "";
   clear();
-  if (PHONE.matches) setSheet(listSheet());
+  if (PHONE.matches) {
+    // to the search the sheet is at its height at once, with the keyboard: grown in steps it lags behind it
+    side.classList.toggle("dragged", s === "search");
+    setSheet(listSheet());
+    void side.offsetHeight;
+    side.classList.remove("dragged");
+  }
   scroller.scrollTop = 0;
   atStart = s === "list";
   render();
@@ -418,8 +424,11 @@ function renderAsk(): void {
   $("next-when").textContent = seen ? show : t.nextWhat;
   $("back-when").replaceChildren(icon(20, BACK));
   $("back-when").setAttribute("aria-label", t.backTo(when));
-  $("kinds-list").replaceChildren(...KINDS().map((c) =>
-    h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
+  // «Alt» first, pressed while no category is: as «Hele byen» is for the areas
+  $("kinds-list").replaceChildren(
+    h("button", { type: "button", class: "kind", "data-kind": "all", "aria-pressed": String(!filters.kinds.length), click: () => setFilters({ ...filters, kinds: [] }) }, t.everything),
+    ...KINDS().map((c) =>
+      h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
   if (focused?.kind) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused.kind}"]`)?.focus();
   for (const [id, key] of TOGGLES) $(id).setAttribute("aria-pressed", String(filters[key]));
   const none = !waiting && n === 0;
@@ -539,6 +548,12 @@ function renderList(): void {
       later.length > 0 && part(going.length ? t.comingUp : null, later, "later"),
       untimed.length > 0 && part(t.untimed, untimed),
     ];
+    // the count on the first heading's line, when the list begins with one
+    const lead = parts.find((x): x is HTMLElement => !!x)?.querySelector("h3");
+    if (lead && !$("count").hidden) {
+      lead.append(h("small", {}, $("count").textContent!));
+      $("count").hidden = true;
+    }
   }
   list.replaceChildren(...parts.filter((x): x is HTMLElement => !!x));
   scroller.scrollTop = top;
@@ -764,20 +779,19 @@ const side = $("side");
 const height = (s: Sheet): number => ({ low: 76, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
 const stage = $("stage");
-let frame = 0;
-/** While the sheet is dragged the map follows its top, at most once a frame, and stays still. */
-function under(px: number): void {
-  cancelAnimationFrame(frame);
-  frame = requestAnimationFrame(() => {
-    const was = stage.offsetHeight;
-    stage.style.bottom = `${px - 24}px`;
-    map?.resize(stage.offsetHeight - was);
-  });
+/**
+ * While the sheet is dragged the map is as large as under the lowest sheet, once, and stays so until it is let go:
+ * a map made another size is blank, grey, until it is drawn again, so made so in every frame of a drag it flickers.
+ * What is on it stays where it was.
+ */
+function under(): void {
+  const was = stage.offsetHeight;
+  stage.style.bottom = `${height("low") - 24}px`;
+  map?.resize(stage.offsetHeight - was);
 }
 /** The map is above the sheet, but no smaller than when an event is shown; what is on it stays where it was. */
 function setSheet(s: Sheet): void {
   sheet = s;
-  cancelAnimationFrame(frame);
   const was = stage.offsetHeight;
   stage.style.removeProperty("bottom");
   side.style.removeProperty("--sheet");
@@ -797,12 +811,12 @@ for (const handle of [$("grip")]) {
     if (!drag) return;
     const by = drag.from - e.clientY;
     if (!drag.moved && Math.abs(by) < 6) return;
+    if (!drag.moved) under();
     drag.moved = true;
     side.classList.add("dragged");
     // on the sheet alone while it moves: on the root every element's style would be worked out again
     const h = Math.round(Math.max(height("low"), Math.min(height("high"), drag.height + by)));
     side.style.setProperty("--sheet", `${h}px`);
-    under(Math.min(h, height("open")));
   });
   const end = () => {
     side.classList.remove("dragged");
