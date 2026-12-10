@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "understory",
   repo: "hoaj/cph-activities",
-  version: "0.40.0",
+  version: "0.43.0",
   generatedWith: "0.35.1",
   origin: "https://bfui7akuui.execute-api.eu-west-1.amazonaws.com",
   graphqlPath: "/graphql",

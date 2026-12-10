@@ -206,6 +206,34 @@ export function salsaacademy(raw: Raw, date: string): Item[] {
     );
 }
 
+/** An event at The Pond, a queer café and community space on Nørrebro, from its own events page. */
+export function thepond(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `thepond:${e.id}`, source: "thepond", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "The Pond",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK), priceMax: num(e.priceMaxDKK),
+        free: e.free ?? null, indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** Live music or a pub quiz at Jernbanecaféen, the pub by Copenhagen Central Station, from its own calendar. */
+export function jernbanecafeen(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `jernbanecafeen:${e.id}`, source: "jernbanecafeen", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Jernbanecaféen",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK), priceMax: num(e.priceMaxDKK), free: e.free ?? null,
+        categories: /(?<!\p{L})(?:live mus|koncert)/iu.test(e.title) ? ["Koncert"] : /quiz/i.test(e.title) ? ["Quiz"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** A concert at VEGA: one row per hall and start; a moved concert is cancelled on its old date. */
 export function vega(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
@@ -229,6 +257,25 @@ export function icc(raw: Raw, date: string): Item[] {
       base({
         id: `icc:${e.id}`, source: "icc", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
         address: e.address ?? null, area: e.area ?? "cph", ageFrom: num(e.ageFrom), categories: ["Comedy", "Improv"], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/**
+ * An event from Rört's "What's on" page (sauna, café and studio, Thoravej 35). A "Retreat & Festival" is held
+ * away from Rört (in Sweden) though the page gives Rört's address, so it is left out. A course of several days
+ * is one item on its first day, without an end time that belongs to another day.
+ */
+export function rort(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date && !/retreat/i.test(e.category ?? ""))
+    .map((e: Raw) =>
+      base({
+        id: `rort:${e.id}`, source: "rort", title: e.title, date: e.date, time: hhmm(e.time), endTime: e.endDate === e.date ? hhmm(e.endTime) : null,
+        venue: e.venue ?? null, address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null,
+        priceMin: e.free === true ? 0 : num(e.priceDKK), priceMax: e.free === true ? 0 : num(e.priceDKK), free: e.free ?? null, audience: /^family$/i.test(e.category ?? "") ? ["børn", "familie"] : [],
+        categories: [e.category].filter(Boolean), url: e.url ?? null,
         extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
       }),
     );
