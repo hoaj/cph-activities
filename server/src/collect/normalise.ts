@@ -178,6 +178,19 @@ export function hangaren(raw: Raw, date: string): Item[] {
     .map((e: Raw) => clubNight("hangaren", e, num(e.ageFrom), e.artists ?? [], e.priceText ?? null, null));
 }
 
+/** An event at Parken from the stadium's own calendar: a match of F.C. København or another team, or a stadium concert. */
+export function parken(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `parken:${e.id}`, source: "parken", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Parken", address: e.address ?? null,
+        area: e.area ?? "cph", categories: /(?<!\p{L})(?:F\.?\s?C\.?|FCK)(?!\p{L})|landskamp|(?<!\p{L})Danmark\s*[-–]/iu.test(e.title) ? ["Fodbold"] : [], url: e.url ?? null,
+        extra: e.cancelled ? { cancelled: true } : {},
+      }),
+    );
+}
+
 /** A concert at VEGA: one row per hall and start; a moved concert is cancelled on its old date. */
 export function vega(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
