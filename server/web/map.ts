@@ -71,7 +71,8 @@ export interface Options { padding: () => Padding; onPin: (id: string) => void; 
 export const common = (o: Options) => ({
   bounds: CITY,
   fitBoundsOptions: { padding: o.padding() },
-  maxBounds: BOX,
+  // a phone's map is a strip over the sheet: the city fits under the buttons only if the map may show more than the tiles
+  maxBounds: matchMedia("(max-width: 760px)").matches ? [BOX[0] - 0.2, BOX[1] - 0.08, BOX[2] + 0.2, BOX[3] + 0.08] as Box : BOX,
   attributionControl: false as const, // index.html has ours; mapbox.ts adds Mapbox's
   dragRotate: false,
   pitchWithRotate: false,
