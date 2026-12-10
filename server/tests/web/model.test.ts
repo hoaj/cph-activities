@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, reportUrl, sections, slotSpan, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, whatLabel, whenLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggleSlot, whatLabel, whenLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -59,12 +59,16 @@ describe("the time chosen", () => {
     const at = (start: string | null, end: string | null = null) => inWindow(ev({ start, end }), from, to);
     expect([at(`${DAY}T18:00`), at(`${DAY}T21:59`), at(`${DAY}T22:00`), at(`${DAY}T17:00`), at(`${DAY}T17:00`, `${DAY}T18:30`), at(`${DAY}T17:00`, `${DAY}T18:00`), at(null)]).toEqual([true, true, false, false, true, false, true]);
   });
-  test("«Hvornår?»'s times: none is the whole day, «Fra nu» begins now, the night runs to 05:00", () => {
-    expect([slotSpan(null, 792), slotSpan("all", 792), slotSpan("now", 792), slotSpan("day", 792), slotSpan("evening", 792), slotSpan("night", 792)]).toEqual([[MIN, MAX], [MIN, MAX], [792, MAX], [600, 1020], [1020, 1380], [1380, MAX]]);
+  test("«Hvornår?»'s times: none is the rest of today or a whole other day, «Fra nu af» begins now, the night runs to 05:00", () => {
+    expect([slotSpans([], 792, true), slotSpans([], 792, false), slotSpans(["all"], 792, false), slotSpans(["now"], 792, true), slotSpans(["morning"], 792, false), slotSpans(["night"], 792, false)]).toEqual([[[792, MAX]], [[MIN, MAX]], [[MIN, MAX]], [[792, MAX]], [[MIN, 600]], [[1380, MAX]]]);
+    expect(slotSpans(["evening", "day"], 792, false)).toEqual([[600, 1020], [1020, 1380]]);
+  });
+  test("«Hele dagen» and «Fra nu af» are chosen alone, the parts of the day together", () => {
+    expect([toggleSlot([], "day"), toggleSlot(["evening"], "day"), toggleSlot(["day", "evening"], "day"), toggleSlot(["day"], "all"), toggleSlot(["all"], "evening"), toggleSlot(["now"], "now"), toggleSlot(["now"], "night")]).toEqual([["day"], ["day", "evening"], ["evening"], ["all"], ["evening"], [], ["night"]]);
   });
   test("«Hvornår?» answered: the day, and the time when one is chosen; every day has its own words", () => {
-    expect([whenLabel(DAY, 0, null, NOW), whenLabel(DAY, 0, "evening", NOW), whenLabel("2026-12-06", 1, "all", NOW), whenLabel("2026-12-07", 2, "night", NOW), whenLabel(DAY, 0, null, NIGHT)]).toEqual(["I dag", "I dag, aften", "I morgen", "Man 7., nat", "I nat"]);
-    expect([whenLabel(null, 0, null, NOW), whenLabel(null, 0, "evening", NOW), whenLabel(null, 0, "night", NOW)]).toEqual(["Alle dage", "Alle aftener", "Alle nætter"]);
+    expect([whenLabel(DAY, 0, [], NOW), whenLabel(DAY, 0, ["evening"], NOW), whenLabel(DAY, 0, ["now"], NOW), whenLabel("2026-12-06", 1, ["all"], NOW), whenLabel("2026-12-07", 2, ["night"], NOW), whenLabel("2026-12-07", 2, ["day", "evening"], NOW), whenLabel(DAY, 0, [], NIGHT)]).toEqual(["I dag", "I dag, aften", "I dag, fra nu af", "I morgen", "Man 7., nat", "Man 7., dag og aften", "I nat"]);
+    expect([whenLabel(null, 0, [], NOW), whenLabel(null, 0, ["evening"], NOW), whenLabel(null, 0, ["night"], NOW), whenLabel(null, 0, ["morning"], NOW), whenLabel(null, 0, ["day", "evening"], NOW)]).toEqual(["Alle dage", "Alle aftener", "Alle nætter", "Alle morgener", "Alle dage, dag og aften"]);
   });
   test("parts the list: on at its start, later, no time", () => {
     const s = sections([ev({ id: "on", start: `${DAY}T17:00`, end: `${DAY}T20:00` }), ev({ id: "at", start: `${DAY}T18:00` }), ev({ id: "none", start: null })], `${DAY}T18:00`);
@@ -247,7 +251,7 @@ describe("in English", () => {
     expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW), dayChoice(DAY, 0, NIGHT)]).toEqual([{ main: "Today", sub: "5 Dec" }, { main: "Tomorrow", sub: "6 Dec" }, { main: "Monday", sub: "7 Dec" }, { main: "Tonight", sub: "5 Dec" }]);
     expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["Tomorrow", "Monday 7 Dec"]);
     expect([stripDay("2026-12-07", 2, NOW), dayTitle(DAY, 0, NOW)]).toEqual([{ main: "Mon", num: "7" }, "Today · Saturday 5 Dec"]);
-    expect([whenLabel(DAY, 0, "evening", NOW), whenLabel("2026-12-07", 2, null, NOW), whenLabel(null, 0, "evening", NOW)]).toEqual(["Today, evening", "Mon 7", "Every evening"]);
+    expect([whenLabel(DAY, 0, ["evening"], NOW), whenLabel("2026-12-07", 2, [], NOW), whenLabel(null, 0, ["evening"], NOW), whenLabel("2026-12-07", 2, ["day", "evening"], NOW)]).toEqual(["Today, evening", "Mon 7", "Every evening", "Mon 7, daytime and evening"]);
     expect(whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene"], kids: true })).toBe("Concert +1, for kids");
   });
   test("the list and the card", () => {
