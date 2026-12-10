@@ -1,8 +1,8 @@
 ---
 name: cph-activities
-description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, icc, parken, thepond, salsaacademy, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
+description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, icc, parken, rort, thepond, salsaacademy, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.41.0 -->
+<!-- version: 0.42.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -40,6 +40,7 @@ Ask only the sources the brief needs, with the filters that cut on the site. Run
   - cosy, seasonal and family outings (Christmas events, workshops, bingo, small concerts, events at a skating rink or a library): `migogkbh event list --from <day> --to <day>`, MigogKBH's hand-picked calendar, with the cheapest ticket and the categories (`Børn` for children). An event it places only in a district (`venue` null, `district` set) needs its page (`url`) for where it is.
   - opera, ballet, big drama, classical concerts: `kglteater show list --genre opera,ballet,skuespil,koncert` (`--stage`, `--from-time`), with `--details` when the top price or age matters.
   - social, food, playful: `absalon event list` (communal dinners, bingo, quiz, workshops), `billetto event search --query <word>`, `brugbyen event list --category <name>` (`filter list` has the names).
+  - sauna, yoga, dance, mindful or community evenings (kirtan, a book club, a craft café, family yoga): `rort event list --from <day> --to <day>` for Rört (sauna, café and studio, Copenhagen NV), with its member / non-member price line (`priceDKK` is the non-member's); a `Retreat & Festival` row is held away from Rört.
   - active: `wannasport slot search --sport <slug>` for one to three sports that fit (`sport list` has 41); bowling has no source: give https://www.easybowl.com/bc/dgi/booking.
   - markets, a family weekend, late November and December: `visitorservice market list --from <day> --to <day>` for Christmas markets (`--indoor` on a wet or cold day, `--free`), plus `loppemarkeder event list --from <day> --to <day>` (Loppemarkeder.dk: flea, swap and Christmas markets with hours and the organiser's page), `kultunaut event list --genre Loppemarked/Genbrug` and `brugbyen event list --category Marked` for flea and neighbourhood markets.
   - one kind of thing (comedy, jazz, a talk): Billetto `--query`/`--category`, KultuNaut `--genre`, kulturKBH `--type`/`--query`.
@@ -102,6 +103,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | hangaren | `hangaren event list` | Club nights at Hangaren (Refshaleøen): start and end (a night past midnight stays on its start date), line-up, price range, `ageFrom` | The event's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | vega | `vega event list` | Concerts at VEGA (Vesterbro): concert start and doors, hall, price, genres, `soldOut`, `cancelled` (also when moved) | The concert's page (`url`) or the ticket seller (`ticketUrl`), which the user opens; never fetch it |
 | icc | `icc event list` | English-language improv comedy shows of ICC – Improv Comedy Copenhagen (The ICC Theatre, Frederiksholms Kanal 2): start and end, venue, `soldOut`, `ageFrom`, description; no price | The show's booking page (`url`), which the user opens |
+| rort | `rort event list` | Rört (sauna, café and movement studio, Thoravej 35, NV): community evenings, sauna rituals, workshops, courses, family classes and retreats; start and end, category, non-member price (`priceDKK`) and the member / non-member line, `soldOut`, `cancelled`; no open sauna hours or regular classes | The events page at the event (`url`) or the booking page (`ticketUrl`, asks the user to sign in), which the user opens; never fetch it |
 | parken | `parken event list` | Parken Stadion (Østerbro): F.C. København's matches there and stadium concerts, date and start; no price or text | The event's page on parkenstadion.dk (`url`), which links to the ticket sale |
 | salsaacademy | `salsaacademy event list` | Copenhagen Salsa Academy (Vanløse): salsa socials, matinées and workshops, start, price range and the evening's programme in `description` | The ticket page (`ticketUrl`) on copenhagensalsaacademy.dk |
 | loppemarkeder | `loppemarkeder event list` | Flea, swap and Christmas markets from the national calendar Loppemarkeder.dk, kept to Copenhagen: hours (a market over several days is a row per day), place, the site's categories; no prices | The market's page (`url`) or the organiser's own (`website`, often Facebook) |
