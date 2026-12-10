@@ -27,12 +27,17 @@ const kk = (status: string, related = "") => `<html><head><title>Planted Milonga
 <p>Kom med til en begyndervenlig tango-danseaften.</p>${related}</body></html>`;
 
 describe("an organiser's page says the event is cancelled", () => {
-  test("#154: DR Koncerthuset says so of «Trine Therkelsen: Juleminder» on 6 December, which KultuNaut lists as going ahead", () => {
-    expect(homeSaysCancelled(DR, "Trine Therkelsen: Juleminder", "2026-12-06")).toBe(true);
+  test("#154: DR Koncerthuset's page of «Trine Therkelsen: Juleminder» on 6 December, which KultuNaut lists as going ahead", () => {
+    // with one showing that day, «denne koncert» is that one
+    const one = DR.replace(/<h3>flere datoer[\s\S]*?<\/a>/, "");
+    expect(homeSaysCancelled(one, "Trine Therkelsen: Juleminder", "2026-12-06")).toBe(true);
+    // the page itself names two, 14.00 («Event er afholdt») and 19.00 («Aflyst»), and its text is both's: either may be
+    // meant, and the row holds both times
+    expect(homeSaysCancelled(DR, "Trine Therkelsen: Juleminder", "2026-12-06")).toBe(false);
     // a page of another date is not about this one
-    expect(homeSaysCancelled(DR, "Trine Therkelsen: Juleminder", "2026-12-07")).toBe(false);
+    expect(homeSaysCancelled(one, "Trine Therkelsen: Juleminder", "2026-12-07")).toBe(false);
     // nor a page of another event
-    expect(homeSaysCancelled(DR, "Juleminder med DR Pigekoret", "2026-12-06")).toBe(false);
+    expect(homeSaysCancelled(one, "Juleminder med DR Pigekoret", "2026-12-06")).toBe(false);
   });
   test("a status line, a heading with a mark, or a statement in the text", () => {
     expect(homeSaysCancelled(kk("Eventet er aflyst"), "Planted Milonga", "2026-12-18")).toBe(true);
@@ -43,8 +48,11 @@ describe("an organiser's page says the event is cancelled", () => {
   });
   test.each([
     ["a badge of a related event", kk("", "<h2>Relaterede events</h2><div>Aflyst</div><div>Planted Runway</div>")],
+    ["a related event's sentence", kk("", "<h2>Relaterede events</h2><h3>Planted Runway</h3><p>Arrangementet er desværre aflyst.</p>")],
+    ["another event's card", kk("", `<a href="/det-sker/planted-runway"><h3>Planted Runway</h3><p>Arrangementet er desværre aflyst.</p></a>`)],
     ["terms", kk("", "<p>Fuld returret, hvis showet aflyses.</p><p>Hvis arrangementet er aflyst, får du pengene retur.</p><p>Tickets are non-refundable unless the event is cancelled.</p>")],
     ["another date of a series", kk("", "<p>Koncerten d. 12. dec er aflyst.</p><p>Fredagens koncert er aflyst.</p><p>Koncerten kl. 22 er aflyst.</p>")],
+    ["one evening of a series", kk("", "<p>Lør. 19. dec. 2026</p><p>Forestillingen i aften er desværre aflyst grundet sygdom.</p><p>Aftenens koncert er aflyst.</p><p>Tonight's show has been cancelled.</p>")],
     ["a denial or a question", kk("", "<p>Koncerten er ikke aflyst.</p><p>Er koncerten aflyst?</p><p>Er koncerten aflyst, får du besked.</p>")],
     ["another word", kk("", "<p>For dig, der er udsat for vold.</p><p>Koncerten er udsolgt.</p>")],
   ])("not %s", (_, html) => {
@@ -53,6 +61,9 @@ describe("an organiser's page says the event is cancelled", () => {
   test("not a page about something else: a front page whose calendar has a cancelled event", () => {
     const front = `<html><head><title>Planted Spillefolk</title></head><body><h1>Velkommen</h1><p>Fre. 18/12 Planted Milonga</p><p>Tir. 12/1</p><p>AFLYST</p><p>Koncerten er aflyst.</p></body></html>`;
     expect(homeSaysCancelled(front, "Planted Milonga", "2026-12-18")).toBe(false);
+    // nor when the event's title names the venue: the title must begin with the page's
+    const venue = `<html><head><title>Kulturhuset Islands Brygge</title></head><body><h1>Kulturhuset Islands Brygge</h1><p>Lør. 12. dec.</p><p>Loppemarked</p><p>Koncerten er desværre aflyst.</p></body></html>`;
+    expect(homeSaysCancelled(venue, "Loppemarked i Kulturhuset Islands Brygge", "2026-12-12")).toBe(false);
   });
 });
 
