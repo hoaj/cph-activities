@@ -2,11 +2,7 @@
 name: vega
 description: Use when the user asks for concerts at VEGA (Store VEGA, Lille VEGA, Ideal Bar; Enghavevej 40, Copenhagen V), or what is on there on a day, a weekend or in a period, by artist or genre. Reads VEGA's own calendar on vega.dk: concert start and doors, hall, price, genres, sold-out or cancelled state, and links to the concert and its ticket seller. Read only.
 ---
-<<<<<<< HEAD
-<!-- version: 0.37.2 -->
-=======
 <!-- version: 0.38.0 -->
->>>>>>> cb2d042 (add-skill: parken)
 
 # vega
 
