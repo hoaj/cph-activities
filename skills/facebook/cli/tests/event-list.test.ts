@@ -145,6 +145,13 @@ describe("event list", () => {
     const { out } = await run(() => page([band], false, "Mojo Blues Bar "), { page: ["MojoBluesbar"], from: "2030-12-01", to: "2030-12-31" });
     expect(out.events[0]).toMatchObject({ venue: "Mojo Blues Bar", host: "Trainman Blues" });
   });
+  test("a page with only a numeric id is read: its tabs link to ?sk=upcoming_hosted_events", async () => {
+    const s = section([ev()]) as any;
+    s.nav_collections.nodes = s.nav_collections.nodes.map((n: any) => ({ ...n, url: n.url.replace("ANKER2450/", "people/Some-Band/61500000000000/?sk=") }));
+    const { out, calls } = await run(() => html("Some Band", [s]), { page: ["61500000000000"], from: "2030-12-01", to: "2030-12-31" });
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/61500000000000/upcoming_hosted_events"]);
+    expect(out.events.map((e: { id: string }) => e.id)).toEqual(["111"]);
+  });
   test("a page with no upcoming events gives none, and is complete", async () => {
     const { out } = await run(() => page(null));
     expect(out).toMatchObject({ total: 0, complete: true, events: [] });
