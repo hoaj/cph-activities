@@ -6,6 +6,7 @@
   { "key": "a:poppelgade 6", "name": "The Pond", "lat": 55.69208, "lng": 12.55926 },
   { "key": "a:enghavevej 40", "name": "VEGA", "lat": 55.668, "lng": 12.54425 },
   { "key": "a:frederiksholms kanal 2", "name": "The ICC Theatre", "lat": 55.67606, "lng": 12.57469 },
+  { "key": "a:thoravej 35", "name": "Rört", "lat": 55.70639, "lng": 12.52591 },
   { "key": "a:mozarts plads 1a", "name": "ANKER", "lat": 55.64864, "lng": 12.53491 },
   { "key": "a:kastanie allé 20", "name": "Copenhagen Salsa Academy", "lat": 55.68409, "lng": 12.49062 },
   { "key": "n:anker", "source": "facebook", "name": "ANKER", "lat": 55.64864, "lng": 12.53491 },

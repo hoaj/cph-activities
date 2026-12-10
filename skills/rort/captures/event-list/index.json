@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/events/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /events/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "rort.dk",
+      "path": "/events/",
+      "file": "GET-events.shape.json",
+      "pages": [
+        "/events/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
