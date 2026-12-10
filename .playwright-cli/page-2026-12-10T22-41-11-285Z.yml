@@ -1,0 +1,57 @@
+- generic [active] [ref=f1e1]:
+  - heading "cph today" [level=1] [ref=f1e2]
+  - main [ref=f1e3]:
+    - complementary "Events" [ref=f1e4]:
+      - button "Make the list bigger or smaller" [ref=f1e5]
+      - region "When are you heading out?" [ref=f1e7]:
+        - generic [ref=f1e8]:
+          - heading "When are you heading out?" [level=2] [ref=f1e9]
+          - paragraph [ref=f1e10]: Choose a day and one or more times.
+        - navigation "Day" [ref=f1e11]:
+          - generic [ref=f1e12]:
+            - button "Today, 10 Dec" [pressed] [ref=f1e13] [cursor=pointer]:
+              - generic [ref=f1e14]: Today
+              - generic [ref=f1e15]: "10"
+            - button "Tomorrow, 11 Dec" [ref=f1e16] [cursor=pointer]:
+              - generic [ref=f1e17]: Fri
+              - generic [ref=f1e18]: "11"
+            - button "Saturday, 12 Dec" [ref=f1e19] [cursor=pointer]:
+              - generic [ref=f1e20]: Sat
+              - generic [ref=f1e21]: "12"
+            - button "Sunday, 13 Dec" [ref=f1e22] [cursor=pointer]:
+              - generic [ref=f1e23]: Sun
+              - generic [ref=f1e24]: "13"
+            - button "Monday, 14 Dec" [ref=f1e25] [cursor=pointer]:
+              - generic [ref=f1e26]: Mon
+              - generic [ref=f1e27]: "14"
+          - button "Choose another day" [ref=f1e28] [cursor=pointer]
+        - group "Time" [ref=f1e32]:
+          - button "From now on from 23:41" [pressed] [ref=f1e33] [cursor=pointer]:
+            - generic [ref=f1e34]: From now on
+            - generic [ref=f1e35]: from 23:41
+          - button "Morning 05 to 10" [ref=f1e36] [cursor=pointer]:
+            - generic [ref=f1e37]: Morning
+            - generic [ref=f1e38]: 05 to 10
+          - button "Daytime 10 to 17" [ref=f1e39] [cursor=pointer]:
+            - generic [ref=f1e40]: Daytime
+            - generic [ref=f1e41]: 10 to 17
+          - button "Evening 17 to 23" [ref=f1e42] [cursor=pointer]:
+            - generic [ref=f1e43]: Evening
+            - generic [ref=f1e44]: 17 to 23
+          - button "Night 23 to 05" [ref=f1e45] [cursor=pointer]:
+            - generic [ref=f1e46]: Night
+            - generic [ref=f1e47]: 23 to 05
+        - 'button "Next: What do you fancy?" [ref=f1e49] [cursor=pointer]'
+    - generic [ref=f1e50]:
+      - generic [ref=f1e51]:
+        - region "Map of Copenhagen" [ref=f1e52]
+        - link "Mapbox homepage" [ref=f1e54] [cursor=pointer]:
+          - /url: https://www.mapbox.com/
+      - generic:
+        - link "Report a bug or a missing event" [ref=f1e55] [cursor=pointer]:
+          - /url: https://github.com/hoaj/cph-activities/issues/new
+        - button "Show where I am" [ref=f1e58] [cursor=pointer]
+        - button "Zoom out" [ref=f1e63] [cursor=pointer]
+        - button "Dansk" [ref=f1e66] [cursor=pointer]: DA
+      - group [ref=f1e67]:
+        - generic "© OpenStreetMap et al." [ref=f1e68] [cursor=pointer]
