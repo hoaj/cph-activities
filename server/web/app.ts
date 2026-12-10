@@ -418,8 +418,11 @@ function renderAsk(): void {
   $("next-when").textContent = seen ? show : t.nextWhat;
   $("back-when").replaceChildren(icon(20, BACK));
   $("back-when").setAttribute("aria-label", t.backTo(when));
-  $("kinds-list").replaceChildren(...KINDS().map((c) =>
-    h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
+  // «Alt» first, pressed while no category is: as «Hele byen» is for the areas
+  $("kinds-list").replaceChildren(
+    h("button", { type: "button", class: "kind", "data-kind": "all", "aria-pressed": String(!filters.kinds.length), click: () => setFilters({ ...filters, kinds: [] }) }, t.everything),
+    ...KINDS().map((c) =>
+      h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
   if (focused?.kind) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused.kind}"]`)?.focus();
   for (const [id, key] of TOGGLES) $(id).setAttribute("aria-pressed", String(filters[key]));
   const none = !waiting && n === 0;
@@ -539,6 +542,12 @@ function renderList(): void {
       later.length > 0 && part(going.length ? t.comingUp : null, later, "later"),
       untimed.length > 0 && part(t.untimed, untimed),
     ];
+    // the count on the first heading's line, when the list begins with one
+    const lead = parts.find((x): x is HTMLElement => !!x)?.querySelector("h3");
+    if (lead && !$("count").hidden) {
+      lead.append(h("small", {}, $("count").textContent!));
+      $("count").hidden = true;
+    }
   }
   list.replaceChildren(...parts.filter((x): x is HTMLElement => !!x));
   scroller.scrollTop = top;
