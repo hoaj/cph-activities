@@ -2,7 +2,11 @@
 name: culturebox
 description: Use when the user asks about club nights, DJs or electronic music at Culture Box in Copenhagen on a day, a weekend or a period, or whether an artist plays there. Reads the club's own calendar on culture-box.com, soonest first, with opening hours, lineup per room, entrance price and links to the night's page and tickets. Culture Box is an 18+ nightclub.
 ---
+<<<<<<< HEAD
 <!-- version: 0.37.2 -->
+=======
+<!-- version: 0.38.0 -->
+>>>>>>> cb2d042 (add-skill: parken)
 
 # culturebox
 

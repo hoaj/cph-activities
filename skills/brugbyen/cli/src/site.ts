@@ -6,7 +6,11 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "brugbyen",
   repo: "hoaj/cph-activities",
+<<<<<<< HEAD
   version: "0.37.2",
+=======
+  version: "0.38.0",
+>>>>>>> cb2d042 (add-skill: parken)
   generatedWith: "0.35.1",
   origin: "https://brugbyen.kk.dk",
   graphqlPath: "/graphql",

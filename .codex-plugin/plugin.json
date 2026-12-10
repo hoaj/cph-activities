@@ -1,7 +1,11 @@
 {
   "name": "cph-activities",
   "description": "Find events and things to do in Copenhagen, with links to book them yourself.",
+<<<<<<< HEAD
   "version": "0.37.2",
+=======
+  "version": "0.38.0",
+>>>>>>> cb2d042 (add-skill: parken)
   "author": {
     "name": "hoaj"
   },

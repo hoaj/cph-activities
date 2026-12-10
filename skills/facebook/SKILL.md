@@ -2,7 +2,11 @@
 name: facebook
 description: Use when the user asks what a café, venue or club that posts its events only on Facebook has coming up, given its Facebook page (ANKER2450, or the page's link), on a day or in a period. Reads each page's public events tab signed out, in Chrome: start, place, host, cancelled state and the event's Facebook link. Read only.
 ---
+<<<<<<< HEAD
 <!-- version: 0.37.2 -->
+=======
+<!-- version: 0.38.0 -->
+>>>>>>> cb2d042 (add-skill: parken)
 
 # facebook
 
