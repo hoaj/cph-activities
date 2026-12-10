@@ -20,6 +20,8 @@ const da = {
   none: "Ingen begivenheder her den dag. Prøv en anden dag eller hele byen.",
   retry: "Prøv igen",
   untimed: "Uden tid",
+  /** Over what begins in the time chosen, when what goes on already is above it. */
+  comingUp: "Kommende",
   place: "Stedet",
   list: "Til listen",
   chosenEvent: "Valgt begivenhed",
@@ -135,6 +137,7 @@ const en: typeof da = {
   none: "No events here that day. Try another day or the whole city.",
   retry: "Try again",
   untimed: "No time",
+  comingUp: "Coming up",
   place: "The place",
   list: "Back to list",
   chosenEvent: "Chosen event",
