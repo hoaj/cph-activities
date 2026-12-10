@@ -23,7 +23,7 @@ const da = {
   /** Over what begins in the time chosen, when what goes on already is above it. */
   comingUp: "Kommende",
   place: "Stedet",
-  list: "Til listen",
+  list: "Til begivenheder",
   chosenEvent: "Valgt begivenhed",
   chosenPlace: "Valgt sted",
   time: "Tid",
@@ -139,7 +139,7 @@ const en: typeof da = {
   untimed: "No time",
   comingUp: "Coming up",
   place: "The place",
-  list: "Back to list",
+  list: "Back to events",
   chosenEvent: "Chosen event",
   chosenPlace: "Chosen place",
   time: "Time",
