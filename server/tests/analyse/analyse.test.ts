@@ -6,7 +6,7 @@ import { DAY, row } from "../events/helpers";
 
 const AT = "2026-12-05T09:00:00.000Z";
 const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted-key", model: "planted-model" };
-const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, belongs: true, reason: "" };
+const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, belongs: true, reason: "", startTime: null };
 let store: Store;
 let logs: [string, any][];
 beforeEach(() => {
@@ -29,6 +29,12 @@ describe("the answer", () => {
   test("is none when a field is not of its kind", () => {
     for (const bad of [{ category: "Koncert" }, { language: "english" }, { forKids: "yes" }, { minAge: -1 }, { free: "maybe" }, { belongs: null }]) expect(parseAnalysis(JSON.stringify({ ...ANSWER, ...bad }))).toBeNull();
     expect(parseAnalysis("no json")).toBeNull();
+  });
+
+  test("a start time is HH:MM, and anything else none (#187)", () => {
+    const time = (startTime: unknown) => parseAnalysis(JSON.stringify({ ...ANSWER, startTime }))?.startTime;
+    expect([time("20:00"), time("19.00"), time("9:30"), time(" 11:30 ")]).toEqual(["20:00", "19:00", "09:30", "11:30"]);
+    for (const no of [null, undefined, "", "kl. 19", "24:00", "19:60", 1900, "19:00-21:00"]) expect(time(no)).toBeNull();
   });
   test("is asked of an OpenAI-compatible endpoint, which answers no shape: thrown", async () => {
     const sent: any[] = [];

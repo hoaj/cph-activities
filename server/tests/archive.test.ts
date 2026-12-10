@@ -7,7 +7,7 @@ import { DAY, row } from "./events/helpers";
 
 const NEXT = "2026-12-06";
 const AT = "2026-12-05T09:00:00.000Z";
-const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, belongs: true, reason: "" };
+const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, belongs: true, reason: "", startTime: null };
 let store: Store;
 beforeEach(() => {
   store = new Store(":memory:");

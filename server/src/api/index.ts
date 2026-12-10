@@ -1,5 +1,5 @@
 /** What the website asks for: one day, whole (hoaj/cph-activities#70, #89). Types only are the browser's too. */
-import { days } from "../clock";
+import { addDays, days } from "../clock";
 import { today } from "../collect/schedule";
 import { SOURCES, type Source } from "../collect/types";
 import { keysOf, type Analysis } from "../analyse";
@@ -43,7 +43,9 @@ function makeDay(store: Store, day: string): Day {
       seen.set(id, n);
       const a = analyses.get(keys[i]!);
       const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, adultsOnly: a.adultsOnly, free: a.free, language: a.language } : null;
-      return { id: n > 1 ? `${id}#${n}` : id, title, start, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis };
+      // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
+      const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
+      return { id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis };
     }),
   };
 }
