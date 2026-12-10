@@ -1,8 +1,8 @@
 ---
 name: cph-activities
-description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, icc, parken, salsaacademy, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
+description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, icc, parken, thepond, salsaacademy, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.40.0 -->
+<!-- version: 0.41.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -47,6 +47,7 @@ Ask only the sources the brief needs, with the filters that cut on the site. Run
   - concerts (rock, pop, indie, hip hop, electronic, metal): `vega event list --from <day> --to <day>` for VEGA's own calendar (Store VEGA, Lille VEGA, Ideal Bar; `--query` for an artist or genre; `soldOut` and `cancelled` say what can still be booked), plus what Billetto and KultuNaut list.
   - a football match or a big stadium concert: `parken event list --from <day> --to <day>` for Parken's own calendar (F.C. København's matches there, stadium concerts; often only a few events, months apart), plus what KultuNaut lists.
   - dancing, salsa, a Latin party: `salsaacademy event list --from <day> --to <day>` for Copenhagen Salsa Academy's socials, Saturday matinées and workshops in Vanløse (only a few a month; an intro class is often part of a social, so beginners can come), plus what KultuNaut and Billetto list.
+  - queer or LGBT+ community, a calm social evening (book clubs, Ace/Aro+ and trans cafés, poetry nights, crafts, board games, Danish language café): `thepond event list --from <day> --to <day>` for The Pond on Nørrebro (its page rarely states a price: null is unknown, not free).
   - a neighbourhood café, bar or small venue that posts its events only on Facebook: `facebook event list --page <page> --from <day> --to <day>`, a `--page` for each Facebook page the user names, and for the pages the map follows ([facebook-pages.json](https://github.com/hoaj/cph-activities/blob/main/server/data/facebook-pages.json)).
   - club nights, DJs, electronic music (only when everyone is 18 or older): `culturebox event list --from <day>` for Culture Box (18+) and `hangaren event list --from <day>` for Hangaren (its limit is usually 20, so check `ageFrom` against the youngest), plus what Billetto and KultuNaut list, and give https://ra.co/events/dk/copenhagen for the user to open themselves. Never fetch ra.co, nor a `ticketUrl` that points there: its terms forbid automated access.
 
@@ -105,6 +106,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | salsaacademy | `salsaacademy event list` | Copenhagen Salsa Academy (Vanløse): salsa socials, matinées and workshops, start, price range and the evening's programme in `description` | The ticket page (`ticketUrl`) on copenhagensalsaacademy.dk |
 | loppemarkeder | `loppemarkeder event list` | Flea, swap and Christmas markets from the national calendar Loppemarkeder.dk, kept to Copenhagen: hours (a market over several days is a row per day), place, the site's categories; no prices | The market's page (`url`) or the organiser's own (`website`, often Facebook) |
 | migogkbh | `migogkbh event list` | MigogKBH's editorial calendar: single-day events (concerts, talks, markets, family and Christmas events), start and end, place or only a district, categories, cheapest ticket (`priceDKK`, 0 is free); multi-day runs only counted (`skipped.severalDays`) | The event's page on migogkbh.dk (`url`) or the ticket seller (`ticketUrl`), which the user opens |
+| thepond | `thepond event list` | The Pond (Nørrebro), a queer/LGBT+ café and community space: book clubs, cafés, poetry nights, crafts and games, start and end, the page's short description; a price only when the excerpt states one | The event's page on thepondcph.com (`url`) |
 | facebook | `facebook event list` | The upcoming events of the Facebook pages named with `--page` (cafés, bars, small venues), read signed out: start, place (an address the host typed, or none), host, `cancelled`; no price or text | The event on Facebook (`url`), which the user opens; never fetch it |
 | dmi | `dmi forecast --date <day> [--from-time --to-time]` | The weather, not events: hour by hour for about 10 days, `verdict.outdoor` dry/showers/wet, temperature, wind, DMI's text and warnings | None |
 

@@ -46,6 +46,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   parken: () => load(import("../../../skills/parken/cli/src/main"), import("../../../skills/parken/cli/src/site"), import("../../../skills/parken/cli/src/registry")),
   salsaacademy: () => load(import("../../../skills/salsaacademy/cli/src/main"), import("../../../skills/salsaacademy/cli/src/site"), import("../../../skills/salsaacademy/cli/src/registry")),
   icc: () => load(import("../../../skills/icc/cli/src/main"), import("../../../skills/icc/cli/src/site"), import("../../../skills/icc/cli/src/registry")),
+  thepond: () => load(import("../../../skills/thepond/cli/src/main"), import("../../../skills/thepond/cli/src/site"), import("../../../skills/thepond/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
 };
 /** The Facebook pages whose events the map shows, chosen by hand: their names in the address. */
@@ -174,6 +175,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "salsaacademy":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.salsaacademy(o, D)); } });
+      break;
+    case "thepond":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.thepond(o, D)); } });
       break;
     case "vega":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.vega(o, D)); } });
