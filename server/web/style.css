@@ -142,6 +142,10 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 li.sold .title { text-decoration: line-through; }
 .where { display: flex; align-items: flex-start; gap: 8px; font-size: 14px; color: var(--mute); overflow-wrap: anywhere; }
 .where .dot { margin-top: 7px; }
+/* in the list the place is one line, cut with … : the card has it whole */
+#list .where { align-items: center; min-width: 0; }
+#list .where .dot { margin-top: 0; }
+#list .where > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { padding-left: 16px; font-size: 14px; color: var(--mute); overflow-wrap: anywhere; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
 .tags span, .tag { padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; line-height: 1.3; }
