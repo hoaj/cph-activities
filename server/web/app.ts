@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindCounts, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, reportUrl, sections, stateOf, stripDay, tags, timeAt, timeNow, todayOf, where, whereMore, type Category, type Day, type Event, type Filters, type Place, type Time } from "./model";
+import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, reportUrl, sections, slotSpan, SLOTS, stateOf, stripDay, tags, timeAt, timeNow, todayOf, whatLabel, whenLabel, where, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
@@ -61,6 +61,16 @@ const OUT = '<path d="M8 16L17 7"/><path d="M9.5 7H17v7.5"/>';
 let now: Time = timeNow();
 /** Null: today, whichever day that is. */
 let chosen: string | null = null;
+/** «Lige meget» to «Hvornår?», or the day chosen pressed again: the 14 days. */
+let everyDay = false;
+/** The time chosen under «Hvornår?»; none is the whole day. */
+let slot: Slot | null = null;
+type Screen = "when" | "what" | "list" | "search";
+/** The two questions, one at a time, then the list; the search is over the list. */
+let screen: Screen = "when";
+/** The list has been shown: the questions' buttons go straight back to it. */
+let seen = false;
+let query = "";
 let area = "all";
 let filters: Filters = NO_FILTERS;
 let data: Day | null = null;
@@ -75,66 +85,53 @@ let opener: { event?: string; place?: string } | null = null;
 let map: CityMap | null = null;
 /** A place's events on the coming 14 days, and the day each is on: while it is open the list is of them. */
 let venue: { place: Place; events: Event[]; dayOf: Map<string, string>; state: "loading" | "failed" | "done" } | null = null;
+/** The 14 days at once, for every day and the search. An event is on the first day it is on. */
+let week: { day: string; events: Event[]; dayOf: Map<string, string>; places: Map<string, Place>; state: "loading" | "failed" | "done"; at: number } | null = null;
 
 const today = () => todayOf(now);
 const day = () => chosen ?? today();
 const isToday = () => day() === today();
-/** The day an event is on: of the place's coming days, or the chosen one. */
-const dayOf = (e: Event) => venue?.dayOf.get(e.id) ?? day();
+/** The 14 days are listed: every day, or the search. */
+const multi = () => !venue && (everyDay || screen === "search");
+/** The places of what is listed. */
+const placesNow = (): Map<string, Place> => (venue ? venuePlaces() : multi() ? (week?.places ?? new Map()) : byId);
+/** The day an event is on: of the place's coming days, of the 14 days, or the chosen one. */
+const dayOf = (e: Event) => venue?.dayOf.get(e.id) ?? (multi() ? week?.dayOf.get(e.id) : undefined) ?? day();
 /** Null on another day than today: nothing has begun. */
 const clockOf = (e: Event) => (dayOf(e) === today() ? now : null);
-const eventOf = (id: string | null) => (id === null ? null : (data?.events.find((e) => e.id === id) ?? venue?.events.find((e) => e.id === id) ?? null));
-const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? (byId.get(e.placeId) ?? (venue?.place.id === e.placeId ? venue.place : undefined)) : undefined);
+const eventOf = (id: string | null) => (id === null ? null : (data?.events.find((e) => e.id === id) ?? week?.events.find((e) => e.id === id) ?? venue?.events.find((e) => e.id === id) ?? null));
+const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? (placesNow().get(e.placeId) ?? byId.get(e.placeId) ?? (venue?.place.id === e.placeId ? venue.place : undefined)) : undefined);
 const venuePlaces = () => new Map(venue ? [[venue.place.id, venue.place]] : []);
 const inAreaNow = () => (data ? inArea(data.events, byId, area) : []);
 
-// --- the time chosen: from the time now, this evening, the whole day, or what the slider says
+// --- «Hvornår?»: a day, or every day, and a time
 
-type Preset = "now" | "evening" | "day";
-const EVENING = 18 * 60;
 const STEP = 15;
-/** The minute it is now, within the slider. */
+/** The minute it is now, within the day. */
 const startNow = () => Math.min(Math.max(minutes(today(), now), MIN), MAX - STEP);
-/** `follow`: its start is the time now, and moves with it. */
-const windowOf = (p: Preset) => (p === "now" ? { a: startNow(), b: MAX, follow: true } : { a: p === "evening" ? EVENING : MIN, b: MAX, follow: false });
-let win = windowOf("now");
-const presetOf = (): Preset | null => (win.follow ? "now" : win.b !== MAX ? null : win.a === EVENING ? "evening" : win.a === MIN ? "day" : null);
-const from = () => timeAt(day(), win.a);
-const to = () => timeAt(day(), win.b);
+const span = () => slotSpan(slot, startNow());
+const from = () => timeAt(day(), span()[0]);
+const to = () => timeAt(day(), span()[1]);
 const inTime = () => inAreaNow().filter((e) => inWindow(e, from(), to()));
-/** What the list shows: the day's in the area and the time chosen, or the place's coming days; then the filters. */
-const listed = () => (venue ? filtered(venue.events, venuePlaces(), filters) : filtered(inTime(), byId, filters));
-
-const fromInput = $<HTMLInputElement>("from");
-const toInput = $<HTMLInputElement>("to");
-for (const el of [fromInput, toInput]) Object.assign(el, { min: String(MIN), max: String(MAX), step: String(STEP) });
-const share = (m: number) => String((m - MIN) / (MAX - MIN));
-document.querySelector(".ticks")!.append(...[MIN, 600, 900, 1200, 1440, MAX].map((m) => h("span", { style: `--p:${share(m)}` }, hm(m).slice(0, 2))));
-const PRESETS: [Preset, string][] = [["now", t.fromNow], ["evening", t.evening], ["day", t.wholeDay]];
-$("presets").append(...PRESETS.map(([p, label]) => h("button", { type: "button", class: "preset", "data-preset": p, "aria-pressed": "false", click: () => setWindow(windowOf(p)) }, label)));
-function setWindow(w: typeof win): void {
-  win = w;
+/** The 14 days' in the area, each in the time chosen on its own day. */
+function inWeek(): Event[] {
+  if (!week) return [];
+  const [a, b] = span();
+  const w = week;
+  return inArea(w.events, w.places, area).filter((e) => inWindow(e, timeAt(w.dayOf.get(e.id)!, a), timeAt(w.dayOf.get(e.id)!, b)));
+}
+/** What the list shows: a place's coming days; what the search finds in the 14 days; the day's, or the 14 days', in the area and the time chosen; then the filters. */
+function listed(): Event[] {
+  if (venue) return filtered(venue.events, venuePlaces(), filters);
+  if (screen === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, area), week.places, { ...NO_FILTERS, q: query }) : [];
+  return everyDay ? filtered(inWeek(), placesNow(), filters) : filtered(inTime(), byId, filters);
+}
+/** «Fra nu» is today's alone. */
+const slots = () => SLOTS.filter((s) => s !== "now" || (isToday() && !everyDay));
+function pickSlot(s: Slot): void {
+  slot = slot === s ? null : s;
   clear();
   render();
-}
-fromInput.addEventListener("input", () => setWindow({ a: Math.min(Number(fromInput.value), win.b - STEP), b: win.b, follow: false }));
-toInput.addEventListener("input", () => setWindow({ a: win.a, b: Math.max(Number(toInput.value), win.a + STEP), follow: false }));
-function renderTime(): void {
-  $("range").textContent = win.a > MIN || win.b < MAX ? `${hm(win.a)} – ${hm(win.b)}` : t.wholeDay;
-  fromInput.value = String(win.a);
-  toInput.value = String(win.b);
-  fromInput.setAttribute("aria-valuetext", hm(win.a));
-  toInput.setAttribute("aria-valuetext", hm(win.b));
-  fromInput.parentElement!.style.setProperty("--a", share(win.a));
-  fromInput.parentElement!.style.setProperty("--b", share(win.b));
-  // two ends close together at the right: the start's is on top, or it could not be moved left
-  fromInput.style.zIndex = win.a > (MIN + MAX) / 2 ? "1" : "";
-  const on = presetOf();
-  for (const el of $("presets").children as HTMLCollectionOf<HTMLElement>) {
-    el.setAttribute("aria-pressed", String(el.dataset.preset === on));
-    // the time now is today's
-    el.hidden = el.dataset.preset === "now" && !isToday();
-  }
 }
 
 // --- what is collected
@@ -170,6 +167,30 @@ async function load(): Promise<void> {
   render();
 }
 
+/** The 14 days, asked for once, and again when they are older than the day's own refresh or a new day has begun; after a failure, a minute later. What is shown stays while they load. */
+let weekAsked = false;
+async function loadWeek(retry = false): Promise<void> {
+  const fresh = week?.day === today() && Date.now() - week.at < (week.state === "failed" ? 60_000 : REFRESH_MS);
+  if (weekAsked || (fresh && !retry)) return;
+  weekAsked = true;
+  if (!week || week.state === "failed" || week.day !== today()) {
+    week = { day: today(), events: [], dayOf: new Map(), places: new Map(), state: "loading", at: Date.now() };
+    render();
+  }
+  const got = await Promise.all(days(today()).map((d) =>
+    fetch(`/api/days/${d}`, { signal: AbortSignal.timeout(30_000) }).then((r) => (r.ok ? (r.json() as Promise<Day>) : null)).catch(() => null)));
+  weekAsked = false;
+  const next = { day: today(), events: [] as Event[], dayOf: new Map<string, string>(), places: new Map<string, Place>(), state: got.some(Boolean) ? ("done" as const) : ("failed" as const), at: Date.now() };
+  for (const g of got) {
+    for (const p of g?.places ?? []) if (!next.places.has(p.id)) next.places.set(p.id, p);
+    for (const e of g?.events ?? []) if (!next.dayOf.has(e.id)) (next.events.push(e), next.dayOf.set(e.id, g!.day));
+  }
+  // a reload that failed leaves what was had
+  if (next.state === "failed" && week?.state === "done") return;
+  week = next;
+  render();
+}
+
 // --- the day: a strip of the next five, and a list of all 14
 
 const strip = $("strip");
@@ -184,11 +205,11 @@ function renderFilters(): void {
   strip.replaceChildren(...all.slice(0, STRIP).map((d, i) => {
     const { main, num } = stripDay(d, i, now);
     const { main: name, sub } = dayChoice(d, i, now);
-    return h("button", { type: "button", class: "date", "aria-pressed": String(i === at), "aria-label": `${name}, ${sub}`, click: () => pickDay(i === 0 ? null : d) }, h("span", {}, main), h("b", {}, num));
+    return h("button", { type: "button", class: "date", "aria-pressed": String(!everyDay && i === at), "aria-label": `${name}, ${sub}`, click: () => pickDay(i === 0 ? null : d) }, h("span", {}, main), h("b", {}, num));
   }));
   if (focusedAt >= 0) (strip.children[focusedAt] as HTMLElement).focus();
   // a later day is on the button for the list
-  const later = at >= STRIP;
+  const later = !everyDay && at >= STRIP;
   dayButton.classList.toggle("on", later);
   if (later) {
     const { main, num } = stripDay(chosen!, at, now);
@@ -198,7 +219,7 @@ function renderFilters(): void {
   const focused = dayList.contains(document.activeElement);
   dayList.replaceChildren(...all.map((d, i) => {
     const value = i === 0 ? null : d;
-    const on = value === chosen;
+    const on = !everyDay && value === chosen;
     const { main, sub } = dayChoice(d, i, now);
     return h("li", { role: "none" },
       h("button", { type: "button", role: "option", "aria-selected": String(on), click: () => (pickDay(value), dayButton.focus()) }, h("span", {}, h("b", {}, main), h("small", {}, sub)), on && icon(16, CHECK)));
@@ -214,11 +235,20 @@ function showDays(open: boolean): void {
   dayButton.setAttribute("aria-expanded", String(open));
   if (open) (dayList.querySelector<HTMLElement>('[aria-selected="true"]') ?? dayList.querySelector("button"))?.focus();
 }
-/** Today again goes back to the time now. */
+/** The day chosen, pressed again, is every day. */
 function pickDay(value: string | null): void {
   showDays(false);
-  if (value !== chosen) return choose(value);
-  if (value === null && !win.follow) setWindow(windowOf("now"));
+  if (value === chosen && !everyDay) return setEveryDay();
+  everyDay = false;
+  choose(value);
+}
+function setEveryDay(): void {
+  everyDay = true;
+  if (slot === "now") slot = null;
+  clear();
+  renderFilters();
+  render();
+  void loadWeek();
 }
 dayButton.onclick = () => showDays(dayList.hidden);
 dayButton.addEventListener("keydown", (e) => {
@@ -243,11 +273,11 @@ dayList.addEventListener("keydown", (e) => {
 // a press anywhere else, a drag on the map too, or the focus leaving it, closes the list
 document.addEventListener("pointerdown", (e) => !dayList.hidden && !(e.target as Element).closest(".day") && showDays(false), true);
 dayButton.parentElement!.addEventListener("focusout", (e) => !dayList.hidden && !(e.relatedTarget as Element | null)?.closest(".day") && e.relatedTarget && showDays(false));
-/** Another day: the whole of it; today from the time now. */
+/** Another day, at the time chosen; «Fra nu» is today's alone. */
 function choose(d: string | null): void {
   chosen = d;
+  if (slot === "now" && !isToday()) slot = null;
   clear();
-  win = windowOf(isToday() ? "now" : "day");
   renderFilters();
   if (data?.day === day()) render();
   void load();
@@ -265,26 +295,15 @@ $("area").onchange = (e) => {
 $("zoom-out").prepend(icon(17, '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'));
 $("zoom-out").onclick = () => map?.area(area);
 
-// --- the other filters and the search (#145)
+// --- the two questions, the answers over the list, and the search
 
+const SEARCH = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>';
 const search = $<HTMLInputElement>("search");
 search.placeholder = t.searchHint;
-search.before(icon(18, '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'));
-$("search-clear").replaceChildren(icon(16, CLOSE));
+search.before(icon(18, SEARCH));
+$("open-search").append(icon(20, SEARCH));
 const TOGGLES = [["f-kids", "kids"], ["f-free", "free"]] as const;
 for (const [id] of TOGGLES) $(id).prepend(icon(16, CHECK));
-/** A chip for each category there is, and those chosen. */
-function renderFilterControls(): void {
-  const counts = kindCounts(venue ? venue.events : inTime(), venue ? venuePlaces() : byId, filters);
-  const focused = (document.activeElement as HTMLElement | null)?.dataset.kind;
-  $("kinds-list").replaceChildren(...KINDS().filter((c) => counts.get(c) || filters.kinds.includes(c)).map((c) =>
-    h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
-  if (focused) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused}"]`)?.focus();
-  for (const [id, key] of TOGGLES) $(id).setAttribute("aria-pressed", String(filters[key]));
-  $("reset").hidden = filtersOn(filters) === 0;
-  $("search-clear").hidden = !filters.q;
-  if (search.value !== filters.q) search.value = filters.q;
-}
 function setFilters(f: Filters): void {
   filters = f;
   clear();
@@ -292,20 +311,78 @@ function setFilters(f: Filters): void {
 }
 const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
 for (const [id, key] of TOGGLES) $(id).onclick = () => setFilters({ ...filters, [key]: !filters[key] });
-$("reset").onclick = () => setFilters(NO_FILTERS);
-search.addEventListener("input", () => setFilters({ ...filters, q: search.value }));
-$("search-clear").onclick = () => (setFilters({ ...filters, q: "" }), search.focus());
+/** To a question, the list or the search. On a phone the search has the sheet high, above the keyboard. */
+function go(s: Screen): void {
+  screen = s;
+  if (s === "list" || s === "search") seen = true;
+  if (s === "search") search.value = query = "";
+  clear();
+  if (PHONE.matches) setSheet(s === "search" ? "high" : "open");
+  render();
+  scroller.scrollTop = 0;
+  if (multi()) void loadWeek();
+  (s === "when" ? $("when-title") : s === "what" ? $("what-title") : s === "search" ? search : list).focus({ preventScroll: true });
+}
+$("skip-when").onclick = () => {
+  everyDay = true;
+  slot = null;
+  renderFilters();
+  go(seen ? "list" : "what");
+};
+$("next-when").onclick = () => go(seen ? "list" : "what");
+$("back-when").onclick = () => go("when");
+$("skip-what").onclick = () => ((filters = NO_FILTERS), go("list"));
+$("show").onclick = () => go("list");
+$("a-when").onclick = () => go("when");
+$("a-what").onclick = () => go("what");
+$("open-search").onclick = () => go("search");
+$("search-cancel").onclick = () => go("list");
+// Escape in the search goes back to the list, unless it closes a card
+search.addEventListener("keydown", (e) => e.key === "Escape" && !eventId && !placeId && go("list"));
+search.addEventListener("input", () => {
+  query = search.value;
+  clear();
+  render();
+});
+/** What is shown of the questions, the answers and the search, and what they say. */
+function renderAsk(): void {
+  const ask = venue ? null : screen;
+  $("ask-when").hidden = ask !== "when";
+  $("ask-what").hidden = ask !== "what";
+  $("answers").hidden = ask !== "list";
+  $("searchbar").hidden = ask !== "search";
+  $("results").hidden = ask === "when" || ask === "what";
+  const when = whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), slot, now);
+  const n = listed().length;
+  const waiting = multi() ? week?.state !== "done" : !data;
+  const show = waiting ? t.loading : t.show(n);
+  $("when-hint").textContent = everyDay ? t.whenHintAll : t.whenHint;
+  const focused = (document.activeElement as HTMLElement | null)?.dataset;
+  $("slots").replaceChildren(...slots().map((s) => h("button", { type: "button", class: "slot", "data-slot": s, "aria-pressed": String(s === slot), click: () => pickSlot(s) },
+    h("b", {}, t.slots[s][0]!), h("span", {}, s === "now" ? t.fromTime(hm(startNow())) : t.slots[s][1]!))));
+  if (focused?.slot) $("slots").querySelector<HTMLElement>(`[data-slot="${focused.slot}"]`)?.focus();
+  $("next-when").textContent = seen ? show : t.nextWhat;
+  $("back-when").replaceChildren(icon(18, BACK), h("span", {}, when));
+  $("kinds-list").replaceChildren(...KINDS().map((c) =>
+    h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
+  if (focused?.kind) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused.kind}"]`)?.focus();
+  for (const [id, key] of TOGGLES) $(id).setAttribute("aria-pressed", String(filters[key]));
+  $("show").textContent = show;
+  $<HTMLButtonElement>("show").disabled = !waiting && n === 0;
+  $("a-when").querySelector("b")!.textContent = when;
+  $("a-what").querySelector("b")!.textContent = whatLabel(filters);
+}
 
 // --- a place's coming days
 
 /** Its events on today and the 13 days after, from the same days the page asks for. */
 async function enterVenue(id: string): Promise<void> {
-  const place = byId.get(id) ?? (venue?.place.id === id ? venue.place : undefined);
+  const place = placesNow().get(id) ?? (venue?.place.id === id ? venue.place : undefined);
   if (!place) return;
   const mine = { place, events: [] as Event[], dayOf: new Map<string, string>(), state: "loading" as "loading" | "failed" | "done" };
   venue = mine;
   eventId = placeId = opener = null;
-  if (PHONE.matches) setSheet("mid");
+  if (PHONE.matches) setSheet("open");
   render();
   scroller.scrollTop = 0;
   $("venue").querySelector("button")?.focus({ preventScroll: true });
@@ -330,7 +407,6 @@ function exitVenue(): void {
 function renderVenue(): void {
   const box = $("venue");
   box.hidden = !venue;
-  $("when").hidden = !!venue;
   $("area").hidden = !!venue;
   if (!venue) return box.replaceChildren();
   const p = venue.place;
@@ -349,7 +425,7 @@ function renderVenue(): void {
 const list = $("list");
 const scroller = $("scroll");
 function renderNotes(): void {
-  $("notes").replaceChildren(...(data && !venue ? notes(data.collectedAt, Date.now()).map((n) => h("p", {}, h("b", {}, n.sources), n.text)) : []));
+  $("notes").replaceChildren(...(data && !venue && !multi() ? notes(data.collectedAt, Date.now()).map((n) => h("p", {}, h("b", {}, n.sources), n.text)) : []));
 }
 /** An event in the list: its time, its title, where (in a place's own list: what), and its marks. */
 function rowOf(e: Event): HTMLElement {
@@ -366,24 +442,28 @@ function rowOf(e: Event): HTMLElement {
         third && h("span", { class: "meta" }, third),
         marks.length > 0 && h("span", { class: "tags" }, ...marks.map((x) => h("span", { class: x.kind }, x.text))))));
 }
-const part = (title: string | null, events: Event[], cls = "") => h("section", { class: `part ${cls}` }, title && h("h3", {}, title), h("ul", {}, ...events.map(rowOf)));
+const part = (title: string | null, events: Event[], cls = "", count = "") => h("section", { class: `part ${cls}` }, title && h("h3", {}, title, count && h("small", {}, count)), h("ul", {}, ...events.map(rowOf)));
 function renderList(): void {
-  $("heading").textContent = venue ? `${t.venueKicker}: ${venue.place.name || t.unnamed}` : heading(day(), now);
+  $("heading").textContent = venue ? `${t.venueKicker}: ${venue.place.name || t.unnamed}` : screen === "search" ? t.search : everyDay ? t.everyDayAt[slot ?? "all"] : heading(day(), now);
   renderNotes();
   const events = listed();
+  const q = query.trim();
+  const ready = !venue && (multi() ? week?.state === "done" : !!data);
+  $("count").textContent = !ready || !events.length ? "" : screen === "search" ? t.searchCount(events.length, q) : t.count(events.length, everyDay);
+  $("count").hidden = !$("count").textContent;
   if (!events.length) return renderNone();
   const [top, focused] = [scroller.scrollTop, (document.activeElement as HTMLElement | null)?.dataset.event];
   let parts: (HTMLElement | false)[];
-  if (venue) {
+  if (venue || multi()) {
     const all = days(today());
     const byDay = new Map<string, Event[]>();
     for (const e of events) (byDay.get(dayOf(e)) ?? byDay.set(dayOf(e), []).get(dayOf(e))!).push(e);
-    parts = [...byDay].map(([d, es]) => part(dayTitle(d, all.indexOf(d), now), es));
+    parts = all.filter((d) => byDay.has(d)).map((d) => part(dayTitle(d, all.indexOf(d), now), byDay.get(d)!, "", venue ? "" : t.count(byDay.get(d)!.length, false)));
   } else {
     const { going, later, untimed } = sections(events, from());
-    const live = win.follow && isToday();
+    const live = slot === "now" && isToday();
     parts = [
-      going.length > 0 && part(live ? t.goingNow : t.goingAt(hm(win.a)), going, live ? "going live" : "going"),
+      going.length > 0 && part(live ? t.goingNow : t.goingAt(hm(span()[0])), going, live ? "going live" : "going"),
       later.length > 0 && part(going.length || live ? t.later : null, later),
       untimed.length > 0 && part(t.untimed, untimed),
     ];
@@ -394,22 +474,38 @@ function renderList(): void {
 }
 /** What the list says when it has nothing, and what may help. */
 function renderNone(): void {
-  const button = (label: string, click: () => void) => h("button", { type: "button", class: "preset", click }, label);
-  const resetButton = filtersOn(filters) > 0 && button(t.reset, () => setFilters(NO_FILTERS));
+  const button = (label: string, click: () => void) => h("button", { type: "button", class: "flag", click }, label);
   let say: string;
-  let help: HTMLElement | false = false;
+  let more = "";
+  let help: (HTMLElement | false)[] = [];
   if (venue) {
     const v = venue;
     say = v.state === "loading" ? t.loading : v.state === "failed" ? t.failed : v.events.length ? t.noMatch : t.venueNone;
-    help = v.state === "failed" ? button(t.retry, () => void enterVenue(v.place.id)) : v.events.length > 0 && resetButton;
+    help = [v.state === "failed" ? button(t.retry, () => void enterVenue(v.place.id)) : v.events.length > 0 && filtersOn(filters) > 0 && button(t.reset, () => setFilters(NO_FILTERS))];
+  } else if (multi() && week?.state !== "done") {
+    say = week?.state === "failed" ? t.failed : t.loading;
+    if (week?.state === "failed") help = [button(t.retry, () => void loadWeek(true))];
+  } else if (screen === "search") {
+    const q = query.trim();
+    say = q ? t.searchNone(q) : t.searchStart;
+    more = q ? t.searchNoneMore : t.searchStartMore;
+    if (q) help = [button(t.backToList, () => go("list"))];
+  } else if (!multi() && !data) {
+    const failed = !asked;
+    say = failed ? t.failed : t.loading;
+    if (failed) help = [button(t.retry, () => void load())];
+  } else if (!(multi() ? inArea(week!.events, week!.places, area) : inAreaNow()).length) {
+    say = t.none;
+    help = [button(t.otherTime, () => go("when"))];
+  } else if (!filtersOn(filters)) {
+    say = t.noTime;
+    help = [button(t.otherTime, () => go("when"))];
   } else {
-    const failed = !data && !asked;
-    const outside = !!data && inAreaNow().length > 0 && inTime().length === 0;
-    const unmatched = !!data && filtersOn(filters) > 0 && inTime().length > 0;
-    say = failed ? t.failed : !data ? t.loading : unmatched ? t.noMatch : outside ? t.noTime : t.none;
-    help = failed ? button(t.retry, () => void load()) : unmatched ? resetButton : outside && button(t.wholeDay, () => setWindow(windowOf("day")));
+    say = t.noMatchBoth;
+    more = t.noMatchMore;
+    help = [button(t.otherTime, () => go("when")), button(t.moreKinds, () => go("what"))];
   }
-  list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", {}, say), help));
+  list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", { class: "lead" }, say), more && h("p", {}, more), help.some(Boolean) && h("div", {}, ...help)));
 }
 list.addEventListener("click", (ev) => {
   const e = eventOf((ev.target as Element).closest<HTMLElement>("[data-event]")?.dataset.event ?? null);
@@ -434,10 +530,11 @@ function pressPin(id: string): void {
   opener = { place: id };
   placeId = id;
   eventId = at.length === 1 ? at[0]!.id : null;
-  open(byId.get(id), false);
+  open(placesNow().get(id), false);
 }
 function open(p: Place | undefined, closer: boolean): void {
-  if (PHONE.matches && sheet !== "high") setSheet("open");
+  // the search's height is for the keyboard; the card is shown at its own, with its pin above
+  if (PHONE.matches && (sheet !== "high" || screen === "search")) setSheet("open");
   select();
   if (p?.point) map?.show(p, closer, PHONE.matches ? 0 : 250);
   focusCard();
@@ -454,7 +551,6 @@ function select(): void {
 /** Nothing is pressed. */
 function clear(): void {
   eventId = placeId = opener = null;
-  if (sheet === "open") setSheet("mid");
 }
 function close(): void {
   if (!eventId && !placeId) return;
@@ -471,7 +567,7 @@ const pinElement = (id: string) => document.querySelector<HTMLElement>(`.pin[dat
 // (Escape in the search clears it, and no more)
 document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
 
-const pinned = () => pins(listed(), venue ? venuePlaces() : byId);
+const pinned = () => pins(listed(), placesNow());
 const cardOf = () => document.querySelector<HTMLElement>(".card");
 
 /** The way back, when there is one, and the close button; with no way back the button is in the card's corner. */
@@ -487,7 +583,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   const name = p?.name || t.place;
   // from the list on a phone the way back is the list
   const toPlace = several && !(PHONE.matches && opener?.event);
-  const back = toPlace ? `${name} (${at.length})` : PHONE.matches ? t.list : null;
+  const back = toPlace ? `${name} (${at.length})` : PHONE.matches ? (screen === "search" ? t.toSearch : t.list) : null;
   const fact = (paths: string, label: string, main: string | Node, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
   // the place opens on Google Maps, for the way there
   const place = d.maps ? h("a", { class: "maps", href: d.maps, target: "_blank", rel: "noopener", title: t.onMaps, "aria-label": `${d.place}, ${t.onMaps}` }, d.place, icon(14, OUT)) : d.place;
@@ -528,7 +624,7 @@ function placeCard(p: Place, at: Event[]): HTMLElement {
 /** The card is at its pin, in the map's corner when the event is on no pin, and in the sheet on a phone. */
 function renderCard(pinMap = pinned()): void {
   const e = eventOf(eventId);
-  const p = e ? placeOf(e) : placeId ? byId.get(placeId) : undefined;
+  const p = e ? placeOf(e) : placeId ? placesNow().get(placeId) : undefined;
   const at = (!venue && p && pinMap.get(p.id)) || [];
   if (!e) eventId = null;
   const card = e ? eventCard(e, at) : placeId && p && at.length ? placeCard(p, at) : null;
@@ -561,13 +657,12 @@ function renderCard(pinMap = pinned()): void {
 /** Each pin in the colour of its first event's category, with a ring when one goes on now. */
 function renderPins(pinMap = pinned()): void {
   const on = placeOf(eventOf(eventId))?.id ?? placeId;
-  const going = (at: Event[]) => !venue && isToday() && at.some((e) => stateOf(e, now) === "going");
-  map?.pins([...pinMap].map(([id, at]) => ({ place: byId.get(id) ?? venue!.place, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) })));
+  const going = (at: Event[]) => !multi() && !venue && isToday() && at.some((e) => stateOf(e, now) === "going");
+  map?.pins([...pinMap].map(([id, at]) => ({ place: placesNow().get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) })));
 }
 function render(): void {
-  renderTime();
   renderVenue();
-  renderFilterControls();
+  renderAsk();
   renderList();
   const at = pinned();
   renderCard(at);
@@ -576,10 +671,11 @@ function render(): void {
 
 // --- the sheet on a phone
 
-type Sheet = "low" | "mid" | "open" | "high";
-let sheet: Sheet = "mid";
+/** Open is the height of a pressed event's card, which the questions and the list have too; high is the search's, above the keyboard. */
+type Sheet = "low" | "open" | "high";
+let sheet: Sheet = "open";
 const side = $("side");
-const height = (s: Sheet): number => ({ low: 76, mid: innerHeight * 0.526, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
+const height = (s: Sheet): number => ({ low: 76, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
 const stage = $("stage");
 let frame = 0;
@@ -603,7 +699,7 @@ function setSheet(s: Sheet): void {
   setPx(Math.min(height(s), height("open")), "--under");
   map?.resize(stage.offsetHeight - was);
 }
-setSheet("mid");
+setSheet("open");
 let drag: { from: number; height: number; moved: boolean } | null = null;
 for (const handle of [$("grip")]) {
   handle.addEventListener("pointerdown", (e) => {
@@ -626,14 +722,14 @@ for (const handle of [$("grip")]) {
     side.classList.remove("dragged");
     if (drag?.moved) {
       const at = side.offsetHeight;
-      setSheet((["low", eventId || placeId ? "open" : "mid", "high"] as const).toSorted((a, b) => Math.abs(height(a) - at) - Math.abs(height(b) - at))[0]!);
+      setSheet((["low", "open", "high"] as const).toSorted((a, b) => Math.abs(height(a) - at) - Math.abs(height(b) - at))[0]!);
     }
     setTimeout(() => (drag = null));
   };
   handle.addEventListener("pointerup", end);
   handle.addEventListener("pointercancel", end);
 }
-$("grip").onclick = () => drag?.moved || setSheet(sheet === "low" ? "mid" : sheet === "high" ? "low" : "high");
+$("grip").onclick = () => drag?.moved || setSheet(sheet === "low" ? "open" : sheet === "high" ? "low" : "high");
 
 /** Inside the map's buttons at its top. */
 const padding = () => (PHONE.matches ? { top: 72, right: 16, left: 16, bottom: 48 } : { top: 88, right: 32, left: 32, bottom: 40 });
@@ -670,7 +766,7 @@ async function startMap(mapbox: boolean): Promise<void> {
   }
   // what was chosen while it loaded
   if (area !== "all") map.area(area);
-  const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? byId.get(placeId) : undefined);
+  const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
   if (p?.point) map.show(p, true, PHONE.matches || venue ? 0 : 250);
   select();
 }
@@ -683,25 +779,23 @@ function tick(): void {
     const newDay = todayOf(now) !== todayOf(before);
     if (chosen !== null && chosen <= today()) chosen = null;
     const turned = newDay && day() === today();
-    if (turned) {
-      // the day that was chosen is today now
-      clear();
-      win = windowOf("now");
-    }
+    // the day that was chosen is today now
+    if (turned) clear();
     if (newDay || isNight(now) !== isNight(before)) renderFilters();
     if (day() !== data?.day) {
       if (asked !== day()) void load();
       return;
     }
     // «Fra nu» moves with the time
-    if (win.follow) win = { ...win, a: startNow() };
-    if (turned || win.follow) render();
+    // and the «Fra nu» tile says it
+    if (turned || slot === "now" || screen === "when") render();
     else {
-      $("heading").textContent = venue ? $("heading").textContent : heading(day(), now);
+      $("heading").textContent = venue || multi() ? $("heading").textContent : heading(day(), now);
       select();
     }
   }
   if (!asked && Date.now() - loadedAt > REFRESH_MS) void load();
+  if (multi()) void loadWeek();
 }
 setInterval(tick, 5_000);
 document.addEventListener("visibilitychange", tick);

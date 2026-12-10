@@ -71,6 +71,12 @@ export const hm = (m: number): string => `${String(Math.floor(m / 60) % 24).padS
 /** The minute of `day` that a time is, after midnight the next morning too. */
 export const minutes = (day: string, at: Time): number => (at.slice(0, 10) === day ? 0 : 1440) + Number(at.slice(11, 13)) * 60 + Number(at.slice(14, 16));
 export const timeAt = (day: string, m: number): Time => `${m < 1440 ? day : addDays(day, 1)}T${hm(m)}`;
+/** The times to choose between under «Hvornår?». «Fra nu» begins at the time now, and is today's only. */
+export type Slot = "all" | "now" | "day" | "evening" | "night";
+export const SLOTS: Slot[] = ["all", "now", "day", "evening", "night"];
+const SPANS: Record<Exclude<Slot, "now">, [number, number]> = { all: [MIN, MAX], day: [600, 1020], evening: [1020, 1380], night: [1380, MAX] };
+/** Its first and last minute; none chosen is the whole day. */
+export const slotSpan = (s: Slot | null, nowMinute: number): [number, number] => (s === "now" ? [nowMinute, MAX] : SPANS[s ?? "all"]);
 /** In the time chosen: it begins in it, or goes on at its start. One with no time always is. */
 export const inWindow = (e: Event, from: Time, to: Time): boolean => e.start === null || (e.start < to && (e.start >= from || (e.end !== null && e.end > from)));
 /** The parts of the list: what goes on at the start of the time chosen, what begins later, what has no time. */
@@ -118,11 +124,17 @@ export function filtered(events: Event[], places: Map<string, Place>, f: Filters
   const w = words(f.q);
   return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));
 }
-/** How many of each category the other filters leave. */
-export function kindCounts(events: Event[], places: Map<string, Place>, f: Filters): Map<Category, number> {
-  const n = new Map<Category, number>();
-  for (const e of filtered(events, places, { ...f, kinds: [] })) if (e.analysis) n.set(e.analysis.category, (n.get(e.analysis.category) ?? 0) + 1);
-  return n;
+/** The answer to «Hvornår?» over the list: "I dag, aften", "I morgen", "Lør 12.", "Alle aftener". `day` null: every day. */
+export function whenLabel(day: string | null, n: number, slot: Slot | null, now: Time): string {
+  if (day === null) return t.everyDayAt[slot ?? "all"];
+  const { main, num } = stripDay(day, n, now);
+  const name = n === 0 ? main : n === 1 && !isNight(now) ? t.tomorrow : t.dateShort(main, num);
+  return slot && slot !== "all" ? `${name}, ${t.slotWord[slot]}` : name;
+}
+/** The answer to «Hvad?»: the first category and how many more, then «for børn» and «gratis»; nothing chosen is everything. */
+export function whatLabel(f: Filters): string {
+  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
+  return parts.length ? parts.map((p, i) => (i ? p.toLocaleLowerCase(t.locale) : p)).join(", ") : t.everything;
 }
 export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };
 /** The small marks under an event in the list and on its card, each with its own colour. */
