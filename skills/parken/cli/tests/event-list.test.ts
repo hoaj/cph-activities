@@ -118,6 +118,18 @@ describe("event list", () => {
     expect(e.kind).toBe("drift");
   });
 
+  test("a list whose items lost their class is still read", async () => {
+    const body = page([{}]).replace("kalender-preview-wrap ", "kalender-card ");
+    const { out } = await run(() => html(body));
+    expect(out.events.map((e: { id: string }) => e.id)).toEqual(["fck-testby"]);
+  });
+
+  test("no card and no empty-list note is Drift, not an empty calendar", async () => {
+    const body = `<!doctype html><html><body><div class="collection-list-wrapper w-dyn-list"><div role="list" class="collection-wrap"><div class="kalender-card">x</div></div></div></body></html>`;
+    const e = await failure(run(() => html(body)));
+    expect(e.kind).toBe("drift");
+  });
+
   test("cards none of which can be read are Drift", async () => {
     const e = await failure(run(() => html(page([{ when: null }, { slug: "b", when: "December 6" }]))));
     expect(e.kind).toBe("drift");

@@ -185,7 +185,7 @@ export function parken(raw: Raw, date: string): Item[] {
     .map((e: Raw) =>
       base({
         id: `parken:${e.id}`, source: "parken", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Parken", address: e.address ?? null,
-        area: e.area ?? "cph", categories: /(?<!\p{L})(?:F\.?\s?C\.?|FCK)(?!\p{L})/u.test(e.title) ? ["Fodbold"] : [], url: e.url ?? null,
+        area: e.area ?? "cph", categories: /(?<!\p{L})(?:F\.?\s?C\.?|FCK)(?!\p{L})|landskamp|(?<!\p{L})Danmark\s*[-–]/iu.test(e.title) ? ["Fodbold"] : [], url: e.url ?? null,
         extra: e.cancelled ? { cancelled: true } : {},
       }),
     );

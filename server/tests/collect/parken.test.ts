@@ -31,9 +31,15 @@ describe("parken", () => {
     ]);
   });
 
+  test("a national-team match is football too", () => {
+    for (const title of ["Danmark-Skotland", "Landskamp: Danmark - England", "Kvindelandskamp Danmark–Sverige"]) {
+      expect(N.parken({ events: [row({ title })] }, DATE)[0]!.categories).toEqual(["Fodbold"]);
+    }
+  });
+
   test("a concert has no football category; cancelled says so", () => {
     expect(N.parken({ events: [row({ title: "Planted Band" })] }, DATE)[0]!.categories).toEqual([]);
-    expect(N.parken({ events: [row({ title: "Fcking Band" })] }, DATE)[0]!.categories).toEqual([]);
+    expect(N.parken({ events: [row({ title: "FCKing Band" })] }, DATE)[0]!.categories).toEqual([]);
     expect(N.parken({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
   });
 
