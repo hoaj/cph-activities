@@ -20,7 +20,7 @@
 <div id="venue" hidden></div>
 <section id="ask-when" class="ask" aria-labelledby="when-title" hidden>
 <div class="ask-head">
-<h2 id="when-title" tabindex="-1" data-t="when">Hvornår leder du til?</h2>
+<h2 id="when-title" tabindex="-1" data-t="when">Hvornår vil du afsted?</h2>
 </div>
 <p id="when-hint" class="hint"></p>
 <nav class="day" aria-label="Dag" data-t-label="day">
@@ -36,18 +36,31 @@
 <button type="button" id="back-when" class="back"></button>
 </div>
 <div>
-<h2 id="what-title" tabindex="-1" data-t="what">Hvad søger du?</h2>
+<h2 id="what-title" tabindex="-1" data-t="what">Hvad vil du opleve?</h2>
 <p class="hint" data-t="whatHint">Vælg en eller flere slags, eller ingen for det hele.</p>
 </div>
-<div id="kinds-list" role="group" aria-label="Hvad slags" data-t-label="kinds">
+<div class="flags">
 <button type="button" id="f-kids" class="flag" aria-pressed="false" data-t="kidsFilter">For børn</button>
 <button type="button" id="f-free" class="flag" aria-pressed="false" data-t="freeFilter">Gratis</button>
 </div>
+<div id="kinds-list" role="group" aria-label="Hvad slags" data-t-label="kinds"></div>
 <button type="button" id="show" class="primary"></button>
+</section>
+<section id="ask-where" class="ask" aria-labelledby="where-title" hidden>
+<div class="ask-head">
+<button type="button" id="back-what" class="back"></button>
+</div>
+<div>
+<h2 id="where-title" tabindex="-1" data-t="whereTitle">Hvor skal det være?</h2>
+<p class="hint" data-t="whereHint">Vælg et område, eller hele byen.</p>
+</div>
+<div id="areas" role="group" aria-label="Hvor skal det være?" data-t-label="whereTitle"></div>
+<button type="button" id="show-where" class="primary"></button>
 </section>
 <div id="answers" class="answers" hidden>
 <button type="button" id="a-when" class="answer"><span data-t="whenShort">Hvornår</span><b></b></button>
 <button type="button" id="a-what" class="answer"><span data-t="whatShort">Hvad</span><b></b></button>
+<button type="button" id="a-where" class="answer"><span data-t="whereShort">Hvor</span><b></b></button>
 <button type="button" id="open-search" class="answer icon" aria-label="Søg" data-t-label="search"></button>
 </div>
 <div id="searchbar" hidden>
@@ -70,8 +83,6 @@
 <div id="stage">
 <div id="map"></div>
 <div class="tools">
-<label for="area" class="sr" data-t="area">Område</label>
-<select id="area" class="tool"></select>
 <button type="button" id="zoom-out" class="tool"><span data-t="zoomOut">Zoom ud</span></button>
 <button type="button" id="lang" class="tool lang"></button>
 </div>

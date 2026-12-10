@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggleSlot, whatLabel, whenLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggleSlot, whatLabel, whenLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -146,6 +146,7 @@ describe("the filters", () => {
   test("«Hvad?» answered: the first category and how many more, then for kids and free; nothing is everything", () => {
     expect([whatLabel(NO_FILTERS), whatLabel({ ...NO_FILTERS, kinds: ["koncert"] }), whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene", "film"] })]).toEqual(["Alt", "Koncert", "Koncert +2"]);
     expect([whatLabel({ ...NO_FILTERS, kinds: ["koncert"], kids: true, free: true }), whatLabel({ ...NO_FILTERS, free: true })]).toEqual(["Koncert, for børn, gratis", "Gratis"]);
+    expect([whereLabel("all"), whereLabel(AREAS[0]!.id)]).toEqual(["Hele byen", AREAS[0]!.name]);
   });
   test("the marks under an event, each of its kind, and the colour of its category", () => {
     const marks = (e: Event) => tags(e).map((x) => `${x.kind}:${x.text}`);
