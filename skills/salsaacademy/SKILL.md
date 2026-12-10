@@ -2,7 +2,7 @@
 name: salsaacademy
 description: Use when the user asks for salsa socials, Latin parties, salsa matinées or dance workshops at Copenhagen Salsa Academy (Vanløse, Copenhagen), or what is on there on a day, a weekend or in a period. Reads the school's own events calendar on copenhagensalsaacademy.dk: start time, entry price when stated, the event's text and its ticket link. Read only.
 ---
-<!-- version: 0.40.0 -->
+<!-- version: 0.41.0 -->
 
 # salsaacademy
 

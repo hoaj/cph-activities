@@ -2,7 +2,7 @@
 name: thepond
 description: Use when the user asks for queer or LGBT+ community events in Copenhagen, or what is on at The Pond (a queer café and community space on Nørrebro) on a day, a weekend or in a period: book clubs, Ace/Aro+ and trans cafés, poetry nights, crafts, board games, Danish language café. Reads The Pond's own events page on thepondcph.com: start and end, the page's short description, and a price when it states one. Read only.
 ---
-<!-- version: 0.39.0 -->
+<!-- version: 0.41.0 -->
 
 # thepond
 
