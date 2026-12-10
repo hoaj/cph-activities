@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
@@ -348,6 +348,11 @@ function pickArea(id: string): void {
   map?.areas(areas);
 }
 $("zoom-out").prepend(icon(17, '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'));
+// a speech bubble with «!»: something wrong, or an event the page does not have; the form says what was looked at
+const reportAny = $<HTMLAnchorElement>("report-any");
+reportAny.prepend(icon(18, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>'));
+reportAny.title = t.reportAny;
+reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : day(), [whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
 
 // --- the two questions, the answers over the list, and the search

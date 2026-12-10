@@ -71,6 +71,8 @@ const da = {
   goingAt: (t: string) => `I gang kl. ${t}`,
   noTime: "Ingen begivenheder i det tidsrum.",
   zoomOut: "Zoom ud",
+  /** The map's button: a GitHub issue about something wrong, or an event the page does not have. */
+  reportAny: "Meld fejl eller manglende begivenhed",
   when: "Hvornår vil du afsted?",
   what: "Hvad vil du opleve?",
   whenShort: "Hvornår",
@@ -187,6 +189,7 @@ const en: typeof da = {
   goingAt: (t) => `On at ${t}`,
   noTime: "No events in that time.",
   zoomOut: "Zoom out",
+  reportAny: "Report a bug or a missing event",
   when: "When are you heading out?",
   what: "What do you fancy?",
   whenShort: "When",

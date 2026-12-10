@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggleSlot, whatLabel, whenLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggleSlot, whatLabel, whenLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -207,6 +207,13 @@ describe("a pressed event", () => {
     expect(query(pl({ address: null }))).toBe("55.66,12.51");
     expect([mapsUrl(pl({ address: null, point: null })), mapsUrl(undefined)]).toEqual([null, null]);
   });
+});
+
+test("a report of a bug or a missing event is GitHub's form for a new issue, with what was looked at", () => {
+  const url = new URL(anyReportUrl(DAY, ["I dag, aften", "Koncert", "Østerbro +1"]));
+  expect(url.origin + url.pathname).toBe("https://github.com/hoaj/cph-activities/issues/new");
+  expect([url.searchParams.get("title"), url.searchParams.get("labels")]).toEqual(["Fejl eller manglende begivenhed: ", "event-report"]);
+  expect(url.searchParams.get("body")).toBe(["**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", "Set på siden: 2026-12-05 · I dag, aften · Koncert · Østerbro +1"].join("\n"));
 });
 
 test("a report is GitHub's form for a new issue, filled in, with its label", () => {
