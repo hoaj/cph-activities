@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggleSlot, whatLabel, whenLabel, where, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
@@ -65,7 +65,7 @@ let chosen: string | null = null;
 let everyDay = false;
 /** The times chosen under «Hvornår?»; none is the rest of today, or the whole of another day. */
 let times: Slot[] = [];
-type Screen = "when" | "what" | "list" | "search";
+type Screen = "when" | "what" | "where" | "list" | "search";
 /** The two questions, one at a time, then the list; the search is over the list. */
 let screen: Screen = "when";
 /** The list has been shown: the questions' buttons go straight back to it. */
@@ -113,7 +113,7 @@ const clockOf = (e: Event) => (dayOf(e) === today() ? now : null);
 const eventOf = (id: string | null) => (id === null ? null : (data?.events.find((e) => e.id === id) ?? week?.events.find((e) => e.id === id) ?? venue?.events.find((e) => e.id === id) ?? null));
 const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? (placesNow().get(e.placeId) ?? byId.get(e.placeId) ?? (venue?.place.id === e.placeId ? venue.place : undefined)) : undefined);
 const venuePlaces = () => new Map(venue ? [[venue.place.id, venue.place]] : []);
-const inAreaNow = () => (data ? inArea(data.events, byId, area) : []);
+const inAreaNow = (a = area) => (data ? inArea(data.events, byId, a) : []);
 
 // --- «Hvornår?»: a day, or every day, and a time
 
@@ -125,18 +125,20 @@ const spans = () => slotSpans(times, startNow(), isToday() && !everyDay);
 const fromNow = () => !everyDay && isToday() && (!times.length || times.includes("now"));
 const from = () => timeAt(day(), spans()[0]![0]);
 const inSpans = (e: Event, d: string) => spans().some(([a, b]) => inWindow(e, timeAt(d, a), timeAt(d, b)));
-const inTime = () => inAreaNow().filter((e) => inSpans(e, day()));
+const inTime = (a = area) => inAreaNow(a).filter((e) => inSpans(e, day()));
 /** The 14 days' in the area, each in the time chosen on its own day. */
-function inWeek(): Event[] {
+function inWeek(a = area): Event[] {
   if (!week) return [];
   const w = week;
-  return inArea(w.events, w.places, area).filter((e) => inSpans(e, w.dayOf.get(e.id)!));
+  return inArea(w.events, w.places, a).filter((e) => inSpans(e, w.dayOf.get(e.id)!));
 }
+/** The day's, or the 14 days', in an area and the time chosen, with the filters. */
+const answered = (a = area) => (everyDay ? filtered(inWeek(a), placesNow(), filters) : filtered(inTime(a), byId, filters));
 /** What the list shows: a place's coming days; what the search finds in the 14 days; the day's, or the 14 days', in the area and the time chosen; then the filters. */
 function listed(): Event[] {
   if (venue) return filtered(venue.events, venuePlaces(), filters);
   if (screen === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, area), week.places, { ...NO_FILTERS, q: query }) : [];
-  return everyDay ? filtered(inWeek(), placesNow(), filters) : filtered(inTime(), byId, filters);
+  return answered();
 }
 /** «Fra nu af» today, «Hele dagen» another day; then the parts of the day. */
 const tiles = (): Slot[] => [isToday() && !everyDay ? "now" : "all", ...PARTS];
@@ -297,15 +299,15 @@ function choose(d: string | null): void {
   void load();
 }
 
-// --- the map's buttons: the area, the whole of it again, and the language
+// --- the map's buttons: the area chosen, all of it again, and the language
 
-$("area").append(h("option", { value: "all" }, t.allCity), ...AREAS.map((a) => h("option", { value: a.id }, a.name)));
-$("area").onchange = (e) => {
-  area = (e.target as HTMLSelectElement).value;
+/** An area under «Hvorhenne?», or the one chosen again for the whole city; the map shows it. */
+function pickArea(id: string): void {
+  area = area === id ? "all" : id;
   clear();
   render();
   map?.area(area);
-};
+}
 $("zoom-out").prepend(icon(17, '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'));
 $("zoom-out").onclick = () => map?.area(area);
 
@@ -336,13 +338,16 @@ function go(s: Screen): void {
   render();
   scroller.scrollTop = 0;
   if (multi()) void loadWeek();
-  (s === "when" ? $("when-title") : s === "what" ? $("what-title") : s === "search" ? search : list).focus({ preventScroll: true });
+  (s === "when" ? $("when-title") : s === "what" ? $("what-title") : s === "where" ? $("where-title") : s === "search" ? search : list).focus({ preventScroll: true });
 }
 $("next-when").onclick = () => go(seen ? "list" : "what");
 $("back-when").onclick = () => go("when");
-$("show").onclick = () => go("list");
+$("show").onclick = () => go(seen ? "list" : "where");
+$("back-what").onclick = () => go("what");
+$("show-where").onclick = () => go("list");
 $("a-when").onclick = () => go("when");
 $("a-what").onclick = () => go("what");
+$("a-where").onclick = () => go("where");
 $("open-search").onclick = () => go("search");
 $("search-cancel").onclick = () => go("list");
 // Escape in the search goes back to the list, unless it closes a card
@@ -357,9 +362,10 @@ function renderAsk(): void {
   const ask = venue ? null : screen;
   $("ask-when").hidden = ask !== "when";
   $("ask-what").hidden = ask !== "what";
+  $("ask-where").hidden = ask !== "where";
   $("answers").hidden = ask !== "list";
   $("searchbar").hidden = ask !== "search";
-  $("results").hidden = ask === "when" || ask === "what";
+  $("results").hidden = ask === "when" || ask === "what" || ask === "where";
   const when = whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now);
   const n = listed().length;
   const waiting = multi() ? week?.state !== "done" : !data;
@@ -371,17 +377,27 @@ function renderAsk(): void {
   if (focused?.slot) $("slots").querySelector<HTMLElement>(`[data-slot="${focused.slot}"]`)?.focus();
   $("next-when").textContent = seen ? show : t.nextWhat;
   $("back-when").replaceChildren(icon(18, BACK), h("span", {}, when));
-  // «For børn» and «Gratis» first, in the same flow as the kinds; one that is moved keeps its focus
-  const active = document.activeElement;
-  $("kinds-list").replaceChildren($("f-kids"), $("f-free"), ...KINDS().map((c) =>
+  $("kinds-list").replaceChildren(...KINDS().map((c) =>
     h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
   if (focused?.kind) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused.kind}"]`)?.focus();
-  if (active instanceof HTMLElement && active.classList.contains("flag")) active.focus();
   for (const [id, key] of TOGGLES) $(id).setAttribute("aria-pressed", String(filters[key]));
-  $("show").textContent = show;
-  $<HTMLButtonElement>("show").disabled = !waiting && n === 0;
+  const none = !waiting && n === 0;
+  $("show").textContent = seen || none ? show : t.nextWhere;
+  $<HTMLButtonElement>("show").disabled = none;
+  $("back-what").replaceChildren(icon(18, BACK), h("span", {}, whatLabel(filters)));
+  // each area with how many there are in it, counted only while the question is asked
+  if (ask === "where") {
+    $("areas").replaceChildren(...[{ id: "all", name: t.allCity }, ...AREAS].map(({ id, name }) => {
+      const k = waiting ? null : answered(id).length;
+      return h("button", { type: "button", class: `kind${k === 0 ? " zero" : ""}`, "data-area": id, "aria-pressed": String(area === id), click: () => pickArea(id) }, name, k !== null && h("small", {}, String(k)));
+    }));
+    if (focused?.area) $("areas").querySelector<HTMLElement>(`[data-area="${focused.area}"]`)?.focus();
+  }
+  $("show-where").textContent = show;
+  $<HTMLButtonElement>("show-where").disabled = none;
   $("a-when").querySelector("b")!.textContent = when;
   $("a-what").querySelector("b")!.textContent = whatLabel(filters);
+  $("a-where").querySelector("b")!.textContent = whereLabel(area);
 }
 
 // --- a place's coming days
@@ -419,7 +435,6 @@ function exitVenue(): void {
 function renderVenue(): void {
   const box = $("venue");
   box.hidden = !venue;
-  $("area").hidden = !!venue;
   if (!venue) return box.replaceChildren();
   const p = venue.place;
   const bar = h("div", { class: "placebar" },
@@ -508,7 +523,7 @@ function renderNone(): void {
     if (failed) help = [button(t.retry, () => void load())];
   } else if (!(multi() ? inArea(week!.events, week!.places, area) : inAreaNow()).length) {
     say = t.none;
-    help = [button(t.otherTime, () => go("when"))];
+    help = [button(t.otherTime, () => go("when")), area !== "all" && button(t.otherArea, () => go("where"))];
   } else if (!filtersOn(filters)) {
     say = t.noTime;
     help = [button(t.otherTime, () => go("when"))];

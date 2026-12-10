@@ -140,6 +140,8 @@ export function whenLabel(day: string | null, n: number, times: Slot[], now: Tim
   const name = n === 0 ? main : n === 1 && !isNight(now) ? t.tomorrow : t.dateShort(main, num);
   return words ? `${name}, ${words}` : name;
 }
+/** The answer to «Hvorhenne?»: the area's name, or the whole city. */
+export const whereLabel = (id: string): string => (id === "all" ? t.allCity : areaName(id));
 /** The answer to «Hvad?»: the first category and how many more, then «for børn» and «gratis»; nothing chosen is everything. */
 export function whatLabel(f: Filters): string {
   const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
