@@ -1,7 +1,7 @@
 {
   "name": "cph-activities",
   "description": "Find events and things to do in Copenhagen, with links to book them yourself.",
-  "version": "0.39.0",
+  "version": "0.41.0",
   "author": {
     "name": "hoaj"
   },
@@ -19,14 +19,17 @@
     "./skills/dmi",
     "./skills/facebook",
     "./skills/hangaren",
+    "./skills/icc",
     "./skills/kglteater",
     "./skills/kultunaut",
     "./skills/kulturkbh",
     "./skills/loppemarkeder",
     "./skills/migogkbh",
     "./skills/parken",
+    "./skills/salsaacademy",
     "./skills/rort",
     "./skills/teaterbilletter",
+    "./skills/thepond",
     "./skills/understory",
     "./skills/vega",
     "./skills/visitorservice",
