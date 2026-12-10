@@ -104,6 +104,42 @@ let week: { day: string; events: Event[]; dayOf: Map<string, string>; places: Ma
 const today = () => todayOf(now);
 const day = () => chosen ?? today();
 const isToday = () => day() === today();
+/** A shared event, ?d=<its day>&e=<its id>: its day's list is opened, and its card when the day has come. */
+let linked: string | null = null;
+{
+  const params = new URLSearchParams(location.search);
+  const [d, e] = [params.get("d"), params.get("e")];
+  if (d && e && days(today()).includes(d)) {
+    linked = e;
+    chosen = d === today() ? null : d;
+    everyDay = false;
+    screen = "list";
+    seen = true;
+  }
+}
+/** The address names the event shown, so that it can be shared; with none, it is the page's own. */
+function syncUrl(): void {
+  if (linked) return;
+  const e = eventOf(eventId);
+  const want = e ? `?d=${dayOf(e)}&e=${encodeURIComponent(e.id).replace(/%3A/g, ":").replace(/%40/g, "@")}` : "";
+  if (location.search !== want) history.replaceState(history.state, "", want || location.pathname);
+}
+/** The shared event, once its day is here: its card, with what was chosen widened if that hid it. A gone one is let go. */
+function openLinked(): void {
+  if (!linked || data?.day !== day()) return;
+  const id = linked;
+  linked = null;
+  const e = data.events.find((x) => x.id === id);
+  if (!e) return syncUrl();
+  if (!listed().some((x) => x.id === id)) {
+    times = ["all"];
+    filters = NO_FILTERS;
+    areas = [];
+    render();
+  }
+  press(e);
+  rowEl(id)?.scrollIntoView({ block: "center" });
+}
 /** The 14 days are listed: every day, or the search. */
 const multi = () => !venue && (everyDay || screen === "search");
 /** The places of what is listed. */
@@ -181,6 +217,7 @@ async function load(): Promise<void> {
   data = got;
   byId = new Map(got.places.map((p) => [p.id, p]));
   render();
+  openLinked();
 }
 
 /** The 14 days, asked for once, and again when they are older than the day's own refresh or a new day has begun; after a failure, a minute later. What is shown stays while they load. */
@@ -580,6 +617,7 @@ function select(): void {
   const at = pinned();
   renderCard(at);
   renderPins(at);
+  syncUrl();
 }
 /** Nothing is pressed. */
 function clear(): void {
@@ -701,6 +739,7 @@ function render(): void {
   const at = pinned();
   renderCard(at);
   renderPins(at);
+  syncUrl();
 }
 
 // --- the sheet on a phone
