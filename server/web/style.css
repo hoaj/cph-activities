@@ -161,7 +161,8 @@ li.sold .title { text-decoration: line-through; }
 /* the other language: its code, quiet, at the far end */
 /* «Zoom ud» and the language, round, at the far end */
 .tool.icon { flex: none; width: 48px; justify-content: center; padding: 0; }
-#zoom-out { margin-left: auto; }
+a.tool { color: var(--ink); text-decoration: none; }
+#report-any { margin-left: auto; }
 .lang { flex: none; width: 48px; justify-content: center; padding: 0; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--mute); }
 .lang:hover { color: var(--ink); }
 .maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { top: 64px; }
