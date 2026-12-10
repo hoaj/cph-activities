@@ -99,7 +99,8 @@ export function pins(events: Event[], places: Map<string, Place>): Map<string, E
   return by;
 }
 
-export const inArea = (events: Event[], places: Map<string, Place>, area: string): Event[] => (area === "all" ? events : events.filter((e) => e.placeId && places.get(e.placeId)?.area === area));
+/** The events in the areas chosen; none chosen is the whole city. */
+export const inArea = (events: Event[], places: Map<string, Place>, areas: string[]): Event[] => (areas.length ? events.filter((e) => areas.includes((e.placeId && places.get(e.placeId)?.area) || "")) : events);
 
 /** The filters of #145. An event not yet analysed passes all but the categories and «For børn». */
 export interface Filters {
@@ -140,8 +141,8 @@ export function whenLabel(day: string | null, n: number, times: Slot[], now: Tim
   const name = n === 0 ? main : n === 1 && !isNight(now) ? t.tomorrow : t.dateShort(main, num);
   return words ? `${name}, ${words}` : name;
 }
-/** The answer to «Hvorhenne?»: the area's name, or the whole city. */
-export const whereLabel = (id: string): string => (id === "all" ? t.allCity : areaName(id));
+/** The answer to «Hvor skal det være?»: the first area chosen and how many more, or the whole city. */
+export const whereLabel = (areas: string[]): string => (areas.length ? areaName(areas[0]!) + (areas.length > 1 ? ` +${areas.length - 1}` : "") : t.allCity);
 /** The answer to «Hvad?»: the first category and how many more, then «for børn» and «gratis»; nothing chosen is everything. */
 export function whatLabel(f: Filters): string {
   const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);

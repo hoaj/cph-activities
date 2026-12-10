@@ -71,7 +71,8 @@ let screen: Screen = "when";
 /** The list has been shown: the questions' buttons go straight back to it. */
 let seen = false;
 let query = "";
-let area = "all";
+/** The areas chosen under «Hvor skal det være?»; none is the whole city. */
+let areas: string[] = [];
 let filters: Filters = NO_FILTERS;
 let data: Day | null = null;
 /** The day's places by id. */
@@ -85,12 +86,13 @@ let opener: { event?: string; place?: string } | null = null;
 /** On a phone, the sheet's height before a card was opened. */
 let cardFrom: Sheet | null = null;
 /** The answers, kept in this page's history entry when an event's own page is opened in its place: back from it, they are as they were. A day that has passed is today. */
-type Kept = { screen: Screen; seen: boolean; chosen: string | null; everyDay: boolean; times: Slot[]; filters: Filters; query: string };
-const keep = () => history.replaceState({ screen, seen, chosen, everyDay, times, filters, query } satisfies Kept, "");
+type Kept = { screen: Screen; seen: boolean; chosen: string | null; everyDay: boolean; times: Slot[]; filters: Filters; query: string; areas: string[] };
+const keep = () => history.replaceState({ screen, seen, chosen, everyDay, times, filters, query, areas } satisfies Kept, "");
 const kept = history.state as Kept | null;
 if (kept?.screen) {
   ({ screen, seen, everyDay, filters, query } = kept);
   times = kept.times ?? [];
+  areas = kept.areas ?? [];
   chosen = kept.chosen && kept.chosen > todayOf(now) ? kept.chosen : null;
 }
 let map: CityMap | null = null;
@@ -113,7 +115,7 @@ const clockOf = (e: Event) => (dayOf(e) === today() ? now : null);
 const eventOf = (id: string | null) => (id === null ? null : (data?.events.find((e) => e.id === id) ?? week?.events.find((e) => e.id === id) ?? venue?.events.find((e) => e.id === id) ?? null));
 const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? (placesNow().get(e.placeId) ?? byId.get(e.placeId) ?? (venue?.place.id === e.placeId ? venue.place : undefined)) : undefined);
 const venuePlaces = () => new Map(venue ? [[venue.place.id, venue.place]] : []);
-const inAreaNow = (a = area) => (data ? inArea(data.events, byId, a) : []);
+const inAreaNow = (a = areas) => (data ? inArea(data.events, byId, a) : []);
 
 // --- «Hvornår?»: a day, or every day, and a time
 
@@ -125,19 +127,19 @@ const spans = () => slotSpans(times, startNow(), isToday() && !everyDay);
 const fromNow = () => !everyDay && isToday() && (!times.length || times.includes("now"));
 const from = () => timeAt(day(), spans()[0]![0]);
 const inSpans = (e: Event, d: string) => spans().some(([a, b]) => inWindow(e, timeAt(d, a), timeAt(d, b)));
-const inTime = (a = area) => inAreaNow(a).filter((e) => inSpans(e, day()));
+const inTime = (a = areas) => inAreaNow(a).filter((e) => inSpans(e, day()));
 /** The 14 days' in the area, each in the time chosen on its own day. */
-function inWeek(a = area): Event[] {
+function inWeek(a = areas): Event[] {
   if (!week) return [];
   const w = week;
   return inArea(w.events, w.places, a).filter((e) => inSpans(e, w.dayOf.get(e.id)!));
 }
 /** The day's, or the 14 days', in an area and the time chosen, with the filters. */
-const answered = (a = area) => (everyDay ? filtered(inWeek(a), placesNow(), filters) : filtered(inTime(a), byId, filters));
+const answered = (a = areas) => (everyDay ? filtered(inWeek(a), placesNow(), filters) : filtered(inTime(a), byId, filters));
 /** What the list shows: a place's coming days; what the search finds in the 14 days; the day's, or the 14 days', in the area and the time chosen; then the filters. */
 function listed(): Event[] {
   if (venue) return filtered(venue.events, venuePlaces(), filters);
-  if (screen === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, area), week.places, { ...NO_FILTERS, q: query }) : [];
+  if (screen === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, areas), week.places, { ...NO_FILTERS, q: query }) : [];
   return answered();
 }
 /** «Fra nu af» today, «Hele dagen» another day; then the parts of the day. */
@@ -301,15 +303,15 @@ function choose(d: string | null): void {
 
 // --- the map's buttons: the area chosen, all of it again, and the language
 
-/** An area under «Hvorhenne?», or the one chosen again for the whole city; the map shows it. */
+/** «Hele byen», or an area added or taken away under «Hvor skal det være?»; the map shows them. */
 function pickArea(id: string): void {
-  area = area === id ? "all" : id;
+  areas = id === "all" ? [] : AREAS.map((a) => a.id).filter((a) => (a === id) !== areas.includes(a));
   clear();
   render();
-  map?.area(area);
+  map?.areas(areas);
 }
 $("zoom-out").prepend(icon(17, '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'));
-$("zoom-out").onclick = () => map?.area(area);
+$("zoom-out").onclick = () => map?.areas(areas);
 
 // --- the two questions, the answers over the list, and the search
 
@@ -388,8 +390,8 @@ function renderAsk(): void {
   // each area with how many there are in it, counted only while the question is asked
   if (ask === "where") {
     $("areas").replaceChildren(...[{ id: "all", name: t.allCity }, ...AREAS].map(({ id, name }) => {
-      const k = waiting ? null : answered(id).length;
-      return h("button", { type: "button", class: `kind${k === 0 ? " zero" : ""}`, "data-area": id, "aria-pressed": String(area === id), click: () => pickArea(id) }, name, k !== null && h("small", {}, String(k)));
+      const k = waiting ? null : answered(id === "all" ? [] : [id]).length;
+      return h("button", { type: "button", class: `kind${k === 0 ? " zero" : ""}`, "data-area": id, "aria-pressed": String(id === "all" ? !areas.length : areas.includes(id)), click: () => pickArea(id) }, name, k !== null && h("small", {}, String(k)));
     }));
     if (focused?.area) $("areas").querySelector<HTMLElement>(`[data-area="${focused.area}"]`)?.focus();
   }
@@ -397,7 +399,7 @@ function renderAsk(): void {
   $<HTMLButtonElement>("show-where").disabled = none;
   $("a-when").querySelector("b")!.textContent = when;
   $("a-what").querySelector("b")!.textContent = whatLabel(filters);
-  $("a-where").querySelector("b")!.textContent = whereLabel(area);
+  $("a-where").querySelector("b")!.textContent = whereLabel(areas);
 }
 
 // --- a place's coming days
@@ -428,7 +430,7 @@ function exitVenue(): void {
   clear();
   if (PHONE.matches) setSheet(listSheet());
   render();
-  map?.area(area);
+  map?.areas(areas);
   scroller.scrollTop = 0;
   if (focused) list.focus({ preventScroll: true });
 }
@@ -521,9 +523,9 @@ function renderNone(): void {
     const failed = !asked;
     say = failed ? t.failed : t.loading;
     if (failed) help = [button(t.retry, () => void load())];
-  } else if (!(multi() ? inArea(week!.events, week!.places, area) : inAreaNow()).length) {
+  } else if (!(multi() ? inArea(week!.events, week!.places, areas) : inAreaNow()).length) {
     say = t.none;
-    help = [button(t.otherTime, () => go("when")), area !== "all" && button(t.otherArea, () => go("where"))];
+    help = [button(t.otherTime, () => go("when")), areas.length > 0 && button(t.otherArea, () => go("where"))];
   } else if (!filtersOn(filters)) {
     say = t.noTime;
     help = [button(t.otherTime, () => go("when"))];
@@ -705,8 +707,8 @@ function render(): void {
 /** Open is the height of a pressed event's card, which the questions and the list have too; high is the search's, above the keyboard. */
 type Sheet = "low" | "open" | "high";
 let sheet: Sheet = "open";
-/** The list and the search fill the page; the questions have the card's height. */
-const listSheet = (): Sheet => (screen === "list" || screen === "search" ? "high" : "open");
+/** The questions and the list have the card's height, the map above; the search fills the page, above the keyboard. */
+const listSheet = (): Sheet => (screen === "search" ? "high" : "open");
 const side = $("side");
 const height = (s: Sheet): number => ({ low: 76, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
@@ -798,7 +800,7 @@ async function startMap(mapbox: boolean): Promise<void> {
     return;
   }
   // what was chosen while it loaded
-  if (area !== "all") map.area(area);
+  if (areas.length) map.areas(areas);
   const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
   if (p?.point) map.show(p, true, PHONE.matches || venue ? 0 : 250);
   select();

@@ -106,8 +106,9 @@ describe("the list", () => {
   test("an area has its own events only", () => {
     const places = of(pl(), pl({ id: "q", area: "1" }), pl({ id: "r", area: null }));
     const events = [ev(), ev({ id: "b", placeId: "q" }), ev({ id: "c", placeId: "r" }), ev({ id: "d", placeId: null })];
-    expect(inArea(events, places, "all")).toHaveLength(4);
-    expect(inArea(events, places, "5").map((e) => e.id)).toEqual(["a"]);
+    expect(inArea(events, places, [])).toHaveLength(4);
+    expect(inArea(events, places, ["5"]).map((e) => e.id)).toEqual(["a"]);
+    expect(inArea(events, places, ["5", "1"]).map((e) => e.id)).toEqual(["a", "b"]);
   });
 });
 
@@ -146,7 +147,7 @@ describe("the filters", () => {
   test("«Hvad?» answered: the first category and how many more, then for kids and free; nothing is everything", () => {
     expect([whatLabel(NO_FILTERS), whatLabel({ ...NO_FILTERS, kinds: ["koncert"] }), whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene", "film"] })]).toEqual(["Alt", "Koncert", "Koncert +2"]);
     expect([whatLabel({ ...NO_FILTERS, kinds: ["koncert"], kids: true, free: true }), whatLabel({ ...NO_FILTERS, free: true })]).toEqual(["Koncert, for børn, gratis", "Gratis"]);
-    expect([whereLabel("all"), whereLabel(AREAS[0]!.id)]).toEqual(["Hele byen", AREAS[0]!.name]);
+    expect([whereLabel([]), whereLabel([AREAS[0]!.id]), whereLabel([AREAS[0]!.id, AREAS[1]!.id])]).toEqual(["Hele byen", AREAS[0]!.name, `${AREAS[0]!.name} +1`]);
   });
   test("the marks under an event, each of its kind, and the colour of its category", () => {
     const marks = (e: Event) => tags(e).map((x) => `${x.kind}:${x.text}`);
