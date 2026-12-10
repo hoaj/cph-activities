@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "salsaacademy",
   repo: "hoaj/cph-activities",
-  version: "0.42.0",
+  version: "0.43.0",
   generatedWith: "0.35.1",
   origin: "https://copenhagensalsaacademy.dk",
   graphqlPath: "/graphql",

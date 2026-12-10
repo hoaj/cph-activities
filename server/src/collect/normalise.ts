@@ -220,6 +220,20 @@ export function thepond(raw: Raw, date: string): Item[] {
     );
 }
 
+/** Live music or a pub quiz at Jernbanecaféen, the pub by Copenhagen Central Station, from its own calendar. */
+export function jernbanecafeen(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `jernbanecafeen:${e.id}`, source: "jernbanecafeen", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Jernbanecaféen",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK), priceMax: num(e.priceMaxDKK), free: e.free ?? null,
+        categories: /(?<!\p{L})(?:live mus|koncert)/iu.test(e.title) ? ["Koncert"] : /quiz/i.test(e.title) ? ["Quiz"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** A concert at VEGA: one row per hall and start; a moved concert is cancelled on its old date. */
 export function vega(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
