@@ -1,0 +1,711 @@
+{
+  "operation": "GET /kalender",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.parkenstadion.dk",
+  "method": "GET",
+  "path": "/kalender",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "age": null,
+        "alt-svc": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "last-modified": null,
+        "link": null,
+        "priority": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "surrogate-control": null,
+        "surrogate-key": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-lambda-id": null,
+        "x-wf-region": null
+      },
+      "setCookies": [
+        "_cfuvid"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "div",
+            "classes": [
+              "w-embed",
+              "w-iframe"
+            ]
+          },
+          {
+            "tag": "div",
+            "classes": [
+              "navigation",
+              "navigation-item",
+              "w-nav"
+            ],
+            "attrs": [
+              "data-animation",
+              "data-collapse",
+              "data-duration",
+              "data-easing",
+              "data-easing2",
+              "role"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "navbar-wrapper"
+                ],
+                "children": [
+                  {
+                    "tag": "a",
+                    "classes": [
+                      "navbar-brand",
+                      "w-nav-brand"
+                    ],
+                    "attrs": [
+                      "href"
+                    ],
+                    "children": [
+                      {
+                        "tag": "img",
+                        "classes": [
+                          "logo-image"
+                        ],
+                        "attrs": [
+                          "alt",
+                          "height",
+                          "loading",
+                          "src"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "classes": [
+                      "nav-menu-wrapper",
+                      "w-nav-menu"
+                    ],
+                    "attrs": [
+                      "role"
+                    ],
+                    "children": [
+                      {
+                        "tag": "ul",
+                        "classes": [
+                          "nav-menu-2",
+                          "w-list-unstyled"
+                        ],
+                        "attrs": [
+                          "role"
+                        ],
+                        "children": [
+                          {
+                            "tag": "li",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "nav-link-4",
+                                  "w--current"
+                                ],
+                                "attrs": [
+                                  "aria-current",
+                                  "href"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "nav-link-4"
+                                ],
+                                "attrs": [
+                                  "href"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "nav-dropdown",
+                                  "w-dropdown"
+                                ],
+                                "attrs": [
+                                  "data-delay",
+                                  "data-hover"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "nav-dropdown-toggle",
+                                      "w-dropdown-toggle"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "nav-dropdown-icon",
+                                          "w-icon-dropdown-toggle"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "link-block-2",
+                                          "w-inline-block"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "text-block"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "link-block-3",
+                                          "w-inline-block"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "text-block"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "nav",
+                                    "classes": [
+                                      "mobile-shadow-hide",
+                                      "nav-dropdown-list",
+                                      "shadow-three",
+                                      "w-dropdown-list"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "nav-dropdown-link",
+                                          "w-dropdown-link"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true,
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "nav-button-wrapper"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "w-button"
+                                    ],
+                                    "attrs": [
+                                      "href"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "menu-button-2",
+                      "w-nav-button"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "w-icon-nav-menu"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "header",
+            "classes": [
+              "header-tekst-boks"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "divider"
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "uui-page-padding"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "uui-container-large"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "uui-max-width-large"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "header-label"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "h1",
+                                "classes": [
+                                  "header-overskrift"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "classes": [
+              "cc-home-wrap",
+              "section"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "container"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "about-story-wrap"
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "collection-list-wrapper",
+                      "w-dyn-list"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "collection-wrap",
+                          "w-dyn-items"
+                        ],
+                        "attrs": [
+                          "role"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "kalender-preview-wrap",
+                              "w-dyn-item"
+                            ],
+                            "attrs": [
+                              "role"
+                            ],
+                            "children": [
+                              {
+                                "tag": "img",
+                                "classes": [
+                                  "billede-begivenhed"
+                                ],
+                                "attrs": [
+                                  "alt",
+                                  "loading",
+                                  "sizes",
+                                  "src",
+                                  "srcset"
+                                ]
+                              },
+                              {
+                                "tag": "h6",
+                                "classes": [
+                                  "heading-begivenhed"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "p",
+                                "classes": [
+                                  "dato-begivenhed"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "w-button"
+                                ],
+                                "attrs": [
+                                  "href"
+                                ],
+                                "text": true
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "divider"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "classes": [
+              "section"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "container"
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "section",
+            "classes": [
+              "footer-dark"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "footer-wrapper"
+                ],
+                "children": [
+                  {
+                    "tag": "a",
+                    "classes": [
+                      "footer-brand",
+                      "w-inline-block"
+                    ],
+                    "attrs": [
+                      "href"
+                    ],
+                    "children": [
+                      {
+                        "tag": "img",
+                        "classes": [
+                          "image-:id"
+                        ],
+                        "attrs": [
+                          "alt",
+                          "height",
+                          "loading",
+                          "sizes",
+                          "src",
+                          "srcset",
+                          "width"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "footer-content"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "id": ":id",
+                        "classes": [
+                          "footer-block"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "title-small-white"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "footer-link-white"
+                            ],
+                            "attrs": [
+                              "aria-current",
+                              "href",
+                              "target"
+                            ],
+                            "text": true,
+                            "many": true
+                          }
+                        ],
+                        "many": true
+                      },
+                      {
+                        "tag": "div",
+                        "id": ":id",
+                        "classes": [
+                          "footer-block-2"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "title-small-white"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "text-block-white"
+                            ],
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "br",
+                                "many": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "a",
+                            "id": ":id",
+                            "classes": [
+                              "link-white"
+                            ],
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "link-white-understreget"
+                            ],
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "footer-social-block"
+                            ],
+                            "children": [
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "footer-social-link",
+                                  "w-inline-block"
+                                ],
+                                "attrs": [
+                                  "href",
+                                  "target"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "img",
+                                    "attrs": [
+                                      "alt",
+                                      "height",
+                                      "loading",
+                                      "src",
+                                      "width"
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "form",
+                        "id": ":id",
+                        "classes": [
+                          "search",
+                          "w-form"
+                        ],
+                        "attrs": [
+                          "action"
+                        ],
+                        "children": [
+                          {
+                            "tag": "input",
+                            "id": "search",
+                            "classes": [
+                              "search-input-2",
+                              "w-input"
+                            ],
+                            "attrs": [
+                              "maxlength",
+                              "name",
+                              "placeholder",
+                              "required",
+                              "type"
+                            ],
+                            "type": "search"
+                          },
+                          {
+                            "tag": "input",
+                            "classes": [
+                              "button-s-gning-white",
+                              "w-button"
+                            ],
+                            "attrs": [
+                              "type",
+                              "value"
+                            ],
+                            "type": "submit"
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "id": ":id",
+                        "classes": [
+                          "link-block",
+                          "w-inline-block"
+                        ],
+                        "attrs": [
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "img",
+                            "classes": [
+                              "footer-link",
+                              "image-4"
+                            ],
+                            "attrs": [
+                              "alt",
+                              "loading",
+                              "src",
+                              "width"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "footer-divider"
+                ]
+              },
+              {
+                "tag": "a",
+                "attrs": [
+                  "href"
+                ],
+                "text": true
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "footer-copyright-center"
+                ],
+                "text": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
