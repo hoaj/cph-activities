@@ -8,7 +8,9 @@ import { t } from "./i18n";
 import { AREAS, type Place } from "./model";
 
 type Box = [number, number, number, number];
-const CITY = AREAS.reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
+/** The box around the areas chosen; none chosen is the whole city. */
+const frameOf = (ids: string[]): Box => AREAS.filter((a) => !ids.length || ids.includes(a.id)).reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
+const CITY = frameOf([]);
 /** What there are tiles for: west, south, east, north. Outside it our map is empty, and Mapbox's is kept to it too. */
 const BOX: Box = [12.42, 55.58, 12.77, 55.75];
 const CARD = 520;
@@ -94,9 +96,9 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   map.addControl(new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 15 }, showAccuracyCircle: false }), "top-right");
   map.keyboard.disableRotation();
   map.on("click", o.onEmpty);
-  let outlined = "";
+  let outlined: string[] = [];
   let ready = false;
-  const outline = () => ready && map.setFilter("area", ["==", ["get", "id"], outlined]);
+  const outline = () => ready && map.setFilter("area", ["in", ["get", "id"], ["literal", outlined]]);
   map.once("load", () => ((ready = true), outline()));
 
   /** Where the map was before it flew to a place in 3D: it goes back there when the card is closed. */
@@ -171,11 +173,11 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       map.resize();
       if (grown) map.panBy([0, grown / 2], { duration: 0 });
     },
-    area(id: string): void {
-      outlined = id;
+    areas(ids: string[]): void {
+      outlined = ids;
       outline();
       before = null;
-      map.fitBounds(AREAS.find((a) => a.id === id)?.frame ?? CITY, { padding: o.padding(), duration: still.matches ? 0 : 400, ...(tilt && { pitch: 0, bearing: 0 }) });
+      map.fitBounds(frameOf(ids), { padding: o.padding(), duration: still.matches ? 0 : 400, ...(tilt && { pitch: 0, bearing: 0 }) });
     },
   };
 }
