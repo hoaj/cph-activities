@@ -347,16 +347,18 @@ function pickArea(id: string): void {
   render();
   map?.areas(areas);
 }
-$("zoom-out").prepend(icon(17, '<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>'));
+// the map's three round buttons draw their icons at one size, so none looks smaller than the rest
+const TOOL_ICON = 24;
+$("zoom-out").prepend(icon(TOOL_ICON, '<path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7"/>'));
 // a speech bubble with «!»: something wrong, or an event the page does not have; the form says what was looked at
 const reportAny = $<HTMLAnchorElement>("report-any");
-reportAny.prepend(icon(18, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>'));
+reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>'));
 reportAny.title = t.reportAny;
 reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : day(), [whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
 // a crosshair: where the visitor is; faint while it is looked for, and off once they have said no
 const locate = $<HTMLButtonElement>("locate");
-locate.prepend(icon(18, '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'));
+locate.prepend(icon(TOOL_ICON, '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'));
 locate.title = t.findMe;
 locate.onclick = () => map?.locate() && locate.classList.add("busy");
 function located(denied: boolean): void {
