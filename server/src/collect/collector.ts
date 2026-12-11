@@ -412,7 +412,7 @@ export function createCollector(o: CollectorOptions) {
       const c = counted();
       // only what is kept of each page: null when it has no cancel word, undefined when it could not be read
       const read = new Map<string, HomePage | null | undefined>();
-      let cancelled = 0, failed = 0, asked = 0, tokens = 0, inARow = 0;
+      let cancelled = 0, failed = 0, asked = 0, tokens = 0, inARow = 0, stop = false;
       try {
         for (const row of homesDue(store.rowsFrom(today(now())), now())) {
           if (abort.signal.aborted) break;
@@ -445,13 +445,18 @@ export function createCollector(o: CollectorOptions) {
                 log("home_ask_failed", { title: row.title, message: (e as Error).message.slice(0, 200), ...(n >= TRIES && { gaveUp: true }) });
                 if (++inARow >= FAILURES) {
                   homesBroken = now() + HOUR;
-                  break;
+                  stop = true;
                 }
               }
             }
           }
           if (says) cancelled++;
-          store.saveHome(row.id, row.date, says, iso(), answered);
+          if (!stop) store.saveHome(row.id, row.date, says, iso(), answered);
+          else {
+            // the one it stopped at keeps its read time, so it is asked again after the hour; a yes of its old page is not kept
+            if (row.homeReadAt) store.saveHome(row.id, row.date, says, row.homeReadAt, answered);
+            break;
+          }
         }
       } catch (e) {
         log("homes_failed", { message: (e as Error).message.slice(0, 300) });

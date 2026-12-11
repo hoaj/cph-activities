@@ -164,7 +164,7 @@ export function homeQuestion(page: HomePage, row: Row): { input: string; text: s
 }
 
 /** Raised when the prompt or what is sent changes, so every page is asked again. */
-export const HOME_PROMPT_VERSION = 4;
+export const HOME_PROMPT_VERSION = 5;
 
 /** The same question to the same model under the same prompt has one key: a page read again is asked only when what is sent changes. */
 export const homeKey = (input: string, model: string): string => createHash("sha256").update(`home ${HOME_PROMPT_VERSION} ${model}\n${input}`).digest("hex");
@@ -180,7 +180,8 @@ export const HOME_PROMPT = `You read an event organiser's web page and tell whet
 - the event in another city or at another venue;
 - terms or conditions: "if the event is cancelled", "unless the event is cancelled", "we reserve the right to cancel" ("vi tager forbehold for aflysninger"), "watch our Facebook page for cancellations";
 - the past ("after being cancelled twice, the concert is back") or a denial ("the rumour that the concert is cancelled is wrong");
-- "today", "tonight", "i dag" or "i aften" with no date: the page may be read days before the showing;
+- "today", "tonight", "tomorrow", "this weekend", "on Saturday", "i dag", "i aften", "i morgen", "denne weekend" or "på lørdag" with no date: the page may be read days before the showing;
+- another event's card or listing on the page (recommendations, "Det sker også", "Oplev også"), even on the same date and at the same start;
 - "this concert", "denne koncert" or a weekday ("onsdagens koncert") on a page that lists several showings or a weekly series ("hver tirsdag"): they do not say which one;
 - postponed or moved ("udsat", "flyttet", "postponed"), unless the page also says this showing is cancelled.
 "unsure" when in doubt.

@@ -515,6 +515,19 @@ describe("organisers' pages", () => {
     expect(filed).toEqual([]);
     rows.splice(3);
   });
+  test("a changed page whose question fails a third time in a row shows the event too", async () => {
+    let [note, down] = [QUOTE, false];
+    const { c } = setUp({ page: () => html(said(note)), answer: () => { if (down) throw new Error("LLM answered 500"); return { cancelled: "yes", quote: QUOTE }; } });
+    rows.push(...[1, 2].map((k) => row({ id: `more${k}`, date: "2026-12-01", title: `Trine Therkelsen: Juleminder ${k}`, time: "14:00" })));
+    await c.round();
+    expect(cancelled().filter(([, v]) => v)).toHaveLength(3);
+    [note, down] = ["Opdatering: Koncerten er alligevel ikke aflyst, den gennemføres som planlagt.", true];
+    time += 3 * 3600_000;
+    await c.round();
+    expect(logs.at(-1)).toMatchObject(["homes_read", { asked: 3, stopped: true }]);
+    expect(cancelled().filter(([, v]) => v)).toEqual([]);
+    rows.splice(3);
+  });
   test("a changed page whose question fails shows the event: a yes of the old page is not kept, and it is asked again when next read", async () => {
     let [note, down] = [QUOTE, false];
     const { c, questions } = setUp({ page: () => html(said(note)), answer: () => { if (down) throw new Error("LLM answered no verdict"); return { cancelled: "yes", quote: QUOTE }; } });
