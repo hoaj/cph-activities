@@ -44,8 +44,8 @@
       "pages": [
         "/:id/upcoming_hosted_events"
       ],
-      "seen": 4,
-      "aborted": 4
+      "seen": 21,
+      "aborted": 21
     },
     {
       "operation": "GET /nw/",
@@ -58,7 +58,7 @@
       "pages": [
         "/:id/upcoming_hosted_events"
       ],
-      "seen": 5,
+      "seen": 35,
       "aborted": 0
     },
     {
@@ -72,8 +72,51 @@
       "pages": [
         "/:id/upcoming_hosted_events"
       ],
-      "seen": 7,
-      "aborted": 7
+      "seen": 23,
+      "aborted": 23
+    },
+    {
+      "operation": "POST /api/graphql/",
+      "kind": "rest",
+      "effect": "write",
+      "allowedRead": true,
+      "method": "POST",
+      "host": "www.facebook.com",
+      "path": "/api/graphql/",
+      "file": "POST-api-graphql.shape.json",
+      "pages": [
+        "/:id/upcoming_hosted_events"
+      ],
+      "seen": 3,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /cookie/consent/",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "www.facebook.com",
+      "path": "/cookie/consent/",
+      "file": "POST-cookie-consent.shape.json",
+      "pages": [
+        "/:id/upcoming_hosted_events"
+      ],
+      "seen": 1,
+      "aborted": 1
+    },
+    {
+      "operation": "POST /ajax/webstorage/process_keys/",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "www.facebook.com",
+      "path": "/ajax/webstorage/process_keys/",
+      "file": "POST-ajax-webstorage-process_keys.shape.json",
+      "pages": [
+        "/:id/upcoming_hosted_events"
+      ],
+      "seen": 3,
+      "aborted": 3
     }
   ]
 }

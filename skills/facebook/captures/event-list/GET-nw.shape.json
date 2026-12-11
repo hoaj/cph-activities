@@ -9,6 +9,7 @@
   "request": {
     "headers": {
       "accept": "*/*",
+      "cookie": null,
       "referer": null,
       "sec-ch-prefers-color-scheme": null,
       "sec-ch-ua": null,
@@ -30,14 +31,12 @@
         "content-length": null,
         "content-security-policy": null,
         "content-type": "text/html",
-        "cross-origin-embedder-policy-report-only": null,
         "cross-origin-opener-policy": null,
         "cross-origin-opener-policy-report-only": null,
         "cross-origin-resource-policy": null,
         "date": null,
         "document-policy": null,
         "expires": null,
-        "nel": null,
         "origin-agent-cluster": null,
         "permissions-policy": null,
         "pragma": null,
@@ -57,6 +56,6 @@
       }
     }
   ],
-  "seen": 5,
+  "seen": 35,
   "aborted": 0
 }

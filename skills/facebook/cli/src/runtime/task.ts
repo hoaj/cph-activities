@@ -8,6 +8,7 @@ import type { Exec } from "./doctor";
 import { ContractError, DryRun, EXIT, Failure, errorEnvelope, note, type FailureDetails, type Surface } from "./envelope";
 import { bugFrame, bugKey, errorName, redactStack } from "./fingerprint";
 import { pageRequest } from "./chrome-context";
+import { pageRead } from "./page-read";
 import { chromeLogin } from "./login";
 import { neverNext, NeverSent } from "./never";
 import type { Operation } from "./operation";
@@ -47,6 +48,7 @@ export function defaultDeps(app: App): Deps {
     env,
     login: (headless, options) => chromeLogin(app.site, { headless, note, env, fromProfile: options?.fromProfile }),
     pageRequest: (url, match) => pageRequest(app.site, env, url, match),
+    pageRead: (url, contract) => pageRead(app.site, env, url, contract, app.deps?.note ?? note),
     release: async () => tab?.close(),
     sleep: (ms) => Bun.sleep(ms),
     retryDelays: [500, 1500],

@@ -59,13 +59,14 @@ describe("facebook", () => {
   });
 
   test("the collector's command runs for real over one page and the website's dates, and maps its rows", async () => {
+    // The events tab is read in Chrome (a page read); here, what Chrome saw.
     const urls: string[] = [];
-    const fake = (async (input: RequestInfo | URL) => {
-      urls.push(String(input instanceof Request ? input.url : input));
+    const pageRead = async (url: string) => {
+      urls.push(url);
       // 2026-12-06 13:00 UTC is 14:00 in Copenhagen
-      return new Response(page([{ id: "111", name: "Planted Funk", start: Date.UTC(2026, 11, 6, 13) / 1000 }]), { headers: { "content-type": "text/html; charset=utf-8" } });
-    }) as unknown as typeof fetch;
-    const r = await runSkill("facebook", facebookArgs("plantedcafe", DATE, "2026-12-20"), { fetch: fake, stateRoot, retryDelays: [] });
+      return { status: 200, html: page([{ id: "111", name: "Planted Funk", start: Date.UTC(2026, 11, 6, 13) / 1000 }]), answers: [] };
+    };
+    const r = await runSkill("facebook", facebookArgs("plantedcafe", DATE, "2026-12-20"), { pageRead, stateRoot, retryDelays: [] });
     if (!r.ok) throw new Error(r.error.message);
     expect(urls.map((u) => new URL(u).pathname)).toEqual(["/plantedcafe/upcoming_hosted_events"]);
     expect(r.output.wholeBefore).toBeNull();

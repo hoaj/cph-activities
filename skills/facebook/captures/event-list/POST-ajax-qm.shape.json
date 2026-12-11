@@ -10,6 +10,7 @@
     "headers": {
       "accept": "*/*",
       "content-type": "application/x-www-form-urlencoded",
+      "cookie": null,
       "origin": null,
       "referer": null,
       "sec-ch-prefers-color-scheme": null,

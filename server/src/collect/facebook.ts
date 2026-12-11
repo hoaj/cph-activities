@@ -68,8 +68,9 @@ export function pagesDue(pages: readonly string[], attempts: Record<string, Atte
 /**
  * Each date of the period, with the events every page's last good reading (KEEP_FOR at most) holds for it. Complete when
  * every page has a reading within FRESH_FOR that covers the date and is whole on it: a date after the day it was read on,
- * with nothing unreadable and nothing cut by the limit. A page cut at its first load (`wholeBefore`) does not count: signed
- * out, Facebook shows no more than its soonest events however often it is read, so the days past them are not old.
+ * with nothing unreadable and nothing cut by the limit. A page whose reading stopped before its last event (`wholeBefore`)
+ * does not count from the day of the last one read: reading it again soon would likely stop at the same place, so the
+ * days past it are not old.
  */
 export function daysOf(pages: readonly string[], readings: Record<string, Reading>, dates: readonly string[], now: number): { date: string; items: Item[]; complete: boolean; covered: boolean }[] {
   const kept = pages.map((p) => readings[p]).filter((r): r is Reading => !!r && now - r.at <= KEEP_FOR);
