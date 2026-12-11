@@ -348,7 +348,7 @@ function pickArea(id: string): void {
   map?.areas(areas);
 }
 // the map's three round buttons draw their icons at one size, so none looks smaller than the rest
-const TOOL_ICON = 24;
+const TOOL_ICON = 20;
 $("zoom-out").prepend(icon(TOOL_ICON, '<path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7"/>'));
 // a speech bubble with «!»: something wrong, or an event the page does not have; the form says what was looked at
 const reportAny = $<HTMLAnchorElement>("report-any");
