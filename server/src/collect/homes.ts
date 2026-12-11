@@ -1,9 +1,9 @@
 /**
  * The organiser's own page (`home`, «Læs mere»), read again before the event's day: does it say the event is cancelled?
  * A source may list an event as going ahead after its organiser has cancelled it (hoaj/cph-activities#154). A page about
- * the event whose own text has a cancel word is put to the analysis' model, which says whether this showing is cancelled
- * and quotes the page. Only a plain yes, in words the page has, counts: a wrongly dropped event is worse than a
- * cancelled one shown.
+ * the event whose own text has a cancel word is put to the analysis' model, which quotes what the page says is cancelled
+ * and what that is of; the code decides (quotedYes). Only the page's own words of this showing count: a wrongly dropped
+ * event is worse than a cancelled one shown.
  */
 import { createHash } from "node:crypto";
 import type { LlmConfig } from "../analyse";
@@ -104,7 +104,7 @@ const lines = (html: string): string[] =>
 
 /** Where the page goes on to other events: «Relaterede events», «Se også», «You may also like». */
 const OTHERS =
-  /^(?:(?:relaterede|lignende|andre|flere|mere|kommende|related|similar|other|more|upcoming)\s+(?:events?|arrangementer|begivenheder|koncerter|forestillinger|aktiviteter|oplevelser)|se også|du vil (?:måske )?også|you (?:may|might) also)(?!\p{L})/iu;
+  /^(?:(?:relaterede|lignende|andre|flere|mere|kommende|related|similar|other|more|upcoming)\s+(?:events?|arrangementer|begivenheder|koncerter|forestillinger|aktiviteter|oplevelser)|se også|oplev også|det sker også|anbefal\p{L}*|du vil (?:måske )?også|you (?:may|might) also)(?!\p{L})/iu;
 /**
  * The page's own text: not links (other events' cards, menus) or footers, nor what follows «Relaterede events». What is
  * no link stays. So does a link with a date or a time, another date's card, which tells the model that the page has
@@ -164,37 +164,37 @@ export function homeQuestion(page: HomePage, row: Row): { input: string; text: s
 }
 
 /** Raised when the prompt or what is sent changes, so every page is asked again. */
-export const HOME_PROMPT_VERSION = 5;
+export const HOME_PROMPT_VERSION = 6;
 
 /** The same question to the same model under the same prompt has one key: a page read again is asked only when what is sent changes. */
 export const homeKey = (input: string, model: string): string => createHash("sha256").update(`home ${HOME_PROMPT_VERSION} ${model}\n${input}`).digest("hex");
 
-export const HOME_PROMPT = `You read an event organiser's web page and tell whether it says that one showing of the event is cancelled. You get the showing (event title, date, start, place) and the page's text around the words that may say so, "…" where lines are left out. Answer with one JSON object, nothing else:
-{"cancelled": "yes"|"no"|"unsure", "quote": string}
+export const HOME_PROMPT = `You read an event organiser's web page and report what it says is cancelled. You get one showing (event title, date, start, place) and the page's text around the words that may say so, "…" where lines are left out. You do not decide; you only report. Answer with one JSON object, nothing else:
+{"showings": [string], "quote": string, "about": string}
 
-"yes" only when the page clearly says that THIS showing is cancelled: this event, on this date, and at this start when the page lists several starts or the showing has several. When the showing has several starts, "yes" only when all of them are cancelled.
-"no" when the page does not say so, or what it says is cancelled may be something else:
-- another date or another start of the event;
-- a status ("Aflyst") on a line of its own that may belong to another date's or start's card: on a list of showings, it may be the one above's or below's;
-- a part of the programme (a workshop, a support act, a guest, a soloist who is replaced) while the event goes ahead;
-- the event in another city or at another venue;
-- terms or conditions: "if the event is cancelled", "unless the event is cancelled", "we reserve the right to cancel" ("vi tager forbehold for aflysninger"), "watch our Facebook page for cancellations";
-- the past ("after being cancelled twice, the concert is back") or a denial ("the rumour that the concert is cancelled is wrong");
-- "today", "tonight", "tomorrow", "this weekend", "on Saturday", "i dag", "i aften", "i morgen", "denne weekend" or "på lørdag" with no date: the page may be read days before the showing;
-- another event's card or listing on the page (recommendations, "Det sker også", "Oplev også"), even on the same date and at the same start;
-- "this concert", "denne koncert" or a weekday ("onsdagens koncert") on a page that lists several showings or a weekly series ("hver tirsdag"): they do not say which one;
-- postponed or moved ("udsat", "flyttet", "postponed"), unless the page also says this showing is cancelled.
-"unsure" when in doubt.
-quote: for "yes", the page's exact words that say this showing is cancelled, copied from the page text, at most 3 lines in a row; otherwise "". A quote that names another date or time is not counted.
-Danish: "aflyst", "aflyses", "aflysning" mean cancelled; "udsat" means postponed; "afholdt" means held.`;
+showings: every date and start the page lists for this event, as "YYYY-MM-DD HH:MM" (or "YYYY-MM-DD" with no start), the year taken from the showing when the page leaves it out. [] when it lists none.
+quote: the page's exact words, copied character for character, that say something is cancelled ("aflyst", "aflyses", "cancelled"), at most 3 lines in a row; "" when nothing is said to be cancelled.
+about: what the quote says is cancelled, one of:
+- "event": the event as such, with no date, time or day in the quote ("Eventet er aflyst", "Koncerten er desværre aflyst");
+- "date": a showing the quote names by its date or start ("Koncerten 13. december er aflyst", "Aflyst 06. december 2026 KL. 19.00");
+- "relative": a day the quote names only by a relative word or a weekday ("i dag", "i aften", "i morgen", "today", "tomorrow", "på lørdag", "onsdagens koncert", "næste weekend", "første gang");
+- "part": a part of the programme (a workshop, a support act, a guest, a soloist) while the event goes ahead;
+- "condition": terms or a condition ("if the event is cancelled", "medmindre", "i tilfælde af", "vi tager forbehold for aflysninger");
+- "past": the past, a denial or a correction ("after being cancelled twice", "is not cancelled after all");
+- "other": another event, venue or city than this one;
+- "none": nothing is said to be cancelled.
+Danish: "aflyst", "aflyses", "aflysning" mean cancelled; "udsat" means postponed (not cancelled); "afholdt" means held.`;
 
-export type HomeAnswer = { cancelled: "yes" | "no" | "unsure"; quote: string };
+export const ABOUTS = ["event", "date", "relative", "part", "condition", "past", "other", "none"] as const;
+export type HomeAnswer = { showings: string[]; quote: string; about: (typeof ABOUTS)[number] };
 
-/** The model's answer, or null when it is not the shape asked for. */
+/** The model's answer, or null when it is not the shape asked for. Pure. */
 export function parseHomeAnswer(text: string): HomeAnswer | null {
   try {
     const v = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
-    return v && ["yes", "no", "unsure"].includes(v.cancelled) && typeof v.quote === "string" ? { cancelled: v.cancelled, quote: v.quote } : null;
+    return v && ABOUTS.includes(v.about) && typeof v.quote === "string" && Array.isArray(v.showings) && v.showings.every((x: unknown) => typeof x === "string")
+      ? { showings: v.showings, quote: v.quote, about: v.about }
+      : null;
   } catch {
     return null;
   }
@@ -206,7 +206,7 @@ export async function askHome(llm: LlmConfig, input: string, f: typeof fetch = f
     method: "POST",
     headers: { Authorization: `Bearer ${llm.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      model: llm.model, temperature: 0, max_tokens: 300, response_format: { type: "json_object" },
+      model: llm.model, temperature: 0, max_tokens: 500, response_format: { type: "json_object" },
       messages: [{ role: "system", content: HOME_PROMPT }, { role: "user", content: input }],
     }),
     signal: AbortSignal.timeout(60_000),
@@ -252,6 +252,30 @@ function ofShowing(quote: string, row: Row): boolean {
 /** The quote is in the text sent, whitespace aside, in 3 lines in a row at most. */
 const quoted = (quote: string, text: string): boolean => text.split("\n").some((_, i, all) => squash(all.slice(i, i + 3).join(" ")).includes(squash(quote)));
 
-/** Cancelled only on a yes whose quote is the page's own words, with a cancel word in them, and of no other date or time. Pure. */
-export const quotedYes = (answer: HomeAnswer, text: string, row: Row): boolean =>
-  answer.cancelled === "yes" && CANCEL.test(answer.quote) && quoted(answer.quote, text) && ofShowing(answer.quote, row);
+/** The page names a date, or the model a showing, other than the row's own date and starts: the page is of several showings. */
+function others(answer: HomeAnswer, text: string, row: Row): boolean {
+  const own = [row.date.slice(5), ...showings(row).flatMap((s) => [s.start?.slice(5, 10), s.start?.slice(11), s.end?.slice(11)])];
+  const dates = whens(text).filter((w) => w.some((x) => /^\d\d-\d\d$/.test(x)) && !w.some((x) => own.includes(x)));
+  const listed = answer.showings.filter((s) => s.slice(0, 10) !== row.date || (s.length > 10 && !own.includes(s.slice(11, 16))));
+  // a time on a line of the row's date that is not its own: «06. december 2026 KL. 19.00» on the page of a 14:00
+  const times = text.split("\n").filter((l) => whens(l).some((w) => w.includes(row.date.slice(5)))).flatMap((l) => whens(l))
+    .filter((w) => w.some((x) => /^\d\d:\d\d$/.test(x)) && !w.some((x) => own.includes(x)));
+  return dates.length > 0 || listed.length > 0 || times.length > 0;
+}
+
+/**
+ * Cancelled when the quote is the page's own words with a cancel word in them, and either names this showing's date (and
+ * no other date or time), or is of the event as such on a page of no other showing. The model only reports; this decides. Pure.
+ */
+export function quotedYes(answer: HomeAnswer, text: string, row: Row): boolean {
+  const { quote, about } = answer;
+  if (!CANCEL.test(quote) || !quoted(quote, text) || !ofShowing(quote, row)) return false;
+  const named = whens(quote);
+  if (about === "event") return named.length === 0 && quote.trim().split(/\s+/).length > 1 && startsOf(row).length <= 1 && !others(answer, text, row);
+  if (about !== "date" || !named.some((w) => w.includes(row.date.slice(5)))) return false;
+  // of a day of several starts, the quote names each of the row's: «Aflyst 06.12 kl. 19.00» is not of a row of 14:00 and 19:00
+  const starts = startsOf(row);
+  const day = answer.showings.filter((s) => s.slice(0, 10) === row.date && s.length > 10).map((s) => s.slice(11, 16));
+  const several = starts.length > 1 || day.some((t) => !starts.includes(t));
+  return !several || starts.every((t) => named.some((w) => w.includes(t)));
+}

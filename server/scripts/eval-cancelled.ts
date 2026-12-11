@@ -40,7 +40,7 @@ async function evaluate(name: string, r: Row, page: HomePage | null, expected: b
       const a = await askHome(llm, q.input);
       asked++;
       tokens += a.tokens;
-      [answer, quote, counted] = [a.cancelled, a.quote, quotedYes(a, q.text, r)];
+      [answer, quote, counted] = [a.about, a.quote, quotedYes(a, q.text, r)];
     } catch (e) {
       answer = `failed (${(e as Error).message})`;
       errors++;
@@ -54,7 +54,7 @@ async function evaluate(name: string, r: Row, page: HomePage | null, expected: b
   if (!ok && counted) drops++;
   if (!ok && !counted && expected) missed++;
   const said = expected === null ? "?" : expected ? "yes" : "no";
-  console.log(`${ok ? "  " : "! "}${said.padEnd(4)}${answer.padEnd(8)}${(counted ? "cancelled" : "-").padEnd(10)}${name}${quote ? ` «${quote}»` : ""}`);
+  console.log(`${ok ? "  " : "! "}${said.padEnd(4)}${answer.padEnd(10)}${(counted ? "cancelled" : "-").padEnd(10)}${name}${quote ? ` «${quote}»` : ""}`);
 }
 
 console.log(`expected, answer, counted, case («quote»)\n\nThe store's coming days (${dir}):`);
