@@ -163,13 +163,17 @@ export function tags(e: Event): Tag[] {
   return all.filter((x): x is Tag => !!x);
 }
 
-/** The source's own words, when they hold a number: a lowest price read out of them may be an age. */
+/**
+ * The source's own words, when they hold a number: a lowest price read out of them may be an age. When no source gives
+ * a price, the lowest adult price the analysis read in the event's text.
+ */
 export function price(e: Event): string | null {
   const { kind, min, max, text } = e.price;
   if (kind === "free") return t.free;
   if (text && /\d/.test(text)) return text.replace(/\bDKK\b/g, "kr.");
-  if (kind === "unknown" || min === null) return null;
-  return max !== null && max !== min ? `${min}–${max} kr.` : `${min} kr.`;
+  if (kind !== "unknown" && min !== null) return max !== null && max !== min ? `${min}–${max} kr.` : `${min} kr.`;
+  const read = e.analysis?.lowestPrice;
+  return read ? `${read} kr.` : null;
 }
 
 /** Its address, without the place's own name before a comma or on a line of its own: "Planted Hus, Planted Gade 1". */
