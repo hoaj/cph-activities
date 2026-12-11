@@ -66,8 +66,9 @@ describe("a page", () => {
   test("each event links to its own address on the map; a source's text is escaped", () => {
     expect(html).toContain(`href="/?d=2026-12-11&amp;e=${encodeURIComponent("kulturkbh:1@2026-12-11T19:00")}"`);
     expect(html).toContain("Børneteater &lt;/script&gt;&lt;b&gt;");
-    // in the JSON-LD block "</" is written "<\/", so a title cannot end it
-    expect(html.split("</head>")[1]).not.toContain("<b>");
+    expect(html).not.toContain("<b>");
+    // in the JSON-LD block every "<" is written \u003c, so a title cannot end or upset it
+    expect(html).toContain("Børneteater \\u003c/script>\\u003cb>");
   });
 
   test("schema.org Event for each event with a start and a place, and the questions as FAQPage", () => {
