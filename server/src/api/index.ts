@@ -16,8 +16,8 @@ export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" 
   /** What the LLM read out of it (#144); null until it has been asked. */
   analysis: ServedAnalysis | null;
 };
-/** What the page filters on. */
-export type ServedAnalysis = Pick<Analysis, "category" | "forKids" | "minAge" | "adultsOnly" | "free" | "language">;
+/** What the page filters on and shows; lowestPrice only when no source gives a price. */
+export type ServedAnalysis = Pick<Analysis, "category" | "forKids" | "minAge" | "adultsOnly" | "free" | "lowestPrice" | "language">;
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
@@ -42,7 +42,7 @@ function makeDay(store: Store, day: string): Day {
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
       const a = analyses.get(keys[i]!);
-      const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, adultsOnly: a.adultsOnly, free: a.free, language: a.language } : null;
+      const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
       return { id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis };
