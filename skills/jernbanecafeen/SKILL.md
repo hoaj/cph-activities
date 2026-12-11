@@ -2,7 +2,7 @@
 name: jernbanecafeen
 description: Use when the user asks for live music, a pub quiz or a cosy pub evening at Jernbanecaféen (Reventlowsgade 16, by Copenhagen Central Station), or what is on there on a day, a weekend or in a period. Reads the café's own calendar on jernbanecafeen.dk: start and end, the price when the text states one, the event's short text and a link to its page. Read only.
 ---
-<!-- version: 0.44.0 -->
+<!-- version: 0.44.1 -->
 
 # jernbanecafeen
 

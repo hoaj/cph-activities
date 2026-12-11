@@ -2,7 +2,7 @@
 name: rort
 description: Use when the user asks what is on at Rört (sauna, café and movement studio, Thoravej 35, Copenhagen NV) on a day, a weekend or in a period: community evenings, sauna rituals, workshops, courses, family classes and retreats. Reads Rört's own "What's on" page on rort.dk: start and end, category, price, sold-out or cancelled state, and links to the event and its booking. Read only.
 ---
-<!-- version: 0.44.0 -->
+<!-- version: 0.44.1 -->
 
 # rort
 

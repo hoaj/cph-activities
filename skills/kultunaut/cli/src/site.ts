@@ -5,7 +5,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "kultunaut",
   repo: "hoaj/cph-activities",
-  version: "0.44.0",
+  version: "0.44.1",
   generatedWith: "0.35.1",
   origin: "https://www.kultunaut.dk",
   graphqlPath: "/graphql",
