@@ -85,6 +85,10 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .flag[aria-pressed="true"] { background: var(--blue); color: #fff; font-weight: 600; }
 .flag[aria-pressed="true"] svg { display: block; }
 .flags, #kinds-list, #areas { display: flex; flex-wrap: wrap; gap: 8px; }
+/* «Alle 14 dage» on the hint's line, so that it takes no room of its own */
+.hint-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
+.hint-row .hint { flex: 1; min-width: 0; margin: 0; }
+#every-day { flex: none; height: 30px; margin: -7px 0; gap: 6px; padding: 0 12px; font-size: 13px; }
 .kind { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px 0 14px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 500; }
 .kind:hover { background: var(--hover); }
 .kind .dot { width: 10px; height: 10px; }
@@ -248,6 +252,7 @@ a.tool { color: var(--ink); text-decoration: none; }
 .card li b { flex: none; width: 48px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .card li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .card li svg { flex: none; color: var(--mute); }
+.card li.on-day { padding: 12px 20px 4px 28px; font-size: 13px; font-weight: 600; color: var(--mute); }
 .foot { flex: none; display: flex; padding: 8px 28px 24px; }
 .foot:empty { display: none; }
 .foot .all { flex: 1; }
