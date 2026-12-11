@@ -207,8 +207,8 @@ dl dd { margin: 4px 0 0; }`;
 
 function document(p: { title: string; description: string; path: string; lang: Lang; ld: unknown; main: string }): string {
   const url = `${ORIGIN}${withLang(p.path, p.lang)}`;
-  // "</" inside a script element ends it, whatever its type
-  const ld = JSON.stringify(p.ld).replaceAll("</", "<\\/");
+  // "</" or "<!--" inside a script element ends or upsets it, whatever its type; a source's title may hold either
+  const ld = JSON.stringify(p.ld).replaceAll("<", "\\u003c");
   const other = p.lang === "da" ? "en" : "da";
   return `<!doctype html>
 <html lang="${p.lang}">

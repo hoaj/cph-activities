@@ -25,7 +25,7 @@ const day: Day = {
   ],
 };
 
-const ldOf = (html: string) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]!.replaceAll("<\\/", "</"));
+const ldOf = (html: string) => JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1]!);
 
 describe("the days of a page", () => {
   test("today and tomorrow", () => {
