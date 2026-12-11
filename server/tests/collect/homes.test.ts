@@ -61,6 +61,9 @@ describe("which pages are put to the model", () => {
   ])("not a page with %s", (_, html) => {
     expect(homePage(html)).toBeNull();
   });
+  test("a sentence that begins as a heading of others does not cut the page: «Anbefales til børn»", () => {
+    expect(homePage(kk("", "<p>Anbefales til børn over 6 år.</p><p>Eventet er aflyst.</p>"))).not.toBeNull();
+  });
   test("another date's card stays, though it is a link, on one line: the model is to see that the page has several dates, each with its status", () => {
     const sibling = kk("Eventet er aflyst", `<a href="/det-sker/planted-milonga-19"><h3>Planted Milonga</h3><p>Lør. 19. dec. 2026</p></a>`);
     expect(question(sibling, asRow("Planted Milonga", "2026-12-18"))!.text).toContain("Planted Milonga Lør. 19. dec. 2026");
@@ -156,7 +159,9 @@ describe("the model's report and the code's verdict", () => {
     expect(at("Aflyst 6. december kl. 19.00", "14:00", day)).toBe(false);
     // a row of both starts, as KultuNaut's of #154
     expect(at("Aflyst 6. december kl. 19.00", "14:00", day, { times: ["14:00", "19:00"] })).toBe(false);
-    expect(at("6. december kl. 14.00 og kl. 19.00 er aflyst", "14:00", day, { times: ["14:00", "19:00"] })).toBe(true);
+    expect(at("6. december kl. 14.00 og kl. 19.00 er aflyst", "14:00", day, { times: ["14:00", "19:00"] })).toBe(true);    // a row with no start: its date alone is enough on a day of one showing, never on a day of several
+    expect(at("Koncerten 6. december er aflyst", "20:00", [], { time: null })).toBe(true);
+    expect(at("Eftermiddagsforestillingen den 6. december er aflyst", "20:00", ["2026-12-06 14:00", "2026-12-06 19:30"], { time: null })).toBe(false);
   });
   test("#154: the 19:00's card counts for the 19:00, not the 14:00, nor for KultuNaut's row of both", () => {
     const c = CASES.find((x) => x.name === "#154 DR Trine Therkelsen, 19:00, before the day")!;

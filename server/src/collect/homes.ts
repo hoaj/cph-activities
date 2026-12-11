@@ -104,7 +104,7 @@ const lines = (html: string): string[] =>
 
 /** Where the page goes on to other events: «Relaterede events», «Se også», «You may also like». */
 const OTHERS =
-  /^(?:(?:relaterede|lignende|andre|flere|mere|kommende|related|similar|other|more|upcoming)\s+(?:events?|arrangementer|begivenheder|koncerter|forestillinger|aktiviteter|oplevelser)|se også|oplev også|det sker også|anbefal\p{L}*|du vil (?:måske )?også|you (?:may|might) also)(?!\p{L})/iu;
+  /^(?:(?:relaterede|lignende|andre|flere|mere|kommende|related|similar|other|more|upcoming)\s+(?:events?|arrangementer|begivenheder|koncerter|forestillinger|aktiviteter|oplevelser)|se også|oplev også|det sker også|anbefalet til dig|anbefalinger|du vil (?:måske )?også|you (?:may|might) also)(?!\p{L})/iu;
 /**
  * The page's own text: not links (other events' cards, menus) or footers, nor what follows «Relaterede events». What is
  * no link stays. So does a link with a date or a time, another date's card, which tells the model that the page has
@@ -277,5 +277,5 @@ export function quotedYes(answer: HomeAnswer, text: string, row: Row): boolean {
   const starts = startsOf(row);
   const day = answer.showings.filter((s) => s.slice(0, 10) === row.date && s.length > 10).map((s) => s.slice(11, 16));
   const several = starts.length > 1 || day.some((t) => !starts.includes(t));
-  return !several || starts.every((t) => named.some((w) => w.includes(t)));
+  return !several || (starts.length > 0 && starts.every((t) => named.some((w) => w.includes(t))));
 }
