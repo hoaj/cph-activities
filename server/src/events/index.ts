@@ -59,7 +59,7 @@ function first<T>(rows: Row[], get: (r: Row) => T | null | undefined): T | null 
 /** "Planted Gade 1", not "3. sal" or a postcode. */
 const STREET = /\p{L}{2,}\.?\s+\d+\s?[A-Za-z]?(?![\p{L}\d])(?!\.?\s*sal)/u;
 
-const isCancelled = (r: Row): boolean => !!r.extra.cancelled || saysCancelled(r.title);
+const isCancelled = (r: Row): boolean => !!r.extra.cancelled || !!r.homeCancelled || saysCancelled(r.title);
 
 /** What a link may be: a web address. Nothing else is shown. */
 const web = (url: string): boolean => /^https?:\/\//i.test(url) && URL.canParse(url);
