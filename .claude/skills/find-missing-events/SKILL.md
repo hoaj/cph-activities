@@ -48,7 +48,7 @@ Download the 14 days as the add-site skill's step 1 does (start, title, place, s
 Group the missing events by host. When the card gives only an address, open one of its events and read «Event by» and the ticket link. For each host with events the map should have:
 
 1. **Its own calendar** (its website, or a booking page it links to) that lists the events with dates: a new source, through the add-site skill. Read the site's terms and robots.txt first; terms that forbid automated reading or showing the events elsewhere end it there.
-2. **Only Facebook:** add the page to `server/data/facebook-pages.json`, after `facebook event list --page <page>` has read it signed out. Bars often hide their page from visitors who are not signed in (an age limit); those cannot be followed. Signed out, Facebook shows only a page's 8 soonest events, so a page with an event every day shows only the next week.
+2. **Only Facebook:** add the page to `server/data/facebook-pages.json`, after `facebook event list --page <page>` has read it signed out. Bars often hide their page from visitors who are not signed in (an age limit); those cannot be followed.
 3. **Neither:** note it below, to look at again next time.
 
 ## Runs
@@ -61,5 +61,5 @@ Not added, to look at again:
 - Facebook pages hidden from visitors who are not signed in: Dispensary (DispensaryKBH), Club Mambo, Peders (pederscph), Copenhagen Downtown Hostel (copenhagendowntown).
 - No calendar of their own: Proud Mary Pub (its page lists only the next 20, mostly football), Bar' Godt, Skamløs Bar, Random Encounters (improv at Kompasset), Royal Garden's afternoon tea, Hyggenygge.
 - Partner dance socials across many small hosts (Bachata House, Latin Vibes, Cph4Water, El Puerto Tango, Tango-CPH, Swingshoes, Forsøgsstationen, 5Rhythms): together about 20 events in the 14 days, each host only a few.
-- Rört's daily morning café and open sauna and RUN X SAUNA are on Facebook only (rortcph), and would fill its 8 soonest events.
+- Rört's daily morning café and open sauna and RUN X SAUNA are on Facebook only (rortcph); the café is more opening hours than events.
 - Templet (Red Warszawa) is in Lyngby, outside the map.

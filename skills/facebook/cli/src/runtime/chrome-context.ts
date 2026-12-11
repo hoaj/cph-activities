@@ -8,6 +8,7 @@ import { parsedBody } from "./decode-body";
 import { Failure, ProfileUnavailable } from "./envelope";
 import { loginHostName, onSiteDomain, siteDomain } from "./hosts";
 import { forbiddenRequest, neverList } from "./never";
+import { startProxyRelay, type Relay } from "./proxy-relay";
 import { effectiveOrigin, isLoginHost, isSignInWall, isTest, signInWallSelector, tokenMatches, type Env, type NeverRule, type PageRequest, type Site } from "./site";
 
 /**
@@ -104,18 +105,90 @@ export async function launchInMemory(site: Site, headless: boolean, env: Env = p
   const missing = chromeMissing(site, env);
   if (missing) throw missing;
   const { chromium } = await import("playwright-core");
-  const browser = await chromium.launch({ ...chromeLaunchOptions(findChrome(env)), headless });
+  const { proxy, relay } = await chromeProxyServer(env);
+  let browser;
   try {
-    return await browser.newContext({
+    browser = await chromium.launch({ ...chromeLaunchOptions(findChrome(env)), headless, ...(proxy && { proxy }) });
+  } catch (error) {
+    relay?.close();
+    throw error;
+  }
+  try {
+    const context = await browser.newContext({
       baseURL: effectiveOrigin(site, env),
       viewport: headless ? { width: 1280, height: 900 } : null,
       storageState: state,
       ...(options.blockServiceWorkers && { serviceWorkers: "block" as const }),
     });
+    if (relay) context.on("close", () => relay.close());
+    return context;
   } catch (error) {
     await browser.close().catch(() => {});
+    relay?.close();
     throw error;
   }
+}
+
+/**
+ * SITE_CLI_PROXY: the proxy Chrome in memory sends through (signed-out reads, transport "browser", bootstrap's page), as
+ * a comma-separated list of `http://user:password@host:port` (or socks5://); one is picked at random per launch, so a
+ * site that limits each address sees several. Never logged: the URL may hold a password. Undefined when unset.
+ */
+export function chromeProxy(env: Env = process.env, random: () => number = Math.random): { server: string; username?: string; password?: string } | undefined {
+  const list = (env.SITE_CLI_PROXY ?? "").split(",").map((p) => p.trim()).filter(Boolean);
+  if (list.length === 0) return undefined;
+  const raw = list[Math.floor(random() * list.length)]!;
+  let u: URL;
+  try {
+    u = new URL(raw.includes("://") ? raw : `http://${raw}`);
+  } catch {
+    throw new Failure("input", "SITE_CLI_PROXY holds an entry that is no proxy URL: use http://user:password@host:port, comma-separated");
+  }
+  return {
+    server: `${u.protocol}//${u.host}`,
+    ...(u.username && { username: decodeURIComponent(u.username) }),
+    ...(u.password && { password: decodeURIComponent(u.password) }),
+  };
+}
+
+/**
+ * Chrome on a fresh, empty profile (`userDataDir`, made for this run) whose HTTP disk cache lives in `cacheDir`, kept
+ * between runs: the site's static files load once, while no cookie or storage carries over. Proxy and options as
+ * launchInMemory(). One Chrome at a time per `cacheDir`: the caller holds a lock on it.
+ */
+export async function launchWithDiskCache(site: Site, headless: boolean, env: Env, userDataDir: string, cacheDir: string, options: LaunchOptions = {}): Promise<BrowserContext> {
+  const missing = chromeMissing(site, env);
+  if (missing) throw missing;
+  const { chromium } = await import("playwright-core");
+  const { proxy, relay } = await chromeProxyServer(env);
+  try {
+    const context = await chromium.launchPersistentContext(userDataDir, {
+      ...chromeLaunchOptions(findChrome(env)),
+      headless,
+      args: [`--disk-cache-dir=${cacheDir}`],
+      baseURL: effectiveOrigin(site, env),
+      viewport: headless ? { width: 1280, height: 900 } : null,
+      ...(proxy && { proxy }),
+      ...(options.blockServiceWorkers && { serviceWorkers: "block" as const }),
+    });
+    if (relay) context.on("close", () => relay.close());
+    return context;
+  } catch (error) {
+    relay?.close();
+    throw error;
+  }
+}
+
+/**
+ * The proxy Chrome is launched with: SITE_CLI_PROXY's pick, or, when it holds a sign-in for an http(s) proxy, a local
+ * relay that signs in for Chrome (proxy-relay.ts: Playwright's own proxy sign-in turns Chrome's cache off). The caller
+ * closes `relay` when Chrome closes.
+ */
+async function chromeProxyServer(env: Env): Promise<{ proxy?: { server: string; username?: string; password?: string }; relay?: Relay }> {
+  const proxy = chromeProxy(env);
+  if (!proxy?.username || !/^https?:/.test(proxy.server)) return { proxy };
+  const relay = await startProxyRelay({ server: proxy.server, username: proxy.username, password: proxy.password });
+  return { proxy: { server: relay.server }, relay };
 }
 
 /** Closes a context from launch() or launchInMemory(), and the browser launchInMemory() started. */
@@ -242,7 +315,7 @@ export async function pageRequest(site: Site, env: Env, url: string, match: stri
 }
 
 /** Whether the page ended on site.signInWall: one of its paths on the page's own origin, or its selector shown. */
-async function onSignInWall(site: Site, page: Page, url: string): Promise<boolean> {
+export async function onSignInWall(site: Site, page: Page, url: string): Promise<boolean> {
   if (isSignInWall(site, page.url(), new URL(url).origin)) return true;
   const selector = signInWallSelector(site);
   return selector !== undefined && (await page.locator(selector).count().catch(() => 0)) > 0;

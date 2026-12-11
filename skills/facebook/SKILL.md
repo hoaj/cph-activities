@@ -2,7 +2,7 @@
 name: facebook
 description: Use when the user asks what a café, venue or club that posts its events only on Facebook has coming up, given its Facebook page (ANKER2450, or the page's link), on a day or in a period. Reads each page's public events tab signed out, in Chrome: start, place, host, cancelled state and the event's Facebook link. Read only.
 ---
-<!-- version: 0.43.0 -->
+<!-- version: 0.44.0 -->
 
 # facebook
 
@@ -53,8 +53,8 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->
-- Posting, reacting, answering an event or changing anything on Facebook: the skill only reads public pages. The CLI never sends `POST /*`; the user does it on the site.
 - Posting, reacting, answering an event or changing anything on Facebook: the skill only reads public pages. The CLI never sends `PUT /*`; the user does it on the site.
 - Posting, reacting, answering an event or changing anything on Facebook: the skill only reads public pages. The CLI never sends `PATCH /*`; the user does it on the site.
 - Posting, reacting, answering an event or changing anything on Facebook: the skill only reads public pages. The CLI never sends `DELETE /*`; the user does it on the site.
+- Posting, reacting, answering an event or changing anything on Facebook: the skill only reads public pages. The CLI never sends `POST /ajax/*`; the user does it on the site.
 <!-- never:end -->
