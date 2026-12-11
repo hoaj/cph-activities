@@ -162,7 +162,7 @@ export function homeQuestion(page: HomePage, row: Row): { input: string; text: s
 }
 
 /** Raised when the prompt or what is sent changes, so every page is asked again. */
-export const HOME_PROMPT_VERSION = 1;
+export const HOME_PROMPT_VERSION = 2;
 
 /** The same question to the same model under the same prompt has one key: a page read again is asked only when what is sent changes. */
 export const homeKey = (input: string, model: string): string => createHash("sha256").update(`home ${HOME_PROMPT_VERSION} ${model}\n${input}`).digest("hex");
@@ -180,9 +180,9 @@ export const HOME_PROMPT = `You read an event organiser's web page and tell whet
 - the past: "after being cancelled twice, the concert is back";
 - a denial: "the rumour that the concert is cancelled is wrong";
 - postponed or moved ("udsat", "flyttet", "postponed", "rescheduled"), unless the page also says this showing is cancelled.
-When the page gives several dates or starts, words such as "tonight", "today", "i aften", "this concert", "denne koncert" or a weekday alone ("onsdagens koncert") do not tell which one is cancelled: not "yes".
+When the page gives several dates or starts, or a series ("every Tuesday", "hver tirsdag"), or no date, words such as "tonight", "today", "i aften", "this concert", "denne koncert" or a weekday alone ("onsdagens koncert") do not tell which one is cancelled: not "yes".
 "unsure" when it may be this showing, but the page does not make it plain.
-quote: for "yes", the page's own words that say this showing is cancelled, copied exactly from the page text, at most 3 lines in a row; otherwise "". When the page gives several dates or starts, the quote must be ONE line of the page text that itself says it is cancelled and names this showing's date, and, when the day has several starts, this showing's start (each of them, when the showing has several), such as "Koncerten søndag 13. december kl. 19.00 er aflyst." A status ("Aflyst") on one line and a date on another is not enough: it may be the showing above's or below's. A "yes" whose quote does not is not counted.
+quote: for "yes", the page's own words that say this showing is cancelled, copied exactly from the page text, at most 3 lines in a row; otherwise "". Unless the page names this showing's date and no other date, weekday or time, the quote must be ONE line of the page text that itself says it is cancelled and names this showing's date, and, when the day has several starts, this showing's start (each of them, when the showing has several), such as "Koncerten søndag 13. december kl. 19.00 er aflyst." A status ("Aflyst") on one line and a date on another is not enough: it may be the showing above's or below's. A "yes" whose quote does not is not counted.
 Danish: "aflyst", "aflyses", "aflysning" mean cancelled; "udsat" means postponed; "afholdt" means held.`;
 
 export type HomeAnswer = { cancelled: "yes" | "no" | "unsure"; quote: string };
@@ -219,8 +219,8 @@ const pad = (n: string | number): string => String(+n).padStart(2, "0");
 type When = { date?: string; time?: string };
 /**
  * The dates ("12-06") and times ("19:00") a text names: "6. december", "13th of December", "Dec. 13", "2026-12-06",
- * "06-12-2026", "06.12.2026", "06/12", "kl. 19", "klokken 19", "19.30", "7:30 p.m."; "18.12" may be read as either, "19.30"
- * only as a time.
+ * "06-12-2026", "06.12.2026", "06/12", "20-12", "kl. 19", "klokken 19", "19.30", "7:30 p.m."; "18.12" may be read as either,
+ * "19.30" only as a time. A day with no month ("d. 13.", "den 13.", "the 13th", the 13 of "13. og 20. december") is "--13".
  */
 function whens(s: string): When[] {
   const day = (d: string, m: number) => (m >= 1 && m <= 12 && +d >= 1 && +d <= 31 ? `${pad(m)}-${pad(d)}` : undefined);
@@ -235,6 +235,9 @@ function whens(s: string): When[] {
     ...all(/(?<![\d.:/])(\d{1,2})[./:](\d{1,2})(?!\d|[./]\d|\s*[ap]\.?m(?!\p{L}))/giu).map(([a, b]) => ({ date: day(a!, +b!), time: at(a!, b!) })),
     ...all(/(?<![\d.:])(\d{1,2})(?:[.:](\d\d))?\s*([ap])\.?m\.?(?!\p{L})/giu).map(([h, m, p]) => ({ time: at((+h! % 12) + (/p/i.test(p!) ? 12 : 0), m) })),
     ...all(/(?<!\p{L})(?:kl\.?|klokken)\s*(\d{1,2})(?![\d.:])/giu).map(([h]) => ({ time: at(h!) })),
+    ...all(/(?<!(?:kl\.?|klokken)\s*)(?<![\d.:/-])(\d{1,2})-(\d{1,2})(?![\d-])/giu).map(([d, m]) => ({ date: day(d!, +m!) })),
+    ...all(/(?<!\p{L})(?:d\.|den)\s*(\d{1,2})\.(?!\d)|(?<![\d\p{L}])(\d{1,2})(?:st|nd|rd|th)(?!\p{L})|(?<![\d.:/-])(\d{1,2})\.\s*(?:og|and|&|,|-|–)\s*(?=\d{1,2}\.)/giu)
+      .map((ds) => ds.find(Boolean)!).map((d) => ({ date: +d >= 1 && +d <= 31 ? `--${pad(d)}` : undefined })),
   ];
   return found.filter((w) => w.date || w.time);
 }
@@ -245,37 +248,48 @@ const RELATIVE = new RegExp(
   "iu",
 );
 
+const DAYS = ["søn", "man", "tir", "ons", "tor", "fre", "lør", "sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+/** «fredag», «Fre.», «Friday»: the day of the week, "w5" (0 is Sunday); «hver tirsdag», «tirsdage», «Tuesdays»: a series, "w*". */
+const weekdays = (s: string): When[] =>
+  [...s.matchAll(/(?<!\p{L})(hver\s+|every\s+)?(?:(?:søn|man|tirs?|ons|tors?|fre|lør)(?:dag(?:(e(?:ne)?)|ens?)?(?!\p{L})|\.)|(?:sun|mon|tues|wednes|thurs|fri|satur)day(s)?(?!\p{L}))/giu)].map(
+    ([m, every, plural, plurals]) => ({ date: every || plural || plurals ? "w*" : `w${DAYS.findIndex((d) => m.toLowerCase().startsWith(d)) % 7}` }),
+  );
+
 /**
- * Whether a yes's quote is of the row's showing. It names no date or time but the showing's (its start or end):
- * «Koncerten den 13. december er aflyst» of the 20th, or «kl. 19.00 er aflyst» of the 14:00, are of another. When the
- * text sent names another date, or another start of the showing's day (on a line with its date, or the line after one
- * that has none: not opening hours or a workshop's time; any time, when the text names no date), or the row has several
- * starts, the quote is one line, which names the showing's date and, but for another date alone, each of the row's
- * starts, and no «i aften» or bare weekday: a status on one line is not known to be the date's on the next (#154's
- * «Aflyst» above the 19:00). A row with no start takes the day's start, when the page names one; none, when it names several.
+ * Whether a yes's quote is of the row's showing. It names no date, weekday or time but the showing's (its start or end):
+ * «Koncerten den 13. december er aflyst» of the 20th, or «kl. 19.00 er aflyst» of the 14:00, are of another. Unless the
+ * text sent names the showing's date and no other date, weekday or series («hver tirsdag»), and no time but the showing's
+ * (any time not on a line of another date: a card's start may be lines from its date, a workshop's time is not told
+ * from one), and the row has one start, the quote is one line, which names the showing's date and, but for another date
+ * alone, each of the row's starts, no other date or time, and no «i aften» or bare weekday: a status on one line is not
+ * known to be the date's on the next (#154's «Aflyst» above the 19:00). A row with no start takes the day's start, when
+ * the page names one; none, when it names several.
  */
 function ofShowing(quote: string, text: string, row: Row): boolean {
   const shows = showings(row);
-  const dates = [row.date, ...shows.flatMap((s) => (s.start ? [s.start.slice(0, 10)] : []))].map((d) => d.slice(5));
+  const days = [row.date, ...shows.flatMap((s) => (s.start ? [s.start.slice(0, 10)] : []))];
+  const dates = days.flatMap((d) => [d.slice(5), `--${d.slice(8)}`, `w${new Date(`${d}T12:00:00Z`).getUTCDay()}`]);
   const starts = startsOf(row);
+  const at = (s: string) => [...whens(s), ...weekdays(s)];
   const ownDate = (w: When) => !!w.date && dates.includes(w.date);
-  const perLine = text.split("\n").map(whens);
-  const dated = perLine.flat().some((w) => w.date);
-  const dayTimes = [
-    ...new Set(perLine.flatMap((ws, i) => (!dated || ws.some(ownDate) || (!ws.some((w) => w.date) && perLine[i - 1]?.some(ownDate)) ? ws.flatMap((w) => (w.time && !w.date ? [w.time] : [])) : []))),
-  ];
+  const calendar = (w: When) => ownDate(w) && /^\d/.test(w.date!);
+  const lines = text.split("\n");
+  const perLine = lines.map(at);
+  const dayTimes = [...new Set(perLine.flatMap((ws) => (ws.some((w) => w.date) && !ws.some(ownDate) ? [] : ws.flatMap((w) => (w.time && !w.date ? [w.time] : [])))))];
   if (!starts.length && dayTimes.length > 1) return false;
   const times = starts.length ? [...starts, ...shows.flatMap((s) => (s.end ? [s.end.slice(11)] : []))] : dayTimes;
-  const said = whens(quote);
-  if (said.some((w) => !ownDate(w) && !(w.time && times.includes(w.time)))) return false;
+  const own = (w: When) => ownDate(w) || (!!w.time && times.includes(w.time));
+  const said = at(quote);
+  if (!said.every(own)) return false;
   const otherDate = perLine.flat().some((w) => w.date && !ownDate(w));
   const otherStart = dayTimes.some((t) => !times.includes(t)) || starts.length > 1;
-  if (!otherDate && !otherStart) return true;
-  return quoted(quote, text, 1) && said.some(ownDate) && !RELATIVE.test(quote) && (!otherStart || starts.every((t) => said.some((w) => w.time === t)));
+  if (!otherDate && !otherStart && perLine.flat().some(calendar)) return true;
+  const line = lines.some((l) => squash(l).includes(squash(quote)) && at(l).every(own));
+  return line && said.some(calendar) && !RELATIVE.test(quote) && (!otherStart || starts.every((t) => said.some((w) => w.time === t)));
 }
 
-/** The quote is in the text sent, whitespace aside, in `n` lines in a row at most. */
-const quoted = (quote: string, text: string, n = 3): boolean => text.split("\n").some((_, i, all) => squash(all.slice(i, i + n).join(" ")).includes(squash(quote)));
+/** The quote is in the text sent, whitespace aside, in 3 lines in a row at most. */
+const quoted = (quote: string, text: string): boolean => text.split("\n").some((_, i, all) => squash(all.slice(i, i + 3).join(" ")).includes(squash(quote)));
 
 /** Cancelled only on a yes whose quote is the page's own words, with a cancel word in them, and of the row's showing. Pure. */
 export const quotedYes = (answer: HomeAnswer, text: string, row: Row): boolean =>
