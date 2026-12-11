@@ -10,6 +10,7 @@
     "headers": {
       "accept": "*/*",
       "content-type": "multipart/form-data",
+      "cookie": null,
       "origin": null,
       "referer": null,
       "sec-ch-prefers-color-scheme": null,
@@ -88,6 +89,6 @@
     }
   },
   "responses": [],
-  "seen": 7,
-  "aborted": 7
+  "seen": 23,
+  "aborted": 23
 }

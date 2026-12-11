@@ -89,8 +89,8 @@ export type Selection = {
   includeCancelled: boolean;
   limit: number;
   /**
-   * A page had more upcoming events than its first load holds, which are the soonest: only the days before the last
-   * one it shows are whole. The earliest such day over the pages, "" when such a page showed none; null when none was cut.
+   * A page had more upcoming events than its reading reached (the soonest first): only the days before the last one
+   * read are whole. The earliest such day over the pages, "" when such a page showed none; null when none was cut.
    */
   wholeBefore: string | null;
 };

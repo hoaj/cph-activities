@@ -1,7 +1,7 @@
 // The Contract every src/operations/<name>.ts exports (SPEC §6).
 import type { z } from "zod";
 import type { Page } from "playwright-core";
-import type { HtmlContract } from "./html";
+import type { HtmlContract, HtmlFields } from "./html";
 
 export type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -48,6 +48,12 @@ export type Operation<V extends z.ZodType = z.ZodType, R extends z.ZodType = z.Z
    * Without `from` the request asks for HTML (`accept: text/html`).
    */
   html?: HtmlContract;
+  /**
+   * A page read: the request `rest` builds (a GET) is opened in Chrome as a visitor would see it, `steps` drive the
+   * page, and the answers the page's own scripts got are what `response` parses (runtime/page-read.ts). For data
+   * that only the page's own calls carry, sent with tokens or ids the CLI cannot make (a signed or persisted query).
+   */
+  page?: PageContract;
   /** Validated before any call; a failure is `input` and nothing is sent. */
   variables: V;
   /** Only the fields the CLI reads; a parse failure is Drift. */
@@ -57,4 +63,36 @@ export type Operation<V extends z.ZodType = z.ZodType, R extends z.ZodType = z.Z
   trigger?(page: Page): Promise<void>;
 };
 
-export const defineOperation = <V extends z.ZodType, R extends z.ZodType>(op: Operation<V, R>): Operation<V, R> => op;
+/**
+ * What a page read keeps. `response` gets `{ html, answers }`: `html` what `html` picks from the page itself (null
+ * without it), `answers` every JSON document in the collected answers, in the order they came (an answer of several
+ * JSON lines, a streamed GraphQL result, gives one document per line).
+ */
+export type PageContract = {
+  /**
+   * The page's own requests whose answers are kept: a part or RegExp of their URL, and a request header that must
+   * match too (Meta names its persisted queries in `x-fb-friendly-name`). The page may send these and GETs; every
+   * other request it sends that is no GET is aborted, so the page cannot write.
+   */
+  collect: { url: string | RegExp; header?: { name: string; value: string | RegExp } };
+  /** Picks from the page itself (inline JSON in its scripts), as an HTML Operation's html.fields. */
+  html?: HtmlFields;
+  /**
+   * Requests the page never loads: a Playwright resource type ("image", "media", "font", "stylesheet"), or a RegExp
+   * of the URL (a photo CDN the page fetches by script). What a read does not need costs traffic, which a proxy bills
+   * by the gigabyte; a URL the answers name still reaches the Contract.
+   */
+  block?: ("image" | "media" | "font" | "stylesheet" | RegExp)[];
+  /**
+   * Keep Chrome's disk cache between runs (in the state dir, page-cache/), so the site's scripts and styles load once,
+   * not on every read. Each run still starts from a fresh profile: no cookie or storage carries over.
+   */
+  cache?: boolean;
+  /**
+   * Drives the loaded page as a visitor would (close a dialog, scroll). `collected()` counts the answers kept so far;
+   * `variables` are the Operation's, as the call validated them (how far to read, say).
+   */
+  steps?(page: Page, collected: () => number, variables?: unknown): Promise<void>;
+};
+
+export const defineOperation =<V extends z.ZodType, R extends z.ZodType>(op: Operation<V, R>): Operation<V, R> => op;

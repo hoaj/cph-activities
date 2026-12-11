@@ -35,7 +35,8 @@ import { extractHtml, htmlMatches, isHtmlType, type HtmlContract } from "./html"
 import { driftFingerprint, errorName, fieldPath, zodDiff, type BreakType } from "./fingerprint";
 import { withSiteHeaders } from "./browser-headers";
 import { forbiddenOperation, forbiddenRequest, guardFetch, NeverSent } from "./never";
-import type { Operation } from "./operation";
+import type { Operation, PageContract } from "./operation";
+import { jsonDocuments, type PageAnswer, type PageSeen as PageReadSeen } from "./page-read";
 import { rejectedFields } from "./rejected-fields";
 import { loadSession, saveSession, stateDir, withRenewLock, type Session } from "./session";
 import { decodeJwt, effectiveOrigin, isSignInWall, nonInteractive, SIGN_IN_WALL, signedOutSelector, signedOutUrl, signInWallSelector, type BootstrapCtx, type Env, type Fetch, type NeverRule, type PageRequest, type RefreshConfig, type Site, type SiteCtx } from "./site";
@@ -78,6 +79,8 @@ export type Deps = {
   login(headless: boolean, options?: SignInOptions): Promise<SignedIn | null>;
   /** bootstrap's ctx.pageRequest: Chrome on a page of the site (chrome-context.ts); tests pass a fake. */
   pageRequest?(url: string, match: string | RegExp): Promise<PageSeen>;
+  /** An Operation's page read (Operation.page): Chrome on the page, driven by its steps (page-read.ts); tests pass a fake. */
+  pageRead?(url: string, contract: PageContract): Promise<PageReadSeen>;
   /**
    * Closes the Chrome that transport "browser" sends requests from, if one is open; the next request
    * opens it again. Called before anything else opens Chrome on the CLI's profile (a sign-in,
@@ -1004,6 +1007,10 @@ export class Client {
   private async send(op: Operation, vars: unknown, prebuilt?: Request): Promise<Answer> {
     const session = this.session ?? (await this.ensureSession());
     const req = prebuilt ? withSessionHeaders(op, prebuilt, session.headers) : buildRequest(op, vars, { origin: this.origin, graphqlPath: this.site.graphqlPath, headers: session.headers });
+    if (op.page) {
+      const steps = op.page.steps;
+      return this.readPage(op, steps ? { ...op.page, steps: (page, collected) => steps(page, collected, vars) } : op.page, req);
+    }
     const delays = this.deps.retryDelays;
     for (let attempt = 0; ; attempt++) {
       let res: Answer | undefined;
@@ -1028,6 +1035,42 @@ export class Client {
       this.deps.note(`${op.name}: ${why}, retrying`);
       await this.deps.sleep(delays[attempt]);
     }
+  }
+
+  /**
+   * An Operation's page read: the GET `rest` builds, opened in Chrome (page-read.ts). A page whose own address
+   * site.never forbids is refused like any request; a bot wall or the sign-in wall is a block, as for fetch. The answer's
+   * body is the page's HTML and the collected answers' texts, which classify turns into `{ html, answers }`.
+   */
+  private async readPage(op: Operation, contract: PageContract, req: Request): Promise<Answer> {
+    if (req.method !== "GET") throw new ContractError(`${op.name}: a page read opens a page, so its rest.method must be GET`);
+    if (!this.deps.pageRead) throw new ContractError(`${op.name}: this run cannot open Chrome for a page read`);
+    const seen = await this.deps.pageRead(req.url, contract);
+    if ("never" in seen) this.refuse(new NeverSent(seen.never, op.name));
+    if ("blocked" in seen) return { status: 200, body: undefined, end: { kind: "blocked", by: seen.blocked } };
+    return { status: seen.status, body: seen };
+  }
+
+  /** The object a page read's `response` parses: what html picks from the page, and every JSON document collected. */
+  private pickPage(op: Operation, contract: PageContract, res: Answer): Record<string, unknown> {
+    const seen = res.body as { html: string; answers: PageAnswer[] };
+    let html: Record<string, unknown> | null = null;
+    if (contract.html) {
+      const out = extractHtml(seen.html, contract.html);
+      if (!out.ok) {
+        const why = out.code === "no_match" ? `the page no longer has the element page.html looks for at ${out.path}` : `the inline JSON at ${out.path} no longer parses`;
+        return this.fail(op, "html", out.path, out.code, why, [{ path: out.path, code: out.code }]);
+      }
+      html = out.value;
+    }
+    const answers: unknown[] = [];
+    for (const a of seen.answers) {
+      if (a.status >= 400) continue; // an answer that failed (an error page) carries nothing to read
+      const docs = jsonDocuments(a.text);
+      if (!docs) return this.fail(op, "zod", "answers", "not_json", "an answer the page got is no longer JSON");
+      answers.push(...docs);
+    }
+    return { html, answers };
   }
 
   /** fetch with redirects followed by hand: a login-host redirect means logged out, an off-site one is reported. */
@@ -1104,7 +1147,7 @@ export class Client {
       return this.fail(op, "input-rejected", fields[0], String(status), `${why} at ${fields.join(", ")}${omitted > 0 ? ` and ${omitted} more` : ""}`, fields.map((path) => ({ path, code: "rejected" })));
     }
     if (status < 200 || status >= 300) return this.fail(op, "http", "", String(status), `unexpected HTTP ${status}`);
-    const picked = op.html ? this.pickHtml(op, op.html, res) : body;
+    const picked = op.page ? this.pickPage(op, op.page, res) : op.html ? this.pickHtml(op, op.html, res) : body;
     const parsed = op.response.safeParse(picked);
     if (parsed.success) return parsed.data;
     const diff = zodDiff(parsed.error.issues, picked, op.response);
