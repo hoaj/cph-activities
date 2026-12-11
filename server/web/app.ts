@@ -269,6 +269,7 @@ function renderFilters(): void {
     dayButton.replaceChildren(h("span", {}, main), h("b", {}, num));
   } else dayButton.replaceChildren(icon(22, CALENDAR));
   dayButton.setAttribute("aria-label", later ? `${t.day}: ${dayLabel(chosen!, at, now)}` : t.otherDay);
+  everyDayButton.setAttribute("aria-pressed", String(everyDay));
   const focused = dayList.contains(document.activeElement);
   dayList.replaceChildren(...all.map((d, i) => {
     const value = i === 0 ? null : d;
@@ -306,6 +307,10 @@ function setEveryDay(): void {
   void loadWeek();
 }
 dayButton.onclick = () => showDays(dayList.hidden);
+/** «Alle 14 dage», on the hint's line: on, or off again to the day that was chosen. */
+const everyDayButton = $("every-day");
+everyDayButton.prepend(icon(16, CHECK));
+everyDayButton.onclick = () => (everyDay ? ((everyDay = false), choose(chosen)) : setEveryDay());
 dayButton.addEventListener("keydown", (e) => {
   if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
   e.preventDefault();
@@ -726,12 +731,21 @@ function toEvents(): void {
 }
 
 function placeCard(p: Place, at: Event[]): HTMLElement {
+  const row = (e: Event) =>
+    h("li", {}, h("button", { type: "button", "data-in": e.id, click: () => { eventId = e.id; select(); focusCard(); } },
+      dot(colorOf(e)), h("b", {}, e.start ? clock(e.start) : "–"), h("span", {}, e.title), icon(16, '<path d="M9 5l7 7-7 7"/>')));
+  // of the 14 days, each day's under its name: a time alone does not say which day
+  const all = days(today());
+  const rows = multi()
+    ? all.flatMap((d, i) => {
+        const on = at.filter((e) => dayOf(e) === d);
+        return on.length ? [h("li", { class: "on-day", role: "presentation" }, dayTitle(d, i, now)), ...on.map(row)] : [];
+      })
+    : at.map(row);
   return h("div", { class: "card", role: "dialog", "aria-label": t.chosenPlace },
     bar(PHONE.matches && backButton(t.list, close)),
     h("div", { class: "spot" }, h("h2", {}, p.name || t.unnamed), h("small", {}, whereMore(p))),
-    h("ul", {}, ...at.map((e) =>
-      h("li", {}, h("button", { type: "button", "data-in": e.id, click: () => { eventId = e.id; select(); focusCard(); } },
-        dot(colorOf(e)), h("b", {}, e.start ? clock(e.start) : "–"), h("span", {}, e.title), icon(16, '<path d="M9 5l7 7-7 7"/>'))))),
+    h("ul", {}, ...rows),
     h("div", { class: "foot" }, allDays(p)));
 }
 
