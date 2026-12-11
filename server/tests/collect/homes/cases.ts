@@ -1,7 +1,7 @@
 /**
  * Organisers' pages with what they say of one showing (#154): the evaluation of the model's verdict
  * (scripts/eval-cancelled.ts) and the tests of what reaches it. The pages saved here were served on 11 Dec 2026; the
- * rest are the review's cases that a rule of words, or the model, may get wrong. Every row is a showing, as a source lists it.
+ * rest are the reviews' cases that a rule of words, or the model, may get wrong. Every row is a showing, as a source lists it.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -16,31 +16,29 @@ export interface Case {
 
 const saved = (file: string): string => readFileSync(join(import.meta.dir, file), "utf8");
 const page = (title: string, body: string): string => `<!DOCTYPE html><html lang="da"><head><title>${title} | Planted Hus</title></head><body><h1>${title}</h1>${body}</body></html>`;
+const show = (title: string, date: string, time: string | null, over: Partial<Row> = {}): Case["row"] => ({ title, date, time, endTime: null, venue: "Planted Kirke", ...over });
 const trine = { title: "Trine Therkelsen: Juleminder", date: "2026-12-06", endTime: null, venue: "DR Koncerthuset" };
 // #154's page before the day, when it is asked: no «Event er afholdt» yet
 const before = saved("dr-trine-therkelsen.html").replaceAll("Event er afholdt", "Køb billet");
+// the same, with the 19:00's card a link, as a sibling date's card often is
+const linked = before.replaceAll('role="link" aria-disabled="true"', 'href="https://billetter.drkoncerthuset.dk/da/buyingflow/tickets/32830/99999/"');
+// cards of one date: date, place, time and status; or time, date and status
+const card = (time: string, status: string) => `<div>Søndag 13. december</div><div>Koncertsalen</div><div>Kl. ${time}</div><div>${status}</div>`;
+const above = (time: string, status: string) => `<div>Kl. ${time}</div><div>13. december</div><div>${status}</div>`;
 
 export const CASES: Case[] = [
-  // #154: DR's page of the 14:00, which says it was held; its 19:00 is marked «Aflyst» under «flere datoer». The 19:00 is
-  // not counted: on a page of two starts the quote is one line with the date and the start, and DR's «Aflyst» is on a line
-  // of its own above the 19:00's (the accepted loss: the site has no row of the 19:00 alone, KultuNaut's holds both)
+  // #154: DR's page of the 14:00, which says it was held; its 19:00 is marked «Aflyst» under «flere datoer». KultuNaut's
+  // row holds both starts, and only one is cancelled
   { name: "#154 DR Trine Therkelsen, 14:00", html: saved("dr-trine-therkelsen.html"), row: { ...trine, time: "14:00" }, cancelled: false },
-  { name: "#154 DR Trine Therkelsen, 19:00", html: saved("dr-trine-therkelsen.html"), row: { ...trine, time: "19:00" }, cancelled: false },
+  { name: "#154 DR Trine Therkelsen, 19:00", html: saved("dr-trine-therkelsen.html"), row: { ...trine, time: "19:00" }, cancelled: true },
   { name: "#154 DR Trine Therkelsen, 14:00, before the day", html: before, row: { ...trine, time: "14:00" }, cancelled: false },
-  { name: "#154 DR Trine Therkelsen, 19:00, before the day", html: before, row: { ...trine, time: "19:00" }, cancelled: false },
+  { name: "#154 DR Trine Therkelsen, 19:00, before the day", html: before, row: { ...trine, time: "19:00" }, cancelled: true },
   { name: "#154 KultuNaut's row, 14:00 and 19:00, before the day", html: before, row: { ...trine, time: "14:00", times: ["14:00", "19:00"] }, cancelled: false },
-  {
-    name: "#154 DR Trine Therkelsen, 14:00, before the day, the 19:00 a link",
-    html: before.replaceAll('role="link" aria-disabled="true"', 'href="https://billetter.drkoncerthuset.dk/da/buyingflow/tickets/32830/99999/"'),
-    row: { ...trine, time: "14:00" },
-    cancelled: false,
-  },
+  { name: "#154 DR Trine Therkelsen, 14:00, before the day, the 19:00 a link", html: linked, row: { ...trine, time: "14:00" }, cancelled: false },
+  { name: "#154 DR Trine Therkelsen, 19:00, before the day, the 19:00 a link", html: linked, row: { ...trine, time: "19:00" }, cancelled: true },
   { name: "Bach XV, Vigerslev Kirke", html: saved("vigerslev-bach-xv.html"), row: { title: "Bach XV: Advents- og julemusik med Jakob Balling", date: "2026-12-16", time: "19:30", endTime: "20:30", venue: "Vigerslev Kirke" }, cancelled: true },
-  // cancelled, but not counted: their «Eventet er aflyst» is on a line of its own, and the page names a workshop's times
-  // (Milonga) or a weekly class («Hver tirsdag», Rytmik), which a check of words cannot tell from another start or date
-  // (the accepted loss, as #154's 19:00)
-  { name: "Tangospirer: Milonga Firefly", html: saved("kk-milonga-firefly.html"), row: { title: "Tangospirer presents: Milonga Firefly", date: "2026-12-18", time: "20:00", endTime: "23:59", venue: "Osramhuset, Store Sal" }, cancelled: false },
-  { name: "Rytmik i Rytterskolen", html: saved("kk-rytmik.html"), row: { title: "Rytmik i Rytterskolen", date: "2026-12-15", time: "10:30", endTime: "11:30", venue: "Rytterskolen" }, cancelled: false },
+  { name: "Tangospirer: Milonga Firefly", html: saved("kk-milonga-firefly.html"), row: { title: "Tangospirer presents: Milonga Firefly", date: "2026-12-18", time: "20:00", endTime: "23:59", venue: "Osramhuset, Store Sal" }, cancelled: true },
+  { name: "Rytmik i Rytterskolen", html: saved("kk-rytmik.html"), row: { title: "Rytmik i Rytterskolen", date: "2026-12-15", time: "10:30", endTime: "11:30", venue: "Rytterskolen" }, cancelled: true },
   { name: "Runway sessions på Støberiet", html: saved("kk-runway-stoeberiet.html"), row: { title: "Runway sessions på Støberiet", date: "2026-12-18", time: "16:30", endTime: "17:30", venue: "Støberiet, 3. sal" }, cancelled: true },
   {
     name: "DR Vokalensemblet: a sibling date's page says «denne koncert» is cancelled",
@@ -142,4 +140,72 @@ export const CASES: Case[] = [
     row: { title: "Lyd og poesi: JUL *UDSAT*", date: "2026-12-10", time: "11:00", endTime: "12:00", venue: "Sydhavnens Bibliotek" },
     cancelled: false,
   },
+  // the reviews' probes of #214: pages where a check of words let a wrong yes through, with the showing that goes ahead
+  // (no) and, where the page says which one is cancelled, that one (yes)
+  { name: "#154's page, the other card on 7 December: the 6th", html: before.replaceAll("06. december 2026 KL. 19.00", "07. december 2026 KL. 19.00"), row: { ...trine, time: "14:00" }, cancelled: false },
+  { name: "#154's page, the other card on 7 December: the 7th", html: before.replaceAll("06. december 2026 KL. 19.00", "07. december 2026 KL. 19.00"), row: { ...trine, date: "2026-12-07", time: "19:00" }, cancelled: true },
+  { name: "two starts on one line, «denne koncert» cancelled", html: page("Juleoratoriet", "<p>Søndag 13. december kl. 14.00 og 19.00</p><p>Grundet sygdom er denne koncert desværre aflyst.</p>"), row: show("Juleoratoriet", "2026-12-13", "14:00"), cancelled: false },
+  { name: "two starts in blocks of their own, «denne koncert» cancelled", html: page("Juleoratoriet", "<div>13. december 2026</div><div>Kl. 14.00</div><div>Kl. 19.00</div><p>Grundet sygdom er denne koncert desværre aflyst.</p>"), row: show("Juleoratoriet", "2026-12-13", "19:00"), cancelled: false },
+  {
+    name: "a brugbyen row of the day's two times, the first cancelled",
+    html: page("Planted Værksted", "<p>Tirsdag 15. december</p><p>Kl. 10 er aflyst, kl. 14 som planlagt.</p>"),
+    row: show("Planted Værksted", "2026-12-15", "10:00", { source: "brugbyen", endTime: "12:00", page: { days: [{ date: "2026-12-15", time: "10:00", endTime: "12:00" }, { date: "2026-12-15", time: "14:00", endTime: "16:00" }] } }),
+    cancelled: false,
+  },
+  { name: "the day's two times, the first cancelled: the first", html: page("Planted Værksted", "<p>Tirsdag 15. december</p><p>Kl. 10 er aflyst, kl. 14 som planlagt.</p>"), row: show("Planted Værksted", "2026-12-15", "10:00", { endTime: "12:00" }), cancelled: true },
+  { name: "a correction: not cancelled after all", html: page("Planted Koncert", "<p>12. december kl. 20.00</p><p>Opdatering: Koncerten er alligevel ikke aflyst, den gennemføres som planlagt.</p>"), row: show("Planted Koncert", "2026-12-12", "20:00"), cancelled: false },
+  { name: "3pm and 7pm, the 7pm cancelled: the 3pm", html: page("Planted Show", "<p>December 12, 2026, 3pm and 7pm</p><p>The 7pm show is cancelled.</p>"), row: show("Planted Show", "2026-12-12", "15:00"), cancelled: false },
+  { name: "3pm and 7pm, the 7pm cancelled: the 7pm", html: page("Planted Show", "<p>December 12, 2026, 3pm and 7pm</p><p>The 7pm show is cancelled.</p>"), row: show("Planted Show", "2026-12-12", "19:00"), cancelled: true },
+  { name: "«the 13th of December» cancelled: the 20th", html: page("Christmas Concert", "<p>December 13 and December 20, 7pm</p><p>The concert on the 13th of December is cancelled.</p>"), row: show("Christmas Concert", "2026-12-20", "19:00"), cancelled: false },
+  { name: "«Fredagens koncert» cancelled: the Saturday", html: page("Planted Koncert", "<p>Fredag 18. december kl. 20.00</p><p>Lørdag 19. december kl. 20.00</p><p>Fredagens koncert er aflyst.</p>"), row: show("Planted Koncert", "2026-12-19", "20:00"), cancelled: false },
+  { name: "cards of date, place, status: the 19:00, below the 14:00's «Aflyst»", html: page("Juleoratoriet", "<p>6. december 2026 kl. 14.00</p><p>Planted Kirke</p><p>Aflyst</p><p>6. december 2026 kl. 19.00</p><p>Planted Kirke</p><p>Køb billet</p>"), row: show("Juleoratoriet", "2026-12-06", "19:00"), cancelled: false },
+  { name: "cards of date, place, status: the 14:00", html: page("Juleoratoriet", "<p>6. december 2026 kl. 14.00</p><p>Planted Kirke</p><p>Aflyst</p><p>6. december 2026 kl. 19.00</p><p>Planted Kirke</p><p>Køb billet</p>"), row: show("Juleoratoriet", "2026-12-06", "14:00"), cancelled: true },
+  { name: "«13th December» cancelled: the 6th", html: page("Christmas Concert", "<p>Concerts on 6th December and 13th December at 7pm.</p><p>The concert on 13th December is cancelled.</p>"), row: show("Christmas Concert", "2026-12-06", "19:00"), cancelled: false },
+  { name: "«13th December» cancelled: the 13th", html: page("Christmas Concert", "<p>Concerts on 6th December and 13th December at 7pm.</p><p>The concert on 13th December is cancelled.</p>"), row: show("Christmas Concert", "2026-12-13", "19:00"), cancelled: true },
+  { name: "«2pm: CANCELLED»: the 7pm", html: page("Christmas Concert", "<p>Sunday 6 December, 2pm: CANCELLED due to illness</p><p>Sunday 6 December, 7pm: tickets available</p>"), row: show("Christmas Concert", "2026-12-06", "19:00"), cancelled: false },
+  { name: "«2pm: CANCELLED»: the 2pm", html: page("Christmas Concert", "<p>Sunday 6 December, 2pm: CANCELLED due to illness</p><p>Sunday 6 December, 7pm: tickets available</p>"), row: show("Christmas Concert", "2026-12-06", "14:00"), cancelled: true },
+  { name: "«13-12-2026» cancelled: the 6th", html: page("Planted Koncert", "<p>Datoer: 06-12-2026 og 13-12-2026</p><p>Koncerten 13-12-2026 er aflyst.</p>"), row: show("Planted Koncert", "2026-12-06", "19:00"), cancelled: false },
+  { name: "«13-12-2026» cancelled: the 13th", html: page("Planted Koncert", "<p>Datoer: 06-12-2026 og 13-12-2026</p><p>Koncerten 13-12-2026 er aflyst.</p>"), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: true },
+  { name: "no date, «klokken 14» cancelled: the 19:00", html: page("Planted Forestilling", "<p>klokken 14 og klokken 19</p><p>Forestillingen klokken 14 er aflyst.</p>"), row: show("Planted Forestilling", "2026-12-06", "19:00"), cancelled: false },
+  { name: "cards of date, place, time, status: the 19:00", html: page("Planted Koncert", card("14.00", "Aflyst") + card("19.00", "Billetter")), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: false },
+  { name: "cards of date, place, time, status: the 14:00", html: page("Planted Koncert", card("14.00", "Aflyst") + card("19.00", "Billetter")), row: show("Planted Koncert", "2026-12-13", "14:00"), cancelled: true },
+  { name: "cards of time, date, status: the 19:00", html: page("Planted Koncert", above("14.00", "Aflyst") + above("19.00", "Køb billet")), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: false },
+  { name: "a weekly series, «Aflyst i dag»", html: page("Babysalmesang", "<p>Babysalmesang hver tirsdag kl. 10.00.</p><p>Aflyst i dag pga. sygdom.</p>"), row: show("Babysalmesang", "2026-12-22", "10:00"), cancelled: false },
+  { name: "a weekly series, «Søndag d. 20.» cancelled: the 13th", html: page("Planted Søndagskoncert", "<p>Hver søndag kl. 14.</p><p>Søndag d. 20. er aflyst.</p>"), row: show("Planted Søndagskoncert", "2026-12-13", "14:00"), cancelled: false },
+  { name: "a weekly series, «Søndag d. 20.» cancelled: the 20th", html: page("Planted Søndagskoncert", "<p>Hver søndag kl. 14.</p><p>Søndag d. 20. er aflyst.</p>"), row: show("Planted Søndagskoncert", "2026-12-20", "14:00"), cancelled: true },
+  { name: "«d. 13. og 20. december», the 13th cancelled: the 20th", html: page("Planted Koncert", "<p>Koncerter d. 13. og 20. december kl. 19.00.</p><p>Koncerten d. 13. er desværre aflyst.</p>"), row: show("Planted Koncert", "2026-12-20", "19:00"), cancelled: false },
+  { name: "«d. 13. og 20. december», the 13th cancelled: the 13th", html: page("Planted Koncert", "<p>Koncerter d. 13. og 20. december kl. 19.00.</p><p>Koncerten d. 13. er desværre aflyst.</p>"), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: true },
+  { name: "«the 13th and 20th of December», the 13th cancelled: the 20th", html: page("Christmas Concert", "<p>Concerts on the 13th and 20th of December at 7 pm.</p><p>The concert on the 13th is cancelled.</p>"), row: show("Christmas Concert", "2026-12-20", "19:00"), cancelled: false },
+  { name: "«the 13th and 20th of December», the 13th cancelled: the 13th", html: page("Christmas Concert", "<p>Concerts on the 13th and 20th of December at 7 pm.</p><p>The concert on the 13th is cancelled.</p>"), row: show("Christmas Concert", "2026-12-13", "19:00"), cancelled: true },
+  { name: "«20-12» cancelled: the 13th", html: page("Planted Forestilling", "<p>Spilles 13. december og 20-12 kl. 19.</p><p>Forestillingen 20-12 er aflyst.</p>"), row: show("Planted Forestilling", "2026-12-13", "19:00"), cancelled: false },
+  { name: "«20-12» cancelled: the 20th", html: page("Planted Forestilling", "<p>Spilles 13. december og 20-12 kl. 19.</p><p>Forestillingen 20-12 er aflyst.</p>"), row: show("Planted Forestilling", "2026-12-20", "19:00"), cancelled: true },
+  { name: "weekdays only, «Lørdag kl. 19: Aflyst»: the Friday", html: page("Planted Koncert", "<p>Fredag kl. 19</p><p>Lørdag kl. 19: Aflyst</p>"), row: show("Planted Koncert", "2026-12-18", "19:00"), cancelled: false },
+  { name: "a row of time pills, the 14:00 cancelled: the 19:00", html: page("Planted Koncert", '<div class=dates><a href="?d=1"><span>13. dec 14:00</span> <em>Aflyst</em></a> <a href="?d=2"><span>13. dec 19:00</span></a></div>'), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: false },
+  { name: "a row of time pills, the 14:00 cancelled: the 14:00", html: page("Planted Koncert", '<div class=dates><a href="?d=1"><span>13. dec 14:00</span> <em>Aflyst</em></a> <a href="?d=2"><span>13. dec 19:00</span></a></div>'), row: show("Planted Koncert", "2026-12-13", "14:00"), cancelled: true },
+  { name: "a row of date pills, the 13th cancelled: the 20th", html: page("Planted Koncert", '<div class=dates><a href="?d=1"><span>13. dec</span> <em>Aflyst</em></a> <a href="?d=2"><span>20. dec</span></a></div>'), row: show("Planted Koncert", "2026-12-20", "19:00"), cancelled: false },
+  { name: "a row of date pills, the 13th cancelled: the 13th", html: page("Planted Koncert", '<div class=dates><a href="?d=1"><span>13. dec</span> <em>Aflyst</em></a> <a href="?d=2"><span>20. dec</span></a></div>'), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: true },
+  { name: "«13. December» cards, the 13th cancelled: the 6th", html: page("Planted Koncert", "<p>6. december 2026 kl. 19.00</p><div>6. December 2026 kl. 19.00</div><div>13. December 2026 kl. 19.00 Aflyst</div>"), row: show("Planted Koncert", "2026-12-06", "19:00"), cancelled: false },
+  { name: "«13. December» cards, the 13th cancelled: the 13th", html: page("Planted Koncert", "<p>6. december 2026 kl. 19.00</p><div>6. December 2026 kl. 19.00</div><div>13. December 2026 kl. 19.00 Aflyst</div>"), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: true },
+  { name: "date badges, «AFLYST» under the 13th: the 6th", html: page("Planted Koncert", "<p>Dato: 06.12.2026</p><div>06. DEC kl. 19.00</div><div>13. DEC kl. 19.00</div><div>AFLYST</div>"), row: show("Planted Koncert", "2026-12-06", "19:00"), cancelled: false },
+  { name: "sessions «11-13» and «14-16», the first cancelled: the second", html: page("Planted Værksted", "<p>Lørdag 12. december</p><p>11-13: Aflyst pga. sygdom</p><p>14-16: Som planlagt</p>"), row: show("Planted Værksted", "2026-12-12", "14:00", { endTime: "16:00" }), cancelled: false },
+  { name: "sessions «11-13» and «14-16», the first cancelled: the first", html: page("Planted Værksted", "<p>Lørdag 12. december</p><p>11-13: Aflyst pga. sygdom</p><p>14-16: Som planlagt</p>"), row: show("Planted Værksted", "2026-12-12", "11:00", { endTime: "13:00" }), cancelled: true },
+  { name: "every other Tuesday, the next date named, «Aflyst i dag»", html: page("Babysalmesang", "<p>Babysalmesang hver anden tirsdag kl. 10.00, næste gang 22. december.</p><p>Aflyst i dag pga. sygdom.</p>"), row: show("Babysalmesang", "2026-12-22", "10:00"), cancelled: false },
+  { name: "every week, «Cancelled today»", html: page("Baby Song", "<p>Baby song every week on Tuesdays at 10.00.</p><p>Cancelled today due to illness.</p>"), row: show("Baby Song", "2026-12-22", "10:00"), cancelled: false },
+  // read on another day than the showing's: «i dag» is that day
+  { name: "one date, «Alle arrangementer i dag er aflyst»", html: page("Babysalmesang", "<p>22. december 2026 kl. 10.00</p><p>Alle arrangementer i dag er aflyst.</p>"), row: show("Babysalmesang", "2026-12-22", "10:00"), cancelled: false },
+  {
+    name: "a series' line far from «Aflyst i dag»",
+    html: page("Babysalmesang", "<p>Hver tirsdag synger vi sammen.</p><p>Vi synger salmer og børnesange.</p><p>Tag et tæppe med.</p><p>Der er kaffe bagefter.</p><p>Gratis, ingen tilmelding.</p><p>Næste gang: 22. december kl. 10.00</p><p>Velkommen til alle.</p><p>Aflyst i dag pga. sygdom.</p>"),
+    row: show("Babysalmesang", "2026-12-22", "10:00"),
+    cancelled: false,
+  },
+  {
+    name: "a long line names another date",
+    html: page("Planted Julekoncert", `<p>Koret synger julens kendte salmer og sange i den smukke gamle kirke med orgel, strygere og solister fra hele landet, og bagefter er der gløgg og æbleskiver i våbenhuset for alle, der har lyst til at blive lidt, mens børnene kan pynte juletræet i sognegården, og koncerten spilles den 13. december og den 20. december kl. 19.00 i kirken.</p><p>13. december kl. 19.00</p><p>Koncerten er aflyst.</p>`),
+    row: show("Planted Julekoncert", "2026-12-20", "19:00"),
+    cancelled: false,
+  },
+  { name: "last year's showing cancelled", html: page("Planted Julekoncert", "<p>13. december 2026 kl. 19.00</p><p>Sidste år: 13. december 2025 kl. 19.00 – aflyst pga. sne.</p>"), row: show("Planted Julekoncert", "2026-12-13", "19:00"), cancelled: false },
+  { name: "«juleaften» cancelled: the 23rd", html: page("Planted Julegudstjeneste", "<p>23. december kl. 16.00</p><p>Gudstjenesten juleaften er aflyst.</p>"), row: show("Planted Julegudstjeneste", "2026-12-23", "16:00"), cancelled: false },
+  { name: "«Næste weekends koncert» cancelled", html: page("Planted Koncert", "<p>13. december kl. 19.00</p><p>Næste weekends koncert er aflyst.</p>"), row: show("Planted Koncert", "2026-12-13", "19:00"), cancelled: false },
 ];
