@@ -107,11 +107,13 @@ const OTHERS =
   /^(?:(?:relaterede|lignende|andre|flere|mere|kommende|related|similar|other|more|upcoming)\s+(?:events?|arrangementer|begivenheder|koncerter|forestillinger|aktiviteter|oplevelser)|se også|du vil (?:måske )?også|you (?:may|might) also)(?!\p{L})/iu;
 /**
  * The page's own text: not links (other events' cards, menus) or footers, nor what follows «Relaterede events». What is
- * no link stays: DR's other start of the day, marked «Aflyst», is one. So does a link with a date or a time: another
- * date's card, which tells the model that the page has several.
+ * no link stays. So does a link with a date or a time, another date's card, which tells the model that the page has
+ * several: on one line, so its status is read with its date (DR's other start of the day, «Aflyst» above its date).
  */
 function ownText(page: string): string[] {
-  const own = page.replace(/<(nav|footer)\b[^>]*>[\s\S]*?<\/\1\s*>|<a\b[^>]*\shref\b[^>]*>[\s\S]*?<\/a\s*>/gi, (m, tag) => (!tag && named(plain(m)) ? m : "\n"));
+  const own = page.replace(/<(nav|footer)\b[^>]*>[\s\S]*?<\/\1\s*>|<a\b[^>]*>[\s\S]*?<\/a\s*>/gi, (m, tag) =>
+    !tag && named(plain(m)) ? `\n${plain(m)}\n` : tag || /^<a\b[^>]*\shref\b/i.test(m) ? "\n" : m,
+  );
   const text = lines(own);
   const end = text.findIndex((s) => OTHERS.test(s));
   return end < 0 ? text : text.slice(0, end);
@@ -162,7 +164,7 @@ export function homeQuestion(page: HomePage, row: Row): { input: string; text: s
 }
 
 /** Raised when the prompt or what is sent changes, so every page is asked again. */
-export const HOME_PROMPT_VERSION = 3;
+export const HOME_PROMPT_VERSION = 4;
 
 /** The same question to the same model under the same prompt has one key: a page read again is asked only when what is sent changes. */
 export const homeKey = (input: string, model: string): string => createHash("sha256").update(`home ${HOME_PROMPT_VERSION} ${model}\n${input}`).digest("hex");
@@ -173,12 +175,13 @@ export const HOME_PROMPT = `You read an event organiser's web page and tell whet
 "yes" only when the page clearly says that THIS showing is cancelled: this event, on this date, and at this start when the page lists several starts or the showing has several. When the showing has several starts, "yes" only when all of them are cancelled.
 "no" when the page does not say so, or what it says is cancelled may be something else:
 - another date or another start of the event;
-- a status ("Aflyst") that may belong to another date's or start's card: on a list of showings, it may be the one above's or below's;
+- a status ("Aflyst") on a line of its own that may belong to another date's or start's card: on a list of showings, it may be the one above's or below's;
 - a part of the programme (a workshop, a support act, a guest, a soloist who is replaced) while the event goes ahead;
 - the event in another city or at another venue;
 - terms or conditions: "if the event is cancelled", "unless the event is cancelled", "we reserve the right to cancel" ("vi tager forbehold for aflysninger"), "watch our Facebook page for cancellations";
 - the past ("after being cancelled twice, the concert is back") or a denial ("the rumour that the concert is cancelled is wrong");
-- "today", "tonight", "i dag", "i aften", "this concert", "denne koncert" or a weekday ("onsdagens koncert") on a page that lists several showings or a weekly series ("hver tirsdag"): they do not say which one;
+- "today", "tonight", "i dag" or "i aften" with no date: the page may be read days before the showing;
+- "this concert", "denne koncert" or a weekday ("onsdagens koncert") on a page that lists several showings or a weekly series ("hver tirsdag"): they do not say which one;
 - postponed or moved ("udsat", "flyttet", "postponed"), unless the page also says this showing is cancelled.
 "unsure" when in doubt.
 quote: for "yes", the page's exact words that say this showing is cancelled, copied from the page text, at most 3 lines in a row; otherwise "". A quote that names another date or time is not counted.
@@ -217,8 +220,8 @@ export async function askHome(llm: LlmConfig, input: string, f: typeof fetch = f
 const pad = (n: string | number): string => String(+n).padStart(2, "0");
 /**
  * The dates ("12-06") and times ("19:00") a text names, each with what it may be read as, in the plain formats: "6. december",
- * "13th of December", "Dec. 13", "2026-12-06", "06-12-2026", "06.12.2026", "6/12", "kl. 19", "19.30", "19:00"; "18.12" may be
- * either.
+ * "13th of December", "Dec. 13", "2026-12-06", "06-12-2026", "06.12.2026", "06.12.26", "6/12", "kl. 19", "19.30", "19:00";
+ * "18.12" may be either.
  */
 function whens(s: string): string[][] {
   const day = (d: string, m: string | number) => (+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31 ? `${pad(m)}-${pad(d)}` : "");
@@ -227,7 +230,7 @@ function whens(s: string): string[][] {
   const all = (re: RegExp, read: (...m: string[]) => string[]) => [...s.matchAll(re)].map((m) => read(...(m.slice(1) as string[])).filter(Boolean));
   return [
     ...all(/\d{4}-(\d\d)-(\d\d)/g, (m, d) => [day(d, m)]),
-    ...all(/(?<![\d.:/-])(\d{1,2})([./-])(\d{1,2})\2\d{4}/g, (d, _, m) => [day(d, m)]),
+    ...all(/(?<![\d.:/-])(\d{1,2})([./-])(\d{1,2})\2(?:\d{4}|\d\d)(?!\d)/g, (d, _, m) => [day(d, m)]),
     ...all(/(?<![\d/])(\d{1,2})\/(\d{1,2})(?![\d/])/g, (d, m) => [day(d, m)]),
     ...all(new RegExp(`(?<!\\d)(\\d{1,2})(?:\\.|st|nd|rd|th)?\\s*(?:of\\s+)?(${MONTH})`, "giu"), (d, m) => [day(d, month(m))]),
     ...all(new RegExp(`(${MONTH})\\s+(\\d{1,2})(?!\\d|[.:]\\d)`, "giu"), (m, d) => [day(d, month(m))]),

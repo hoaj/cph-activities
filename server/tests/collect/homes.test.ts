@@ -37,7 +37,7 @@ describe("which pages are put to the model", () => {
   test("#154: DR Koncerthuset's page of «Trine Therkelsen: Juleminder», with the other start's «Aflyst», which is no link", () => {
     const q = question(DR, asRow("Trine Therkelsen: Juleminder", "2026-12-06", { times: ["14:00", "19:00"], endTime: "20:30", venue: "DR Koncerthuset" }))!;
     expect(q.input).toStartWith("Event: Trine Therkelsen: Juleminder\nDate: 2026-12-06 (Sunday, 6 December 2026)\nStart: 14:00, 19:00\nPlace: DR Koncerthuset\nPage text:\n");
-    expect(q.text).toContain("Aflyst\nKoncertsalen 06. december 2026 KL. 19.00");
+    expect(q.text).toContain("Trine Therkelsen Aflyst Koncertsalen 06. december 2026 KL. 19.00");
     expect(q.text).toContain("Bemærk: Grundet sygdom er denne koncert desværre aflyst.");
     // nor a script's words
     expect(homePage(DR.replace(/<p><strong>[\s\S]*?<\/p>|<a [\s\S]*?<\/a>/g, ""))).toBeNull();
@@ -58,13 +58,13 @@ describe("which pages are put to the model", () => {
   ])("not a page with %s", (_, html) => {
     expect(homePage(html)).toBeNull();
   });
-  test("another date's card stays, though it is a link: the model is to see that the page has several dates", () => {
+  test("another date's card stays, though it is a link, on one line: the model is to see that the page has several dates, each with its status", () => {
     const sibling = kk("Eventet er aflyst", `<a href="/det-sker/planted-milonga-19"><h3>Planted Milonga</h3><p>Lør. 19. dec. 2026</p></a>`);
-    expect(question(sibling, asRow("Planted Milonga", "2026-12-18"))!.text).toContain("Planted Milonga\nLør. 19. dec. 2026");
+    expect(question(sibling, asRow("Planted Milonga", "2026-12-18"))!.text).toContain("Planted Milonga Lør. 19. dec. 2026");
     const link = CASES.find((c) => c.name === "#154 DR Trine Therkelsen, 14:00, before the day, the 19:00 a link")!;
-    expect(question(link.html, row(link.row))!.text).toContain("Aflyst\nKoncertsalen\n06. december 2026 KL. 19.00");
+    expect(question(link.html, row(link.row))!.text).toContain("Trine Therkelsen Aflyst Koncertsalen 06. december 2026 KL. 19.00");
     const english = kk("Eventet er aflyst", `<a href="/det-sker/planted-milonga-19"><h3>Planted Milonga</h3><p>19th December, 7pm</p></a>`);
-    expect(question(english, asRow("Planted Milonga", "2026-12-18"))!.text).toContain("Planted Milonga\n19th December, 7pm");
+    expect(question(english, asRow("Planted Milonga", "2026-12-18"))!.text).toContain("Planted Milonga 19th December, 7pm");
   });
   test("a brugbyen row's starts are all the times its page lists that day, as toEvents shows them", () => {
     const days = [{ date: "2026-12-15", time: "10:00", endTime: "12:00" }, { date: "2026-12-15", time: "14:00", endTime: "16:00" }];
@@ -113,9 +113,9 @@ describe("the model's verdict", () => {
   test("not on a quote that names another date or time than the showing's: its date, its starts or its end", () => {
     const yes = (quote: string, over: Partial<Row> = {}) => quotedYes({ cancelled: "yes", quote }, `18. dec. 2026\n${quote}`, { ...r, endTime: "23:59", ...over });
     const own = ["Koncerten den 18. december er aflyst.", "Fre. 18. dec. 2026 kl. 20 - 23.59: AFLYST", "Dec 18: cancelled", "Aflyst 18/12 kl. 20:00", "2026-12-18 aflyst"];
-    for (const quote of [...own, "18th December: cancelled", "the 18th of December: cancelled", "18-12-2026 aflyst", "18.12.2026 aflyst", "kl 20 aflyst", "Eventet er aflyst"]) expect(yes(quote), quote).toBe(true);
+    for (const quote of [...own, "18th December: cancelled", "the 18th of December: cancelled", "18-12-2026 aflyst", "18.12.2026 aflyst", "18.12.26 aflyst", "18/12/26 aflyst", "kl 20 aflyst", "Eventet er aflyst"]) expect(yes(quote), quote).toBe(true);
     const other = ["Koncerten den 13. december er aflyst.", "Dec 13: cancelled", "Aflyst 13/12", "2026-12-13 aflyst", "Koncerten kl. 19.00 er aflyst.", "Kl. 19 er aflyst"];
-    for (const quote of [...other, "13th December: cancelled", "December 13th: cancelled", "13-12-2026 aflyst", "13.12.2026 aflyst", "Kl. 20.30 er aflyst"]) expect(yes(quote), quote).toBe(false);
+    for (const quote of [...other, "13th December: cancelled", "December 13th: cancelled", "13-12-2026 aflyst", "13.12.2026 aflyst", "13.12.26 kl. 20.00: Aflyst", "13/12/26 aflyst", "13-12-26 aflyst", "Kl. 20.30 er aflyst"]) expect(yes(quote), quote).toBe(false);
     // each of a row's starts is its own; a row with no start has no time of its own
     expect(yes("Koncerterne kl. 20.00 og 22.00 er aflyst.", { times: ["20:00", "22:00"] })).toBe(true);
     expect(yes("Koncerterne kl. 20.00 og 22.00 er aflyst.")).toBe(false);
@@ -127,8 +127,8 @@ describe("the model's verdict", () => {
       const r = row({ ...c.row, time });
       return quotedYes({ cancelled: "yes", quote }, question(c.html, r)!.text, r);
     };
-    expect(yes("19:00", "Aflyst\nKoncertsalen\n06. december 2026 KL. 19.00")).toBe(true);
-    expect(yes("14:00", "Aflyst\nKoncertsalen\n06. december 2026 KL. 19.00")).toBe(false);
+    expect(yes("19:00", "Aflyst Koncertsalen 06. december 2026 KL. 19.00")).toBe(true);
+    expect(yes("14:00", "Aflyst Koncertsalen 06. december 2026 KL. 19.00")).toBe(false);
   });
   test("asked once at temperature 0 for JSON; an answer of another shape, or none, throws", async () => {
     let body: Record<string, unknown> = {};
