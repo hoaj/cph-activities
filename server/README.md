@@ -32,6 +32,8 @@ A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs 
 | `GET /api/archive/<YYYY-MM-DD>` | A past day for the weekly judge ([`judge`](judge/README.md)): what the model read of each event and what it answered, never the rows. Only to `Authorization: Bearer <ARCHIVE_TOKEN>`, else `401`; `404` when the server has no `ARCHIVE_TOKEN`. |
 | `GET`/`HEAD /map/<tag>/*` | The map data, with Range requests. Kept for good, since the tag changes with it. Not logged: one visit makes many. |
 | `GET`/`HEAD /icon.svg`, `/icon.png` (512x512), `/icon-192.png`, `/favicon.ico` | The logo from `public/`, read once at start. `Cache-Control: public, max-age=86400`. |
+| `GET`/`HEAD /i-dag`, `/i-morgen`, `/weekend`, `/gratis`, `/for-boern` (each also `?lang=en`) | The pages for search engines and AI answers (`src/seo.ts`): the events of today, tomorrow, the coming weekend, and the free and the children's of the next 7 days, made on the server, with schema.org `Event` and `FAQPage` data. Remade when a day they show changes. Without `DATA_DIR` they are `404`. |
+| `GET`/`HEAD /robots.txt`, `/sitemap.xml`, `/llms.txt` | For crawlers: all allowed, the sitemap (the front page and each page above in both languages, with hreflang), and what the site is for an AI agent. Cloudflare puts its managed content signals in front of our robots.txt. |
 | anything else | a bare `404`. |
 
 Logs are JSON lines on stderr. Every line passes through a redactor that hides bearer tokens and the secret in an address of the retired server.
@@ -178,6 +180,10 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 | `LLM_BASE_URL`, `LLM_MODEL` | An OpenAI-compatible chat endpoint and model. Defaults `https://api.deepinfra.com/v1/openai` and `deepseek-ai/DeepSeek-V4-Flash`. |
 | `MAPBOX_TOKEN` | A public Mapbox token (`pk.…`), best limited to `https://cphtoday.dk/*` in Mapbox's account. It is put in the page, which then uses Mapbox's map, and the page's Content-Security-Policy lets it read from Mapbox. Unset, or refused by Mapbox (401, 402, 403, 429), the page uses our own map. Mapbox charges past 50,000 map loads a month. |
 | `ARCHIVE_TOKEN` | A long random secret: the weekly judge reads `/api/archive/<day>` with it. Unset: that route is a 404. |
+
+## Search engines and AI answers
+
+The page is built in the browser, so a crawler that runs no script sees nothing in it. `src/seo.ts` makes five pages on the server from the same days, in Danish at their path and in English at `?lang=en`, each canonical to itself with hreflang da/en/x-default (the pattern of boligher.dk). Each lists its events, linked to their own address on the map, with schema.org `Event` data (only events with a start and a place: Google requires both), and answers a few questions from the same numbers ("Hvad sker der i København i dag?", free, for children) as `FAQPage`. `index.html` has the front page's canonical and social card; every page names `https://cphtoday.dk`, so cph-events.hoaj.io is not indexed apart.
 
 ## The logo
 

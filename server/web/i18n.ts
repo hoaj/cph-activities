@@ -1,7 +1,7 @@
 /** The page's own words in Danish and English. What a source says stays in its own language. */
 export type Lang = "da" | "en";
 
-const da = {
+export const da = {
   locale: "da-DK",
   title: "cph today",
   description: "Dagens begivenheder i København og på Frederiksberg, på et kort og efter starttidspunkt.",
@@ -121,7 +121,7 @@ const da = {
   englishTag: "Engelsk",
 };
 
-const en: typeof da = {
+export const en: typeof da = {
   locale: "en-GB",
   title: "cph today",
   description: "Today's events in Copenhagen and Frederiksberg, on a map and by start time.",
