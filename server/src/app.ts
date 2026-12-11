@@ -1,8 +1,9 @@
-// The HTTP side: /healthz, the website, its events and its map, and the archive for the weekly judge. Anything else is a bare 404.
+// The HTTP side: /healthz, the website, its events and its map, the pages for search engines (src/seo.ts), and the archive for the weekly judge. Anything else is a bare 404.
 import { timingSafeEqual } from "node:crypto";
 import { send, type Asset } from "./assets";
 import { ICON_ROUTES } from "./icons";
 import type { Log } from "./log";
+import type { createPages } from "./seo";
 import { sendMap, type Site } from "./site";
 
 export type AppConfig = {
@@ -15,6 +16,8 @@ export type AppConfig = {
   days?: (day: string) => Asset | null;
   /** A past day for the weekly judge (server/judge), to a request with `Authorization: Bearer <token>`. Without it, 404. */
   archive?: { token: string; day: (day: string) => unknown };
+  /** The pages for search engines, robots.txt, sitemap.xml and llms.txt (src/seo.ts). */
+  pages?: ReturnType<typeof createPages>;
 };
 
 export type Handler = (req: Request, socketIp?: string) => Promise<Response>;
@@ -47,7 +50,8 @@ export function createApp(cfg: AppConfig): Handler {
   };
 
   return async (req, socketIp) => {
-    const path = new URL(req.url).pathname;
+    const url = new URL(req.url);
+    const path = url.pathname;
     const ip = ipOf(req, socketIp);
     const started = now();
     const done = (res: Response) => {
@@ -66,6 +70,12 @@ export function createApp(cfg: AppConfig): Handler {
       if (!same(req.headers.get("authorization") ?? "", `Bearer ${cfg.archive!.token}`)) return done(bare(401));
       if (!/^\d{4}-\d{2}-\d{2}$/.test(archived)) return done(bare(404));
       return done(Response.json(cfg.archive!.day(archived), { headers: { "cache-control": "no-store" } }));
+    }
+
+    const page = cfg.pages?.(path, url.searchParams.get("lang") === "en" ? "en" : "da");
+    if (page) {
+      if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));
+      return done(send(req, page.page, page.headers));
     }
 
     const map = cfg.site?.map.get(decode(path));
