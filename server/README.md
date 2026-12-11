@@ -187,7 +187,7 @@ The page is built in the browser, so a crawler that runs no script sees nothing 
 
 ## The logo
 
-`public/icon.svg` is the source; `icon-512.png`, `icon-192.png` and `favicon.ico` (an ICO holding a 64x64 PNG) are generated from it. After changing the SVG, run `bun server/scripts/make-icons.ts` (headless Google Chrome; `SITE_CLI_CHROME` overrides the path) and commit the three files.
+`public/icon.svg` is the source; `icon-512.png`, `icon-192.png` and `favicon.ico` (an ICO holding a 64x64 PNG) are generated from it. After changing the SVG, run `bun server/scripts/make-icons.ts` (headless Google Chrome; `SITE_CLI_CHROME` overrides the path) and commit the three files. Then change the `?v=` on every link to them (`web/index.html`, `src/seo.ts`): Cloudflare and browsers keep the old files for a day under the same address.
 
 ## Run and test
 
