@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "facebook",
   repo: "hoaj/cph-activities",
-  version: "0.43.0",
+  version: "0.44.0",
   generatedWith: "0.35.1",
   origin: "https://www.facebook.com",
   graphqlPath: "/graphql",
@@ -33,11 +33,14 @@ export default defineSite({
   // Requests this CLI never sends, whatever a command or --confirm says: what the maintainer decided
   // it must never do (place an order, pay, delete the account). { method?, path, why } or
   // { graphql, why }; see the generator's reference/contracts.md.
+  // A page read also aborts every request its page sends that is no GET and not collected (the events tab's own
+  // pagination query, which only reads), so Facebook's own GraphQL mutations never leave; these hold for every request
+  // the CLI or its Chrome sends.
   never: [
-    { method: "POST", path: "/*", why: WRITES },
     { method: "PUT", path: "/*", why: WRITES },
     { method: "PATCH", path: "/*", why: WRITES },
     { method: "DELETE", path: "/*", why: WRITES },
+    { method: "POST", path: "/ajax/*", why: WRITES },
   ],
   accounts: async () => [],
 });

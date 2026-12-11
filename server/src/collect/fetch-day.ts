@@ -71,6 +71,8 @@ export interface FetchDayDeps {
   note?: (msg: string) => void;
   /** Pauses between a skill's retries of a 5xx or 429 (its default: 500 and 1500 ms). */
   retryDelays?: number[];
+  /** Replaces a skill's page read (facebook's events tab, read in Chrome): what Chrome saw on the page, for tests. */
+  pageRead?: (url: string, contract: unknown) => Promise<{ status: number; html: string; answers: { url: string; status: number; text: string }[] }>;
 }
 
 export interface FetchDayOptions {
@@ -278,7 +280,7 @@ export async function runSkill(source: Source, argv: string[], deps: FetchDayDep
     return fail("bug", 1, `could not load the ${source} skill: ${(e as Error).message}`);
   }
   const env = { ...process.env, ...deps.env, SITE_CLI_HOME: join(deps.stateRoot ?? join(tmpdir(), "cph-state"), source), SITE_CLI_NONINTERACTIVE: "1" };
-  const skillDeps = { env, note: deps.note ?? (() => {}), ...(deps.fetch ? { fetch: deps.fetch } : {}), ...(deps.retryDelays ? { retryDelays: deps.retryDelays } : {}) };
+  const skillDeps = { env, note: deps.note ?? (() => {}), ...(deps.fetch ? { fetch: deps.fetch } : {}), ...(deps.retryDelays ? { retryDelays: deps.retryDelays } : {}), ...(deps.pageRead ? { pageRead: deps.pageRead } : {}) };
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const run = app.run(argv, { site: app.site, operations: app.operations, commands: app.commands, deps: skillDeps });

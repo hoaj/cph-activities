@@ -10,11 +10,18 @@
   "request": {
     "headers": {
       "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "cookie": null,
+      "dpr": null,
+      "sec-ch-prefers-color-scheme": null,
       "sec-ch-ua": null,
+      "sec-ch-ua-full-version-list": null,
       "sec-ch-ua-mobile": null,
+      "sec-ch-ua-model": null,
       "sec-ch-ua-platform": null,
+      "sec-ch-ua-platform-version": null,
       "upgrade-insecure-requests": null,
-      "user-agent": null
+      "user-agent": null,
+      "viewport-width": null
     }
   },
   "responses": [
@@ -34,7 +41,6 @@
         "date": null,
         "document-policy": null,
         "expires": null,
-        "nel": null,
         "origin-agent-cluster": null,
         "permissions-policy": null,
         "pragma": null,
@@ -894,39 +900,6 @@
                                                                   "type": "string"
                                                                 }
                                                               },
-                                                              "initialConsent": {
-                                                                "type": "array"
-                                                              },
-                                                              "noCookies": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "shouldShowCookieBanner": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "shouldWaitForDeferredDatrCookie": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "optedInIntegrations": {
-                                                                "type": "array",
-                                                                "items": {
-                                                                  "type": "string"
-                                                                }
-                                                              },
-                                                              "hasGranularThirdPartyCookieConsent": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "exemptedIntegrations": {
-                                                                "type": "array",
-                                                                "items": {
-                                                                  "type": "string"
-                                                                }
-                                                              },
-                                                              "consentRequiredForMetaPixel": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "nonBlockingBannerPage": {
-                                                                "type": "boolean"
-                                                              },
                                                               "connectionClass": {
                                                                 "type": "string"
                                                               },
@@ -1015,6 +988,9 @@
                                                                 "type": "boolean"
                                                               },
                                                               "isXRequestConfigEnabled": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "isRequestIDMappingControllerEnabled": {
                                                                 "type": "boolean"
                                                               },
                                                               "auxiliaryServiceInfo": {
@@ -2741,6 +2717,9 @@
                                                                   "type": "string"
                                                                 }
                                                               },
+                                                              "enabled": {
+                                                                "type": "boolean"
+                                                              },
                                                               "alsfid": {
                                                                 "type": "object",
                                                                 "fields": {
@@ -3862,9 +3841,6 @@
                                                                 "type": "string",
                                                                 "format": "numeric"
                                                               },
-                                                              "enabled": {
-                                                                "type": "boolean"
-                                                              },
                                                               "domains": {
                                                                 "type": "union",
                                                                 "anyOf": [
@@ -4327,9 +4303,6 @@
                                                               "should_show_consent_dialog": {
                                                                 "type": "boolean"
                                                               },
-                                                              "id": {
-                                                                "type": "null"
-                                                              },
                                                               "csrf_token": {
                                                                 "type": "string"
                                                               },
@@ -4344,6 +4317,74 @@
                                                               },
                                                               "landing_dialog_v2_variant": {
                                                                 "type": "number"
+                                                              },
+                                                              "app_id": {
+                                                                "type": "string",
+                                                                "format": "numeric"
+                                                              },
+                                                              "app_version": {
+                                                                "type": "string"
+                                                              },
+                                                              "enable_bladerunner": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "enable_ack": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "enable_observer": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "enable_dataloss_timer": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "queue_activation_experiment": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "max_delay_br_queue": {
+                                                                "type": "number"
+                                                              },
+                                                              "max_delay_br_queue_immediate": {
+                                                                "type": "number"
+                                                              },
+                                                              "max_delay_br_init_not_complete": {
+                                                                "type": "number"
+                                                              },
+                                                              "consents": {
+                                                                "type": "object",
+                                                                "fields": {}
+                                                              },
+                                                              "br_stateful_migration_on": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "defer_size_flush_until_br_init": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "enable_falco_beacon": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "identity": {
+                                                                "type": "object",
+                                                                "fields": {
+                                                                  "fbIdentity": {
+                                                                    "type": "object",
+                                                                    "fields": {
+                                                                      "actorId": {
+                                                                        "type": "string",
+                                                                        "format": "numeric"
+                                                                      },
+                                                                      "accountId": {
+                                                                        "type": "string",
+                                                                        "format": "numeric"
+                                                                      }
+                                                                    }
+                                                                  },
+                                                                  "claims": {
+                                                                    "type": "array"
+                                                                  },
+                                                                  "serialized": {
+                                                                    "type": "string"
+                                                                  }
+                                                                }
                                                               },
                                                               "overrides": {
                                                                 "type": "object",
@@ -5970,115 +6011,38 @@
                                                                   }
                                                                 }
                                                               },
-                                                              "app_id": {
-                                                                "type": "string",
-                                                                "format": "numeric"
-                                                              },
-                                                              "app_version": {
-                                                                "type": "string"
-                                                              },
-                                                              "enable_bladerunner": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "enable_ack": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "enable_observer": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "enable_dataloss_timer": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "queue_activation_experiment": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "max_delay_br_queue": {
-                                                                "type": "number"
-                                                              },
-                                                              "max_delay_br_queue_immediate": {
-                                                                "type": "number"
-                                                              },
-                                                              "max_delay_br_init_not_complete": {
-                                                                "type": "number"
-                                                              },
-                                                              "consents": {
-                                                                "type": "object",
-                                                                "fields": {}
-                                                              },
-                                                              "br_stateful_migration_on": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "defer_size_flush_until_br_init": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "enable_falco_beacon": {
-                                                                "type": "boolean"
-                                                              },
-                                                              "identity": {
-                                                                "type": "object",
-                                                                "fields": {
-                                                                  "fbIdentity": {
-                                                                    "type": "object",
-                                                                    "fields": {
-                                                                      "actorId": {
-                                                                        "type": "string",
-                                                                        "format": "numeric"
-                                                                      },
-                                                                      "accountId": {
-                                                                        "type": "string",
-                                                                        "format": "numeric"
-                                                                      }
-                                                                    }
-                                                                  },
-                                                                  "claim": {
-                                                                    "type": "string"
-                                                                  },
-                                                                  "claims": {
-                                                                    "type": "array"
-                                                                  }
-                                                                }
-                                                              },
-                                                              "enabledUseCases": {
-                                                                "type": "object",
-                                                                "fields": {}
-                                                              },
-                                                              "autoStartUseCases": {
+                                                              "initialConsent": {
                                                                 "type": "array"
                                                               },
-                                                              "autoEndUseCases": {
-                                                                "type": "array"
+                                                              "noCookies": {
+                                                                "type": "boolean"
                                                               },
-                                                              "subscribedPoints": {
-                                                                "type": "object",
-                                                                "fields": {}
+                                                              "shouldShowCookieBanner": {
+                                                                "type": "boolean"
                                                               },
-                                                              "organicUseCases": {
-                                                                "type": "array"
+                                                              "shouldWaitForDeferredDatrCookie": {
+                                                                "type": "boolean"
                                                               },
-                                                              "errorCodeToRegType": {
-                                                                "type": "record",
-                                                                "values": {
+                                                              "optedInIntegrations": {
+                                                                "type": "array",
+                                                                "items": {
                                                                   "type": "string"
                                                                 }
                                                               },
-                                                              "learnMoreLink": {
-                                                                "type": "object",
-                                                                "fields": {
-                                                                  "regulated_user": {
-                                                                    "type": "string"
-                                                                  },
-                                                                  "user": {
-                                                                    "type": "string"
-                                                                  }
+                                                              "hasGranularThirdPartyCookieConsent": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "exemptedIntegrations": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                  "type": "string"
                                                                 }
                                                               },
-                                                              "appealLinks": {
-                                                                "type": "object",
-                                                                "fields": {
-                                                                  "c18": {
-                                                                    "type": "string"
-                                                                  }
-                                                                }
+                                                              "consentRequiredForMetaPixel": {
+                                                                "type": "boolean"
+                                                              },
+                                                              "nonBlockingBannerPage": {
+                                                                "type": "boolean"
                                                               },
                                                               "pixelRatio": {
                                                                 "type": "string",
@@ -6150,6 +6114,65 @@
                                                               },
                                                               "gkInboxFollowUpEnabled": {
                                                                 "type": "boolean"
+                                                              },
+                                                              "enabledUseCases": {
+                                                                "type": "object",
+                                                                "fields": {
+                                                                  "comet_default_journey": {
+                                                                    "type": "number"
+                                                                  }
+                                                                }
+                                                              },
+                                                              "autoStartUseCases": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                  "type": "string"
+                                                                }
+                                                              },
+                                                              "autoEndUseCases": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                  "type": "string"
+                                                                }
+                                                              },
+                                                              "subscribedPoints": {
+                                                                "type": "object",
+                                                                "fields": {
+                                                                  "comet_default_journey": {
+                                                                    "type": "array",
+                                                                    "items": {
+                                                                      "type": "string"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              },
+                                                              "organicUseCases": {
+                                                                "type": "array"
+                                                              },
+                                                              "errorCodeToRegType": {
+                                                                "type": "record",
+                                                                "values": {
+                                                                  "type": "string"
+                                                                }
+                                                              },
+                                                              "learnMoreLink": {
+                                                                "type": "object",
+                                                                "fields": {
+                                                                  "regulated_user": {
+                                                                    "type": "string"
+                                                                  },
+                                                                  "user": {
+                                                                    "type": "string"
+                                                                  }
+                                                                }
+                                                              },
+                                                              "appealLinks": {
+                                                                "type": "object",
+                                                                "fields": {
+                                                                  "c18": {
+                                                                    "type": "string"
+                                                                  }
+                                                                }
                                                               },
                                                               "needsFullUpdate": {
                                                                 "type": "boolean"
@@ -9034,12 +9057,6 @@
                                                               "authType": {
                                                                 "type": "string"
                                                               },
-                                                              "wordList": {
-                                                                "type": "array",
-                                                                "items": {
-                                                                  "type": "string"
-                                                                }
-                                                              },
                                                               "default_domains": {
                                                                 "type": "array"
                                                               },
@@ -9598,12 +9615,6 @@
                                                                   }
                                                                 }
                                                               },
-                                                              "sample_rates": {
-                                                                "type": "record",
-                                                                "values": {
-                                                                  "type": "number"
-                                                                }
-                                                              },
                                                               "max_number_of_allowed_invitees": {
                                                                 "type": "number"
                                                               },
@@ -9649,6 +9660,12 @@
                                                                   "flac": {
                                                                     "type": "number"
                                                                   }
+                                                                }
+                                                              },
+                                                              "wordList": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                  "type": "string"
                                                                 }
                                                               }
                                                             },
@@ -9876,7 +9893,6 @@
                                                               "hypStep4",
                                                               "i",
                                                               "i_user",
-                                                              "id",
                                                               "identity",
                                                               "ig_mweb_zr_open_app_variant_when_app_installed",
                                                               "ig_mweb_zr_skip_applink",
@@ -9902,6 +9918,7 @@
                                                               "isJestE2ETestRun",
                                                               "isLocaleInConfigerator",
                                                               "isProductionEndpoint",
+                                                              "isRequestIDMappingControllerEnabled",
                                                               "isTestRunning",
                                                               "isTwoFacNewFlow",
                                                               "isUserOptInAccountSwitchInfraUpgrade",
@@ -10077,7 +10094,6 @@
                                                               "sampleRateFastStale",
                                                               "sampleWeight",
                                                               "sampleWeightKey",
-                                                              "sample_rates",
                                                               "sampling_rate",
                                                               "sbs",
                                                               "sc",
@@ -10562,7 +10578,7 @@
                                                                                   "type": "boolean"
                                                                                 },
                                                                                 "qr_lazy_load": {
-                                                                                  "type": "null"
+                                                                                  "type": "boolean"
                                                                                 },
                                                                                 "qr_null_datr_fix_should_expose": {
                                                                                   "type": "boolean"
@@ -10942,7 +10958,31 @@
                                                                                                           "format": "numeric"
                                                                                                         },
                                                                                                         "first_story_to_show": {
-                                                                                                          "type": "null"
+                                                                                                          "type": "object",
+                                                                                                          "fields": {
+                                                                                                            "id": {
+                                                                                                              "type": "string"
+                                                                                                            },
+                                                                                                            "story_card_seen_state": {
+                                                                                                              "type": "object",
+                                                                                                              "fields": {
+                                                                                                                "is_seen_by_viewer": {
+                                                                                                                  "type": "boolean"
+                                                                                                                }
+                                                                                                              }
+                                                                                                            },
+                                                                                                            "story_overlays": {
+                                                                                                              "type": "array",
+                                                                                                              "items": {
+                                                                                                                "type": "object",
+                                                                                                                "fields": {
+                                                                                                                  "__typename": {
+                                                                                                                    "type": "string"
+                                                                                                                  }
+                                                                                                                }
+                                                                                                              }
+                                                                                                            }
+                                                                                                          }
                                                                                                         }
                                                                                                       }
                                                                                                     }
@@ -11395,7 +11435,31 @@
                                                                                               "format": "numeric"
                                                                                             },
                                                                                             "first_story_to_show": {
-                                                                                              "type": "null"
+                                                                                              "type": "object",
+                                                                                              "fields": {
+                                                                                                "id": {
+                                                                                                  "type": "string"
+                                                                                                },
+                                                                                                "story_card_seen_state": {
+                                                                                                  "type": "object",
+                                                                                                  "fields": {
+                                                                                                    "is_seen_by_viewer": {
+                                                                                                      "type": "boolean"
+                                                                                                    }
+                                                                                                  }
+                                                                                                },
+                                                                                                "story_overlays": {
+                                                                                                  "type": "array",
+                                                                                                  "items": {
+                                                                                                    "type": "object",
+                                                                                                    "fields": {
+                                                                                                      "__typename": {
+                                                                                                        "type": "string"
+                                                                                                      }
+                                                                                                    }
+                                                                                                  }
+                                                                                                }
+                                                                                              }
                                                                                             }
                                                                                           }
                                                                                         }
@@ -11564,43 +11628,35 @@
                                                                                                                                 }
                                                                                                                               },
                                                                                                                               "event_place": {
-                                                                                                                                "type": "union",
-                                                                                                                                "anyOf": [
-                                                                                                                                  {
+                                                                                                                                "type": "object",
+                                                                                                                                "fields": {
+                                                                                                                                  "__typename": {
+                                                                                                                                    "type": "string"
+                                                                                                                                  },
+                                                                                                                                  "contextual_name": {
+                                                                                                                                    "type": "string"
+                                                                                                                                  },
+                                                                                                                                  "location": {
                                                                                                                                     "type": "object",
                                                                                                                                     "fields": {
-                                                                                                                                      "__typename": {
-                                                                                                                                        "type": "string"
-                                                                                                                                      },
-                                                                                                                                      "contextual_name": {
-                                                                                                                                        "type": "string"
-                                                                                                                                      },
-                                                                                                                                      "location": {
+                                                                                                                                      "reverse_geocode": {
                                                                                                                                         "type": "object",
                                                                                                                                         "fields": {
-                                                                                                                                          "reverse_geocode": {
-                                                                                                                                            "type": "object",
-                                                                                                                                            "fields": {
-                                                                                                                                              "city": {
-                                                                                                                                                "type": "string"
-                                                                                                                                              }
-                                                                                                                                            }
+                                                                                                                                          "city": {
+                                                                                                                                            "type": "string"
                                                                                                                                           }
                                                                                                                                         }
-                                                                                                                                      },
-                                                                                                                                      "__isNode": {
-                                                                                                                                        "type": "string"
-                                                                                                                                      },
-                                                                                                                                      "id": {
-                                                                                                                                        "type": "string",
-                                                                                                                                        "format": "numeric"
                                                                                                                                       }
                                                                                                                                     }
                                                                                                                                   },
-                                                                                                                                  {
-                                                                                                                                    "type": "null"
+                                                                                                                                  "__isNode": {
+                                                                                                                                    "type": "string"
+                                                                                                                                  },
+                                                                                                                                  "id": {
+                                                                                                                                    "type": "string",
+                                                                                                                                    "format": "numeric"
                                                                                                                                   }
-                                                                                                                                ]
+                                                                                                                                }
                                                                                                                               },
                                                                                                                               "day_time_sentence": {
                                                                                                                                 "type": "string"
@@ -11975,78 +12031,7 @@
                                                                     },
                                                                     "deferredCookies": {
                                                                       "type": "object",
-                                                                      "fields": {
-                                                                        "_js_datr": {
-                                                                          "type": "object",
-                                                                          "fields": {
-                                                                            "value": {
-                                                                              "type": "string"
-                                                                            },
-                                                                            "expiration_for_js": {
-                                                                              "type": "number"
-                                                                            },
-                                                                            "expiration_for_http": {
-                                                                              "type": "number"
-                                                                            },
-                                                                            "path": {
-                                                                              "type": "string"
-                                                                            },
-                                                                            "domain": {
-                                                                              "type": "string"
-                                                                            },
-                                                                            "secure": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "http_only": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "first_party_only": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "add_js_prefix": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "same_site": {
-                                                                              "type": "string"
-                                                                            }
-                                                                          }
-                                                                        },
-                                                                        "_js_sb": {
-                                                                          "type": "object",
-                                                                          "fields": {
-                                                                            "value": {
-                                                                              "type": "string"
-                                                                            },
-                                                                            "expiration_for_js": {
-                                                                              "type": "number"
-                                                                            },
-                                                                            "expiration_for_http": {
-                                                                              "type": "number"
-                                                                            },
-                                                                            "path": {
-                                                                              "type": "string"
-                                                                            },
-                                                                            "domain": {
-                                                                              "type": "string"
-                                                                            },
-                                                                            "secure": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "http_only": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "first_party_only": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "add_js_prefix": {
-                                                                              "type": "boolean"
-                                                                            },
-                                                                            "same_site": {
-                                                                              "type": "string"
-                                                                            }
-                                                                          }
-                                                                        }
-                                                                      }
+                                                                      "fields": {}
                                                                     },
                                                                     "blLoggingCavalryFields": {
                                                                       "type": "object",
@@ -12229,6 +12214,17 @@
                                               "__hsdp"
                                             ]
                                           },
+                                          "bxData": {
+                                            "type": "record",
+                                            "values": {
+                                              "type": "object",
+                                              "fields": {
+                                                "uri": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            }
+                                          },
                                           "clpData": {
                                             "type": "record",
                                             "values": {
@@ -12317,10 +12313,10 @@
                                                   "type": "union",
                                                   "anyOf": [
                                                     {
-                                                      "type": "boolean"
+                                                      "type": "null"
                                                     },
                                                     {
-                                                      "type": "null"
+                                                      "type": "boolean"
                                                     }
                                                   ]
                                                 },
@@ -12362,17 +12358,6 @@
                                                       "type": "number"
                                                     }
                                                   ]
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "bxData": {
-                                            "type": "record",
-                                            "values": {
-                                              "type": "object",
-                                              "fields": {
-                                                "uri": {
-                                                  "type": "string"
                                                 }
                                               }
                                             }

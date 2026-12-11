@@ -23,7 +23,7 @@ export default defineCommand({
     source: z.string().min(1),
     total: z.number().int().min(0),
     complete: z.boolean(),
-    /** A page was cut at its first load: no day from this one on is whole. null when no page was cut. */
+    /** A page's reading stopped before its last upcoming event: no day from this one on is whole. null when none did. */
     wholeBefore: isoDate.nullable(),
     unreadable: z.number().int().min(0),
     events: z.array(
@@ -60,7 +60,7 @@ export default defineCommand({
       if (!r.section) inputFailure(`Facebook shows no page ${page} to a visitor who is not signed in: check the name, or the page is not public.`);
       read.push({ page, hostName: r.pageName, events: r.section.events });
       if (r.section.hasNextPage) {
-        // Facebook lists upcoming events by start: the days before the last one shown are whole; in any other order, none is
+        // Facebook lists upcoming events by start: the days before the last one read are whole; in any other order, none is
         const starts = r.section.events.map((e) => e.start_timestamp);
         const ordered = starts.every((t, i) => i === 0 || starts[i - 1]! <= t);
         const day = ordered && starts.length > 0 ? dayOfTimestamp(starts.at(-1)!) : "";

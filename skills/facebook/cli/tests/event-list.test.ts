@@ -69,11 +69,45 @@ const html = (title: string, scripts: unknown[]) =>
 const page = (events: FbEvent[] | null, hasNextPage = false, title = "ANKER | Facebook") =>
   html(title, [{ require: [["x"] ] }, { require: [[0, 0, 0, [{ __bbox: { require: [[0, 0, 0, { __bbox: { result: { data: { node: section(events, hasNextPage) } } } }]] } }]]] }]);
 
-const run = async (handler: (req: Recorded) => Response, args: Record<string, unknown> = { page: ["ANKER2450"], from: "2030-12-01", to: "2030-12-31" }) => {
+/** An answer of the events tab's pagination query: the next events of the collection `id`. */
+const more = (events: FbEvent[], hasNextPage = false, id = UPCOMING) =>
+  JSON.stringify({
+    data: {
+      node: {
+        __typename: "TimelineAppCollection",
+        id,
+        pageItems: {
+          edges: events.map((e) => ({
+            node: { node: { __typename: "Event", ...e, start_timestamp: undefined }, actions_renderer: { event: { id: e.id, start_timestamp: e.start_timestamp } } },
+          })),
+          page_info: { end_cursor: hasNextPage ? "next" : "end", has_next_page: hasNextPage },
+        },
+      },
+    },
+  });
+
+/**
+ * The command against a fake page read: `handler` answers the page itself (what Chrome loaded), `answers` are the
+ * pagination answers the page's scrolling collected, per page path.
+ */
+const run = async (
+  handler: (req: Recorded) => Response,
+  args: Record<string, unknown> = { page: ["ANKER2450"], from: "2030-12-01", to: "2030-12-31" },
+  answers: Record<string, string[]> = {},
+) => {
   const f = fakeFetch(handler);
-  const c = new Client(site, makeDeps(f.fetch, home.dir).deps, { confirm: false });
+  const { deps } = makeDeps(f.fetch, home.dir);
+  const calls: Recorded[] = [];
+  deps.pageRead = async (url) => {
+    const req = { method: "GET", url, headers: {}, body: undefined };
+    calls.push(req);
+    const res = handler(req);
+    const path = new URL(url).pathname.split("/")[1]!;
+    return { status: res.status, html: await res.text(), answers: (answers[path] ?? []).map((text) => ({ url: "https://www.facebook.com/api/graphql/", status: 200, text })) };
+  };
+  const c = new Client(site, deps, { confirm: false });
   const out = (await eventList.run((eventList.args as any).parse(args), { call: (op, vars) => c.call(op, vars), session: { ids: {} }, note: () => {} })) as any;
-  return { out, calls: f.calls };
+  return { out, calls };
 };
 
 describe("pages", () => {
@@ -184,6 +218,32 @@ describe("event list", () => {
     expect((await run(() => page([ev()], true))).out.complete).toBe(false);
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
     expect((await run(() => page([ev()]), { page: ["a"], from: today, to: today })).out.complete).toBe(false);
+  });
+  test("the events the scrolled page asked for come after its first load, and the page is whole once the last answer has no next page", async () => {
+    const first = [ev({ id: "a" }), ev({ id: "b", start_timestamp: T + 86400 })]; // 6 and 7 December
+    const later = [ev({ id: "b", start_timestamp: T + 86400 }), ev({ id: "c", start_timestamp: T + 14 * 86400 })]; // b again, and 20 December
+    const last = [ev({ id: "d", start_timestamp: T + 20 * 86400 })]; // 26 December
+    const { out } = await run(() => page(first, true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [more(later, true), more(last)] });
+    expect(out.events.map((e: any) => e.id)).toEqual(["a", "b", "c", "d"]);
+    expect(out.wholeBefore).toBeNull();
+    expect(out.complete).toBe(true);
+  });
+  test("a page whose last answer still has a next page is whole only before the day of the last event read", async () => {
+    const { out } = await run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [more([ev({ id: "c", start_timestamp: T + 14 * 86400 })], true)] });
+    expect(out.events.map((e: any) => e.id)).toEqual(["a", "c"]);
+    expect(out.wholeBefore).toBe("2030-12-20");
+    expect(out.complete).toBe(false);
+  });
+  test("an answer for another tab of the page is left out; answers none of which is for the upcoming tab are Drift", async () => {
+    const past = more([ev({ id: "old", start_timestamp: T - 30 * 86400 })], false, "app_collection_past");
+    const { out } = await run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-11-01", to: "2030-12-31" }, { a: [past, more([ev({ id: "c" })])] });
+    expect(out.events.map((e: any) => e.id)).toEqual(["a", "c"]);
+    await expect(run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [past] })).rejects.toMatchObject({ kind: "drift" });
+  });
+  test("an answer for the upcoming tab that has changed is Drift", async () => {
+    const changed = JSON.parse(more([ev({ id: "c" })]));
+    delete changed.data.node.pageItems.page_info;
+    await expect(run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [JSON.stringify(changed)] })).rejects.toMatchObject({ kind: "drift" });
   });
   test("a page Facebook does not show signed out is the user's input, not Drift", async () => {
     await expect(run(() => html("Facebook", [{ require: [] }]))).rejects.toMatchObject({ kind: "input" });
