@@ -2,7 +2,7 @@
 name: icc
 description: Use when the user asks for improv comedy, English-language comedy or an evening of laughs in Copenhagen, or what ICC – Improv Comedy Copenhagen (The ICC Theatre, Frederiksholms Kanal 2) plays on a day, a weekend or in a period. Reads ICC's own shows page on icc.culmas.io (the Culmas booking platform): start and end, venue, sold-out state, age limit, description and a link to the show's booking page. Read only.
 ---
-<!-- version: 0.44.0 -->
+<!-- version: 0.44.1 -->
 
 # icc
 
