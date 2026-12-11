@@ -197,6 +197,11 @@ describe("fields", () => {
     expect(toEvents([same({ source: "kglteater", extra: { onSale: false, cancelled: true } }), same({})], DAY)).toEqual([]);
     expect(toEvents([same({}), same({ source: "brugbyen", title: "AFLYST - Planted Show" })], DAY)).toEqual([]);
   });
+  test("#154: an event whose organiser's page says it is cancelled is gone, though its source lists it as going ahead", () => {
+    const trine = row({ title: "Trine Therkelsen: Juleminder", venue: "DR Koncerthuset", times: ["14:00", "19:00"], endTimes: ["15:30", "20:30"], page: { home: "https://www.drkoncerthuset.dk/kalender/2026/trine-therkelsen/trine-therkelsen-juleminder/" } });
+    expect(toEvents([trine], DAY)).toHaveLength(2);
+    expect(toEvents([{ ...trine, homeCancelled: true }], DAY)).toEqual([]);
+  });
   test.each([
     ["absalon", "A whole sentence that is long enough to have been cut off by the source it came from.", "A whole sentence that is long enough to have been cut off by the source it came from."],
     ["absalon", "A text that Absalon cut in the middle of a word with no mark of it, uheldi", "A text that Absalon cut in the middle of a word with no mark of it..."],

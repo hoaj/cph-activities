@@ -23,7 +23,8 @@ export interface RowPage {
   /** The days the page lists (brugbyen): for a row that shows another day than the one it was found on, or only the first of a day's times. */
   days?: { date: string; time: string | null; endTime: string | null }[];
 }
-export type Row = Item & { page?: RowPage };
+/** `homeCancelled`: the organiser's own page says this date is cancelled (collect/homes.ts). */
+export type Row = Item & { page?: RowPage; homeCancelled?: boolean };
 
 /** Earliest first; those with no start last. */
 export const byStart = (a: { start: string | null }, b: { start: string | null }): number =>

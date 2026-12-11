@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { Database } from "bun:sqlite";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -99,6 +100,58 @@ describe("pages", () => {
     store.savePage("a", { page: null, point: null }, AT);
     expect(store.unread("kultunaut", DAY, "2026-01-01")).toEqual([]);
     expect(store.rows(DAY)[0]).not.toHaveProperty("page");
+  });
+});
+
+describe("organisers' pages", () => {
+  test("a date its organiser's page says is cancelled; a page that could not be read keeps what it said", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.saveDay("kultunaut", NEXT, [row({ id: "a", date: NEXT })], AT);
+    expect(store.rowsFrom(DAY).map((r) => r.homeReadAt)).toEqual([null, null]);
+    store.saveHome("a", DAY, true, AT);
+    store.saveHome("a", NEXT, null, AT);
+    expect(store.rows(DAY).map((r) => [r.date, r.homeCancelled])).toEqual([[DAY, true], [NEXT, undefined]]);
+    store.saveHome("a", DAY, null, "2026-12-01T06:00:00.000Z");
+    expect(store.rowsFrom(DAY).map((r) => [r.homeCancelled, r.homeReadAt])).toEqual([[true, "2026-12-01T06:00:00.000Z"], [undefined, AT]]);
+    store.saveHome("a", DAY, false, AT);
+    expect(store.rows(DAY)[0]).not.toHaveProperty("homeCancelled");
+    store.prune(NEXT);
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    expect(store.rowsFrom(DAY)[0]!.homeReadAt).toBeNull();
+  });
+  test("the model's verdict by its question's key, for any row; a page that could not be read keeps the key", () => {
+    expect(store.homeVerdict("k1")).toBeUndefined();
+    store.saveHome("a", DAY, true, AT, "k1");
+    store.saveHome("b", DAY, false, AT, "k2");
+    expect([store.homeVerdict("k1"), store.homeVerdict("k2")]).toEqual([true, false]);
+    store.saveHome("a", DAY, null, AT, "k3");
+    expect([store.homeVerdict("k1"), store.homeVerdict("k3")]).toEqual([true, undefined]);
+    store.saveHome("a", DAY, false, AT);
+    expect(store.homeVerdict("k1")).toBeUndefined();
+  });
+  test("what every organiser's page said is forgotten, a change only when there was any", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.saveHome("a", DAY, true, AT, "k1");
+    const v = store.version;
+    store.forgetHomes();
+    expect([store.rows(DAY)[0]!.homeCancelled, store.rowsFrom(DAY)[0]!.homeReadAt, store.homeVerdict("k1")]).toEqual([undefined, null, undefined]);
+    expect(store.version).toBe(v + 1);
+    store.forgetHomes();
+    expect(store.version).toBe(v + 1);
+  });
+  test("a store whose table is from before the model opens, and keeps what it said", () => {
+    const path = join(dir, "old.sqlite");
+    const old = new Database(path);
+    old.run("CREATE TABLE homes (id TEXT NOT NULL, date TEXT NOT NULL, read_at TEXT NOT NULL, cancelled INTEGER NOT NULL, PRIMARY KEY (id, date)) WITHOUT ROWID");
+    old.run("INSERT INTO homes VALUES ('a', '2026-12-05', '2026-12-01T03:00:00.000Z', 1)");
+    old.close();
+    const opened = new Store(path);
+    opened.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    expect(opened.rows(DAY)[0]!.homeCancelled).toBe(true);
+    opened.saveHome("a", DAY, false, AT, "k1");
+    expect(opened.homeVerdict("k1")).toBe(false);
+    opened.close();
+    new Store(path).close();
   });
 });
 

@@ -174,7 +174,7 @@ export interface AnalyseOptions {
 }
 
 /** So many failures in a row end a looking: the endpoint is down, or the key is wrong. */
-const FAILURES = 3;
+export const FAILURES = 3;
 /** So many failures of one event, and it is not asked again until the server starts anew: the model cannot answer it. */
 export const TRIES = 3;
 

@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createCollector, type CollectorOptions } from "../../src/collect/collector";
 import type { DayFetch, SourceError } from "../../src/collect/fetch-day";
+import type { HomeAnswer } from "../../src/collect/homes";
 import type { DriftReport } from "../../src/collect/issues";
 import { DAYS } from "../../src/collect/schedule";
 import type { Item, Source } from "../../src/collect/types";
@@ -414,6 +415,134 @@ describe("pages", () => {
     expect(n).toBe(2);
     await collector({ fetchDay: days(many), runSkill: async () => (n++, { ok: true, output: page }) }).round();
     expect(n).toBe(5);
+  });
+});
+
+describe("organisers' pages", () => {
+  const HOME = "https://planted.test/trine-therkelsen-juleminder/";
+  const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted", model: "planted-model" };
+  const ANALYSIS = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "", startTime: null };
+  const QUOTE = "Bemærk: Grundet sygdom er denne koncert desværre aflyst.";
+  const YES: HomeAnswer = { showings: ["2026-12-01 14:00"], quote: QUOTE, about: "event" };
+  const said = (note: string) => `<html><head><title>Trine Therkelsen | Planted Hall</title></head><body><p>01. december 2026 KL. 14.00</p><p>${note}</p></body></html>`;
+  const html = (page: string) => new Response(page, { headers: { "content-type": "text/html; charset=utf-8" } });
+  const rows = [row({ id: "trine", date: "2026-12-01", title: "Trine Therkelsen: Juleminder", time: "14:00" }), row({ id: "other", date: "2026-12-01", title: "Planted Other" }), row({ id: "fb", date: "2026-12-01", title: "Planted Facebook" })];
+  const setUp = (o: Partial<CollectorOptions> & { page: () => Response; answer?: () => HomeAnswer }) => {
+    const asked: string[] = [], questions: string[] = [];
+    const c = collector({
+      fetchDay: async (s, d) => result(s, d, rows.filter((r) => r.date === d)),
+      runSkill: async (_s, argv) => ({ ok: true, output: { home: argv[3] === rows[2]!.url ? "https://www.facebook.com/events/1" : HOME } }),
+      fetch: (async (url: string) => (asked.push(url), o.page())) as unknown as typeof fetch,
+      llm: LLM,
+      ask: async () => ({ analysis: ANALYSIS, tokens: 1 }),
+      askHome: async (_llm, input) => (questions.push(input), { ...(o.answer ?? (() => YES))(), tokens: 700 }),
+      ...o,
+    });
+    return { c, asked, questions };
+  };
+  const cancelled = () => store.rows("2026-12-01").map((r) => [r.id, r.homeCancelled ?? false]);
+
+  test("#154: each one due is read once for all its rows; one about the event with a cancel word is put to the model, whose yes drops the date", async () => {
+    let page = () => html(said(QUOTE));
+    const { c, asked, questions } = setUp({ page: () => page() });
+    await c.round();
+    expect(asked).toEqual([HOME]);
+    expect(questions).toHaveLength(1);
+    expect(questions[0]).toStartWith("Event: Trine Therkelsen: Juleminder\nDate: 2026-12-01 (Tuesday, 1 December 2026)\nStart: 14:00\n");
+    expect(cancelled()).toEqual([["trine", true], ["other", false], ["fb", false]]);
+    expect(logs).toContainEqual(["home_cancelled", { title: "Trine Therkelsen: Juleminder", date: "2026-12-01", url: HOME, quote: QUOTE }]);
+    expect(logs).toContainEqual(["homes_read", { read: 1, failed: 0, cancelled: 1, asked: 1, tokens: 700, requests: 1 }]);
+    // read again after 3 hours: the same question is not asked again
+    time += 3 * 3600_000;
+    await c.round();
+    expect([asked.length, questions.length]).toEqual([2, 1]);
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    // one that cannot be read keeps what it said, and is no issue
+    time += 3 * 3600_000;
+    page = () => new Response("", { status: 503 });
+    await c.round();
+    expect(asked).toHaveLength(3);
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    expect(filed).toEqual([]);
+    // one with no cancel word is not asked, and says it goes ahead
+    time += 3 * 3600_000;
+    page = () => html(said("Kom og hør."));
+    await c.round();
+    expect(questions).toHaveLength(1);
+    expect(store.rows("2026-12-01")[0]).not.toHaveProperty("homeCancelled");
+  });
+  test("nothing cancelled, a condition, or the event in words the page does not have drops nothing", async () => {
+    for (const answer of [{ ...YES, quote: "", about: "none" as const }, { ...YES, about: "condition" as const }, { ...YES, quote: "Koncerten er aflyst." }]) {
+      store.close();
+      store = new Store(":memory:");
+      await setUp({ page: () => html(said(QUOTE)), answer: () => answer }).c.round();
+      expect(cancelled()[0]).toEqual(["trine", false]);
+    }
+  });
+  test("without the model no page is read, and what it said before drops nothing: removing its key undoes a wrong verdict", async () => {
+    await setUp({ page: () => html(said(QUOTE)) }).c.round();
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    const off = setUp({ page: () => html(said(QUOTE)), llm: null });
+    await off.c.round();
+    expect([off.asked, off.questions]).toEqual([[], []]);
+    expect(cancelled()[0]).toEqual(["trine", false]);
+  });
+  test("a failed question keeps what was said, three in a row leave the model alone for an hour", async () => {
+    let down = false;
+    const { c, questions } = setUp({ page: () => html(said(QUOTE)), answer: () => { if (down) throw new Error("LLM answered 500"); return YES; } });
+    await c.round();
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    // three more events of the page, and the model is down
+    down = true;
+    const more = [1, 2, 3].map((k) => row({ id: `more${k}`, date: "2026-12-01", title: `Trine Therkelsen: Juleminder ${k}`, time: "14:00" }));
+    rows.push(...more);
+    time += 3 * 3600_000;
+    await c.round();
+    expect(questions).toHaveLength(1 + 3);
+    expect(logs.filter(([e]) => e === "home_ask_failed")).toHaveLength(3);
+    expect(logs.at(-1)).toMatchObject(["homes_read", { asked: 3, stopped: true }]);
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    time += 30 * 60_000;
+    await c.round();
+    expect(questions).toHaveLength(4);
+    // after the hour, the one it stopped at is asked; the two that failed are asked when their page is read again
+    down = false;
+    time += 31 * 60_000;
+    await c.round();
+    expect(questions).toHaveLength(5);
+    time += 3 * 3600_000;
+    await c.round();
+    expect(questions).toHaveLength(7);
+    expect(cancelled().filter(([, v]) => v)).toHaveLength(4);
+    expect(filed).toEqual([]);
+    rows.splice(3);
+  });
+  test("a changed page whose question fails a third time in a row shows the event too", async () => {
+    let [note, down] = [QUOTE, false];
+    const { c } = setUp({ page: () => html(said(note)), answer: () => { if (down) throw new Error("LLM answered 500"); return YES; } });
+    rows.push(...[1, 2].map((k) => row({ id: `more${k}`, date: "2026-12-01", title: `Trine Therkelsen: Juleminder ${k}`, time: "14:00" })));
+    await c.round();
+    expect(cancelled().filter(([, v]) => v)).toHaveLength(3);
+    [note, down] = ["Opdatering: Koncerten er alligevel ikke aflyst, den gennemføres som planlagt.", true];
+    time += 3 * 3600_000;
+    await c.round();
+    expect(logs.at(-1)).toMatchObject(["homes_read", { asked: 3, stopped: true }]);
+    expect(cancelled().filter(([, v]) => v)).toEqual([]);
+    rows.splice(3);
+  });
+  test("a changed page whose question fails shows the event: a yes of the old page is not kept, and it is asked again when next read", async () => {
+    let [note, down] = [QUOTE, false];
+    const { c, questions } = setUp({ page: () => html(said(note)), answer: () => { if (down) throw new Error("LLM answered no verdict"); return YES; } });
+    await c.round();
+    expect(cancelled()[0]).toEqual(["trine", true]);
+    [note, down] = ["Opdatering: Koncerten er alligevel ikke aflyst, den gennemføres som planlagt.", true];
+    for (let i = 0; i < 4; i++) {
+      time += 3 * 3600_000;
+      await c.round();
+      expect(cancelled()[0]).toEqual(["trine", false]);
+    }
+    expect(questions).toHaveLength(1 + 3);
+    expect(logs.filter(([e]) => e === "home_ask_failed").at(-1)).toMatchObject(["home_ask_failed", { gaveUp: true }]);
   });
 });
 

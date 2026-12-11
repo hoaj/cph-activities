@@ -1,9 +1,10 @@
 /**
  * Collects the sources' days into the store, on a schedule, reads each event page once, and has each event analysed
- * once (hoaj/cph-activities#144). The website reads only the store. One date at a time per source, each source at its own pace.
+ * once (hoaj/cph-activities#144), and reads the organisers' own pages again before each day, for a cancellation (#154).
+ * The website reads only the store. One date at a time per source, each source at its own pace.
  */
 import { readFileSync } from "node:fs";
-import { analyseDays, type ask, type LlmConfig } from "../analyse";
+import { analyseDays, FAILURES, TRIES, type ask, type LlmConfig } from "../analyse";
 import { archivePast } from "../archive";
 import { inScope } from "../events/scope";
 import type { Log } from "../log";
@@ -12,6 +13,7 @@ import { join } from "node:path";
 import { EXTRA_SKILL, FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError } from "./fetch-day";
 import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
+import { askHome, homeKey, homeOf, homePage, homeQuestion, homesDue, quotedYes, readHome, type HomePage } from "./homes";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
 import { SOURCES, type Source } from "./types";
@@ -31,7 +33,7 @@ export interface CollectorOptions {
   fetch?: typeof fetch;
   fetchDay?: typeof fetchDay;
   runSkill?: typeof runSkill;
-  /** Between two event pages of one source. Default 500 ms. */
+  /** Between two event pages of one source, and two organisers' pages. Default 500 ms. */
   pagePauseMs?: number;
   /** Between two Facebook pages. Default 5 seconds. */
   facebookPauseMs?: number;
@@ -42,9 +44,10 @@ export interface CollectorOptions {
   geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
   tickMs?: number;
-  /** The analysis is off without it. */
+  /** The analysis, and the organisers' pages, are off without it. */
   llm?: LlmConfig | null;
   ask?: typeof ask;
+  askHome?: typeof askHome;
 }
 
 const HOUR = 3600_000;
@@ -390,6 +393,76 @@ export function createCollector(o: CollectorOptions) {
         log("analyse_stopped", { message: (e as Error).message.slice(0, 300) });
       }
     })().finally(() => (analysing = undefined)));
+  // without the model nothing is dropped, nor by what it said before: removing its key undoes a wrong verdict
+  if (!o.llm) store.forgetHomes();
+  let homing: Promise<void> | undefined;
+  let homesBroken = 0;
+  /** Failed questions by key, as the analysis keeps them. */
+  const homeTries = new Map<string, number>();
+  /**
+   * The organisers' pages that are due (./homes), one at a time, each once for all the rows that link to it. A page about
+   * the row's event with a cancel word is put to the model, once per question. A page that cannot be read keeps what was
+   * said before; a question that fails shows the event until it is answered; three failures in a row leave the model alone
+   * for an hour. One site's failure is none of ours, so it is only counted in the log. Off without the model.
+   */
+  const homes = (): Promise<void> =>
+    (homing ??= (async () => {
+      const llm = o.llm;
+      if (!llm || now() < homesBroken) return;
+      const c = counted();
+      // only what is kept of each page: null when it has no cancel word, undefined when it could not be read
+      const read = new Map<string, HomePage | null | undefined>();
+      let cancelled = 0, failed = 0, asked = 0, tokens = 0, inARow = 0, stop = false;
+      try {
+        for (const row of homesDue(store.rowsFrom(today(now())), now())) {
+          if (abort.signal.aborted) break;
+          const url = homeOf(row)!;
+          if (!read.has(url)) {
+            if (read.size) await sleep(o.pagePauseMs ?? 500);
+            read.set(url, await readHome(url, c.fetch).then((html) => (html === null ? null : homePage(html)), () => (failed++, undefined)));
+          }
+          const page = read.get(url);
+          const q = page && homeQuestion(page, row);
+          const key = q ? homeKey(q.input, llm.model) : null;
+          // a page read whose question is not answered shows the event, though the page said before that it is cancelled
+          let says: boolean | null = page === undefined ? null : false;
+          let answered: string | null = null;
+          if (q && key) {
+            const before = store.homeVerdict(key);
+            if (before !== undefined) [says, answered] = [before, key];
+            else if ((homeTries.get(key) ?? 0) < TRIES) {
+              asked++;
+              try {
+                const a = await (o.askHome ?? askHome)(llm, q.input);
+                [says, answered] = [quotedYes(a, q.text, row), key];
+                tokens += a.tokens;
+                inARow = 0;
+                homeTries.delete(key);
+                if (says) log("home_cancelled", { title: row.title, date: row.date, url, quote: a.quote.slice(0, 300) });
+              } catch (e) {
+                const n = (homeTries.get(key) ?? 0) + 1;
+                homeTries.set(key, n);
+                log("home_ask_failed", { title: row.title, message: (e as Error).message.slice(0, 200), ...(n >= TRIES && { gaveUp: true }) });
+                if (++inARow >= FAILURES) {
+                  homesBroken = now() + HOUR;
+                  stop = true;
+                }
+              }
+            }
+          }
+          if (says) cancelled++;
+          if (!stop) store.saveHome(row.id, row.date, says, iso(), answered);
+          else {
+            // the one it stopped at keeps its read time, so it is asked again after the hour; a yes of its old page is not kept
+            if (row.homeReadAt) store.saveHome(row.id, row.date, says, row.homeReadAt, answered);
+            break;
+          }
+        }
+      } catch (e) {
+        log("homes_failed", { message: (e as Error).message.slice(0, 300) });
+      }
+      if (read.size) log("homes_read", { read: read.size, failed, cancelled, asked, tokens, requests: c.requests, ...(homesBroken > now() && { stopped: true }) });
+    })().finally(() => (homing = undefined)));
   const prune = () => {
     try {
       // the past days are kept before their rows go: a failure here prunes nothing. One today for both, or a day
@@ -411,6 +484,7 @@ export function createCollector(o: CollectorOptions) {
       await Promise.all(sources.map(visit));
       await places();
       await analyse();
+      await homes();
       await filing;
     },
     /** Visits every source, each at its own pace, until it is stopped. */
@@ -421,6 +495,7 @@ export function createCollector(o: CollectorOptions) {
             if (i === 0) prune();
             await visit(source);
             void places().then(analyse);
+            if (i === 0) void homes();
             await sleep(o.tickMs ?? 60_000);
           }
         }),
