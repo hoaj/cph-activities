@@ -503,7 +503,7 @@ function renderVenue(): void {
   if (!venue) return box.replaceChildren();
   const p = venue.place;
   const bar = h("div", { class: "placebar" },
-    h("div", {}, h("small", {}, t.venueKicker), h("b", { class: "name" }, p.name || t.unnamed), h("span", {}, whereMore(p)), venue.state === "done" && h("strong", {}, t.venueCount(venue.events.length))),
+    h("div", {}, h("small", {}, t.venueKicker, venue.state === "done" && ` · ${t.venueCount(venue.events.length)}`), h("b", { class: "name" }, p.name || t.unnamed), h("span", {}, whereMore(p))),
     h("button", { type: "button", class: "close", "aria-label": t.closePlace, click: exitVenue }, icon(18, CLOSE)));
   if (!box.firstElementChild?.isEqualNode(bar)) {
     const focused = box.contains(document.activeElement);
