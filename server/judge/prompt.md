@@ -16,7 +16,7 @@ You are the weekly judge of hoaj/cph-activities' analysis: what a cheap LLM read
 Last week is the 7 Copenhagen dates before today (`TZ=Europe/Copenhagen date +%F`). For each date `d`:
 
 ```sh
-curl -fsS -H "Authorization: Bearer $ARCHIVE_TOKEN" "https://cphtoday.dk/api/archive/$d" > "$d.json"
+curl -fsS -H "Authorization: Bearer $ARCHIVE_TOKEN" "https://kbh.hvornu.dk/api/archive/$d" > "$d.json"
 ```
 
 Each is a JSON array of `{ title, start, sources, input, analysis, current }`: `input` is exactly what the model read, `analysis` its answer (null when never asked), and `current` whether that answer is under today's `PROMPT_VERSION`. Keep files outside the repo (`/tmp/judge`). If `ARCHIVE_TOKEN` is unset or any request does not answer 200 (401: wrong token; 404: the server has none), stop and report it (step 6): an empty day is `[]` with 200.

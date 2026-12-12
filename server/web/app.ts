@@ -933,9 +933,4 @@ document.addEventListener("visibilitychange", tick);
 renderFilters();
 void load();
 if (multi()) void loadWeek();
-// Page views go to Cloudflare Web Analytics, cookieless. Cloudflare adds the beacon itself on cphtoday.dk, which it proxies; *.hoaj.io is not proxied, so the page adds it there, with the hoaj.io site's token.
-if (location.hostname.endsWith(".hoaj.io")) {
-  const beacon = h("script", { src: "https://static.cloudflareinsights.com/beacon.min.js", "data-cf-beacon": JSON.stringify({ token: "61da34ccbf7548349f350077aaa6c5ab" }) }) as HTMLScriptElement;
-  beacon.defer = true;
-  document.head.append(beacon);
-}
+// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvornu.dk, which it proxies.

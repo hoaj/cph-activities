@@ -53,9 +53,9 @@ describe("a page", () => {
 
   test("canonical to itself, with the pair named by hreflang", () => {
     expect(html).toContain('<html lang="da">');
-    expect(html).toContain('<link rel="canonical" href="https://cphtoday.dk/i-dag">');
-    expect(html).toContain('<link rel="alternate" hreflang="en" href="https://cphtoday.dk/i-dag?lang=en">');
-    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://cphtoday.dk/i-dag">');
+    expect(html).toContain('<link rel="canonical" href="https://kbh.hvornu.dk/i-dag">');
+    expect(html).toContain('<link rel="alternate" hreflang="en" href="https://kbh.hvornu.dk/i-dag?lang=en">');
+    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://kbh.hvornu.dk/i-dag">');
     expect(html).toContain("<h1>Hvad sker der i København i dag</h1>");
   });
 
@@ -102,7 +102,7 @@ describe("a page", () => {
   test("the English page says so in its HTML", () => {
     const en = landingHtml("i-dag", [day], "en");
     expect(en).toContain('<html lang="en">');
-    expect(en).toContain('<link rel="canonical" href="https://cphtoday.dk/i-dag?lang=en">');
+    expect(en).toContain('<link rel="canonical" href="https://kbh.hvornu.dk/i-dag?lang=en">');
     expect(en).toContain("<h1>What&#39;s on in Copenhagen today</h1>");
   });
 
@@ -114,11 +114,11 @@ describe("a page", () => {
 });
 
 test("robots.txt, the sitemap and llms.txt", () => {
-  expect(robotsTxt()).toContain("Sitemap: https://cphtoday.dk/sitemap.xml");
+  expect(robotsTxt()).toContain("Sitemap: https://kbh.hvornu.dk/sitemap.xml");
   const map = sitemapXml();
   expect(map.match(/<url>/g)).toHaveLength(11);
-  expect(map).toContain("<loc>https://cphtoday.dk/weekend?lang=en</loc>");
-  expect(llmsTxt()).toContain("(https://cphtoday.dk/gratis)");
+  expect(map).toContain("<loc>https://kbh.hvornu.dk/weekend?lang=en</loc>");
+  expect(llmsTxt()).toContain("(https://kbh.hvornu.dk/gratis)");
 });
 
 describe("served", () => {
