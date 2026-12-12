@@ -23,6 +23,8 @@ export interface Search {
   categories?: string[];
   areas?: string[];
   timesOfDay?: string[];
+  startFrom?: string;
+  startTo?: string;
   free?: boolean;
   forKids?: boolean;
   limit?: number;
@@ -35,6 +37,12 @@ export function read(input: any): Search {
   const list = (x: unknown) => [x ?? []].flat().map(String);
   return { ...input, query: String(input.query ?? ""), categories: list(input.categories), areas: list(input.areas), timesOfDay: list(input.timesOfDay) };
 }
+
+/** The minute of the day "20:00" is, before 05:00 the next morning's, as the day runs. */
+const minuteOf = (time: string): number => {
+  const m = Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  return m < MIN ? m + 1440 : m;
+};
 
 /** The dates of `when`; null when it is none of the 14 days. */
 export function datesOf(when: string, now: Time): string[] | null {
@@ -54,20 +62,24 @@ export function wrong(s: Search, now: Time): string | null {
     const bad = s[key]?.filter((x) => !(allowed as string[]).includes(x));
     if (bad?.length) return `unknown ${key}: ${bad.join(", ")}. Use: ${allowed.join(", ")}`;
   }
+  for (const key of ["startFrom", "startTo"] as const) if (s[key] != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(s[key])) return `"${key}" must be a time as HH:MM, such as 20:00`;
+  if (s.startFrom && s.startTo && minuteOf(s.startFrom) > minuteOf(s.startTo)) return `"startTo" is before "startFrom"; a day runs from 05:00 to 05:00 the next morning`;
   return null;
 }
 
-/** The events of the days asked for that match, as the page's own questions would list them: today's from now on when no time of day is asked for. An event is on the first of its days. */
+/** The events of the days asked for that match, as the page's own questions would list them: today's from now on when no time of day, or time to start from, is asked for. An event is on the first of its days. */
 export function searchEvents(got: Day[], s: Search, now: Time, origin: string) {
   const areas = AREAS.filter((a) => s.areas?.includes(a.name)).map((a) => a.id);
   const filters = { ...NO_FILTERS, q: s.query ?? "", kinds: (s.categories ?? []) as Category[], free: s.free ?? false, kids: s.forKids ?? false };
   const today = todayOf(now);
-  const spans = (day: string) => slotSpans((s.timesOfDay ?? []) as Slot[], Math.min(Math.max(minutes(today, now), MIN), MAX - 15), day === today);
+  const spans = (day: string) => slotSpans((s.timesOfDay?.length ? s.timesOfDay : s.startFrom ? ["all"] : []) as Slot[], Math.min(Math.max(minutes(today, now), MIN), MAX - 15), day === today);
+  const begins = (day: string, start: Time | null) =>
+    (!s.startFrom && !s.startTo) || (start !== null && minutes(day, start) >= minuteOf(s.startFrom ?? "05:00") && minutes(day, start) <= minuteOf(s.startTo ?? "04:59"));
   const seen = new Set<string>();
   const found = got.flatMap(({ day, events, places }) => {
     const byId = new Map(places.map((p) => [p.id, p]));
     return inArea(filtered(events, byId, filters), byId, areas)
-      .filter((e) => !seen.has(e.id) && spans(day).some(([a, b]) => inWindow(e, timeAt(day, a), timeAt(day, b))) && seen.add(e.id))
+      .filter((e) => !seen.has(e.id) && begins(day, e.start) && spans(day).some(([a, b]) => inWindow(e, timeAt(day, a), timeAt(day, b))) && seen.add(e.id))
       .map((e) => {
         const p = e.placeId ? byId.get(e.placeId) : undefined;
         return {
@@ -88,7 +100,7 @@ export function registerTools(show: (day: string, id: string) => Promise<boolean
   void context.registerTool({
     name: "search_events",
     title: "Search events in Copenhagen",
-    description: "Finds events in Copenhagen and Frederiksberg today and the next 13 days: concerts, clubs, theatre, exhibitions, films, talks, markets, food, workshops, sport and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time. Times are Copenhagen's. Titles and descriptions are the organisers' own, mostly in Danish.",
+    description: "Finds events in Copenhagen and Frederiksberg today and the next 13 days: concerts, clubs, theatre, exhibitions, films, talks, markets, food, workshops, sport and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time: when the total is larger, narrow the search to see the rest. Times are Copenhagen's. Titles and descriptions are the organisers' own, mostly in Danish.",
     inputSchema: {
       type: "object",
       properties: {
@@ -96,7 +108,9 @@ export function registerTools(show: (day: string, id: string) => Promise<boolean
         query: { type: "string", description: "Words that must all be in the event's title, description, place or address. Danish words find the most" },
         categories: { type: "array", items: { type: "string", enum: KINDS() }, description: "Any of: koncert (concert), klub (club, party), scene (theatre, dance, comedy), udstilling (exhibition, museum), film, foredrag (talk, debate), marked (market), mad (food, drink), workshop (workshop, crafts), sport (sport, movement), andet (other)" },
         areas: { type: "array", items: { type: "string", enum: AREA_NAMES }, description: "Any of these parts of the city; leave out for the whole city" },
-        timesOfDay: { type: "array", items: { type: "string", enum: PARTS }, description: `Any of: ${PARTS.map((p) => `${p} (${slotSpans([p], 0, false)[0]!.map(hm).join("-")})`).join(", ")}` },
+        timesOfDay: { type: "array", items: { type: "string", enum: PARTS }, description: `Any of: ${PARTS.map((p) => `${p} (${slotSpans([p], 0, false)[0]!.map(hm).join("-")})`).join(", ")}. What goes on already when it begins is there too` },
+        startFrom: { type: "string", description: "Only events that start at this time or later, HH:MM. For those that start at 20:00, give 20:00 as both startFrom and startTo" },
+        startTo: { type: "string", description: "Only events that start at this time or earlier, HH:MM; before 05:00 is the night after the day" },
         free: { type: "boolean", description: "Only free events" },
         forKids: { type: "boolean", description: "Only events for children" },
         limit: { type: "integer", minimum: 1, maximum: LIMIT.most, description: `How many events to return, ${LIMIT.usual} when left out` },

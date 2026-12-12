@@ -36,6 +36,16 @@ test("today's are from now on, unless a time of day is asked for; another day's 
   expect(ids([of(NEXT, ev("a", `${NEXT}T08:00`), ev("b", `${NEXT}T19:00`))], {})).toEqual(["a", "b"]);
 });
 
+test("by when they start, both times with it, the night after the day too", () => {
+  const day = of(NEXT, ev("17", `${NEXT}T17:00`, { end: `${NEXT}T22:00` }), ev("20", `${NEXT}T20:00`), ev("21", `${NEXT}T21:00`), ev("01", "2026-12-11T01:00"), ev("none", null));
+  expect([ids([day], { startFrom: "20:00", startTo: "20:00" }), ids([day], { startFrom: "21:00" }), ids([day], { startTo: "20:00" }), ids([day], { startFrom: "22:00", startTo: "02:00" })]).toEqual([["20"], ["21", "01"], ["17", "20"], ["01"]]);
+  // today's that have begun too, when a time to start from is asked for
+  const today = of(DAY, ev("early", `${DAY}T08:00`), ev("late", `${DAY}T19:00`));
+  expect([ids([today], { startFrom: "08:00", startTo: "09:00" }), ids([today], { startTo: "20:00" })]).toEqual([["early"], ["late"]]);
+  expect([wrong({ startFrom: "20:00", startTo: "20:00" }, NOW), wrong({ startFrom: "22:00", startTo: "02:00" }, NOW)]).toEqual([null, null]);
+  expect([wrong({ startFrom: "8pm" }, NOW), wrong({ startFrom: "20:00", startTo: "18:00" }, NOW)]).toEqual([expect.stringContaining("HH:MM"), expect.stringContaining("before")]);
+});
+
 test("by words, category, area, price and for children", () => {
   const analysis = { category: "koncert", forKids: true, minAge: null, adultsOnly: false, free: false, lowestPrice: null, language: "da" } as Event["analysis"];
   const day = of(NEXT, ev("jazz", null, { description: "Planted jazz", analysis }), ev("free", null, { placeId: "q", price: { kind: "free", min: 0, max: 0, text: null } }));
