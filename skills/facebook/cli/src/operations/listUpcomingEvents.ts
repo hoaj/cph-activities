@@ -188,9 +188,12 @@ export default defineOperation({
       }
       more.push(parsed.data.data.node.pageItems);
     }
-    // the section loaded again holds what the HTML had, and on a tab of at most 8 events it is the only answer
-    const reloaded = answers.some((a) => (a as { data?: { node?: { __typename?: unknown } } } | null)?.data?.node?.__typename === "TimelineAppSection");
-    if (answers.length > 0 && more.length === 0 && !reloaded) {
+    // left out: the section loaded again, which holds what the HTML had, and an answer with no node (that load refused)
+    const paged = answers.some((a) => {
+      const node = (a as { data?: { node?: { __typename?: unknown } | null } } | null)?.data?.node;
+      return node && node.__typename !== "TimelineAppSection";
+    });
+    if (paged && more.length === 0) {
       ctx.addIssue({ code: "custom", path: ["answers"], message: "no answer of the pagination query is for the upcoming tab" });
       return z.NEVER;
     }

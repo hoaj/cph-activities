@@ -248,6 +248,12 @@ describe("event list", () => {
     const busy = await run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [again, more([ev({ id: "c" })])] });
     expect(busy.out.events.map((e: any) => e.id)).toEqual(["a", "c"]);
     expect(busy.out.wholeBefore).toBeNull();
+    // refused: the first 8 events stand, and the page is whole only before the last of them
+    const refused = await run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [JSON.stringify({ data: { node: null }, errors: [{}] })] });
+    expect(refused.out).toMatchObject({ total: 1, wholeBefore: "2030-12-06" });
+    // it hides no Drift of the answers after it
+    const past = more([ev({ id: "old" })], false, "app_collection_past");
+    await expect(run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [again, past] })).rejects.toMatchObject({ kind: "drift" });
   });
   test("the page may send its pagination query and the one that loads its section again, and no other", () => {
     const value = listUpcomingEvents.page!.collect.header!.value as RegExp;
