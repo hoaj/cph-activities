@@ -11,7 +11,7 @@
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 import { jsonDocuments } from "../runtime/page-read";
-import { eventIdsIn, MAX_CALLS, nextCursor, PAGINATION, REPLAY_HEADERS, withCursor } from "../lib/paging";
+import { eventIdsIn, MAX_CALLS, nextCursor, PAGINATION, REPLAY_HEADERS, TAB_QUERIES, withCursor } from "../lib/paging";
 
 /** Buttons a signed-out visitor closes, in English and Danish (Chrome takes the computer's language). */
 const DISMISS = ["Decline optional cookies", "Afvis valgfrie cookies", "Close", "Luk"];
@@ -71,7 +71,7 @@ export default defineOperation({
   effect: "read",
   rest: { method: "GET", path: "/:page/upcoming_hosted_events" },
   page: {
-    collect: { url: "/api/graphql/", header: { name: "x-fb-friendly-name", value: PAGINATION } },
+    collect: { url: "/api/graphql/", header: { name: "x-fb-friendly-name", value: TAB_QUERIES } },
     html: { title: "title", scripts: { css: 'script[type="application/json"]', all: true } },
     // The events' pictures, a video cover and the fonts are not read; Facebook's scripts and styles come from the cache.
     block: ["image", "media", "font", /^https:\/\/scontent[^/]*\.fbcdn\.net\//, /^https:\/\/video[^/]*\.fbcdn\.net\//],
@@ -188,7 +188,12 @@ export default defineOperation({
       }
       more.push(parsed.data.data.node.pageItems);
     }
-    if (answers.length > 0 && more.length === 0) {
+    // left out: the section loaded again, which holds what the HTML had, and an answer with no node (that load refused)
+    const paged = answers.some((a) => {
+      const node = (a as { data?: { node?: { __typename?: unknown } | null } } | null)?.data?.node;
+      return node && node.__typename !== "TimelineAppSection";
+    });
+    if (paged && more.length === 0) {
       ctx.addIssue({ code: "custom", path: ["answers"], message: "no answer of the pagination query is for the upcoming tab" });
       return z.NEVER;
     }
