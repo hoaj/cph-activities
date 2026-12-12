@@ -3,7 +3,7 @@ export type Lang = "da" | "en";
 
 export const da = {
   locale: "da-DK",
-  title: "cph today",
+  title: "hvornu · hvad sker der i København",
   description: "Dagens begivenheder i København og på Frederiksberg, på et kort og efter starttidspunkt.",
   other: { lang: "en", short: "EN", name: "English" },
   today: "I dag",
@@ -124,7 +124,7 @@ export const da = {
 
 export const en: typeof da = {
   locale: "en-GB",
-  title: "cph today",
+  title: "hvornu · what's on in Copenhagen",
   description: "Today's events in Copenhagen and Frederiksberg, on a map and by start time.",
   other: { lang: "da", short: "DA", name: "Dansk" },
   today: "Today",

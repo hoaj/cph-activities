@@ -178,12 +178,12 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 | `GITHUB_REPO` | The repository for those issues. Default `hoaj/cph-activities`. |
 | `LLM_API_KEY` | Secret. A DeepInfra API key (or one for `LLM_BASE_URL`). It turns the analysis, and the reading of organisers' pages, on. |
 | `LLM_BASE_URL`, `LLM_MODEL` | An OpenAI-compatible chat endpoint and model. Defaults `https://api.deepinfra.com/v1/openai` and `deepseek-ai/DeepSeek-V4-Flash`. |
-| `MAPBOX_TOKEN` | A public Mapbox token (`pk.…`), best limited to `https://cphtoday.dk/*` in Mapbox's account. It is put in the page, which then uses Mapbox's map, and the page's Content-Security-Policy lets it read from Mapbox. Unset, or refused by Mapbox (401, 402, 403, 429), the page uses our own map. Mapbox charges past 50,000 map loads a month. |
+| `MAPBOX_TOKEN` | A public Mapbox token (`pk.…`), best limited to `https://kbh.hvornu.dk/*` in Mapbox's account. It is put in the page, which then uses Mapbox's map, and the page's Content-Security-Policy lets it read from Mapbox. Unset, or refused by Mapbox (401, 402, 403, 429), the page uses our own map. Mapbox charges past 50,000 map loads a month. |
 | `ARCHIVE_TOKEN` | A long random secret: the weekly judge reads `/api/archive/<day>` with it. Unset: that route is a 404. |
 
 ## Search engines and AI answers
 
-The page is built in the browser, so a crawler that runs no script sees nothing in it. `src/seo.ts` makes five pages on the server from the same days, in Danish at their path and in English at `?lang=en`, each canonical to itself with hreflang da/en/x-default (the pattern of boligher.dk). Each lists its events, linked to their own address on the map, with schema.org `Event` data (only events with a start and a place: Google requires both), and answers a few questions from the same numbers ("Hvad sker der i København i dag?", free, for children) as `FAQPage`. `index.html` has the front page's canonical and social card; every page names `https://cphtoday.dk`, so cph-events.hoaj.io is not indexed apart.
+The page is built in the browser, so a crawler that runs no script sees nothing in it. `src/seo.ts` makes five pages on the server from the same days, in Danish at their path and in English at `?lang=en`, each canonical to itself with hreflang da/en/x-default (the pattern of boligher.dk). Each lists its events, linked to their own address on the map, with schema.org `Event` data (only events with a start and a place: Google requires both), and answers a few questions from the same numbers ("Hvad sker der i København i dag?", free, for children) as `FAQPage`. `index.html` has the front page's canonical and social card; every page names `https://kbh.hvornu.dk`, the site's only public address: cphtoday.dk, its old name, redirects there (a Cloudflare rule), and the Railway address is for the hourly check and the MCP server.
 
 ## The logo
 
