@@ -3,6 +3,7 @@ import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
 import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
@@ -139,6 +140,17 @@ function openLinked(): void {
   }
   press(e);
   rowEl(id)?.scrollIntoView({ block: "center" });
+}
+/** An event shown for the visitor's AI agent, as a shared one is: its day's list, and its card. False when it is not there. */
+async function showEvent(d: string, id: string): Promise<boolean> {
+  exitVenue();
+  everyDay = false;
+  go("list");
+  linked = id;
+  await choose(d === today() ? null : d);
+  openLinked();
+  if (linked === id) linked = null;
+  return eventId === id;
 }
 /** The 14 days are listed: every day, or the search. */
 const multi = () => !venue && (everyDay || screen === "search");
@@ -334,13 +346,13 @@ dayList.addEventListener("keydown", (e) => {
 document.addEventListener("pointerdown", (e) => !dayList.hidden && !(e.target as Element).closest(".day") && showDays(false), true);
 dayButton.parentElement!.addEventListener("focusout", (e) => !dayList.hidden && !(e.relatedTarget as Element | null)?.closest(".day") && e.relatedTarget && showDays(false));
 /** Another day, at the times chosen; «Fra nu af» is today's, «Hele dagen» the other days'. */
-function choose(d: string | null): void {
+function choose(d: string | null): Promise<void> {
   chosen = d;
   times = times.filter((s) => s !== (isToday() ? "all" : "now"));
   clear();
   renderFilters();
   if (data?.day === day()) render();
-  void load();
+  return load();
 }
 
 // --- the map's buttons: the area chosen, all of it again, where the visitor is, and the language
@@ -933,4 +945,5 @@ document.addEventListener("visibilitychange", tick);
 renderFilters();
 void load();
 if (multi()) void loadWeek();
+registerTools(showEvent, timeNow);
 // Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvornu.dk, which it proxies.
