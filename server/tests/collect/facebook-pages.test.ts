@@ -15,7 +15,7 @@ const ev = (page: string, date: string, id = `${page}-${date}`) => ({
   id, title: `Planted ${id}`, date, time: "20:00", venue: page, address: null, host: page, page, area: "cph", cancelled: false, url: `https://www.facebook.com/events/${id}/`,
 });
 const reading = (page: string, over: Partial<Reading> = {}, out: Partial<Reading["output"]> = {}): Reading => ({
-  at: START, day: "2026-12-01", from: "2026-12-01", to: "2026-12-15",
+  at: START, from: "2026-12-01", to: "2026-12-15",
   output: { events: [ev(page, "2026-12-03")], unreadable: 0, total: 1, wholeBefore: null, ...out }, ...over,
 });
 const wall: SourceError = { kind: "input", code: 2, message: "Facebook shows no page", command: "event list" };
@@ -44,8 +44,8 @@ describe("daysOf", () => {
     expect(complete(fresh)).toBe(true);
     expect(complete({ a: reading("a") })).toBe(false);
     expect(complete(fresh, "2026-12-03", START + 25 * HOUR)).toBe(false);
-    // the day it was read on may have lost what had started
-    expect(complete(fresh, "2026-12-01")).toBe(false);
+    // the day it was read on lacks only what had ended, so it is no older than the reading
+    expect(complete(fresh, "2026-12-01")).toBe(true);
     // signed out a page shows only its soonest events: what lies past them is not known, and not old either
     expect(complete({ ...fresh, b: reading("b", {}, { wholeBefore: "2026-12-03" }) })).toBe(true);
     expect(complete({ ...fresh, b: reading("b", {}, { unreadable: 1 }) })).toBe(false);

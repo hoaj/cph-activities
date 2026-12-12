@@ -238,7 +238,7 @@ export function createCollector(o: CollectorOptions) {
         r = await readPage(page);
       }
       facebook.state.attempts[page] = r.ok ? { at: now(), ok: true } : { at: now(), ok: false, kind: r.error.kind };
-      if (r.ok) facebook.state.readings[page] = { at: now(), day: from, from, to, output: r.output };
+      if (r.ok) facebook.state.readings[page] = { at: now(), from, to, output: r.output };
       // the next readings would only make Facebook's wall likelier: the pages left are first after RETRY_AFTER, and no event page before then
       else facebook.state.heldUntil = facebook.state.walledUntil = now() + RETRY_AFTER;
       // after each page: a deploy that stops the visit midway must not have it read again what it has read

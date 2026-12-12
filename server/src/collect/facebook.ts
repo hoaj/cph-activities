@@ -36,10 +36,9 @@ export const KEEP_FOR = 3 * 24 * HOUR;
 /** Between two event pages: a backlog of a hundred takes most of a day, and a day's new events a few readings. */
 export const EVENT_PAGE_EVERY = HOUR / 6;
 
-/** One page's last good `event list`: when, the Copenhagen date it was made on, the period it asked for, and its output. */
+/** One page's last good `event list`: when, the period it asked for, and its output. */
 export interface Reading {
   at: number;
-  day: string;
   from: string;
   to: string;
   output: { events?: unknown[]; unreadable?: number; total?: number; wholeBefore?: string | null };
@@ -74,8 +73,9 @@ export function pagesDue(pages: readonly string[], attempts: Record<string, Atte
 
 /**
  * Each date of the period, with the events every page's last good reading (KEEP_FOR at most) holds for it. Complete when
- * every page has a reading within FRESH_FOR that covers the date and is whole on it: a date after the day it was read on,
- * with nothing unreadable and nothing cut by the limit. A page whose reading stopped before its last event (`wholeBefore`)
+ * every page has a reading within FRESH_FOR that covers the date and is whole on it: nothing unreadable and nothing cut by
+ * the limit. The day it was read on counts too: it lacks only what had already ended, and the age says whether new events
+ * may be missing. A page whose reading stopped before its last event (`wholeBefore`)
  * does not count from the day of the last one read: reading it again soon would likely stop at the same place, so the
  * days past it are not old.
  */
@@ -86,7 +86,6 @@ export function daysOf(pages: readonly string[], readings: Record<string, Readin
     now - r.at <= FRESH_FOR &&
     r.from <= date &&
     date <= r.to &&
-    date > r.day &&
     (r.output.unreadable ?? 0) === 0 &&
     (r.output.events?.length ?? 0) >= (r.output.total ?? 0);
   return dates.map((date) => {
