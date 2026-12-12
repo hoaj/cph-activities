@@ -12,9 +12,13 @@
  *   first the next time (oldest attempt first), so one page that never reads holds none of the others back;
  * - a day is made of every page's last good events, KEEP_FOR at most, so a page Facebook walled this time keeps
  *   its events on the map instead of taking them off until the next reading that works;
- * - after a wall, on a page or an event's page, nothing is read for RETRY_AFTER (`walledUntil`, kept across restarts);
+ * - after a wall, on a page or an event's page, the server's own address rests for RETRY_AFTER (`walledUntil`, kept
+ *   across restarts). With a proxy (FACEBOOK_PROXY) the pages are read through it meanwhile, and only a page that fails
+ *   there too ends the visit (`heldUntil`); without one nothing is read. The own address goes first since the proxy
+ *   bills by the gigabyte, and alone it is not enough: on 11-12 December 2026 it was let through about 5 pages in 10
+ *   hours, 12 a day for 14 pages;
  * - each event's own page (its text, end, price and ticket link) is read once, after the pages, at most one every
- *   EVENT_PAGE_EVERY.
+ *   EVENT_PAGE_EVERY, and never through the proxy.
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -22,7 +26,8 @@ import * as N from "./normalise";
 import type { Item } from "./types";
 
 const HOUR = 3600_000;
-export const READ_EVERY = 8 * HOUR;
+/** Well within FRESH_FOR, so a page has a few tries more before its days count as old. */
+export const READ_EVERY = 16 * HOUR;
 export const RETRY_AFTER = 2 * HOUR;
 /** A day is complete only while every page has a reading this young. */
 export const FRESH_FOR = 24 * HOUR;
@@ -48,8 +53,10 @@ export interface Attempt {
 export interface PagesState {
   readings: Record<string, Reading>;
   attempts: Record<string, Attempt>;
-  /** Nothing is read before this time: the last wall, plus RETRY_AFTER. */
+  /** Nothing is read from the server's own address before this time: the last wall, plus RETRY_AFTER. */
   walledUntil?: number;
+  /** No page is read before this time, through the proxy either: the last page that failed, plus RETRY_AFTER. */
+  heldUntil?: number;
 }
 
 /** The skill's command for one page over the website's dates. */

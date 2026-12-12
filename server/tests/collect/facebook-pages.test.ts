@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createCollector, type CollectorOptions } from "../../src/collect/collector";
-import { daysOf, EVENT_PAGE_EVERY, KEEP_FOR, pagesDue, pagesGone, READ_EVERY, RETRY_AFTER, type Reading } from "../../src/collect/facebook";
+import { daysOf, EVENT_PAGE_EVERY, FRESH_FOR, KEEP_FOR, pagesDue, pagesGone, READ_EVERY, RETRY_AFTER, type Reading } from "../../src/collect/facebook";
 import { placedDay } from "../../src/places";
 import type { SourceError } from "../../src/collect/fetch-day";
 import { Store } from "../../src/store";
@@ -164,11 +164,50 @@ describe("the collector's Facebook", () => {
     const d = collector(() => walled, { stateRoot: mkdtempSync(join(tmpdir(), "facebook-pages-test-")) });
     await d.round();
     walled = true;
-    for (let i = 0; i < 2; i++) (time += READ_EVERY), await d.round();
+    for (let i = 0; i < 2; i++) (time += FRESH_FOR / 3), await d.round();
     expect(filed).toEqual([]);
     // the second failed visit after a day without any page read
-    for (let i = 0; i < 3; i++) (time += READ_EVERY), await d.round();
+    for (let i = 0; i < 3; i++) (time += FRESH_FOR / 3), await d.round();
     expect(filed).toEqual(["facebook"]);
+  });
+  test("a page the server's own address is walled on is read through the proxy at once, and the rest of the visit too", async () => {
+    const through: string[] = [];
+    const lines: Record<string, unknown>[] = [];
+    const c = collector(() => false, {
+      facebookProxy: "http://planted:pw@proxy.example:80", log: (evt, f) => void (evt === "source_done" && lines.push(f ?? {})),
+      runSkill: async (_s, argv, deps) => {
+        const proxy = deps?.env?.SITE_CLI_PROXY;
+        if (argv[1] === "show") return (shown.push(argv[3]!), { ok: false, error: wall });
+        const page = argv[argv.indexOf("--page") + 1]!;
+        through.push(`${page} ${proxy ? "proxy" : "own"}`);
+        if (!proxy && page !== "a") return { ok: false, error: { ...wall, kind: "network" } };
+        if (proxy) deps!.note!("proxy traffic: 500 KB");
+        return { ok: true, output: { events: [ev(page, "2026-12-03")], unreadable: 0, total: 1, wholeBefore: null } };
+      },
+    });
+    await c.round();
+    expect(through).toEqual(["a own", "b own", "b proxy", "c proxy"]);
+    expect(lines).toMatchObject([{ read: 3, failed: 0, left: 0, proxied: 2, proxyKb: 1000 }]);
+    expect(store.rows("2026-12-03")).toHaveLength(3);
+    // every page has been read: the days are whole, and nothing is old
+    expect(store.states("2026-12-03", "2026-12-03")[0]!.error).toBeNull();
+    // the event pages wait for the server's own address
+    expect(shown).toEqual([]);
+  });
+  test("a page that fails through the proxy too ends the visit, and no page is read for RETRY_AFTER, also across a restart", async () => {
+    const through: string[] = [];
+    const o: Partial<CollectorOptions> = {
+      facebookProxy: "http://planted:pw@proxy.example:80",
+      runSkill: async (_s, _argv, deps) => (through.push(deps?.env?.SITE_CLI_PROXY ? "proxy" : "own"), { ok: false, error: { ...wall, kind: "network" } }),
+    };
+    await collector(() => true, o).round();
+    expect(through).toEqual(["own", "proxy"]);
+    time += RETRY_AFTER - 1;
+    await collector(() => true, o).round();
+    expect(through).toHaveLength(2);
+    time += 1;
+    await collector(() => true, o).round();
+    expect(through).toEqual(["own", "proxy", "own", "proxy"]);
   });
   test("each event's own page once, one every EVENT_PAGE_EVERY, after the pages (#159)", async () => {
     const c = collector(() => false);
