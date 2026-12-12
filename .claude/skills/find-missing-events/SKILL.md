@@ -1,6 +1,6 @@
 ---
 name: find-missing-events
-description: Use when looking for events the map at https://cph-activities-production.up.railway.app lacks, to find the sources it is missing. Compares what Facebook's Discover events shows the maintainer in Copenhagen with the map's next 14 days, groups what is missing by host, and decides per host between a new website source (add-site), a Facebook page to follow, or nothing. Run it every month or two, and after a season changes.
+description: Use when looking for events the map at https://kbh.hvornu.dk lacks, to find the sources it is missing. Compares what Facebook's Discover events shows the maintainer in Copenhagen with the map's next 14 days, groups what is missing by host, and decides per host between a new website source (add-site), a Facebook page to follow, or nothing. Run it every month or two, and after a season changes.
 ---
 
 # Find missing events

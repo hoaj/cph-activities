@@ -1,6 +1,6 @@
 ---
 name: add-site
-description: Use when adding a website as a new source of cph-activities, so its events reach the map at https://cph-activities-production.up.railway.app through a CLI skill, the website's collection and CI. Not for a new Task, Drift or a bug in an existing skill (site-cli-creator's add-task and fix modes).
+description: Use when adding a website as a new source of cph-activities, so its events reach the map at https://kbh.hvornu.dk through a CLI skill, the website's collection and CI. Not for a new Task, Drift or a bug in an existing skill (site-cli-creator's add-task and fix modes).
 ---
 
 # Add a site
@@ -15,7 +15,7 @@ Before building anything, check what the site would add that the other sources d
 - **Which the map already has.** Look up each of those events on its live day, by title and by venue; the last column names the sources that already bring it:
 
 ```sh
-curl -s https://cph-activities-production.up.railway.app/api/days/<YYYY-MM-DD> | jq -r '(.places | map({key: .id, value: .name}) | from_entries) as $p | .events[] | [.start, .title, $p[.placeId // ""], ([.links[].source] | join(","))] | @tsv' | grep -i '<title or venue>'
+curl -s https://kbh.hvornu.dk/api/days/<YYYY-MM-DD> | jq -r '(.places | map({key: .id, value: .name}) | from_entries) as $p | .events[] | [.start, .title, $p[.placeId // ""], ([.links[].source] | join(","))] | @tsv' | grep -i '<title or venue>'
 ```
 
 Tell the user both numbers per site, with the events that are missing and the sources that bring the rest. When the map already has most of them, or the site is empty for weeks, say so plainly and ask whether to build it.
@@ -77,5 +77,5 @@ cd server && bun -e 'import { fetchDay } from "./src/collect/fetch-day"; const r
 Done when the live day lists the source:
 
 ```sh
-curl -s https://cph-activities-production.up.railway.app/api/days/<YYYY-MM-DD> | jq '[.events[] | select(any(.links[]; .source == "<source>")) | .title]'
+curl -s https://kbh.hvornu.dk/api/days/<YYYY-MM-DD> | jq '[.events[] | select(any(.links[]; .source == "<source>")) | .title]'
 ```
