@@ -182,12 +182,12 @@ describe("the collector's Facebook", () => {
         through.push(`${page} ${proxy ? "proxy" : "own"}`);
         if (!proxy && page !== "a") return { ok: false, error: { ...wall, kind: "network" } };
         if (proxy) deps!.note!("proxy traffic: 500 KB");
-        return { ok: true, output: { events: [ev(page, "2026-12-03")], unreadable: 0, total: 1, wholeBefore: null } };
+        return { ok: true, output: { events: [ev(page, "2026-12-03")], unreadable: 0, total: 1, wholeBefore: page === "c" ? "2026-12-19" : null } };
       },
     });
     await c.round();
     expect(through).toEqual(["a own", "b own", "b proxy", "c proxy"]);
-    expect(lines).toMatchObject([{ read: 3, failed: 0, left: 0, proxied: 2, proxyKb: 1000 }]);
+    expect(lines).toMatchObject([{ read: 3, failed: 0, left: 0, proxied: 2, proxyKb: 1000, cut: ["c"] }]);
     expect(store.rows("2026-12-03")).toHaveLength(3);
     // every page has been read: the days are whole, and nothing is old
     expect(store.states("2026-12-03", "2026-12-03")[0]!.error).toBeNull();

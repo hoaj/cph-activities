@@ -90,11 +90,13 @@ export default defineOperation({
         texts.push(text);
         void text.then((t) => (lastText = t));
       });
-      // Scroll until the last answer has no next page, or no new answer came three times in a row (a page with at most
-      // 8 events asks for none).
+      // Scroll until the last answer has no next page, or no new answer came three times in a row. A tab whose HTML says
+      // that more events follow is waited for longer before its first answer: on a slow machine Facebook's scripts took
+      // more than the 8 seconds, and the page passed for one with at most 8 events.
+      const more = await page.evaluate(() => Array.from(document.querySelectorAll('script[type="application/json"]')).some((s) => s.textContent?.includes('"section_type":"EVENTS"') && s.textContent.includes('"has_next_page":true')));
       let last = -1;
       let still = 0;
-      for (let i = 0; i < 15 && still < 3; i++) {
+      for (let i = 0; (more && last <= 0 && i < 30) || (i < 15 && still < 3); i++) {
         for (const name of DISMISS) {
           const button = page.getByRole("button", { name, exact: true });
           if (await button.count()) await button.first().click({ timeout: 2000 }).catch(() => {});
