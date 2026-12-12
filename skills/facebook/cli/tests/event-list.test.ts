@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
+import listUpcomingEvents from "../src/operations/listUpcomingEvents";
 import { pagePath, toRow, type FbEvent } from "../src/lib/events";
 import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
@@ -239,6 +240,24 @@ describe("event list", () => {
     const { out } = await run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-11-01", to: "2030-12-31" }, { a: [past, more([ev({ id: "c" })])] });
     expect(out.events.map((e: any) => e.id)).toEqual(["a", "c"]);
     await expect(run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [past] })).rejects.toMatchObject({ kind: "drift" });
+  });
+  test("the section the page loaded again is no page of events: alone it is no Drift, and the answers after it count", async () => {
+    const again = JSON.stringify({ data: { node: { id: "section", ...section([ev({ id: "a" })], true) } } });
+    const few = await run(() => page([ev({ id: "a" })]), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [again] });
+    expect(few.out).toMatchObject({ total: 1, wholeBefore: null });
+    const busy = await run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [again, more([ev({ id: "c" })])] });
+    expect(busy.out.events.map((e: any) => e.id)).toEqual(["a", "c"]);
+    expect(busy.out.wholeBefore).toBeNull();
+    // refused: the first 8 events stand, and the page is whole only before the last of them
+    const refused = await run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [JSON.stringify({ data: { node: null }, errors: [{}] })] });
+    expect(refused.out).toMatchObject({ total: 1, wholeBefore: "2030-12-06" });
+    // it hides no Drift of the answers after it
+    const past = more([ev({ id: "old" })], false, "app_collection_past");
+    await expect(run(() => page([ev({ id: "a" })], true), { page: ["a"], from: "2030-12-01", to: "2030-12-31" }, { a: [again, past] })).rejects.toMatchObject({ kind: "drift" });
+  });
+  test("the page may send its pagination query and the one that loads its section again, and no other", () => {
+    const value = listUpcomingEvents.page!.collect.header!.value as RegExp;
+    expect(["ProfileCometAppCollectionEventsRendererPaginationQuery", "ProfileCometTopAppSectionQuery", "ProfileCometTopAppSectionMutation"].map((q) => value.test(q))).toEqual([true, true, false]);
   });
   test("an answer for the upcoming tab that has changed is Drift", async () => {
     const changed = JSON.parse(more([ev({ id: "c" })]));

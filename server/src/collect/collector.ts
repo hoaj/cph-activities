@@ -216,6 +216,7 @@ export function createCollector(o: CollectorOptions) {
     let read = 0;
     let proxied = 0;
     let proxyKb = 0;
+    const cut: string[] = [];
     const readPage = (page: string) => {
       const deps = depsFor("facebook", c.fetch);
       if (walled()) {
@@ -245,6 +246,7 @@ export function createCollector(o: CollectorOptions) {
       facebook.save();
       if (r.ok) {
         read++;
+        if (r.output.wholeBefore != null) cut.push(page);
         turnWorked(`facebook ${page}`);
         continue;
       }
@@ -261,7 +263,7 @@ export function createCollector(o: CollectorOptions) {
       else if (!known) store.failDay("facebook", d.date, errors[0]?.kind ?? "bug", at);
     }
     changed ||= known;
-    log("source_done", { source: "facebook", read, failed: errors.length, left: todo.length - read - errors.length, requests: c.requests, proxied, proxyKb });
+    log("source_done", { source: "facebook", read, failed: errors.length, left: todo.length - read - errors.length, requests: c.requests, proxied, proxyKb, cut });
     // a walled reading is routine (the others' events stay): the source is failing only once no page has read for FRESH_FOR
     const newest = Math.max(0, ...facebookPages.map((p) => facebook.state.readings[p]?.at ?? 0));
     if (read) turnWorked("facebook");
