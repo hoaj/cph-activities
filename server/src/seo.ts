@@ -4,7 +4,7 @@
  * lists its events with schema.org Event data, and a few questions answered from the same numbers. Danish at its own
  * path, English at `?lang=en`, each canonical to itself, the pair named by hreflang (the pattern of boligher.dk).
  */
-import { addDays, copenhagen, days as daysFrom } from "./clock";
+import { addDays, copenhagen, days as daysFrom, weekendOf } from "./clock";
 import { today } from "./collect/schedule";
 import { asset, type Asset } from "./assets";
 import type { Day, Event, Place } from "./api";
@@ -85,14 +85,10 @@ export const escapeHtml = (s: string): string =>
 
 /** The dates a landing shows, from today's. */
 export function landingDays(id: LandingId, first: string): string[] {
-  const all = daysFrom(first);
   if (id === "i-dag") return [first];
   if (id === "i-morgen") return [addDays(first, 1)];
-  if (id === "gratis" || id === "for-boern") return all.slice(0, WEEK);
-  // the coming Saturday and Sunday; on a Sunday, the Sunday
-  const weekday = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay();
-  const i = all.findIndex((d) => weekday(d) === 6 || weekday(d) === 0);
-  return weekday(all[i]!) === 0 ? [all[i]!] : [all[i]!, all[i + 1]!];
+  if (id === "gratis" || id === "for-boern") return daysFrom(first, WEEK);
+  return weekendOf(first);
 }
 
 const keep = (id: LandingId) => (e: Event): boolean =>
