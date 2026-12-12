@@ -94,9 +94,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           URL: https://cph-activities-production.up.railway.app
-        # today's day as the website has it (it begins at 05:00), and its newest collection: one source's is enough
+        # today's calendar date and its newest collection (one source's is enough): it is collected at 22 the evening before and from 3 on,
+        # while the website's day (it begins at 05:00) is not collected after 22 and would always be 6 hours old by 04:00 (#237)
         run: |
-          day="$(TZ=Europe/Copenhagen date -d '5 hours ago' +%F)"
+          day="$(TZ=Europe/Copenhagen date +%F)"
           problem=""
           if ! body="$(curl -fsS --max-time 60 --retry 2 --retry-delay 30 "$URL/api/days/$day" 2>&1)"; then
             problem="it did not answer \`/api/days/$day\`: $(tail -1 <<<"$body" | cut -c1-200)"
