@@ -39,6 +39,8 @@ export interface CollectorOptions {
   facebookPauseMs?: number;
   /** The Facebook pages to follow. Default: server/data/facebook-pages.json. */
   facebookPages?: readonly string[];
+  /** A proxy (http://user:password@host:port) that Facebook's pages are read through while Facebook walls the server's own address. */
+  facebookProxy?: string;
   geocode?: typeof geocodeOf;
   /** Between two geocodings. Default 15 seconds: Nominatim allows a scheduled job 4 requests a minute. */
   geocodePauseMs?: number;
@@ -198,28 +200,47 @@ export function createCollector(o: CollectorOptions) {
   if (sources.includes("facebook")) for (const p of facebookPages) maybeOpen.add(`facebook ${p}`);
   /**
    * Facebook's pages, each on its own and kept from its last good reading (see ./facebook): the pages due, until the
-   * first that fails, then every date of the website from what each page last gave.
+   * first that fails, then every date of the website from what each page last gave. Once Facebook walls the server's own
+   * address, the pages are read through the proxy, when there is one.
    */
   const walled = () => now() < (facebook.state.walledUntil ?? 0);
+  const held = () => now() < (facebook.state.heldUntil ?? 0) || (walled() && !o.facebookProxy);
   /** Returns how many pages it read. */
   async function readFacebook(): Promise<number> {
-    const todo = walled() ? [] : pagesDue(facebookPages, facebook.state.attempts, now());
+    const todo = held() ? [] : pagesDue(facebookPages, facebook.state.attempts, now());
     if (!todo.length) return 0;
     const c = counted();
     const from = copenhagen(now()).slice(0, 10);
     const dates = days(from, DAYS + 1);
     const to = dates.at(-1)!;
     let read = 0;
+    let proxied = 0;
+    let proxyKb = 0;
+    const readPage = (page: string) => {
+      const deps = depsFor("facebook", c.fetch);
+      if (walled()) {
+        proxied++;
+        deps.env = { SITE_CLI_PROXY: o.facebookProxy };
+        // what the proxy bills, as the skill's progress notes say it
+        deps.note = (m) => void (proxyKb += Number(/^proxy traffic: (\d+) KB$/.exec(m)?.[1] ?? 0));
+      }
+      return (o.runSkill ?? runSkill)("facebook", facebookArgs(page, from, to), deps, DAY_TIMEOUT_MS);
+    };
     let failedPage: string | undefined;
     const errors: SourceError[] = [];
     for (const page of todo) {
       if (abort.signal.aborted) break;
       if (read) await sleep(o.facebookPauseMs ?? 5_000);
-      const r = await (o.runSkill ?? runSkill)("facebook", facebookArgs(page, from, to), depsFor("facebook", c.fetch), DAY_TIMEOUT_MS);
+      const own = !walled();
+      let r = await readPage(page);
+      if (own && !r.ok && r.error.kind === "network" && o.facebookProxy) {
+        facebook.state.walledUntil = now() + RETRY_AFTER;
+        r = await readPage(page);
+      }
       facebook.state.attempts[page] = r.ok ? { at: now(), ok: true } : { at: now(), ok: false, kind: r.error.kind };
-      if (r.ok) facebook.state.readings[page] = { at: now(), day: from, from, to, output: r.output };
+      if (r.ok) facebook.state.readings[page] = { at: now(), from, to, output: r.output };
       // the next readings would only make Facebook's wall likelier: the pages left are first after RETRY_AFTER, and no event page before then
-      else facebook.state.walledUntil = now() + RETRY_AFTER;
+      else facebook.state.heldUntil = facebook.state.walledUntil = now() + RETRY_AFTER;
       // after each page: a deploy that stops the visit midway must not have it read again what it has read
       facebook.save();
       if (r.ok) {
@@ -240,7 +261,7 @@ export function createCollector(o: CollectorOptions) {
       else if (!known) store.failDay("facebook", d.date, errors[0]?.kind ?? "bug", at);
     }
     changed ||= known;
-    log("source_done", { source: "facebook", read, failed: errors.length, left: todo.length - read - errors.length, requests: c.requests });
+    log("source_done", { source: "facebook", read, failed: errors.length, left: todo.length - read - errors.length, requests: c.requests, proxied, proxyKb });
     // a walled reading is routine (the others' events stay): the source is failing only once no page has read for FRESH_FOR
     const newest = Math.max(0, ...facebookPages.map((p) => facebook.state.readings[p]?.at ?? 0));
     if (read) turnWorked("facebook");
