@@ -11,7 +11,7 @@
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 import { jsonDocuments } from "../runtime/page-read";
-import { eventIdsIn, MAX_CALLS, nextCursor, PAGINATION, REPLAY_HEADERS, withCursor } from "../lib/paging";
+import { eventIdsIn, MAX_CALLS, nextCursor, PAGINATION, REPLAY_HEADERS, TAB_QUERIES, withCursor } from "../lib/paging";
 
 /** Buttons a signed-out visitor closes, in English and Danish (Chrome takes the computer's language). */
 const DISMISS = ["Decline optional cookies", "Afvis valgfrie cookies", "Close", "Luk"];
@@ -71,7 +71,7 @@ export default defineOperation({
   effect: "read",
   rest: { method: "GET", path: "/:page/upcoming_hosted_events" },
   page: {
-    collect: { url: "/api/graphql/", header: { name: "x-fb-friendly-name", value: PAGINATION } },
+    collect: { url: "/api/graphql/", header: { name: "x-fb-friendly-name", value: TAB_QUERIES } },
     html: { title: "title", scripts: { css: 'script[type="application/json"]', all: true } },
     // The events' pictures, a video cover and the fonts are not read; Facebook's scripts and styles come from the cache.
     block: ["image", "media", "font", /^https:\/\/scontent[^/]*\.fbcdn\.net\//, /^https:\/\/video[^/]*\.fbcdn\.net\//],
@@ -90,13 +90,11 @@ export default defineOperation({
         texts.push(text);
         void text.then((t) => (lastText = t));
       });
-      // Scroll until the last answer has no next page, or no new answer came three times in a row. A tab whose HTML says
-      // that more events follow is waited for longer before its first answer: on a slow machine Facebook's scripts took
-      // more than the 8 seconds, and the page passed for one with at most 8 events.
-      const more = await page.evaluate(() => Array.from(document.querySelectorAll('script[type="application/json"]')).some((s) => s.textContent?.includes('"section_type":"EVENTS"') && s.textContent.includes('"has_next_page":true')));
+      // Scroll until the last answer has no next page, or no new answer came three times in a row (a page with at most
+      // 8 events asks for none).
       let last = -1;
       let still = 0;
-      for (let i = 0; (more && last <= 0 && i < 30) || (i < 15 && still < 3); i++) {
+      for (let i = 0; i < 15 && still < 3; i++) {
         for (const name of DISMISS) {
           const button = page.getByRole("button", { name, exact: true });
           if (await button.count()) await button.first().click({ timeout: 2000 }).catch(() => {});
@@ -190,7 +188,9 @@ export default defineOperation({
       }
       more.push(parsed.data.data.node.pageItems);
     }
-    if (answers.length > 0 && more.length === 0) {
+    // the section loaded again holds what the HTML had, and on a tab of at most 8 events it is the only answer
+    const reloaded = answers.some((a) => (a as { data?: { node?: { __typename?: unknown } } } | null)?.data?.node?.__typename === "TimelineAppSection");
+    if (answers.length > 0 && more.length === 0 && !reloaded) {
       ctx.addIssue({ code: "custom", path: ["answers"], message: "no answer of the pagination query is for the upcoming tab" });
       return z.NEVER;
     }

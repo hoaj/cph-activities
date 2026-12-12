@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { eventIdsIn, nextCursor, PAGINATION, withCursor } from "../src/lib/paging";
-import listUpcomingEvents from "../src/operations/listUpcomingEvents";
+import { eventIdsIn, nextCursor, withCursor } from "../src/lib/paging";
 
 describe("paging past the first load", () => {
   test("the next cursor is the last page_info that has a next page", () => {
@@ -22,39 +21,5 @@ describe("paging past the first load", () => {
     expect(next.get("lsd")).toBe("t");
     expect(withCursor("doc_id=42", "c2")).toBeUndefined();
     expect(withCursor("variables=not-json", "c2")).toBeUndefined();
-  });
-});
-
-describe("the scrolling waits for a slow page's first answer", () => {
-  /** A tab whose HTML says whether more events follow, and whose first answer comes after `answerAt` ms of waiting. */
-  async function scroll(more: boolean, answerAt: number): Promise<{ waited: number; answers: number }> {
-    let waited = 0;
-    let answers = 0;
-    let onResponse = (_: unknown) => {};
-    const page = {
-      on: (_: string, f: typeof onResponse) => (onResponse = f),
-      evaluate: async () => more,
-      getByRole: () => ({ count: async () => 0 }),
-      mouse: { move: async () => {}, wheel: async () => {} },
-      waitForTimeout: async (ms: number) => {
-        waited += ms;
-        if (answers || waited < answerAt) return;
-        answers++;
-        onResponse({
-          request: () => ({ headers: () => ({ "x-fb-friendly-name": PAGINATION }), postData: () => "variables=%7B%7D" }),
-          text: async () => JSON.stringify({ page_info: { end_cursor: "end", has_next_page: false } }),
-        });
-        await Promise.resolve();
-      },
-    };
-    await listUpcomingEvents.page!.steps!(page as never, () => answers, {} as never);
-    return { waited, answers };
-  }
-  test("a tab that says more events follow, answered after 20 seconds", async () => {
-    expect(await scroll(true, 20_000)).toEqual({ waited: 20_000, answers: 1 });
-  });
-  test("a tab with at most 8 events is left after 4 scrolls, and one that never answers after a minute", async () => {
-    expect(await scroll(false, Infinity)).toEqual({ waited: 8_000, answers: 0 });
-    expect(await scroll(true, Infinity)).toEqual({ waited: 60_000, answers: 0 });
   });
 });
