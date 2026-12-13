@@ -102,14 +102,17 @@ export function pins(events: Event[], places: Map<string, Place>): Map<string, E
 /** The events in the areas chosen; none chosen is the whole city. */
 export const inArea = (events: Event[], places: Map<string, Place>, areas: string[]): Event[] => (areas.length ? events.filter((e) => areas.includes((e.placeId && places.get(e.placeId)?.area) || "")) : events);
 
-/** The filters of #145. An event not yet analysed passes all but the categories and «For børn». */
+/** The filters of #145. An event not yet analysed passes all but the categories, «For børn» and «For voksne», which is what is not for children, not only what is 18+. */
 export interface Filters {
   q: string;
   kinds: Category[];
   free: boolean;
   kids: boolean;
+  adults: boolean;
 }
-export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false };
+export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false, adults: false };
+/** «For børn» and «For voksne» turn each other off: no event is both. */
+export const toggled = (f: Filters, key: "kids" | "adults" | "free"): Filters => ({ ...f, ...(key === "kids" && { adults: false }), ...(key === "adults" && { kids: false }), [key]: !f[key] });
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
 /** Each category's colour: its chip's dot, the dot in the list and its pins. */
@@ -117,7 +120,7 @@ export const COLORS: Record<Category, string> = { koncert: "#e11d48", klub: "#be
 /** One not yet analysed is grey. */
 export const colorOf = (e: Event | undefined): string => (e?.analysis ? COLORS[e.analysis.category] : "#94a3b8");
 /** The search counts as one. */
-export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + Number(f.free) + Number(f.kids);
+export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + Number(f.free) + Number(f.kids) + Number(f.adults);
 /** The price's own word, or the analysis's when the price says nothing. */
 export const isFree = (e: Event): boolean => e.price.kind === "free" || (e.price.kind === "unknown" && e.analysis?.free === true);
 const words = (q: string): string[] => q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -128,7 +131,7 @@ function found(e: Event, p: Place | undefined, w: string[]): boolean {
   return w.every((x) => text.includes(x));
 }
 const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>
-  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true);
+  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true) && (!f.adults || e.analysis?.forKids === false);
 export function filtered(events: Event[], places: Map<string, Place>, f: Filters): Event[] {
   const w = words(f.q);
   return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));
@@ -143,9 +146,9 @@ export function whenLabel(day: string | null, n: number, times: Slot[], now: Tim
 }
 /** The answer to «Hvor skal det være?»: the first area chosen and how many more, or the whole city. */
 export const whereLabel = (areas: string[]): string => (areas.length ? areaName(areas[0]!) + (areas.length > 1 ? ` +${areas.length - 1}` : "") : t.allCity);
-/** The answer to «Hvad?»: the first category and how many more, then «for børn» and «gratis»; nothing chosen is everything. */
+/** The answer to «Hvad?»: the first category and how many more, then «for børn» or «for voksne», and «gratis»; nothing chosen is everything. */
 export function whatLabel(f: Filters): string {
-  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
+  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
   return parts.length ? parts.map((p, i) => (i ? p.toLocaleLowerCase(t.locale) : p)).join(", ") : t.everything;
 }
 export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };

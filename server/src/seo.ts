@@ -330,7 +330,7 @@ export function llmsTxt(): string {
     "",
     "## Kortet / The map",
     "",
-    `- [hvornu](${ORIGIN}/): kortet med alle begivenheder, filtre for dag, tid, kategori, gratis, for børn og bydel / the map with every event, filtered by day, time, category, free, for kids and area`,
+    `- [hvornu](${ORIGIN}/): kortet med alle begivenheder, filtre for dag, tid, kategori, gratis, for børn, for voksne og bydel / the map with every event, filtered by day, time, category, free, for kids, for adults and area`,
     "",
   ].join("\n");
 }
