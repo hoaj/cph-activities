@@ -946,4 +946,4 @@ renderFilters();
 void load();
 if (multi()) void loadWeek();
 registerTools(showEvent, timeNow);
-// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvornu.dk, which it proxies.
+// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvaskerder.dk, which it proxies.

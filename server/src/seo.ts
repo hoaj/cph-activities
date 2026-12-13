@@ -10,7 +10,7 @@ import { asset, type Asset } from "./assets";
 import type { Day, Event, Place } from "./api";
 import { da, en, type Lang } from "../web/i18n";
 
-export const ORIGIN = "https://kbh.hvornu.dk";
+export const ORIGIN = "https://kbh.hvaskerder.dk";
 
 export type LandingId = "i-dag" | "i-morgen" | "weekend" | "gratis" | "for-boern";
 export const LANDINGS: LandingId[] = ["i-dag", "i-morgen", "weekend", "gratis", "for-boern"];
@@ -211,14 +211,14 @@ function document(p: { title: string; description: string; path: string; lang: L
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(p.title)} · hvornu</title>
+<title>${escapeHtml(p.title)} · hvaskerder</title>
 <meta name="description" content="${escapeHtml(p.description)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="da" href="${ORIGIN}${p.path}">
 <link rel="alternate" hreflang="en" href="${ORIGIN}${withLang(p.path, "en")}">
 <link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.path}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="hvornu">
+<meta property="og:site_name" content="hvaskerder">
 <meta property="og:locale" content="${p.lang === "en" ? "en_GB" : "da_DK"}">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${escapeHtml(p.title)}">
@@ -233,7 +233,7 @@ function document(p: { title: string; description: string; path: string; lang: L
 <script type="application/ld+json">${ld}</script>
 </head>
 <body>
-<header><a class="home" href="/"><img src="/icon.svg?v=gables" width="32" height="32" alt="">hvornu</a><a class="lang" href="${withLang(p.path, other)}" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a></header>
+<header><a class="home" href="/"><img src="/icon.svg?v=gables" width="32" height="32" alt="">hvaskerder</a><a class="lang" href="${withLang(p.path, other)}" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a></header>
 <main>
 ${p.main}
 </main>
@@ -273,7 +273,7 @@ export function landingHtml(id: LandingId, days: Day[], lang: Lang, from = ""): 
     .filter((d) => d.shown.length || days.length === 1)
     .map((d) => `<section>\n<h2>${escapeHtml(dateText(d.day, lang))}</h2>\n${d.shown.length ? `<ol>\n${d.shown.map(item).join("\n")}\n</ol>` : `<p>${w.none}</p>`}\n</section>`)
     .join("\n");
-  const nav = `<nav aria-label="hvornu"><ul>${LANDINGS.map((l) => `<li><a href="${withLang(`/${l}`, lang)}"${l === id ? ' aria-current="page"' : ""}>${w[l].short}</a></li>`).join("")}</ul></nav>`;
+  const nav = `<nav aria-label="hvaskerder"><ul>${LANDINGS.map((l) => `<li><a href="${withLang(`/${l}`, lang)}"${l === id ? ' aria-current="page"' : ""}>${w[l].short}</a></li>`).join("")}</ul></nav>`;
   const main = `<h1>${escapeHtml(title)}</h1>
 <p class="lead">${escapeHtml(lead)}</p>
 ${nav}
@@ -289,7 +289,7 @@ ${questions.map((q) => `<dt>${escapeHtml(q.q)}</dt><dd>${escapeHtml(q.a)}</dd>`)
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "CollectionPage", "@id": `${ORIGIN}${withLang(path, lang)}`, name: title, description: lead, inLanguage: lang, isPartOf: { "@type": "WebSite", name: "hvornu", url: `${ORIGIN}/` } },
+      { "@type": "CollectionPage", "@id": `${ORIGIN}${withLang(path, lang)}`, name: title, description: lead, inLanguage: lang, isPartOf: { "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/` } },
       { "@type": "ItemList", numberOfItems: events.length, itemListElement: events.map((item, i) => ({ "@type": "ListItem", position: i + 1, item })) },
       { "@type": "FAQPage", mainEntity: questions.map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })) },
     ],
@@ -318,7 +318,7 @@ ${urls.join("\n")}
 export function llmsTxt(): string {
   const page = (l: LandingId) => `- [${words.da[l].title}](${ORIGIN}/${l}) ([English](${ORIGIN}/${l}?lang=en): ${words.en[l].title})`;
   return [
-    "# hvornu",
+    "# hvaskerder",
     "",
     `> ${words.da.llms}`,
     "",
@@ -330,7 +330,7 @@ export function llmsTxt(): string {
     "",
     "## Kortet / The map",
     "",
-    `- [hvornu](${ORIGIN}/): kortet med alle begivenheder, filtre for dag, tid, kategori, gratis, for børn, for voksne og bydel / the map with every event, filtered by day, time, category, free, for kids, for adults and area`,
+    `- [hvaskerder](${ORIGIN}/): kortet med alle begivenheder, filtre for dag, tid, kategori, gratis, for børn, for voksne og bydel / the map with every event, filtered by day, time, category, free, for kids, for adults and area`,
     "",
   ].join("\n");
 }
