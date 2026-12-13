@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -391,7 +391,7 @@ search.placeholder = t.searchHint;
 search.value = query;
 search.before(icon(18, SEARCH));
 $("open-search").append(icon(20, SEARCH));
-const TOGGLES = [["f-kids", "kids"], ["f-free", "free"]] as const;
+const TOGGLES = [["f-kids", "kids"], ["f-adults", "adults"], ["f-free", "free"]] as const;
 for (const [id] of TOGGLES) $(id).prepend(icon(16, CHECK));
 function setFilters(f: Filters): void {
   filters = f;
@@ -399,7 +399,7 @@ function setFilters(f: Filters): void {
   render();
 }
 const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
-for (const [id, key] of TOGGLES) $(id).onclick = () => setFilters({ ...filters, [key]: !filters[key] });
+for (const [id, key] of TOGGLES) $(id).onclick = () => setFilters(toggled(filters, key));
 /** To a question, the list or the search. On a phone the search has the sheet high, above the keyboard. */
 function go(s: Screen): void {
   screen = s;

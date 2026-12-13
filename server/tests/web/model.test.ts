@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggleSlot, whatLabel, whenLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whenLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -143,6 +143,14 @@ describe("the filters", () => {
   });
   test("«For børn» is the analysis's", () => {
     expect(ids({ kids: true })).toEqual(["puppets"]);
+  });
+  test("«For voksne» is the analysis's, and it and «For børn» turn each other off", () => {
+    const club = ev({ id: "club", title: "Planted club", analysis: { ...A, category: "klub", adultsOnly: true } });
+    expect(filtered([...all, club], places, { ...NO_FILTERS, adults: true }).map((e) => e.id)).toEqual(["club"]);
+    const adults = toggled({ ...NO_FILTERS, kids: true, free: true }, "adults");
+    expect(adults).toEqual({ ...NO_FILTERS, adults: true, free: true });
+    expect([toggled(adults, "kids"), toggled(adults, "adults"), toggled(adults, "free")]).toEqual([{ ...NO_FILTERS, kids: true, free: true }, { ...NO_FILTERS, free: true }, { ...NO_FILTERS, adults: true }]);
+    expect([filtersOn(adults), whatLabel(adults)]).toEqual([2, "For voksne, gratis"]);
   });
   test("the search: every word, in the title, the text, the place's name or its address, any case", () => {
     expect(ids({ q: "  JAZZ  night " })).toEqual(["jazz"]);
