@@ -48,6 +48,13 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .ask-foot .primary { flex: 1; min-width: 0; margin-top: 0; }
 .ask-foot .back { flex: none; width: 52px; height: auto; justify-content: center; padding: 0; background: #eef3fe; }
 .ask-foot .back:hover { background: #dfe8fd; }
+/* not `hidden` in the HTML, so that a crawler reads the links in it; with scripts it waits until app.ts has filled it */
+@media (scripting: enabled) { #ask-when:has(#slots:empty) { display: none; } }
+/* under the first question: what the page is, and the same events as plain pages (src/seo.ts) */
+#pages { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+#pages ul { margin: 8px 0 0; padding: 0; list-style: none; }
+#pages a { display: inline-block; padding: 6px 0; font-size: 14px; font-weight: 600; text-decoration: none; }
+#pages a:hover { text-decoration: underline; }
 /* the answers over the list: each opens its question again */
 .answers { display: flex; gap: 8px; padding: 28px 28px 12px; }
 /* the answers, or the search, stay at the top of the list while it scrolls */
