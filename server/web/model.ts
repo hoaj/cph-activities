@@ -102,7 +102,7 @@ export function pins(events: Event[], places: Map<string, Place>): Map<string, E
 /** The events in the areas chosen; none chosen is the whole city. */
 export const inArea = (events: Event[], places: Map<string, Place>, areas: string[]): Event[] => (areas.length ? events.filter((e) => areas.includes((e.placeId && places.get(e.placeId)?.area) || "")) : events);
 
-/** The filters of #145. An event not yet analysed passes all but the categories, «For børn» and «For voksne». */
+/** The filters of #145. An event not yet analysed passes all but the categories, «For børn» and «For voksne», which is what is not for children, not only what is 18+. */
 export interface Filters {
   q: string;
   kinds: Category[];
@@ -131,7 +131,7 @@ function found(e: Event, p: Place | undefined, w: string[]): boolean {
   return w.every((x) => text.includes(x));
 }
 const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>
-  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true) && (!f.adults || e.analysis?.adultsOnly === true);
+  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true) && (!f.adults || e.analysis?.forKids === false);
 export function filtered(events: Event[], places: Map<string, Place>, f: Filters): Event[] {
   const w = words(f.q);
   return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));

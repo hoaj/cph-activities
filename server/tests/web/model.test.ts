@@ -144,9 +144,9 @@ describe("the filters", () => {
   test("«For børn» is the analysis's", () => {
     expect(ids({ kids: true })).toEqual(["puppets"]);
   });
-  test("«For voksne» is the analysis's, and it and «For børn» turn each other off", () => {
+  test("«For voksne» is what the analysis says is not for children, 18+ or not, and it and «For børn» turn each other off", () => {
     const club = ev({ id: "club", title: "Planted club", analysis: { ...A, category: "klub", adultsOnly: true } });
-    expect(filtered([...all, club], places, { ...NO_FILTERS, adults: true }).map((e) => e.id)).toEqual(["club"]);
+    expect(filtered([...all, club], places, { ...NO_FILTERS, adults: true }).map((e) => e.id)).toEqual(["jazz", "talk", "club"]);
     const adults = toggled({ ...NO_FILTERS, kids: true, free: true }, "adults");
     expect(adults).toEqual({ ...NO_FILTERS, adults: true, free: true });
     expect([toggled(adults, "kids"), toggled(adults, "adults"), toggled(adults, "free")]).toEqual([{ ...NO_FILTERS, kids: true, free: true }, { ...NO_FILTERS, free: true }, { ...NO_FILTERS, adults: true }]);
