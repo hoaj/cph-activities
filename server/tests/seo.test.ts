@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
-import { createPages, isoCopenhagen, landingDays, landingHtml, llmsTxt, robotsTxt, sitemapXml } from "../src/seo";
+import { createPages, isoCopenhagen, LANDINGS, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml } from "../src/seo";
+import { da } from "../web/i18n";
 
 const event = (over: Partial<Event>): Event => ({
   id: "kulturkbh:1@2026-12-11T19:00", title: "Julekoncert", start: "2026-12-11T19:00", end: "2026-12-11T21:00", placeId: "p1",
@@ -149,4 +150,14 @@ describe("served", () => {
     expect((await bare(new Request("http://localhost/i-dag"))).status).toBe(404);
     expect((await bare(new Request("http://localhost/robots.txt"))).status).toBe(200);
   });
+});
+
+test("the front page says what it is, names the site and links to every landing, without a script", async () => {
+  const html = await Bun.file(new URL("../web/index.html", import.meta.url)).text();
+  expect(ldOf(html)).toMatchObject({ "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/`, description: da.description });
+  expect(html).toContain(`<meta name="description" content="${da.description}">`);
+  expect(html).toContain(`data-t="description">${da.description}</p>`);
+  for (const id of LANDINGS) expect(html).toContain(`<a href="/${id}">${da.landings[id]}</a>`);
+  // some readers skip what is hidden
+  expect(html).toMatch(/<section id="ask-when"(?![^>]* hidden)[^>]*>/);
 });

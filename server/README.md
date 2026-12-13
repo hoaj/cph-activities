@@ -33,7 +33,7 @@ A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs 
 | `GET`/`HEAD /map/<tag>/*` | The map data, with Range requests. Kept for good, since the tag changes with it. Not logged: one visit makes many. |
 | `GET`/`HEAD /icon.svg`, `/icon.png` (512x512), `/icon-192.png`, `/favicon.ico` | The logo from `public/`, read once at start. `Cache-Control: public, max-age=86400`. |
 | `GET`/`HEAD /i-dag`, `/i-morgen`, `/weekend`, `/gratis`, `/for-boern` (each also `?lang=en`) | The pages for search engines and AI answers (`src/seo.ts`): the events of today, tomorrow, the coming weekend, and the free and the children's of the next 7 days, made on the server, with schema.org `Event` and `FAQPage` data. Remade when a day they show changes. Without `DATA_DIR` they are `404`. |
-| `GET`/`HEAD /robots.txt`, `/sitemap.xml`, `/llms.txt` | For crawlers: all allowed, the sitemap (the front page and each page above in both languages, with hreflang), and what the site is for an AI agent. Cloudflare puts its managed content signals in front of our robots.txt. |
+| `GET`/`HEAD /robots.txt`, `/sitemap.xml`, `/llms.txt` | For crawlers: all allowed, the sitemap (the front page and each page above in both languages, with hreflang), and what the site is for an AI agent. |
 | anything else | a bare `404`. |
 
 Logs are JSON lines on stderr. Every line passes through a redactor that hides bearer tokens and the secret in an address of the retired server.
@@ -185,7 +185,7 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 
 ## Search engines and AI answers
 
-The page is built in the browser, so a crawler that runs no script sees nothing in it. `src/seo.ts` makes five pages on the server from the same days, in Danish at their path and in English at `?lang=en`, each canonical to itself with hreflang da/en/x-default (the pattern of boligher.dk). Each lists its events, linked to their own address on the map, with schema.org `Event` data (only events with a start and a place: Google requires both), and answers a few questions from the same numbers ("Hvad sker der i København i dag?", free, for children) as `FAQPage`. `index.html` has the front page's canonical and social card; every page names `https://kbh.hvaskerder.dk`, the site's only public address: hvornu.dk and cphtoday.dk, its old names, redirect there (Cloudflare rules), and the Railway address is for the hourly check and the MCP server.
+The page is built in the browser, so a crawler that runs no script sees no events in it. `src/seo.ts` makes five pages on the server from the same days, in Danish at their path and in English at `?lang=en`, each canonical to itself with hreflang da/en/x-default (the pattern of boligher.dk). Each lists its events, linked to their own address on the map, with schema.org `Event` data (only events with a start and a place: Google requires both), and answers a few questions from the same numbers ("Hvad sker der i København i dag?", free, for children) as `FAQPage`. `index.html` has the front page's canonical, social card and schema.org `WebSite` (the name Google shows for the site), and under its first question a text and links to the five pages, there without any script; every page names `https://kbh.hvaskerder.dk`, the site's only public address: hvornu.dk and cphtoday.dk, its old names, redirect there (Cloudflare rules), and the Railway address is for the hourly check and the MCP server.
 
 ## The logo
 
