@@ -1,6 +1,6 @@
 /**
  * What search engines and AI answers read: five pages made on the server from the days (the page itself is built in
- * the browser, so a crawler that runs no script sees nothing in it), robots.txt, sitemap.xml and llms.txt. Each page
+ * the browser, so a crawler that runs no script sees no events in it), robots.txt, sitemap.xml and llms.txt. Each page
  * lists its events with schema.org Event data, and a few questions answered from the same numbers. Danish at its own
  * path, English at `?lang=en`, each canonical to itself, the pair named by hreflang (the pattern of boligher.dk).
  */
@@ -20,11 +20,11 @@ const WEEK = 7;
 
 const words = {
   da: {
-    "i-dag": { title: "Hvad sker der i København i dag", short: "I dag" },
-    "i-morgen": { title: "Hvad sker der i København i morgen", short: "I morgen" },
-    weekend: { title: "Hvad sker der i København i weekenden", short: "Weekenden" },
-    gratis: { title: "Gratis arrangementer i København", short: "Gratis" },
-    "for-boern": { title: "Ting at lave med børn i København", short: "For børn" },
+    "i-dag": { short: "I dag" },
+    "i-morgen": { short: "I morgen" },
+    weekend: { short: "Weekenden" },
+    gratis: { short: "Gratis" },
+    "for-boern": { short: "For børn" },
     lead: (n: number, when: string) => `${n} ${n === 1 ? "begivenhed" : "begivenheder"} i København og på Frederiksberg ${when}: koncerter, teater, udstillinger, markeder, foredrag og meget mere, samlet fra byens kalendere og opdateret hele dagen.`,
     leadFree: (n: number) => `${n} gratis ${n === 1 ? "begivenhed" : "begivenheder"} i København og på Frederiksberg de næste ${WEEK} dage, samlet fra byens kalendere og opdateret hele dagen.`,
     leadKids: (n: number) => `${n} ${n === 1 ? "begivenhed" : "begivenheder"} for børn i København og på Frederiksberg de næste ${WEEK} dage, samlet fra byens kalendere og opdateret hele dagen.`,
@@ -47,11 +47,11 @@ const words = {
     llms: "Begivenheder i København og på Frederiksberg i dag og de næste 13 dage, samlet fra byens kalendere (spillesteder, teatre, museer, biblioteker, kirker, markeder, Facebook-sider og flere) og opdateret hele dagen. Hver begivenhed står én gang, med tid, sted, pris og kategori. Gratis, uden login.",
   },
   en: {
-    "i-dag": { title: "What's on in Copenhagen today", short: "Today" },
-    "i-morgen": { title: "What's on in Copenhagen tomorrow", short: "Tomorrow" },
-    weekend: { title: "What's on in Copenhagen this weekend", short: "Weekend" },
-    gratis: { title: "Free events in Copenhagen", short: "Free" },
-    "for-boern": { title: "Things to do with kids in Copenhagen", short: "For kids" },
+    "i-dag": { short: "Today" },
+    "i-morgen": { short: "Tomorrow" },
+    weekend: { short: "Weekend" },
+    gratis: { short: "Free" },
+    "for-boern": { short: "For kids" },
     lead: (n: number, when: string) => `${n} ${n === 1 ? "event" : "events"} in Copenhagen and Frederiksberg ${when}: concerts, theatre, exhibitions, markets, talks and more, gathered from the city's calendars and updated all day.`,
     leadFree: (n: number) => `${n} free ${n === 1 ? "event" : "events"} in Copenhagen and Frederiksberg in the next ${WEEK} days, gathered from the city's calendars and updated all day.`,
     leadKids: (n: number) => `${n} ${n === 1 ? "event" : "events"} for children in Copenhagen and Frederiksberg in the next ${WEEK} days, gathered from the city's calendars and updated all day.`,
@@ -256,7 +256,7 @@ export function landingHtml(id: LandingId, days: Day[], lang: Lang, from = ""): 
   const shown = shownByDay.flatMap((d) => d.shown);
   const when = id === "i-dag" ? `${w.whenToday}, ${dateText(days[0]?.day ?? "", lang)}` : id === "i-morgen" ? `${w.whenTomorrow}, ${dateText(days[0]?.day ?? "", lang)}` : w.whenWeekend;
   const lead = id === "gratis" ? w.leadFree(shown.length) : id === "for-boern" ? w.leadKids(shown.length) : w.lead(shown.length, days.length ? when : "");
-  const title = w[id].title;
+  const title = labels[lang].landings[id];
   const questions = faq(id, shown, lang, from);
   const item = (s: Shown) => {
     const e = s.event;
@@ -316,7 +316,7 @@ ${urls.join("\n")}
 
 /** The llms.txt convention (llmstxt.org): what the site is and where its readable pages are, for an agent deciding what to fetch. */
 export function llmsTxt(): string {
-  const page = (l: LandingId) => `- [${words.da[l].title}](${ORIGIN}/${l}) ([English](${ORIGIN}/${l}?lang=en): ${words.en[l].title})`;
+  const page = (l: LandingId) => `- [${da.landings[l]}](${ORIGIN}/${l}) ([English](${ORIGIN}/${l}?lang=en): ${en.landings[l]})`;
   return [
     "# hvaskerder",
     "",

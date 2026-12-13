@@ -41,6 +41,10 @@ document.title = t.title;
 document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = t.description;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) el.textContent = t[el.dataset.t as keyof typeof t] as string;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel as keyof typeof t] as string);
+for (const a of document.querySelectorAll<HTMLAnchorElement>("#pages a")) {
+  a.textContent = t.landings[a.pathname.slice(1) as keyof typeof t.landings];
+  if (lang === "en") a.search = "lang=en";
+}
 /** The other language, by its code on a quiet round button over the map. The page is made anew in it, the map's names too. */
 const langButton = $("lang");
 langButton.textContent = t.other.short;

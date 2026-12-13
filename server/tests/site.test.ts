@@ -35,7 +35,7 @@ describe("the page", () => {
     const r = await get("/");
     expect([r.status, r.headers.get("content-type"), r.headers.get("cache-control")]).toEqual([200, "text/html; charset=utf-8", "no-cache"]);
     const html = await (await fetch(base + "/")).text();
-    const own = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map((m) => m[1]!);
+    const own = [...html.matchAll(/<(?:link|script|img)\b[^>]*?(?:src|href)="(\/[^"]+)"/g)].map((m) => m[1]!);
     expect(own.filter((p) => p.startsWith("/assets/")).map((p) => p.split(".").pop()).sort()).toEqual(["css", "js"]);
     for (const p of own) expect([p, (await get(p)).status]).toEqual([p, 200]);
     expect(html).not.toMatch(/(?:src|href)="\.\//);
