@@ -50,8 +50,9 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .ask-foot .back:hover { background: #dfe8fd; }
 /* not `hidden` in the HTML, so that a crawler reads the links in it; with scripts it waits until app.ts has filled it */
 @media (scripting: enabled) { #ask-when:has(#slots:empty) { display: none; } }
-/* under the first question: what the page is, and the same events as plain pages (src/seo.ts) */
-#pages { margin-top: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+/* a quiet line at the first question's foot, folded: what the page is, and the same events as plain pages (src/seo.ts) */
+#pages { margin-top: auto; font-size: 13px; color: var(--mute); }
+#pages summary { width: fit-content; cursor: pointer; }
 #pages ul { margin: 8px 0 0; padding: 0; list-style: none; }
 #pages a { display: inline-block; padding: 6px 0; font-size: 14px; font-weight: 600; text-decoration: none; }
 #pages a:hover { text-decoration: underline; }
@@ -277,6 +278,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
   .ask { gap: 16px; padding: 4px 20px 20px; }
   .ask-foot { margin-top: auto; }
+  #pages { margin-top: 0; }
   /* each question all in sight at the card's height, the map above; on a small phone what does not fit scrolls, and the button stays */
   .ask h2 { font-size: 26px; }
   .ask .hint { font-size: 13px; }

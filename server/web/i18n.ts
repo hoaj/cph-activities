@@ -5,7 +5,7 @@ export const da = {
   locale: "da-DK",
   title: "hvaskerder · hvad sker der i København",
   description: "Hvad sker der i København i dag og de næste 13 dage? Koncerter, teater, udstillinger, markeder, foredrag og meget mere, samlet fra byens kalendere og vist på et kort.",
-  pages: "Begivenhederne som liste",
+  pages: "Vis som liste",
   /** The pages made on the server (src/seo.ts), by path: each one's title, and the front page's link to it. */
   landings: {
     "i-dag": "Hvad sker der i København i dag",
@@ -136,7 +136,7 @@ export const en: typeof da = {
   locale: "en-GB",
   title: "hvaskerder · what's on in Copenhagen",
   description: "What's on in Copenhagen today and the next 13 days? Concerts, theatre, exhibitions, markets, talks and more, gathered from the city's calendars and shown on a map.",
-  pages: "The events as a list",
+  pages: "Show as a list",
   landings: {
     "i-dag": "What's on in Copenhagen today",
     "i-morgen": "What's on in Copenhagen tomorrow",
