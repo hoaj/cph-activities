@@ -25,101 +25,118 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 #grip { display: none; }
 /* the choices and the list scroll as one */
 #scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
-/* the two questions, one at a time, each with a button on to the list */
-.ask { min-height: 100%; display: flex; flex-direction: column; gap: 20px; padding: 28px 28px 24px; }
-.ask h2 { font: 700 32px/1.1 var(--head); letter-spacing: -0.01em; color: var(--ink); outline: none; }
-.hint { margin: 2px 0 0; font-size: 14px; color: var(--mute); }
+/* the overview: how many and of what, the flags, and a chip for each kind in its colour, each with how many it would show */
+#overview { display: flex; flex-direction: column; gap: 12px; padding: 24px 28px 16px; border-bottom: 1px solid var(--line); }
+.sum { display: flex; align-items: center; gap: 8px; }
+.sum > div { flex: 1; min-width: 0; }
+#total { font: 700 22px/1.2 var(--head); color: var(--ink); outline: none; }
+#sum-when { margin: 2px 0 0; font-size: 13px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.round { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 1px solid var(--edge); border-radius: 99px; background: #fff; color: var(--ink); }
+.round:hover, .to-list:hover { background: var(--soft); }
+/* on a phone only: the list instead of the overview, and back */
+.to-list { display: none; flex: none; height: 40px; align-items: center; gap: 6px; padding: 0 14px; border: 1px solid var(--edge); border-radius: 99px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 600; }
+#chips { display: flex; flex-direction: column; gap: 8px; }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; }
+#chips .flag { flex: 1 1 auto; }
+.flag { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.flag small, .chip small { font-size: 12px; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; }
+.flag:hover, .chip:hover { background: var(--hover); }
+.flag[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.flag[aria-pressed="true"] small { color: #cbd5e1; }
+#kinds-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { height: 34px; display: inline-flex; align-items: center; gap: 7px; padding: 0 11px 0 10px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.chip .dot { width: 10px; height: 10px; }
+.chip[aria-pressed="true"] { background: var(--c); color: #fff; }
+.chip[aria-pressed="true"] .dot { background: #fff !important; }
+.chip[aria-pressed="true"] small { color: rgb(255 255 255 / 0.85); }
+/* with kinds chosen, the others are quieter */
+#kinds-list:has([aria-pressed="true"]) .chip[aria-pressed="false"] { color: var(--mute); }
+.link { align-self: flex-start; padding: 2px 0; border: 0; background: none; color: var(--blue); font-size: 14px; font-weight: 600; }
+.link:hover { text-decoration: underline; }
+#count { margin: 0; padding: 10px 28px 6px; font-size: 14px; font-weight: 700; color: var(--mute); }
+.hint { margin: 0; font-size: 14px; color: var(--mute); }
 .skip { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--blue); font-size: 15px; font-weight: 600; }
 .skip:hover { text-decoration: underline; }
-#back-when { min-width: 0; margin-left: -10px; }
-#slots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.slot { min-height: 60px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 6px 16px; border: 0; border-radius: 16px; background: var(--soft); color: var(--ink); text-align: left; }
-.slot:first-child { grid-column: 1 / -1; }
-.slot b { font-weight: 600; line-height: 1.3; }
-.slot span { font-size: 13px; line-height: 1.3; color: var(--mute); }
-.slot:hover { background: var(--hover); }
-.slot[aria-pressed="true"] { background: #e8effd; color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
-.slot[aria-pressed="true"] span { color: var(--blue); }
-.primary { flex: none; width: 100%; min-height: 52px; margin-top: 8px; padding: 8px 20px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 600; }
+.primary { flex: none; width: 100%; min-height: 48px; padding: 8px 20px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; font-weight: 600; }
 .primary:hover { background: #1e40af; }
 .primary:disabled { background: var(--line); color: var(--mute); cursor: default; }
-/* at a question's foot: the way back, a round arrow, and the way on */
-.ask-foot { display: flex; gap: 8px; margin-top: 8px; }
-.ask-foot .primary { flex: 1; min-width: 0; margin-top: 0; }
-.ask-foot .back { flex: none; width: 52px; height: auto; justify-content: center; padding: 0; background: #eef3fe; }
-.ask-foot .back:hover { background: #dfe8fd; }
-/* not `hidden` in the HTML, so that a crawler reads the links in it; with scripts it waits until app.ts has filled it */
-@media (scripting: enabled) { #ask-when:has(#slots:empty) { display: none; } }
-/* a quiet line at the first question's foot, folded: what the page is, and the same events as plain pages (src/seo.ts) */
-#pages { margin-top: auto; font-size: 13px; color: var(--mute); }
+/* a quiet line at the list's foot, folded: what the page is, and the same events as plain pages (src/seo.ts) */
+#pages { margin: 16px 28px 32px; font-size: 13px; color: var(--mute); }
 #pages summary { width: fit-content; cursor: pointer; }
 #pages ul { margin: 8px 0 0; padding: 0; list-style: none; }
 #pages a { display: inline-block; padding: 6px 0; font-size: 14px; font-weight: 600; text-decoration: none; }
 #pages a:hover { text-decoration: underline; }
-/* the answers over the list: each opens its question again */
-.answers { display: flex; gap: 8px; padding: 28px 28px 12px; }
-/* the answers, or the search, stay at the top of the list while it scrolls */
-.answers, #searchbar { position: sticky; top: 0; z-index: 5; background: #fff; }
-.answer { flex: 1; min-width: 0; height: 64px; display: flex; flex-direction: column; justify-content: center; padding: 0 16px; border: 0; border-radius: 16px; background: var(--soft); text-align: left; }
-.answer:hover { background: var(--hover); }
-.answer span { font-size: 12.5px; font-weight: 600; line-height: 1.3; color: var(--mute); }
-.answer b { font-weight: 600; line-height: 1.35; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.answer.icon { flex: 0 0 52px; align-items: center; padding: 0; color: var(--ink); }
-#count { margin: 0; padding: 10px 28px 6px; font-size: 14px; font-weight: 700; color: var(--mute); }
 
-/* the day: the next five, and a button for the list of all 14 */
-.day { position: relative; display: flex; gap: 8px; }
-#strip { display: contents; }
-.date, #day { flex: 1; min-width: 0; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0; border: 0; border-radius: 16px; background: var(--soft); color: var(--ink); }
-#day { flex: 0 0 56px; }
-.date span, #day span { font-size: 12.5px; font-weight: 600; color: var(--mute); white-space: nowrap; }
-.date b, #day b { font: 700 19px/1 var(--head); }
-.date:hover, #day:hover { background: var(--hover); }
-.date[aria-pressed="true"], #day.on { background: var(--ink); color: #fff; }
-.date[aria-pressed="true"] span, #day.on span { color: rgb(255 255 255 / 0.8); }
-#days { position: absolute; z-index: 20; top: 72px; right: 0; width: 260px; max-height: min(380px, 60dvh); overflow-y: auto; overscroll-behavior: contain; padding: 6px 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 12px 32px rgb(15 23 42 / 0.2); }
-#days button { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 16px; border: 0; background: #fff; text-align: left; }
-#days button:hover { background: var(--soft); }
-#days button[aria-selected="true"] { background: #e8effd; }
-#days button:focus-visible { outline-offset: -2px; }
-#days b { display: block; font-weight: 600; color: var(--ink); }
-#days small { display: block; font-size: 13px; color: var(--mute); }
-#days svg { flex: none; color: var(--blue); }
+/* the pill over the map: the days and times, and the areas */
+.pill { flex: 0 1 auto; min-width: 0; display: flex; height: 48px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgb(15 23 42 / 0.16); }
+.pill button { display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; background: none; color: var(--ink); }
+.pill button:hover { background: #f7f9fc; }
+.pill button[aria-expanded="true"] { background: #e8effd; }
+.pill-when { min-width: 0; max-width: 230px; border-radius: 999px 0 0 999px; }
+.pill-when svg { flex: none; }
+.pill-when span { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
+.pill-when b { max-width: 100%; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill-when small { max-width: 100%; font-size: 12px; font-weight: 600; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill .pill-where { flex: none; position: relative; padding: 0 16px 0 13px; border-left: 1px solid var(--line); border-radius: 0 999px 999px 0; }
+.pill-where.on { color: var(--blue); }
+.pill-where i { position: absolute; top: 3px; right: 5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--blue); color: #fff; font: 700 11px/18px Inter, sans-serif; text-align: center; }
 
-/* «Hvad?»: two flags and a chip for each category */
-.flag { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 500; }
-.flag:hover { background: var(--hover); }
-.flag svg { display: none; }
-.flag[aria-pressed="true"] { background: var(--blue); color: #fff; font-weight: 600; }
-.flag[aria-pressed="true"] svg { display: block; }
-.flags, #kinds-list, #areas { display: flex; flex-wrap: wrap; gap: 8px; }
-/* «Alle 14 dage» on the hint's line, so that it takes no room of its own */
-.hint-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; }
-.hint-row .hint { flex: 1; min-width: 0; margin: 0; }
-#every-day { flex: none; height: 30px; margin: -7px 0; gap: 6px; padding: 0 12px; font-size: 13px; }
-.kind { height: 44px; display: inline-flex; align-items: center; gap: 8px; padding: 0 16px 0 14px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 500; }
+/* the box under the pill: the calendar and the times, the areas, or the kinds and their colours */
+#pop { position: absolute; z-index: 72; top: 76px; left: calc(440px + 16px); width: min(400px, calc(100% - 472px)); max-height: calc(100% - 92px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
+#pop > * { flex-shrink: 0; }
+.pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pop-head h2 { font: 700 22px/1.2 var(--head); color: var(--ink); outline: none; }
+.pop-head .close { width: 36px; height: 36px; }
+.hint-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hint-row .flag { flex: none; height: 32px; font-size: 13px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal .wd { text-align: center; font-size: 12px; font-weight: 600; color: var(--mute); }
+.cal .d { position: relative; height: 40px; padding: 0; border: 0; border-radius: 12px; background: var(--soft); color: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal .d:hover { background: var(--hover); }
+.cal .d.in { background: #dbe4ff; color: var(--blue); }
+.cal .d.end { background: var(--blue); color: #fff; }
+/* today: a dot under its number */
+.cal .d.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 99px; background: currentColor; }
+.slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.slot { min-height: 50px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 12px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink); text-align: left; }
+.slot b { font-size: 14px; font-weight: 600; line-height: 1.3; }
+.slot span { font-size: 12px; line-height: 1.3; color: var(--mute); }
+.slot:hover { background: var(--hover); }
+.slot[aria-pressed="true"] { background: #e8effd; color: var(--blue); box-shadow: inset 0 0 0 2px var(--blue); }
+.slot[aria-pressed="true"] span { color: var(--blue); }
+.areas { display: flex; flex-wrap: wrap; gap: 6px; }
+.kind { height: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 500; }
 .kind:hover { background: var(--hover); }
-.kind .dot { width: 10px; height: 10px; }
 .kind[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.kind[aria-pressed="true"] .dot { box-shadow: 0 0 0 2px #fff; }
 /* an area's number of events; none there, quieter */
 .kind small { font-size: 12px; font-weight: 600; color: var(--mute); }
 .kind[aria-pressed="true"] small { color: #cbd5e1; }
 .kind.zero { color: var(--mute); }
+#pop h3 { margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+.colors { display: flex; flex-direction: column; margin: -6px -8px 0; }
+.colors button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px; border: 0; border-radius: 12px; background: none; color: inherit; text-align: left; }
+.colors button:hover { background: #f7f9fc; }
+.colors button[aria-pressed="true"] { background: #eef3fe; }
+.colors button > span:not(.box) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.colors b { font-size: 14px; font-weight: 600; color: var(--ink); }
+.colors small { font-size: 12.5px; line-height: 1.35; color: var(--mute); }
+.colors em { font-size: 13px; font-style: normal; color: var(--mute); font-variant-numeric: tabular-nums; }
+.swatch { flex: none; width: 20px; height: 20px; border: 3px solid #fff; border-radius: 99px; background: var(--c); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgb(15 23 42 / 0.3); }
+.box { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border: 2px solid var(--edge); border-radius: 7px; color: transparent; }
+[aria-pressed="true"] > .box { border-color: var(--blue); background: var(--blue); color: #fff; }
 
-/* the search: across the 14 days, whatever the answers */
-#searchbar { padding: 28px 28px 4px; }
+/* the search: across the 14 days, whatever is chosen */
+#searchbar { position: sticky; top: 0; z-index: 5; padding: 28px 28px 4px; background: #fff; }
 .search { position: relative; display: flex; align-items: center; gap: 8px; }
 .search > svg { position: absolute; left: 16px; top: 16px; color: var(--mute); pointer-events: none; }
 #search { flex: 1; min-width: 0; height: 52px; padding: 0 16px 0 46px; border: 2px solid var(--blue); border-radius: 999px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
 #search::-webkit-search-cancel-button { display: none; }
-/* the search opens out of its button: the field grows from the right, then the rest comes in; the answers come back in */
+/* the search opens out of its button: the field grows from the right, then the rest comes in */
 #searchbar:not([hidden]) #search { animation: search-grow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #searchbar:not([hidden]) #search-cancel { animation: come-in 0.22s 0.1s ease-out both; }
 .search > svg { z-index: 1; }
 #searchbar:not([hidden]) .search > svg { animation: come-in 0.2s 0.16s ease-out both; }
 #searchbar:not([hidden]) .hint, #searchbar:not([hidden]) ~ #results { animation: rise-in 0.25s 0.12s ease-out both; }
-#answers:not([hidden]) { animation: come-in 0.2s ease-out both; }
 @keyframes search-grow { from { clip-path: inset(0 0 0 calc(100% - 52px) round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
 @keyframes come-in { from { opacity: 0; transform: translateX(8px); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
@@ -286,31 +303,33 @@ a.tool { color: var(--ink); text-decoration: none; }
   #side.dragged { transition: none; }
   #grip { flex: none; display: block; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
-  .ask { gap: 16px; padding: 4px 20px 20px; }
-  .ask-foot { margin-top: auto; }
-  #pages { margin-top: 0; }
-  /* each question all in sight at the card's height, the map above; on a small phone what does not fit scrolls, and the button stays */
-  .ask h2 { font-size: 26px; }
-  .ask .hint { font-size: 13px; }
-  .ask .primary { min-height: 48px; }
-  .ask-foot .back { width: 48px; }
-  #ask-when { gap: 12px; padding-top: 0; }
-  #ask-when, #ask-what, #ask-where { padding-bottom: 16px; }
-  #ask-when .date, #ask-when #day { height: 54px; }
-  .slot { min-height: 50px; padding: 4px 14px; }
-  #ask-what, #ask-where { height: 100%; min-height: 0; gap: 8px; padding-top: 0; }
-  #ask-what .kind, #ask-what .flag, #ask-where .kind { height: 34px; padding: 0 12px 0 11px; font-size: 14px; }
-  .flags, #kinds-list, #areas { gap: 6px; }
-  #kinds-list, #areas { flex: 1 1 auto; min-height: 88px; overflow-y: auto; align-content: flex-start; }
-  .answers { padding: 4px 20px 8px; }
-  .answer { height: 56px; padding: 0 14px; }
-  .answer.icon { flex-basis: 48px; }
+  .to-list { display: inline-flex; }
+  /* under the map, the overview alone: no grip, the list is a button away */
+  #side[data-view="map"] #grip, #side[data-view="map"] #pages { display: none; }
+  #overview { gap: 10px; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); border-bottom: 0; }
+  #sum-when { font-size: 12.5px; }
+  /* over the list, the overview is a line: how many, and the flags and kinds in a row that scrolls sideways */
+  #side[data-view="list"] #overview { position: sticky; top: 0; z-index: 5; padding: 0 16px 10px; background: #fff; border-bottom: 1px solid var(--line); }
+  #side[data-view="list"] #venue:not([hidden]) ~ #overview { position: static; }
+  #side[data-view="list"] #chips { flex-direction: row; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
+  #side[data-view="list"] #chips > * { display: contents; }
+  #side[data-view="list"] #chips .flag, #side[data-view="list"] .chip { flex: none; }
+  /* the flags, then the kinds chosen, then the rest */
+  #side[data-view="list"] #chips .flag { order: -2; }
+  #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
+  #side[data-view="list"] #colors { display: none; }
+  #pages { margin: 16px 20px 32px; }
+  .tools { gap: 6px; }
+  .pill { height: 44px; }
+  .pill button { padding: 0 11px; gap: 7px; }
+  .pill .pill-where { padding: 0 13px 0 11px; }
+  .pill-when { max-width: 170px; }
+  .pill.short .pill-when svg { display: none; }
+  #pop { z-index: 8; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 54px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
+  .cal .d { height: 38px; }
   #searchbar { padding: 4px 20px 4px; }
   #venue { padding: 4px 20px 8px; }
   #count { padding: 8px 20px 6px; }
-  .date, #day { height: 60px; }
-  #day { flex-basis: 52px; }
-  #days { top: 68px; width: min(260px, calc(100vw - 40px)); }
   #search { font-size: 16px; }
   #notes p { margin: 8px 20px 0; }
   .say { padding: 24px 20px; }
@@ -318,6 +337,8 @@ a.tool { color: var(--ink); text-decoration: none; }
   .part li button { padding: 16px 20px; }
   /* over the list, which is inert but keeps its place */
   #panel { position: absolute; inset: 24px 0 0; z-index: 6; display: flex; background: #fff; }
+  /* under the map there is no grip: the card fills the sheet */
+  #side[data-view="map"] #panel { top: 0; padding-top: 10px; }
   #panel .card { flex: 1; min-width: 0; padding-bottom: env(safe-area-inset-bottom); }
   #panel .bar { padding: 0 12px 0 8px; }
   #panel .body { padding: 12px 24px 28px; }
@@ -328,24 +349,17 @@ a.tool { color: var(--ink); text-decoration: none; }
   #credit summary::-webkit-details-marker { display: none; }
   #credit[open] summary { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { #side { transition: none !important; } #searchbar *, #searchbar ~ #results, #answers { animation: none !important; } }
-/* a short phone: tighter still, so that the kinds fit */
-@media (max-width: 760px) and (max-height: 620px) {
-  .ask, #ask-when, #ask-what, #ask-where { gap: 6px; padding-bottom: 8px; }
-  .ask .hint { display: none; }
-  .ask h2 { font-size: 22px; }
-  .ask .primary { min-height: 44px; }
-  .ask-foot .back { width: 44px; }
-  #ask-when .date, #ask-when #day { height: 48px; }
+@media (prefers-reduced-motion: reduce) { #side { transition: none !important; } #searchbar *, #searchbar ~ #results { animation: none !important; } }
+/* a short phone: smaller chips, so that the map has room above the overview */
+@media (max-width: 760px) and (max-height: 700px) {
+  #overview { gap: 8px; padding: 10px 16px max(12px, env(safe-area-inset-bottom)); }
+  .chip { height: 30px; font-size: 13px; }
+  #chips .flag { height: 32px; font-size: 13px; }
+  .cal .d { height: 34px; }
   .slot { min-height: 44px; }
-  #slots { gap: 6px; }
-  #ask-what .kind, #ask-what .flag, #ask-where .kind { height: 30px; padding: 0 10px 0 9px; font-size: 13px; }
 }
 /* the smallest phone, 320 px wide: smaller chips still */
 @media (max-width: 360px) {
-  .ask .primary { padding: 8px 12px; font-size: 14px; }
-}
-@media (max-width: 360px) and (max-height: 620px) {
-  #ask-what .kind, #ask-what .flag, #ask-where .kind { height: 28px; padding: 0 9px 0 8px; font-size: 12.5px; }
-  .flags, #kinds-list, #areas { gap: 4px; }
+  .chip { padding: 0 9px 0 8px; font-size: 12.5px; }
+  .pill-when svg { display: none; }
 }
