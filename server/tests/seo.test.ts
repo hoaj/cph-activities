@@ -159,5 +159,6 @@ test("the front page says what it is, names the site and links to every landing,
   expect(html).toContain(`data-t="description">${da.description}</p>`);
   for (const id of LANDINGS) expect(html).toContain(`<a href="/${id}">${da.landings[id]}</a>`);
   // some readers skip what is hidden
-  expect(html).toMatch(/<section id="ask-when"(?![^>]* hidden)[^>]*>/);
+  expect(html).toMatch(/<div id="scroll"(?![^>]* hidden)[^>]*>/);
+  expect(html).toMatch(/<details id="pages"(?![^>]* hidden)[^>]*>/);
 });
