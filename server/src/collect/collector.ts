@@ -57,6 +57,8 @@ const DAY = 24 * HOUR;
 /** So many pages in a row that could not be read end the source's reading for an hour. */
 const PAGE_FAILURES = 3;
 const DAY_TIMEOUT_MS = 300_000;
+/** Sources whose robots.txt asks for a pause between requests (Crawl-delay), and how long: kept between two of their days. */
+const CRAWL_DELAY_MS: Partial<Record<Source, number>> = { femoeren: 3_000 };
 /** Skills that send every request from their own Chrome (transport "browser"): a fetch handed to them would replace it. */
 export const FROM_CHROME: readonly Source[] = ["facebook", "rallys"];
 
@@ -326,7 +328,8 @@ export function createCollector(o: CollectorOptions) {
     const asked = new Set<string>();
     try {
       const todo = dueOf(source);
-      for (const d of todo) {
+      for (const [i, d] of todo.entries()) {
+        if (i && CRAWL_DELAY_MS[source]) await sleep(CRAWL_DELAY_MS[source]!);
         if (abort.signal.aborted) return;
         errors.push(...(await collectDay(source, d.date, warnings, asked)));
       }

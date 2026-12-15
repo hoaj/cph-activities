@@ -282,6 +282,20 @@ export function pylonen(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A concert of Musikforeningen 5-øren, from its own calendar: indoors, in a hall it rents; the price as the site writes it ("Ståpladser 285,- DKK i forsalg"). */
+export function femoeren(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const p = parsePrice(e.price);
+      return base({
+        id: `femoeren:${e.id}`, source: "femoeren", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
+        area: e.area ?? "cph", priceText: e.price ?? null, priceMin: p.min, priceMax: p.max, categories: ["Koncert"], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
 /** A concert at VEGA: one row per hall and start; a moved concert is cancelled on its old date. */
 export function vega(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
