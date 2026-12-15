@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "migogkbh",
   repo: "hoaj/cph-activities",
-  version: "0.44.2",
+  version: "0.44.3",
   generatedWith: "0.35.1",
   origin: "https://migogkbh.dk",
   graphqlPath: "/graphql",
