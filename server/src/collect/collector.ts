@@ -128,12 +128,13 @@ export function createCollector(o: CollectorOptions) {
   }
 
   /** One date of a source; what failed, or nothing. */
-  async function collectDay(source: Source, date: string, warnings: SourceError[]): Promise<SourceError[]> {
+  async function collectDay(source: Source, date: string, warnings: SourceError[], asked: Set<string>): Promise<SourceError[]> {
     const c = counted();
     const started = now();
     const at = iso();
     const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch) });
     warnings.push(...r.warnings);
+    r.asked.forEach((s) => asked.add(s));
     if (r.ok) {
       store.saveDay(source, date, r.items, at, r.complete);
       changed = true;
@@ -322,22 +323,24 @@ export function createCollector(o: CollectorOptions) {
     }
     const errors: SourceError[] = [];
     const warnings: SourceError[] = [];
+    const asked = new Set<string>();
     try {
       const todo = dueOf(source);
       for (const d of todo) {
         if (abort.signal.aborted) return;
-        errors.push(...(await collectDay(source, d.date, warnings)));
+        errors.push(...(await collectDay(source, d.date, warnings, asked)));
       }
       if (todo.length) {
         log("source_done", { source, fetched: todo.length });
         // a visit counts as one turn: failed when any date failed
         if (errors.length) turnFailed(source, source, errors);
         else turnWorked(source);
-        // each extra skill is a subject of its own, so its issue names it, and a failing source does not hide it
+        // each extra skill is a subject of its own, so its issue names it, and a failing source does not hide it;
+        // one that no date of the visit asked (no Folketeatret show that day) has not worked either
         for (const extra of EXTRA_SKILL[source] ?? []) {
           const failed = warnings.filter((w) => w.command.startsWith(`${extra} `));
           if (failed.length) turnFailed(extra, extra, failed);
-          else if (!errors.length) turnWorked(extra);
+          else if (!errors.length && asked.has(extra)) turnWorked(extra);
         }
       }
     } catch (e) {

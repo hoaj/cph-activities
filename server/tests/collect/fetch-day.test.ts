@@ -138,7 +138,7 @@ describe("teaterbilletter, Billetten and Tixly (#230)", () => {
   test("a show is sold out when Billetten's calendar or the Folketeatret production's booking page says so", async () => {
     const { fake, urls } = site();
     const r = await fetchDay("teaterbilletter", D, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
-    expect(r).toMatchObject({ ok: true, complete: true, calls: 3, warnings: [] });
+    expect(r).toMatchObject({ ok: true, complete: true, calls: 3, warnings: [], asked: ["billetten", "folketeatret"] });
     expect(onSale(r)).toEqual({ "PLANTED IDIOTER": false, "PLANTED HOLMES": false, "PLANTED ANDET": undefined });
     expect(urls.filter((u) => u.hostname === "billet.folketeatret.dk").map((u) => u.pathname)).toEqual(["/da/buyingflow/tickets/30513/"]);
     expect(urls.filter((u) => u.hostname === "teaterbilletter.billetten.dk").map((u) => [u.pathname, u.searchParams.get("year"), u.searchParams.get("month")])).toEqual([["/basm/get-calendar", "2030", "12"]]);
@@ -154,7 +154,7 @@ describe("teaterbilletter, Billetten and Tixly (#230)", () => {
   test("no Folketeatret production that day: Folketeatret is not asked", async () => {
     const { fake, urls } = site({ events: events.slice(1) });
     const r = await fetchDay("teaterbilletter", D, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
-    expect(r).toMatchObject({ ok: true, calls: 2, warnings: [] });
+    expect(r).toMatchObject({ ok: true, calls: 2, warnings: [], asked: ["billetten"] });
     expect(urls.some((u) => u.hostname === "billet.folketeatret.dk")).toBe(false);
   });
 });

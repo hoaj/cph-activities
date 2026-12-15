@@ -3,7 +3,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createCollector, type CollectorOptions } from "../../src/collect/collector";
-import type { DayFetch, SourceError } from "../../src/collect/fetch-day";
+import { EXTRA_SKILL, type DayFetch, type SourceError } from "../../src/collect/fetch-day";
 import type { HomeAnswer } from "../../src/collect/homes";
 import type { DriftReport } from "../../src/collect/issues";
 import { DAYS } from "../../src/collect/schedule";
@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => store.close());
 
-const result = (source: Source, date: string, items: Item[], errors: SourceError[] = [], warnings: SourceError[] = []): DayFetch => ({ source, date, ok: !errors.length, complete: true, items, errors, warnings, rawCount: items.length, calls: 1 });
+const result = (source: Source, date: string, items: Item[], errors: SourceError[] = [], warnings: SourceError[] = [], asked: string[] = EXTRA_SKILL[source] ?? []): DayFetch => ({ source, date, ok: !errors.length, complete: true, items, errors, warnings, asked, rawCount: items.length, calls: 1 });
 const drift = (fingerprint = FP): SourceError => ({ kind: "drift", code: 3, message: "no longer matches", command: "event list", fingerprint });
 const network: SourceError = { kind: "network", code: 5, message: "no answer", command: "event list" };
 const unread = () => store.unread("kultunaut", "2026-12-01", "2026-01-01");
@@ -198,6 +198,25 @@ describe("issues", () => {
     expect(resolved).not.toContain("folketeatret");
     warnings = [];
     time = Date.parse("2026-12-03T12:00:00+01:00");
+    await c.round();
+    expect(resolved).toContain("folketeatret");
+  });
+  test("an extra skill that a visit did not ask is not counted as working: no day with a Folketeatret show keeps its issue open", async () => {
+    let warnings: SourceError[] = [{ ...network, command: "folketeatret show list" }];
+    let asked = ["billetten", "folketeatret"];
+    const c = collector({ sources: ["teaterbilletter"], fetchDay: async (s, d) => result(s, d, [], [], warnings, asked) });
+    for (const day of ["01", "02"]) {
+      time = Date.parse(`2026-12-${day}T12:00:00+01:00`);
+      await c.round();
+    }
+    expect(filed.map((r) => r.source)).toEqual(["folketeatret"]);
+    warnings = [];
+    asked = ["billetten"];
+    time = Date.parse("2026-12-03T12:00:00+01:00");
+    await c.round();
+    expect(resolved).not.toContain("folketeatret");
+    asked = ["billetten", "folketeatret"];
+    time = Date.parse("2026-12-04T12:00:00+01:00");
     await c.round();
     expect(resolved).toContain("folketeatret");
   });

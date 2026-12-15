@@ -111,6 +111,8 @@ export interface DayFetch {
   errors: SourceError[];
   /** Failed calls of the extra skill (EXTRA_SKILL), which the day does without: its rows are kept, without what that skill adds. */
   warnings: SourceError[];
+  /** The extra skills (EXTRA_SKILL) this fetch called: one it did not call has not been tested. */
+  asked: string[];
   /** Rows before dedupe, summed over the calls. */
   rawCount: number;
   /** How many `run()` calls this fetch made. */
@@ -130,7 +132,7 @@ interface Call {
 
 export async function fetchDay(source: Source, date: string, opts: FetchDayOptions = {}): Promise<DayFetch> {
   const deps = opts.deps ?? {};
-  const result: DayFetch = { source, date, ok: true, complete: true, items: [], errors: [], warnings: [], rawCount: 0, calls: 0 };
+  const result: DayFetch = { source, date, ok: true, complete: true, items: [], errors: [], warnings: [], asked: [], rawCount: 0, calls: 0 };
   const collected: Item[] = [];
   const raw = (output: any, ...lists: string[]) => {
     result.rawCount += lists.reduce((n, k) => n + (Array.isArray(output?.[k]) ? output[k].length : 0), 0);
@@ -250,6 +252,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     result.calls++;
     const command = (c.skill ? `${c.skill} ` : "") + c.argv.slice(0, 2).join(" ") + (c.argv.includes("--group") ? ` --group ${c.argv[c.argv.indexOf("--group") + 1]}` : "");
     const errors = c.skill ? result.warnings : result.errors;
+    if (c.skill && !result.asked.includes(c.skill)) result.asked.push(c.skill);
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       let a = app;
