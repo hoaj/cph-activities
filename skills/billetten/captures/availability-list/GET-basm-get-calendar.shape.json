@@ -1,0 +1,145 @@
+{
+  "operation": "GET /basm/get-calendar",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "teaterbilletter.billetten.dk",
+  "method": "GET",
+  "path": "/basm/get-calendar",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "year": {
+          "type": "string"
+        },
+        "month": {
+          "type": "string"
+        },
+        "_basmtoken": {
+          "type": "string"
+        },
+        "k": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "access-control-allow-headers": null,
+        "access-control-allow-methods": null,
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "expires": null,
+        "p3p": null,
+        "pragma": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null
+      },
+      "setCookies": [
+        "PHPSESSID"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "status": {
+              "type": "number"
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "event_name": {
+                    "type": "string"
+                  },
+                  "location_name": {
+                    "type": "string"
+                  },
+                  "event_no": {
+                    "type": "number"
+                  },
+                  "no": {
+                    "type": "number"
+                  },
+                  "show_date": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "show_info": {
+                    "type": "string"
+                  },
+                  "time": {
+                    "type": "number"
+                  },
+                  "week_number": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "availability": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "img": {
+                    "type": "object",
+                    "fields": {
+                      "small": {
+                        "type": "string"
+                      },
+                      "medium": {
+                        "type": "string"
+                      },
+                      "large": {
+                        "type": "string"
+                      },
+                      "wide": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "_basmtoken": {
+              "type": "string"
+            },
+            "_rand_seed": {
+              "type": "string",
+              "format": "numeric"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
