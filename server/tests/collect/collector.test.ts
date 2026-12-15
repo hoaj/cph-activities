@@ -186,6 +186,21 @@ describe("issues", () => {
     expect(resolved).toContain("understory");
     expect(resolved).toContain("absalon");
   });
+  test("teaterbilletter's Billetten and Folketeatret are subjects of their own: one failing files under its name only (#230)", async () => {
+    let warnings: SourceError[] = [{ ...network, command: "folketeatret show list" }];
+    const c = collector({ sources: ["teaterbilletter"], fetchDay: async (s, d) => result(s, d, [], [], warnings) });
+    for (const day of ["01", "02"]) {
+      time = Date.parse(`2026-12-${day}T12:00:00+01:00`);
+      await c.round();
+    }
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["folketeatret", "network"]]);
+    expect(resolved).toContain("billetten");
+    expect(resolved).not.toContain("folketeatret");
+    warnings = [];
+    time = Date.parse("2026-12-03T12:00:00+01:00");
+    await c.round();
+    expect(resolved).toContain("folketeatret");
+  });
   test("a visit that works in between starts the count again", async () => {
     let n = 0;
     const c = collector({ fetchDay: async (s, d) => result(s, d, [], n % 2 ? [] : [network]) });

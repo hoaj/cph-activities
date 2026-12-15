@@ -4,6 +4,7 @@ import { inScope } from "../../src/events/scope";
 import { showings } from "../../src/events/showings";
 import { plainTitle, saysCancelled, saysSoldOut } from "../../src/events/text";
 import { DAY, row } from "./helpers";
+import * as N from "../../src/collect/normalise";
 import snapshot from "../fixtures/snapshot.json";
 
 const one = (over: Partial<Row>) => toEvents([row(over)], DAY)[0];
@@ -144,6 +145,16 @@ describe("fields", () => {
     expect(toEvents([k("1", true), k("2", false)], DAY)).toMatchObject([{ soldOut: false, links: [{ url: "https://k.test/2" }] }]);
     expect(toEvents([same({ source: "billetto" }), same({ title: "AFLYST: Planted Show" }), same({})], DAY)).toHaveLength(1);
     expect(toEvents([k("1", true), k("2", true)], DAY)).toEqual([]);
+  });
+  test("a teaterbilletter show its ticket system says is sold out is sold out, though KultuNaut lists it too (#230)", () => {
+    const show = { eventNo: 146001, title: "Omgivet af idioter", date: DAY, time: "17:00", venue: "Folketeatret", area: "cph", bookingUrl: "https://billet.folketeatret.dk/da/buyingflow/tickets/30513/" };
+    const tixly = [{ productionId: "30513", showId: "85640", date: DAY, time: "17:00", soldOut: true, cancelled: false }];
+    const [teater] = N.teaterbilletter({ shows: [show] }, DAY, undefined, tixly);
+    const kultunaut = row({ source: "kultunaut", title: "Omgivet af idioter", venue: "Folketeatret", time: "17:00" });
+    const events = toEvents([kultunaut, teater as Row], DAY);
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ soldOut: true });
+    expect(events[0]!.links.map((l) => l.source).sort()).toEqual(["kultunaut", "teaterbilletter"]);
   });
   test.each([
     ["UDSOLGT: Ørkenens Sønner", "Ørkenens Sønner", false, true],

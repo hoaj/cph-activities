@@ -103,3 +103,58 @@ describe("absalon and Understory (#141)", () => {
     expect(r.warnings).toEqual([expect.objectContaining({ kind: "network", command: "understory availability list" })]);
   });
 });
+
+describe("teaterbilletter, Billetten and Tixly (#230)", () => {
+  const D = "2030-12-11";
+  // planted values only
+  const item = (eventNo: number, title: string, url: string, utc: string) => ({
+    eventNo, title, slug: title.toLowerCase(), ticketOperator: { url }, venue: { name: "Planted Scene", municipality: "Københavns Kommune" },
+    scheduledShows: [{ dateTime: `${D}T${utc}:00`, type: "Almindelig åben" }],
+  });
+  const FOLKETEATRET = "https://billet.folketeatret.dk/da/buyingflow/tickets/30513/";
+  const events = [
+    item(146001, "PLANTED IDIOTER", FOLKETEATRET, "16:00"), // 17:00 in Copenhagen
+    item(146307, "PLANTED HOLMES", "https://www.teaterbilletter.dk/link/eventcode/EV1", "13:00"), // 14:00
+    item(146308, "PLANTED ANDET", "https://www.teaterbilletter.dk/link/eventcode/EV2", "18:30"), // 19:30
+  ];
+  const calendar = [
+    { event_no: 146307, no: 9, event_name: "PLANTED HOLMES", location_name: "Planted Scene", show_date: `${D} 14:00:00`, availability: "1" },
+    { event_no: 146308, no: 2, event_name: "PLANTED ANDET", location_name: "Planted Scene", show_date: `${D} 19:30:00`, availability: "2" },
+  ];
+  const tixly = `<html><body><table id="EventSelector"><tbody><tr class="event-select" data-value="85640"><td class="name">PLANTED IDIOTER</td><td class="price strong">Udsolgt!</td><td class="date">ons 11. dec 2030</td><td class="time">17:00</td></tr></tbody></table></body></html>`;
+  const site = (o: { billetten?: () => Response; events?: object[] } = {}) => {
+    const urls: URL[] = [];
+    const fake = (async (input: RequestInfo | URL) => {
+      const u = new URL(String(input instanceof Request ? input.url : input));
+      urls.push(u);
+      if (u.hostname === "teaterbilletter.billetten.dk") return (o.billetten ?? (() => Response.json({ status: 1, message: "ok", data: calendar })))();
+      if (u.hostname === "billet.folketeatret.dk") return new Response(tixly, { headers: { "content-type": "text/html; charset=utf-8" } });
+      return Response.json({ pagination: { pageCount: 1 }, items: o.events ?? events });
+    }) as typeof fetch;
+    return { fake, urls };
+  };
+  const onSale = (r: { items: { title: string; extra: { onSale?: boolean | null } }[] }) => Object.fromEntries(r.items.map((i) => [i.title, i.extra.onSale]));
+
+  test("a show is sold out when Billetten's calendar or the Folketeatret production's booking page says so", async () => {
+    const { fake, urls } = site();
+    const r = await fetchDay("teaterbilletter", D, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
+    expect(r).toMatchObject({ ok: true, complete: true, calls: 3, warnings: [] });
+    expect(onSale(r)).toEqual({ "PLANTED IDIOTER": false, "PLANTED HOLMES": false, "PLANTED ANDET": undefined });
+    expect(urls.filter((u) => u.hostname === "billet.folketeatret.dk").map((u) => u.pathname)).toEqual(["/da/buyingflow/tickets/30513/"]);
+    expect(urls.filter((u) => u.hostname === "teaterbilletter.billetten.dk").map((u) => [u.pathname, u.searchParams.get("year"), u.searchParams.get("month")])).toEqual([["/basm/get-calendar", "2030", "12"]]);
+  });
+
+  test("Billetten down: the day keeps its shows and Folketeatret's sold out, and says so as a warning", async () => {
+    const r = await fetchDay("teaterbilletter", D, { deps: { fetch: site({ billetten: () => new Response("down", { status: 503 }) }).fake, stateRoot, retryDelays: [] } });
+    expect(r).toMatchObject({ ok: true, complete: true, errors: [] });
+    expect(onSale(r)).toEqual({ "PLANTED IDIOTER": false, "PLANTED HOLMES": undefined, "PLANTED ANDET": undefined });
+    expect(r.warnings).toEqual([expect.objectContaining({ kind: "network", command: "billetten availability list" })]);
+  });
+
+  test("no Folketeatret production that day: Folketeatret is not asked", async () => {
+    const { fake, urls } = site({ events: events.slice(1) });
+    const r = await fetchDay("teaterbilletter", D, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
+    expect(r).toMatchObject({ ok: true, calls: 2, warnings: [] });
+    expect(urls.some((u) => u.hostname === "billet.folketeatret.dk")).toBe(false);
+  });
+});

@@ -104,7 +104,7 @@ export function createCollector(o: CollectorOptions) {
   /** Failed turns in a row, by subject. */
   const failing = new Map<string, number>();
   /** Subjects that may have an open issue from before this start, closed when they first work. */
-  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`, ...(EXTRA_SKILL[s] ? [EXTRA_SKILL[s]!] : [])]), "places", "prune", "analyse"]);
+  const maybeOpen = new Set<string>([...sources.flatMap((s) => [s, `${s} pages`, ...(EXTRA_SKILL[s] ?? [])]), "places", "prune", "analyse"]);
   function turnFailed(subject: string, source: string | null, errors: { kind: string; fingerprint?: string }[]) {
     const n = (failing.get(subject) ?? 0) + 1;
     failing.set(subject, n);
@@ -333,10 +333,12 @@ export function createCollector(o: CollectorOptions) {
         // a visit counts as one turn: failed when any date failed
         if (errors.length) turnFailed(source, source, errors);
         else turnWorked(source);
-        // the extra skill is a subject of its own, so its issue names it, and a failing source does not hide it
-        const extra = EXTRA_SKILL[source];
-        if (extra && warnings.length) turnFailed(extra, extra, warnings);
-        else if (extra && !errors.length) turnWorked(extra);
+        // each extra skill is a subject of its own, so its issue names it, and a failing source does not hide it
+        for (const extra of EXTRA_SKILL[source] ?? []) {
+          const failed = warnings.filter((w) => w.command.startsWith(`${extra} `));
+          if (failed.length) turnFailed(extra, extra, failed);
+          else if (!errors.length) turnWorked(extra);
+        }
       }
     } catch (e) {
       broken.set(source, now() + HOUR);

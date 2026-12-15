@@ -22,10 +22,13 @@ const load = async (m: Promise<any>, s: Promise<any>, r: Promise<any>): Promise<
   const [main, site, registry] = await Promise.all([m, s, r]);
   return { run: main.run, site: site.default, operations: registry.operations, commands: registry.commands };
 };
-/** A skill a source's day also asks, besides its own: Understory, the booking system behind Absalon's sold-out times. */
-type Skill = Source | "understory";
-/** Each source's extra skill, by name: a subject of its own in the collector's issues. */
-export const EXTRA_SKILL: Partial<Record<Source, Exclude<Skill, Source>>> = { absalon: "understory" };
+/**
+ * A skill a source's day also asks, besides its own: Understory, the booking system behind Absalon's sold-out times;
+ * Billetten and Folketeatret's Tixly shop, the ticket systems behind teaterbilletter's.
+ */
+type Skill = Source | "understory" | "billetten" | "folketeatret";
+/** Each source's extra skills, by name: each a subject of its own in the collector's issues. */
+export const EXTRA_SKILL: Partial<Record<Source, Exclude<Skill, Source>[]>> = { absalon: ["understory"], teaterbilletter: ["billetten", "folketeatret"] };
 /** Folkehuset Absalon's company at Understory. */
 const ABSALON_COMPANY = "9cb90a4674d340d1962b92603c06db31";
 const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
@@ -50,6 +53,8 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   rort: () => load(import("../../../skills/rort/cli/src/main"), import("../../../skills/rort/cli/src/site"), import("../../../skills/rort/cli/src/registry")),
   jernbanecafeen: () => load(import("../../../skills/jernbanecafeen/cli/src/main"), import("../../../skills/jernbanecafeen/cli/src/site"), import("../../../skills/jernbanecafeen/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
+  billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
+  folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
 };
 /** The Facebook pages whose events the map shows, chosen by hand: their names in the address. */
 export const FACEBOOK_PAGES: string[] = JSON.parse(readFileSync(new URL("../../data/facebook-pages.json", import.meta.url), "utf8"));
@@ -132,6 +137,8 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
   };
 
   const calls: Call[] = [];
+  /** Calls that need the first calls' answers, run after them. */
+  let then = (): Call[] => [];
   /** Runs after every call: for a source whose rows need two calls' answers. */
   let finish = () => {};
   const D = date;
@@ -150,9 +157,26 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
         calls.push({ argv: ["event", "list", "--from", D, "--limit", "200", "--group", g], into: (o) => { raw(o, "events"); collected.push(...N.brugbyen(o, D, g)); } });
       }
       break;
-    case "teaterbilletter":
-      calls.push({ argv: ["show", "list", "--from", D, "--limit", "300"], into: (o) => { raw(o, "shows"); collected.push(...N.teaterbilletter(o, D)); } });
+    case "teaterbilletter": {
+      // teaterbilletter never says a show is sold out; its ticket systems do: Billetten's calendar, by eventNo, and the
+      // booking page of each Folketeatret production that day, whose ids are in the shows' bookingUrl
+      let shows: any;
+      let billetten: any[] | undefined;
+      let tixly: any[] | undefined;
+      calls.push({ argv: ["show", "list", "--from", D, "--limit", "300"], into: (o) => { raw(o, "shows"); shows = o; } });
+      calls.push({ skill: "billetten", argv: ["availability", "list", "--from", D, "--to", D, "--limit", "2000"], into: (o) => { billetten = o?.shows; } });
+      then = () => {
+        const ids = new Set<string>();
+        for (const s of shows?.shows ?? []) {
+          const id = s.date === D ? N.FOLKETEATRET_BOOKING.exec(s.bookingUrl ?? "")?.[1] : undefined;
+          if (id) ids.add(id);
+        }
+        if (!ids.size) return [];
+        return [{ skill: "folketeatret", argv: ["show", "list", ...[...ids].flatMap((id) => ["--production", id])], into: (o) => { tixly = o?.shows; } }];
+      };
+      finish = () => { if (shows) collected.push(...N.teaterbilletter(shows, D, billetten, tixly)); };
       break;
+    }
     case "absalon": {
       // each event names its Understory experiences; Understory says which of their times are sold out
       let events: any;
@@ -222,42 +246,42 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
   });
   const timeoutMs = opts.timeoutMs ?? 120_000;
 
-  await Promise.all(
-    calls.map(async (c) => {
-      result.calls++;
-      const command = (c.skill ? `${c.skill} ` : "") + c.argv.slice(0, 2).join(" ") + (c.argv.includes("--group") ? ` --group ${c.argv[c.argv.indexOf("--group") + 1]}` : "");
-      const errors = c.skill ? result.warnings : result.errors;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      try {
-        let a = app;
-        if (c.skill) {
-          try {
-            a = await appOf(c.skill);
-          } catch (e) {
-            apps.delete(c.skill);
-            throw new Error(`could not load the ${c.skill} skill: ${(e as Error).message}`);
-          }
+  const runCall = async (c: Call) => {
+    result.calls++;
+    const command = (c.skill ? `${c.skill} ` : "") + c.argv.slice(0, 2).join(" ") + (c.argv.includes("--group") ? ` --group ${c.argv[c.argv.indexOf("--group") + 1]}` : "");
+    const errors = c.skill ? result.warnings : result.errors;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      let a = app;
+      if (c.skill) {
+        try {
+          a = await appOf(c.skill);
+        } catch (e) {
+          apps.delete(c.skill);
+          throw new Error(`could not load the ${c.skill} skill: ${(e as Error).message}`);
         }
-        const run = a.run(c.argv, { site: a.site, operations: a.operations, commands: a.commands, deps: skillDeps(c.skill ?? source) });
-        const timeout = new Promise<"timeout">((res) => { timer = setTimeout(() => res("timeout"), timeoutMs); });
-        const r = await Promise.race([run, timeout]);
-        if (r === "timeout") {
-          errors.push({ kind: "timeout", code: 0, command, message: `${c.skill ?? source} ${c.argv.slice(0, 2).join(" ")} took longer than ${timeoutMs} ms` });
-        } else if (r.code !== 0) {
-          // the envelope's kind, never `instanceof`: each skill carries its own copy of the runtime
-          const e = r.output?.error ?? {};
-          errors.push({ kind: ERROR_KINDS[r.code] ?? "bug", code: r.code, command, message: String(e.message ?? "no message"), ...(e.fingerprint ? { fingerprint: String(e.fingerprint) } : {}) });
-        } else {
-          if (r.output?.complete === false && !c.skill) result.complete = false;
-          c.into(r.output);
-        }
-      } catch (e) {
-        errors.push({ kind: "bug", code: 1, command, message: (e as Error).message });
-      } finally {
-        clearTimeout(timer);
       }
-    }),
-  );
+      const run = a.run(c.argv, { site: a.site, operations: a.operations, commands: a.commands, deps: skillDeps(c.skill ?? source) });
+      const timeout = new Promise<"timeout">((res) => { timer = setTimeout(() => res("timeout"), timeoutMs); });
+      const r = await Promise.race([run, timeout]);
+      if (r === "timeout") {
+        errors.push({ kind: "timeout", code: 0, command, message: `${c.skill ?? source} ${c.argv.slice(0, 2).join(" ")} took longer than ${timeoutMs} ms` });
+      } else if (r.code !== 0) {
+        // the envelope's kind, never `instanceof`: each skill carries its own copy of the runtime
+        const e = r.output?.error ?? {};
+        errors.push({ kind: ERROR_KINDS[r.code] ?? "bug", code: r.code, command, message: String(e.message ?? "no message"), ...(e.fingerprint ? { fingerprint: String(e.fingerprint) } : {}) });
+      } else {
+        if (r.output?.complete === false && !c.skill) result.complete = false;
+        c.into(r.output);
+      }
+    } catch (e) {
+      errors.push({ kind: "bug", code: 1, command, message: (e as Error).message });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  await Promise.all(calls.map(runCall));
+  await Promise.all(then().map(runCall));
   finish();
 
   result.items = N.dedupe(collected);
