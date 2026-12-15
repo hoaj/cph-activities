@@ -58,11 +58,11 @@ describe("the time chosen", () => {
     const at = (start: string | null, end: string | null = null) => inWindow(ev({ start, end }), from, to);
     expect([at(`${DAY}T18:00`), at(`${DAY}T21:59`), at(`${DAY}T22:00`), at(`${DAY}T17:00`), at(`${DAY}T17:00`, `${DAY}T18:30`), at(`${DAY}T17:00`, `${DAY}T18:00`), at(null)]).toEqual([true, true, false, false, true, false, true]);
   });
-  test("«Hvornår?»'s times: none is the rest of today or a whole other day, «Fra nu af» begins now, the night runs to 05:00", () => {
+  test("«Hvornår?»'s times: none is the rest of today or a whole other day, «Resten af dagen» begins now, the night runs to 05:00", () => {
     expect([slotSpans([], 792, true), slotSpans([], 792, false), slotSpans(["all"], 792, false), slotSpans(["now"], 792, true), slotSpans(["morning"], 792, false), slotSpans(["night"], 792, false)]).toEqual([[[792, MAX]], [[MIN, MAX]], [[MIN, MAX]], [[792, MAX]], [[MIN, 600]], [[1380, MAX]]]);
     expect(slotSpans(["evening", "day"], 792, false)).toEqual([[600, 1020], [1020, 1380]]);
   });
-  test("«Hele dagen» and «Fra nu af» are chosen alone, the parts of the day together", () => {
+  test("«Hele dagen» and «Resten af dagen» are chosen alone, the parts of the day together", () => {
     expect([toggleSlot([], "day"), toggleSlot(["evening"], "day"), toggleSlot(["day", "evening"], "day"), toggleSlot(["day"], "all"), toggleSlot(["all"], "evening"), toggleSlot(["now"], "now"), toggleSlot(["now"], "night")]).toEqual([["day"], ["day", "evening"], ["evening"], ["all"], ["evening"], [], ["night"]]);
   });
   test("«Hvornår?» answered: the day, and the time when one is chosen; every day has its own words", () => {
@@ -70,7 +70,7 @@ describe("the time chosen", () => {
   test("the pill over the map says the days and the times chosen", () => {
     expect([periodLabel(DAY, DAY, false, NOW), periodLabel("2026-12-06", "2026-12-06", false, NOW), periodLabel("2026-12-19", "2026-12-19", false, NOW), periodLabel(DAY, DAY, false, NIGHT), periodLabel("2026-12-06", "2026-12-06", false, NIGHT)]).toEqual(["I dag", "I morgen", "Lør 19. dec.", "I nat", "Søn 6. dec."]);
     expect([periodLabel("2026-12-18", "2026-12-20", false, NOW), periodLabel("2026-12-30", "2027-01-02", false, NOW), periodLabel(DAY, "2026-12-18", true, NOW)]).toEqual(["18.–20. dec.", "30. dec.–2. jan.", "Alle 14 dage"]);
-    expect([slotLabel([], true), slotLabel([], false), slotLabel(["evening"], false), slotLabel(["now"], true), slotLabel(["day", "evening"], false)]).toEqual(["Fra nu af", "Hele dagen", "Aften", "Fra nu af", "Dag og aften"]);
+    expect([slotLabel([], true), slotLabel([], false), slotLabel(["evening"], false), slotLabel(["now"], true), slotLabel(["day", "evening"], false)]).toEqual(["Resten af dagen", "Hele dagen", "Aften", "Resten af dagen", "Dag og aften"]);
   });
   test("a day pressed in the calendar is that day; a second makes a period, either way round; a third begins again", () => {
     const one = pressDay(null, "2026-12-18");
@@ -159,30 +159,29 @@ describe("the filters", () => {
   test("«For børn» is the analysis's", () => {
     expect(ids({ kids: true })).toEqual(["puppets"]);
   });
-  test("the children's ages: what all of them can join, from the youngest to the oldest; one with no age only when asked for", () => {
+  test("the ages: what is for all of them, from the youngest to the oldest; one with no age given always", () => {
     const kid = (id: string, minAge: number | null, maxAge: number | null) => ev({ id, title: "Planted kids", analysis: { ...A, forKids: true, minAge, maxAge } });
     const kids = [kid("baby", 0, 1), kid("small", 1, 5), kid("from3", 3, null), kid("school", 6, 12), kid("unknown", null, null), kid("upTo4", null, 4), kid("wrong", 5, 2)];
-    const at = (lo: number, hi: number, unknownAge = false) => filtered(kids, places, { ...NO_FILTERS, kids: true, ages: [lo, hi], unknownAge }).map((e) => e.id);
-    expect(at(1, 1)).toEqual(["baby", "small", "upTo4"]);
-    // a 1-year-old and a 4-year-old: what both can join
-    expect(at(1, 4)).toEqual(["small", "upTo4"]);
-    expect(at(4, 4)).toEqual(["small", "from3", "upTo4"]);
-    expect(at(0, 0)).toEqual(["baby", "upTo4"]);
-    expect(at(12, 12)).toEqual(["from3", "school", "wrong"]);
-    expect(at(4, 4, true)).toEqual(["small", "from3", "unknown", "upTo4"]);
+    const at = (lo: number, hi: number) => filtered(kids, places, { ...NO_FILTERS, kids: true, ages: [lo, hi] }).map((e) => e.id);
+    expect(at(1, 1)).toEqual(["baby", "small", "unknown", "upTo4"]);
+    // from 1 to 4: what is for both ages
+    expect(at(1, 4)).toEqual(["small", "unknown", "upTo4"]);
+    expect(at(4, 4)).toEqual(["small", "from3", "unknown", "upTo4"]);
+    expect(at(0, 0)).toEqual(["baby", "unknown", "upTo4"]);
+    expect(at(12, 12)).toEqual(["from3", "school", "unknown", "wrong"]);
     // an oldest age under the youngest is no oldest age: from 5
-    expect(at(7, 7)).toEqual(["from3", "school", "wrong"]);
+    expect(at(7, 7)).toEqual(["from3", "school", "unknown", "wrong"]);
     // no age chosen: every event for children
     expect(filtered(kids, places, { ...NO_FILTERS, kids: true }).length).toBe(kids.length);
-    expect([fitsAges(null, [3, 3], false), fitsAges({ minAge: 3, maxAge: null }, null, false)]).toEqual([false, true]);
+    expect([fitsAges(null, [3, 3]), fitsAges({ minAge: 3, maxAge: null }, null), fitsAges({ minAge: null, maxAge: null }, [3, 3])]).toEqual([false, true, true]);
   });
   test("the age box: one press is one age, a second another the oldest, and a press after two starts again", () => {
     expect([pressAge(null, 4), pressAge([4, 4], 1), pressAge([4, 4], 7), pressAge([1, 4], 6), pressAge([4, 4], 4)]).toEqual([[4, 4], [1, 4], [4, 7], [6, 6], [4, 4]]);
     expect([agesLabel([1, 4]), agesLabel([4, 4]), agesLabel([0, 0]), agesLabel([0, 12])]).toEqual(["1–4 år", "4 år", "<1 år", "<1–12+ år"]);
     // «For børn» off, or «For voksne» on, forgets the ages
-    const kids4 = { ...NO_FILTERS, kids: true, ages: [4, 4] as [number, number], unknownAge: true };
-    expect([toggled(kids4, "kids"), toggled(kids4, "adults")]).toEqual([{ ...NO_FILTERS, unknownAge: true }, { ...NO_FILTERS, adults: true, unknownAge: true }]);
-    expect([toggled(kids4, "free").ages, whatLabel(kids4), whatLabel({ ...NO_FILTERS, kids: true, ages: [1, 4] })]).toEqual([[4, 4], "For børn · 4 år", "For børn · 1–4 år"]);
+    const kids4 = { ...NO_FILTERS, kids: true, ages: [4, 4] as [number, number] };
+    expect([toggled(kids4, "kids"), toggled(kids4, "adults")]).toEqual([NO_FILTERS, { ...NO_FILTERS, adults: true }]);
+    expect([toggled(kids4, "free").ages, whatLabel(kids4), whatLabel({ ...NO_FILTERS, kids: true, ages: [1, 4] })]).toEqual([[4, 4], "Børn 4 år", "Børn 1–4 år"]);
   });
   test("«For voksne» is what the analysis says is not for children, 18+ or not, and it and «For børn» turn each other off", () => {
     const club = ev({ id: "club", title: "Planted club", analysis: { ...A, category: "klub", adultsOnly: true } });
@@ -211,7 +210,8 @@ describe("the filters", () => {
     expect(marks(puppets)).toEqual(["free:Gratis", "kids:Børn 3+"]);
     expect([3, 0, 2].map((maxAge) => marks(ev({ analysis: { ...A, forKids: true, minAge: 1, maxAge } }))[0])).toEqual(["kids:Børn 1–3 år", "kids:Børn 1+", "kids:Børn 1–2 år"]);
     expect(marks(ev({ analysis: { ...A, forKids: true, minAge: null, maxAge: 4 } }))).toEqual(["kids:Børn <1–4 år"]);
-    expect(marks(ev({ analysis: { ...A, forKids: true, adultsOnly: false, language: "en" } }))).toEqual(["kids:For børn", "english:Engelsk"]);
+    expect(marks(ev({ analysis: { ...A, forKids: true, adultsOnly: false, language: "en" } }))).toEqual(["kids:Børn · alder ikke oplyst", "english:Engelsk"]);
+    expect(marks(ev({ analysis: { ...A, forKids: true, minAge: 0, maxAge: null } }))).toEqual(["kids:Børn · alle aldre"]);
     expect(marks(ev({ analysis: { ...A, adultsOnly: true } }))).toEqual(["adults:18+"]);
     expect(marks(ev({ soldOut: true }))).toEqual(["sold:Udsolgt"]);
     expect(marks(fresh)).toEqual([]);
@@ -319,7 +319,7 @@ describe("in English", () => {
     expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW), dayChoice(DAY, 0, NIGHT)]).toEqual([{ main: "Today", sub: "5 Dec" }, { main: "Tomorrow", sub: "6 Dec" }, { main: "Monday", sub: "7 Dec" }, { main: "Tonight", sub: "5 Dec" }]);
     expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["Tomorrow", "Monday 7 Dec"]);
     expect(whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene"], kids: true })).toBe("Concert +1, for kids");
-    expect([whatLabel({ ...NO_FILTERS, kids: true, ages: [1, 4] }), agesLabel([0, 0])]).toEqual(["For kids · age 1–4", "age <1"]);
+    expect([whatLabel({ ...NO_FILTERS, kids: true, ages: [1, 4] }), agesLabel([0, 0])]).toEqual(["Kids age 1–4", "age <1"]);
     expect([periodLabel("2026-12-19", "2026-12-19", false, NOW), periodLabel("2026-12-18", "2026-12-20", false, NOW), slotLabel(["day", "evening"], false)]).toEqual(["Sat 19 Dec", "18–20 Dec", "Daytime and evening"]);
   });
   test("the list and the card", () => {
