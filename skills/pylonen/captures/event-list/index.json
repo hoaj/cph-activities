@@ -1,0 +1,54 @@
+{
+  "task": "event-list",
+  "startPath": "/events/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /events/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "pylonen.horse",
+      "path": "/events/",
+      "file": "GET-events.shape.json",
+      "pages": [
+        "/events/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /api/send",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "stats.pylonen.horse",
+      "path": "/api/send",
+      "file": "stats.pylonen.horse-POST-api-send.shape.json",
+      "pages": [
+        "/events/",
+        "/events/:id/"
+      ],
+      "seen": 2,
+      "aborted": 2
+    },
+    {
+      "operation": "GET /events/:id/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "pylonen.horse",
+      "path": "/events/:id/",
+      "file": "GET-events-id.shape.json",
+      "pages": [
+        "/events/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

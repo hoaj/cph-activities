@@ -1,0 +1,63 @@
+{
+  "operation": "POST /api/send",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "fetch",
+  "host": "stats.pylonen.horse",
+  "method": "POST",
+  "path": "/api/send",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "application/json",
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-umami-hostname": null,
+      "x-umami-website-id": null
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "type": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object",
+            "fields": {
+              "website": {
+                "type": "string"
+              },
+              "screen": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "hostname": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "referrer": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 2,
+  "aborted": 2
+}

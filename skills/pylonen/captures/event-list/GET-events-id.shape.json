@@ -1,0 +1,440 @@
+{
+  "operation": "GET /events/:id/",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "pylonen.horse",
+  "method": "GET",
+  "path": "/events/:id/",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "link": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "body",
+            "classes": [
+              "home",
+              "page",
+              "page-id-4",
+              "page-template-default",
+              "pylonen-public-shell",
+              "wp-embed-responsive",
+              "wp-singular"
+            ],
+            "children": [
+              {
+                "tag": "main",
+                "id": "main-content",
+                "classes": [
+                  "pylonen-home"
+                ],
+                "children": [
+                  {
+                    "tag": "header",
+                    "classes": [
+                      "pylonen-masthead",
+                      "pylonen-masthead-small"
+                    ],
+                    "attrs": [
+                      "aria-labelledby"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-orbit",
+                          "pylonen-orbit--one"
+                        ],
+                        "attrs": [
+                          "aria-hidden"
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-orbit",
+                          "pylonen-orbit--two"
+                        ],
+                        "attrs": [
+                          "aria-hidden"
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-hero-field"
+                        ],
+                        "attrs": [
+                          "aria-hidden"
+                        ],
+                        "children": [
+                          {
+                            "tag": "span",
+                            "classes": [
+                              "pylonen-hero-field-ring"
+                            ],
+                            "many": true
+                          },
+                          {
+                            "tag": "span",
+                            "many": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-hero-topline"
+                        ],
+                        "children": [
+                          {
+                            "tag": "p",
+                            "classes": [
+                              "pylonen-kicker"
+                            ],
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "span",
+                                "attrs": [
+                                  "aria-hidden"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "classes": [
+                                  "language"
+                                ],
+                                "text": true,
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "href"
+                                    ],
+                                    "text": true
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-hero-wordmark"
+                        ],
+                        "attrs": [
+                          "aria-hidden"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "h1",
+                        "id": "pylonen-title",
+                        "classes": [
+                          "screen-reader-text"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-hero-bottom"
+                        ],
+                        "children": [
+                          {
+                            "tag": "p",
+                            "classes": [
+                              "pylonen-deck"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "pylonen-coordinate"
+                            ],
+                            "children": [
+                              {
+                                "tag": "span",
+                                "text": true,
+                                "many": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-current-line"
+                        ],
+                        "attrs": [
+                          "aria-hidden"
+                        ],
+                        "children": [
+                          {
+                            "tag": "span",
+                            "text": true,
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "article",
+                    "classes": [
+                      "pylonen-event",
+                      "pylonen-section"
+                    ],
+                    "attrs": [
+                      "aria-labelledby"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-section-index"
+                        ],
+                        "children": [
+                          {
+                            "tag": "span",
+                            "text": true,
+                            "many": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "pylonen-event-body"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "pylonen-event-back"
+                            ],
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "h1",
+                            "id": "pylonen-event-title",
+                            "text": true
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "pylonen-event-main"
+                            ],
+                            "children": [
+                              {
+                                "tag": "figure",
+                                "classes": [
+                                  "pylonen-event-flyer"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "img",
+                                    "attrs": [
+                                      "alt",
+                                      "height",
+                                      "sizes",
+                                      "src",
+                                      "srcset",
+                                      "width"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "pylonen-event-info"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "dl",
+                                    "classes": [
+                                      "pylonen-event-details"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "children": [
+                                          {
+                                            "tag": "dt",
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "dd",
+                                            "text": true,
+                                            "children": [
+                                              {
+                                                "tag": "time",
+                                                "attrs": [
+                                                  "datetime"
+                                                ],
+                                                "text": true,
+                                                "many": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "text": true,
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "footer",
+                    "classes": [
+                      "pylonen-footer"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "children": [
+                          {
+                            "tag": "p",
+                            "classes": [
+                              "pylonen-footer-word"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "p",
+                            "classes": [
+                              "pylonen-kicker"
+                            ],
+                            "text": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "attrs": [
+                          "aria-label"
+                        ],
+                        "children": [
+                          {
+                            "tag": "p",
+                            "classes": [
+                              "pylonen-kicker"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "ul",
+                            "children": [
+                              {
+                                "tag": "li",
+                                "many": true,
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "href",
+                                      "rel",
+                                      "target"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
