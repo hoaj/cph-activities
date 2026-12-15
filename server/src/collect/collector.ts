@@ -58,7 +58,7 @@ const DAY = 24 * HOUR;
 const PAGE_FAILURES = 3;
 const DAY_TIMEOUT_MS = 300_000;
 /** Skills that send every request from their own Chrome (transport "browser"): a fetch handed to them would replace it. */
-export const FROM_CHROME: readonly Source[] = ["facebook"];
+export const FROM_CHROME: readonly Source[] = ["facebook", "rallys"];
 
 /** Read when a report needs it, and never the reason a visit stops: "unknown" when it cannot be read. */
 const skillVersion = (source: string): string => {
