@@ -19,8 +19,10 @@ export interface Analysis {
   category: Category;
   /** Made for children or families. */
   forKids: boolean;
-  /** The youngest age it is for, when it says. */
+  /** The youngest age it is for, in whole years, when it says. */
   minAge: number | null;
+  /** The oldest age it is for, in whole years, when it says: babyrytmik for 3-9 months is 0 to 0. */
+  maxAge: number | null;
   /** 18 and over, or plainly for adults only. */
   adultsOnly: boolean;
   /** Free to go to; null when nothing says. */
@@ -46,11 +48,11 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 2;
+export const PROMPT_VERSION = 3;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
-{"category": string, "forKids": boolean, "minAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "belongs": boolean, "reason": string, "startTime": string|null}
+{"category": string, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "belongs": boolean, "reason": string, "startTime": string|null}
 
 category, exactly one of:
 - "koncert": live music, a concert, a choir, a jazz night
@@ -66,7 +68,7 @@ category, exactly one of:
 - "andet": anything else: a quiz, a city walk, a play room, a festival of mixed things
 
 forKids: true when it is made for children or families, false when children may come but it is not for them.
-minAge: the youngest age it is for, when the text says or plainly shows it (a play for 3-8 years: 3); null otherwise.
+minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9).
 adultsOnly: true for 18+ or what is plainly only for adults (a whisky tasting, a club night); false otherwise.
 free: true when going is free (free entry, "gratis", "fri entré"), false when it costs, null when nothing says.
 lowestPrice: the lowest full price for one adult in DKK as a number, when it says; null otherwise.
@@ -98,14 +100,15 @@ export function inputOf(e: Event, place: { name: string; address: string | null 
 }
 
 /** The same input under the same prompt has one key, whatever the model: to ask everything again, raise PROMPT_VERSION. */
-export const keyOf = (input: string): string => createHash("sha256").update(`${PROMPT_VERSION}\n${input}`).digest("hex");
+const hashOf = (version: number, input: string): string => createHash("sha256").update(`${version}\n${input}`).digest("hex");
+export const keyOf = (input: string): string => hashOf(PROMPT_VERSION, input);
 
-/** Each event's input and key, in the day's order. */
-export function keysOf({ events, places, placeIds }: PlacedDay): { input: string; key: string }[] {
+/** Each event's input and key, in the day's order; `before`, its key under the prompt before, whose answer is served until it is asked again. */
+export function keysOf({ events, places, placeIds }: PlacedDay): { input: string; key: string; before: string }[] {
   const byId = new Map(places.map((p) => [p.id, p]));
   return events.map((e, i) => {
     const input = inputOf(e, byId.get(placeIds[i] ?? "") ?? null);
-    return { input, key: keyOf(input) };
+    return { input, key: keyOf(input), before: hashOf(PROMPT_VERSION - 1, input) };
   });
 }
 
@@ -127,12 +130,12 @@ export function parseAnalysis(text: string): Analysis | null {
     return null;
   }
   if (!v || typeof v !== "object") return null;
-  const { category, forKids, minAge, adultsOnly, free, lowestPrice, language, outdoor, belongs, reason, startTime } = v;
+  const { category, forKids, minAge, maxAge, adultsOnly, free, lowestPrice, language, outdoor, belongs, reason, startTime } = v;
   if (!(CATEGORIES as readonly unknown[]).includes(category) || !(LANGUAGES as readonly unknown[]).includes(language)) return null;
   if (typeof forKids !== "boolean" || typeof adultsOnly !== "boolean" || typeof belongs !== "boolean") return null;
-  if (!isNumberOrNull(minAge) || !isNumberOrNull(lowestPrice) || !isBoolOrNull(free) || !isBoolOrNull(outdoor)) return null;
+  if (!isNumberOrNull(minAge) || !isNumberOrNull(maxAge) || !isNumberOrNull(lowestPrice) || !isBoolOrNull(free) || !isBoolOrNull(outdoor)) return null;
   return {
-    category: category as Category, forKids, minAge: minAge === null ? null : Math.round(minAge), adultsOnly, free,
+    category: category as Category, forKids, minAge: minAge === null ? null : Math.round(minAge), maxAge: maxAge === null ? null : Math.round(maxAge), adultsOnly, free,
     lowestPrice, language: language as Language, outdoor, belongs, reason: typeof reason === "string" ? reason.slice(0, 200) : "",
     startTime: clockTime(startTime),
   };
