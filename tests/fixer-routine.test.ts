@@ -82,6 +82,9 @@ beforeEach(() => {
   for (const f of ["ready", "seen"]) writeFileSync(join(home, ".drift-fixer", f), "");
   writeFileSync(join(dir, "calls"), "");
   git(repo, "checkout", "-q", "-f", "main");
+  // open-pr names its branch by the second: two tests in one second would push to the same branch, and the second push be refused
+  const origin = ["--git-dir", join(dir, "origin.git")];
+  for (const ref of git(dir, ...origin, "for-each-ref", "--format=%(refname)", "refs/heads/claude/").split("\n").filter(Boolean)) git(dir, ...origin, "update-ref", "-d", ref);
 });
 
 const key = (p: string) => join(dir, `repos/owner/repo/${p}`.replace(/[^A-Za-z0-9]/g, "_"));
