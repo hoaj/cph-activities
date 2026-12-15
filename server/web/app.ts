@@ -335,7 +335,6 @@ function renderPop(): void {
   const waiting = state !== "done";
   const head = (title: string) => h("div", { class: "pop-head" }, h("h2", { id: "pop-title", tabindex: "-1" }, title), h("button", { type: "button", class: "close", "data-key": "close", "aria-label": t.close, click: () => openPop(null) }, icon(18, CLOSE)));
   const show = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
-  show.disabled = !waiting && n === 0;
   let body: (Node | false)[];
   if (pop === "when") {
     const all = days(today());
@@ -362,7 +361,7 @@ function renderPop(): void {
     // «For børn» with no ages is every event for children
     const none = !ages && !filters.kids;
     const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, none ? t.pickAge : state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
-    go.disabled = none || (!waiting && n === 0);
+    go.disabled = none;
     body = [
       head(t.agesTitle),
       h("p", { class: "hint" }, !ages ? t.agesHint.none : ages[0] === ages[1] ? t.agesHint.one(label!) : t.agesHint.two(label!)),
