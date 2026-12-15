@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { AREAS, clock, colorOf, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, agesLabel, AREAS, clock, colorOf, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, noAge, notes, periodLabel, pins, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -80,7 +80,7 @@ let until: string | null = null;
 /** The calendar's first press, while a second may make a period of it. */
 let pending: string | null = null;
 /** The box open under the pill over the map, or under «Hvad betyder farverne?». */
-type Pop = "when" | "where" | "what";
+type Pop = "when" | "where" | "what" | "kids";
 let pop: Pop | null = null;
 let query = "";
 /** The areas chosen under «Hvor skal det være?»; none is the whole city. */
@@ -102,7 +102,9 @@ type Kept = { view: View; chosen: string | null; until: string | null; everyDay:
 const keep = () => history.replaceState({ view, chosen, until, everyDay, times, filters, query, areas } satisfies Kept, "");
 const kept = history.state as Kept | null;
 if (kept?.view) {
-  ({ view, everyDay, filters, query } = kept);
+  ({ view, everyDay, query } = kept);
+  // a state kept before the ages has none
+  filters = { ...NO_FILTERS, ...kept.filters };
   times = kept.times ?? [];
   areas = kept.areas ?? [];
   chosen = kept.chosen && kept.chosen > todayOf(now) ? kept.chosen : null;
@@ -309,7 +311,8 @@ let popClosedAt = 0;
 /** A box opened, another in its place, or none. A card under it is closed. */
 function openPop(p: Pop | null): void {
   const was = pop;
-  if (p && !was) popFrom = document.activeElement as HTMLElement | null;
+  // from one box to another by a button outside it, as «For børn» is, focus goes back to that button
+  if (p && (!was || !popBox.contains(document.activeElement))) popFrom = document.activeElement as HTMLElement | null;
   pop = p;
   pending = null;
   if (p) close();
@@ -319,7 +322,7 @@ function openPop(p: Pop | null): void {
   else if (was && $("pop").contains(document.activeElement) === false && (!document.activeElement || document.activeElement === document.body)) popFrom?.focus({ preventScroll: true });
 }
 // a press anywhere else, a drag on the map too, closes the box
-document.addEventListener("pointerdown", (e) => pop && !(e.target as Element).closest("#pop, #pill, #colors") && openPop(null), true);
+document.addEventListener("pointerdown", (e) => pop && !(e.target as Element).closest("#pop, #pill, #colors, #f-kids") && openPop(null), true);
 const popBox = $("pop");
 /** The box: the calendar and the times, the areas, or the kinds with what each colour is. Each with how many there are, and a button that closes it. */
 function renderPop(): void {
@@ -350,6 +353,27 @@ function renderPop(): void {
       h("div", { class: "slots", role: "group", "aria-label": t.timeRange }, ...tiles().map((s) => h("button", { type: "button", class: "slot", "data-key": `slot-${s}`, "aria-pressed": String(slotOn(s)), click: () => pickSlot(s) },
         h("b", {}, t.slots[s][0]!), h("span", {}, s === "now" ? t.fromTime(hm(startNow())) : t.slots[s][1]!)))),
       show,
+    ];
+  } else if (pop === "kids") {
+    // the children's ages: one press, one child; the youngest's and the oldest's for more
+    const ages = filters.kids ? filters.ages : null;
+    const label = ages && agesLabel(ages);
+    const unknown = waiting ? null : filtered(pool(), placesNow(), { ...filters, kids: true, adults: false, ages: null }).filter((e) => noAge(e.analysis!)).length;
+    // «For børn» with no ages is every event for children
+    const none = !ages && !filters.kids;
+    const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, none ? t.pickAge : state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
+    go.disabled = none || (!waiting && n === 0);
+    body = [
+      head(t.agesTitle),
+      h("p", { class: "hint" }, !ages ? t.agesHint.none : ages[0] === ages[1] ? t.agesHint.one(label!) : t.agesHint.two(label!)),
+      h("div", { class: "cal ages", role: "group", "aria-label": t.agesTitle }, ...[...Array(13).keys()].map((a) => {
+        const end = !!ages && (a === ages[0] || a === ages[1]);
+        const between = !!ages && a > ages[0] && a < ages[1];
+        return h("button", { type: "button", class: `d${end ? " end" : between ? " in" : ""}`, "data-key": `age-${a}`, "aria-pressed": String(end || between), "aria-label": t.ageLabel(a), click: () => setFilters({ ...filters, kids: true, adults: false, ages: pressAge(ages, a) }) }, ageName(a));
+      })),
+      !!ages && h("button", { type: "button", class: "check", "data-key": "unknown", "aria-pressed": String(filters.unknownAge), click: () => setFilters({ ...filters, unknownAge: !filters.unknownAge }) }, h("span", { class: "box" }, icon(14, CHECK)), t.unknownAge(unknown ?? 0)),
+      go,
+      h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(filters.kids ? toggled(filters, "kids") : { ...filters, kids: true, adults: false, ages: null }); openPop(null); } }, filters.kids ? t.kidsOff : t.allKids),
     ];
   } else if (pop === "where") {
     // each area with how many there are in it
@@ -478,7 +502,9 @@ function setFilters(f: Filters): void {
   render();
 }
 const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
-for (const [id, key] of FLAGS) $(id).onclick = () => setFilters(toggled(filters, key));
+// «For børn» asks the children's ages first
+for (const [id, key] of FLAGS) $(id).onclick = () => (key === "kids" ? openPop(pop === "kids" ? null : "kids") : setFilters(toggled(filters, key)));
+const kidsName = () => (filters.kids && filters.ages ? `${t.kidsFilter} · ${agesLabel(filters.ages)}` : t.kidsFilter);
 /** What the counts are of: a place's coming days, else the day's or the days' in the area and the time chosen. */
 const pool = (): Event[] => (venue ? venue.events : single() ? inTime() : inWeek());
 const countOf = (f: Filters): number => filtered(pool(), placesNow(), f).length;
@@ -486,8 +512,8 @@ const countOf = (f: Filters): number => filtered(pool(), placesNow(), f).length;
 const withFlag = (key: "free" | "kids" | "adults"): Filters => ({ ...filters, ...(key === "kids" && { adults: false }), ...(key === "adults" && { kids: false }), [key]: true });
 /** A flag in «Hvad betyder farverne?», as under the map. */
 const flagButton = (key: "free" | "kids" | "adults", waiting: boolean) =>
-  h("button", { type: "button", class: "flag", "data-key": `flag-${key}`, "aria-pressed": String(filters[key]), click: () => setFilters(toggled(filters, key)) },
-    h("span", {}, t[`${key}Filter`]), h("small", {}, waiting ? "" : String(countOf(withFlag(key)))));
+  h("button", { type: "button", class: "flag", "data-key": `flag-${key}`, "aria-pressed": String(filters[key]), click: () => (key === "kids" ? openPop("kids") : setFilters(toggled(filters, key))) },
+    h("span", {}, key === "kids" ? kidsName() : t[`${key}Filter`]), h("small", {}, waiting ? "" : String(countOf(withFlag(key)))));
 /** To the overview, the list or the search. On a phone the search has the sheet high, above the keyboard. */
 function setView(v: View): void {
   const from = view;
@@ -540,6 +566,8 @@ function renderOverview(): void {
   retryButton.hidden = state !== "failed";
   $("sum-when").textContent = venue ? whereMore(venue.place) : `${when()} · ${whereLabel(areas)}`;
   $("to-list").replaceChildren(icon(16, view === "map" ? LIST : MAP), view === "map" ? t.toList : t.toMap);
+  $("f-kids").querySelector("span")!.textContent = kidsName();
+  $("f-kids").setAttribute("aria-expanded", String(pop === "kids"));
   for (const [id, key] of FLAGS) {
     $(id).setAttribute("aria-pressed", String(filters[key]));
     $(id).querySelector("small")!.textContent = waiting ? "" : String(countOf(withFlag(key)));

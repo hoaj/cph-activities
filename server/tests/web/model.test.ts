@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, pressDay, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -159,6 +159,31 @@ describe("the filters", () => {
   test("«For børn» is the analysis's", () => {
     expect(ids({ kids: true })).toEqual(["puppets"]);
   });
+  test("the children's ages: what all of them can join, from the youngest to the oldest; one with no age only when asked for", () => {
+    const kid = (id: string, minAge: number | null, maxAge: number | null) => ev({ id, title: "Planted kids", analysis: { ...A, forKids: true, minAge, maxAge } });
+    const kids = [kid("baby", 0, 1), kid("small", 1, 5), kid("from3", 3, null), kid("school", 6, 12), kid("unknown", null, null), kid("upTo4", null, 4), kid("wrong", 5, 2)];
+    const at = (lo: number, hi: number, unknownAge = false) => filtered(kids, places, { ...NO_FILTERS, kids: true, ages: [lo, hi], unknownAge }).map((e) => e.id);
+    expect(at(1, 1)).toEqual(["baby", "small", "upTo4"]);
+    // a 1-year-old and a 4-year-old: what both can join
+    expect(at(1, 4)).toEqual(["small", "upTo4"]);
+    expect(at(4, 4)).toEqual(["small", "from3", "upTo4"]);
+    expect(at(0, 0)).toEqual(["baby", "upTo4"]);
+    expect(at(12, 12)).toEqual(["from3", "school", "wrong"]);
+    expect(at(4, 4, true)).toEqual(["small", "from3", "unknown", "upTo4"]);
+    // an oldest age under the youngest is no oldest age: from 5
+    expect(at(7, 7)).toEqual(["from3", "school", "wrong"]);
+    // no age chosen: every event for children
+    expect(filtered(kids, places, { ...NO_FILTERS, kids: true }).length).toBe(kids.length);
+    expect([fitsAges(null, [3, 3], false), fitsAges({ minAge: 3, maxAge: null }, null, false)]).toEqual([false, true]);
+  });
+  test("the age box: one press is one age, a second another the oldest, and a press after two starts again", () => {
+    expect([pressAge(null, 4), pressAge([4, 4], 1), pressAge([4, 4], 7), pressAge([1, 4], 6), pressAge([4, 4], 4)]).toEqual([[4, 4], [1, 4], [4, 7], [6, 6], [4, 4]]);
+    expect([agesLabel([1, 4]), agesLabel([4, 4]), agesLabel([0, 0]), agesLabel([0, 12])]).toEqual(["1–4 år", "4 år", "<1 år", "<1–12+ år"]);
+    // «For børn» off, or «For voksne» on, forgets the ages
+    const kids4 = { ...NO_FILTERS, kids: true, ages: [4, 4] as [number, number], unknownAge: true };
+    expect([toggled(kids4, "kids"), toggled(kids4, "adults")]).toEqual([{ ...NO_FILTERS, unknownAge: true }, { ...NO_FILTERS, adults: true, unknownAge: true }]);
+    expect([toggled(kids4, "free").ages, whatLabel(kids4), whatLabel({ ...NO_FILTERS, kids: true, ages: [1, 4] })]).toEqual([[4, 4], "For børn · 4 år", "For børn · 1–4 år"]);
+  });
   test("«For voksne» is what the analysis says is not for children, 18+ or not, and it and «For børn» turn each other off", () => {
     const club = ev({ id: "club", title: "Planted club", analysis: { ...A, category: "klub", adultsOnly: true } });
     expect(filtered([...all, club], places, { ...NO_FILTERS, adults: true }).map((e) => e.id)).toEqual(["jazz", "talk", "club"]);
@@ -184,6 +209,8 @@ describe("the filters", () => {
   test("the marks under an event, each of its kind, and the colour of its category", () => {
     const marks = (e: Event) => tags(e).map((x) => `${x.kind}:${x.text}`);
     expect(marks(puppets)).toEqual(["free:Gratis", "kids:Børn 3+"]);
+    expect([3, 0, 2].map((maxAge) => marks(ev({ analysis: { ...A, forKids: true, minAge: 1, maxAge } }))[0])).toEqual(["kids:Børn 1–3 år", "kids:Børn 1+", "kids:Børn 1–2 år"]);
+    expect(marks(ev({ analysis: { ...A, forKids: true, minAge: null, maxAge: 4 } }))).toEqual(["kids:Børn <1–4 år"]);
     expect(marks(ev({ analysis: { ...A, forKids: true, adultsOnly: false, language: "en" } }))).toEqual(["kids:For børn", "english:Engelsk"]);
     expect(marks(ev({ analysis: { ...A, adultsOnly: true } }))).toEqual(["adults:18+"]);
     expect(marks(ev({ soldOut: true }))).toEqual(["sold:Udsolgt"]);
@@ -292,6 +319,7 @@ describe("in English", () => {
     expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW), dayChoice(DAY, 0, NIGHT)]).toEqual([{ main: "Today", sub: "5 Dec" }, { main: "Tomorrow", sub: "6 Dec" }, { main: "Monday", sub: "7 Dec" }, { main: "Tonight", sub: "5 Dec" }]);
     expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["Tomorrow", "Monday 7 Dec"]);
     expect(whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene"], kids: true })).toBe("Concert +1, for kids");
+    expect([whatLabel({ ...NO_FILTERS, kids: true, ages: [1, 4] }), agesLabel([0, 0])]).toEqual(["For kids · age 1–4", "age <1"]);
     expect([periodLabel("2026-12-19", "2026-12-19", false, NOW), periodLabel("2026-12-18", "2026-12-20", false, NOW), slotLabel(["day", "evening"], false)]).toEqual(["Sat 19 Dec", "18–20 Dec", "Daytime and evening"]);
   });
   test("the list and the card", () => {
