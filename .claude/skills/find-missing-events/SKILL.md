@@ -9,18 +9,24 @@ The map can only be checked against what it shows: the next 14 days (`server/src
 
 ## 1. Read Facebook's events
 
-Facebook's [Discover events](https://www.facebook.com/events?source=46&action_history=null) shows what is on near the maintainer, signed in. Attach to the maintainer's own Chrome with the `playwright-cli` skill (`playwright-cli attach --extension=chrome --session=fbevents`), and open the page.
+Facebook's [Discover events](https://www.facebook.com/events?source=46&action_history=null) shows what is on near the maintainer, signed in. Attach to the maintainer's own Chrome in the background with the `playwright-cli` skill (`PLAYWRIGHT_MCP_BACKGROUND=1 playwright-cli attach --extension=chrome --session=fbevents`).
 
-Discover without a date filter is mostly months ahead. Choose each of «Today», «Tomorrow», «This weekend», «This week» and «Next week» under «Any date» in turn, scroll each about 35 times, and keep every card. `playwright-cli -s=fbevents --raw run-code --filename=<file>` with this, once per option:
+Read one day at a time: a custom range of a single day loads that day's whole list, where «This week» and «Next week» stop long before the end. The tab stays hidden, and a hidden tab neither runs animation frames nor sees the list's end, so the list never loads more; the script below makes the page believe it is visible and fires the list's IntersectionObserver itself. `playwright-cli -s=fbevents --raw run-code --filename=<file>` with this, once per day, `<prev>` being the day before (Copenhagen midnight is 23:00 UTC):
 
 ```js
 async page => {
-  await page.goto('https://www.facebook.com/events?source=46&action_history=null');
-  await page.waitForTimeout(3000);
-  await page.getByText('Any date', { exact: true }).click();
-  await page.getByText('<option>', { exact: true }).last().click();
-  await page.waitForTimeout(3000);
-  for (let i = 0; i < 35; i++) { await page.mouse.wheel(0, 4000); await page.waitForTimeout(1200); }
+  await page.addInitScript(() => {
+    window.requestAnimationFrame = cb => setTimeout(() => cb(performance.now()), 16); window.cancelAnimationFrame = id => clearTimeout(id);
+    Object.defineProperty(Document.prototype, 'visibilityState', { get: () => 'visible' }); Object.defineProperty(Document.prototype, 'hidden', { get: () => false }); Document.prototype.hasFocus = () => true;
+    const all = new Set();
+    window.IntersectionObserver = class { constructor(cb) { this.cb = cb; this.t = new Set(); all.add(this); } observe(el) { this.t.add(el); } unobserve(el) { this.t.delete(el); } disconnect() { this.t.clear(); } takeRecords() { return []; } };
+    window.__fireIO = () => { for (const o of all) { const es = [...o.t].filter(el => el.isConnected).map(el => { const r = el.getBoundingClientRect(); return { target: el, isIntersecting: true, intersectionRatio: 1, boundingClientRect: r, intersectionRect: r, rootBounds: null, time: performance.now() }; }); if (es.length) { try { o.cb(es, o); } catch (e) {} } } };
+  });
+  await page.goto('https://www.facebook.com/events/?date_filter_option=CUSTOM_DATE_RANGE&discover_tab=CUSTOM&start_date=<prev>T23%3A00%3A00.000Z&end_date=<prev>T23%3A00%3A00.000Z');
+  await page.waitForTimeout(5000);
+  const n = () => page.evaluate(() => document.querySelectorAll('a[href*="/events/"]').length);
+  let last = -1, same = 0;
+  for (let i = 0; i < 80 && same < 4; i++) { await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); window.__fireIO(); }); await page.waitForTimeout(1800); const c = await n(); same = c === last ? same + 1 : 0; last = c; }
   return await page.evaluate(() => {
     const out = {};
     for (const a of document.querySelectorAll('a[href*="/events/"]')) {
@@ -33,7 +39,7 @@ async page => {
 }
 ```
 
-A card's lines are its start («Tomorrow at 4 PM», «This Sunday at 7 PM», «Tue, Dec 15 at 3 PM»), its title and its place. «Next week» ends on Sunday, so the last days of the 14 are thin; «Custom date range» covers them. Detach when done (`playwright-cli -s=fbevents detach --close-tabs`).
+A card's lines are its start («Tomorrow at 4 PM», «This Sunday at 7 PM», «Tue, Dec 22 at 3 PM»), its title and its place; a day takes about a minute. In a hidden tab Playwright's own clicks time out: click with `el.click()` inside `page.evaluate`. Detach when done (`playwright-cli -s=fbevents detach --close-tabs`).
 
 ## 2. Compare with the map
 
@@ -63,3 +69,11 @@ Not added, to look at again:
 - Partner dance socials across many small hosts (Bachata House, Latin Vibes, Cph4Water, El Puerto Tango, Tango-CPH, Swingshoes, Forsøgsstationen, 5Rhythms): together about 20 events in the 14 days, each host only a few.
 - Rört's daily morning café and open sauna and RUN X SAUNA are on Facebook only (rortcph); the café is more opening hours than events.
 - Templet (Red Warszawa) is in Lyngby, outside the map.
+
+**16 December 2026.** Read one day at a time in a hidden tab (the new step 1): 725 Facebook events in the 14 days, about 80 on a weekday before Christmas and 25–35 over Christmas. About 430 of them not clearly outside the two municipalities, of which the map had about 190. Most of the rest are one or two events per host.
+
+- At sources the map has, nothing was missing from their own calendars. Absalon's and Culture Box's gaps are on Facebook only, where Absalon's recurring events repeat old dates. Rört's Slow Dance & Touch (24/12) and its herbal sauna at Vermundsgade 13 are only in Rört's booking system (rort.yogo.dk), not on the «What's on» page the rort source reads.
+- Own calendars, not yet sources: Citizen Comedy Club (citizencph.dk/upcoming-events, schema.org Event in the HTML; 7 in the 14 days), Folkekirken for Internationals (kobenhavnsstift.dk/ffi/calendar, an Elfsight widget; 7, of which kultunaut brings 2), Musikforeningen 5-øren (WordPress The Events Calendar API; 1 here, 14 ahead), Bartof Café's stand-up and Vinterjazz (bartofcafe.dk; 2), NOR nordic health house (nor.house/events, dates as free text; 3), Ballast Vesterbro (only its next quiz), Gravity Copenhagen (mostly large concerts months ahead).
+- Weekly rules, no dated events: Copenhagen Downtown Hostel, Steel House, Proud Mary's weekly nights (its dated events are football), Hare Krishna's Sunday feast.
+- House of Play: adult (kink and play parties, 21+), its terms forbid copying and its robots.txt blocks AI bots. Not added.
+- Facebook only, and readable signed out: Tango Urquiza (8, mostly classes), Akroyoga København (4), Non Stop Bachata (3), Marmelade (JamCultureMusic, 3), Café Sonja's open food club (2). Hidden signed out: Club Mambo, Swing CPH (its tickets are single Nyx pages), besides those noted on 11 December.
