@@ -80,6 +80,8 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 /* the box under the pill: the calendar and the times, the areas, or the kinds and their colours */
 #pop { position: absolute; z-index: 72; top: 76px; left: calc(440px + 16px); width: min(400px, calc(100% - 472px)); max-height: calc(100% - 92px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
 #pop > * { flex-shrink: 0; }
+/* under a box the page is dark, and a press there only closes the box */
+#shade { position: absolute; z-index: 71; inset: 0; background: rgb(15 23 42 / 0.45); }
 .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pop-head h2 { font: 700 22px/1.2 var(--head); color: var(--ink); outline: none; }
 .pop-head .close { width: 36px; height: 36px; }
@@ -95,7 +97,12 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .cal .d.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 99px; background: currentColor; }
 /* the children's ages, <1 to 12+, as the calendar's days */
 .ages .d { font-size: 14px; }
-.check { display: flex; align-items: center; gap: 10px; padding: 4px 0; border: 0; background: none; color: var(--ink); font-size: 14px; text-align: left; }
+/* the ages chosen, «Fra» and «Til»: the one the next press sets has the blue edge */
+.range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.range div { height: 54px; box-sizing: border-box; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--soft); display: flex; flex-direction: column; justify-content: center; }
+.range .next { border-color: var(--blue); background: #fff; }
+.range small { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--mute); }
+.range b { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--ink); }
 #pop .skip { align-self: center; margin-top: -6px; }
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .slot { min-height: 50px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 12px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink); text-align: left; }
@@ -307,6 +314,8 @@ a.tool { color: var(--ink); text-decoration: none; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
   #to-list { display: inline-flex; margin-left: auto; }
   #report-any { margin-left: 0; }
+  /* with a card or a place open the list button gives way, and the row still ends at the right */
+  #to-list[hidden] + #report-any { margin-left: auto; }
   /* over the list the map's own buttons would do nothing that is seen */
   body[data-covered] :is(#locate, #zoom-out, #tilt) { display: none; }
   /* under the map, the overview alone, with its grip: the list is a drag or a button away */
@@ -323,14 +332,23 @@ a.tool { color: var(--ink); text-decoration: none; }
   #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
   #side[data-view="list"] #colors { display: none; }
   #pages { margin: 16px 20px 32px; }
-  .tools { gap: 6px; }
-  .pill { height: 44px; }
-  .pill button { padding: 0 11px; gap: 7px; }
-  .pill .pill-where { padding: 0 13px 0 11px; }
-  .pill-when { max-width: 170px; }
+  /* small round buttons, so the pill and five of them fit side by side */
+  .tools { gap: 5px; }
+  .tool { height: 32px; }
+  .tool.icon, .lang { width: 32px; }
+  .lang { font-size: 12px; }
+  .tool svg { width: 17px; height: 17px; }
+  .pill { height: 36px; max-width: 170px; }
+  .pill button { padding: 0 8px 0 12px; gap: 7px; }
+  .pill .pill-where { width: 36px; padding: 0; justify-content: center; }
+  .pill-when { max-width: none; }
+  .pill-when b { font-size: 13px; }
+  .pill-when small { font-size: 11.5px; }
+  .pill-where i { top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; line-height: 15px; }
   /* on a phone the pill's words have the room: its shape says what it is */
   .pill-when svg { display: none; }
-  #pop { z-index: 8; top: calc(max(12px, env(safe-area-inset-top)) + 54px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 54px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
+  #shade { z-index: 7; }
+  #pop { z-index: 8; top: calc(max(12px, env(safe-area-inset-top)) + 46px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 46px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
   .cal .d { height: 38px; }
   #searchbar { padding: 4px 20px 4px; }
   #venue { padding: 4px 20px 8px; }
