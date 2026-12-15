@@ -263,6 +263,8 @@ a.tool { color: var(--ink); text-decoration: none; }
 .body > * { flex-shrink: 0; }
 .bar:not(.solo) + .body { padding-top: 12px; }
 .card:has(.bar.solo) .body > :first-child { padding-right: 52px; }
+/* the title's first line can be beside the close button too, when the line over it is short */
+.card:has(.bar.solo) .kicker + h2 { padding-right: 52px; }
 .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: -14px; }
 .cat { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--mute); }
 .cat .dot { width: 9px; height: 9px; }
@@ -365,6 +367,8 @@ a.tool { color: var(--ink); text-decoration: none; }
   #panel .bar { padding: 0 12px 0 8px; }
   #panel .body { padding: 12px 24px 28px; }
   #panel .spot { padding: 8px 24px; }
+  /* the close button over the place's name and address: they stop before it */
+  #panel .card:has(.bar.solo) .spot { padding-right: 76px; }
   #panel .body h2 { font-size: 28px; }
   #credit { bottom: 24px; max-width: min(100%, 320px); }
   #credit summary { display: block; list-style: none; cursor: pointer; text-align: right; }
