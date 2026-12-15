@@ -314,6 +314,8 @@ a.tool { color: var(--ink); text-decoration: none; }
   .mapboxgl-ctrl-bottom-left { bottom: 24px; }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 -6px 24px rgb(15 23 42 / 0.14); transition: height 0.25s ease; }
   #side.dragged { transition: none; }
+  /* all the way down the grip alone is over the map */
+  #side[data-sheet="down"]:not(.dragged) #overview { visibility: hidden; }
   #grip { flex: none; display: block; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
   #to-list { display: inline-flex; margin-left: auto; }
@@ -342,17 +344,19 @@ a.tool { color: var(--ink); text-decoration: none; }
   .tool.icon, .lang { width: 32px; }
   .lang { font-size: 12px; }
   .tool svg { width: 17px; height: 17px; }
-  .pill { height: 36px; max-width: 170px; }
-  .pill button { padding: 0 8px 0 12px; gap: 7px; }
-  .pill .pill-where { width: 36px; padding: 0; justify-content: center; }
+  .pill { height: 42px; max-width: 172px; }
+  .pill button { padding: 0 8px 0 clamp(10px, 3.6vw, 14px); gap: 7px; }
+  .pill .pill-where { width: clamp(36px, 10.8vw, 42px); padding: 0; justify-content: center; }
+  .pill-where svg { width: 21px; height: 21px; }
   .pill-when { max-width: none; }
-  .pill-when b { font-size: 13px; }
-  .pill-when small { font-size: 11.5px; }
+  /* as large as the room beside the round buttons lets them be: full at 390 px, smaller on a narrower phone */
+  .pill-when b { font-size: clamp(13px, 3.85vw, 15px); }
+  .pill-when small { font-size: clamp(11px, 3.1vw, 12.5px); }
   .pill-where i { top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; line-height: 15px; }
   /* on a phone the pill's words have the room: its shape says what it is */
   .pill-when svg { display: none; }
   #shade { z-index: 7; }
-  #pop { z-index: 8; top: calc(max(12px, env(safe-area-inset-top)) + 46px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 46px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
+  #pop { z-index: 8; top: calc(max(12px, env(safe-area-inset-top)) + 52px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 52px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
   .cal .d { height: 38px; }
   #searchbar { padding: 4px 20px 4px; }
   #venue { padding: 4px 20px 8px; }

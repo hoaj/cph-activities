@@ -203,7 +203,8 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     /** To its box; `grown`: the box grew down by so much, and what was on the map stays where it was. */
     resize(grown = 0): void {
       map.resize();
-      if (grown) map.panBy([0, grown / 2], { duration: 0 });
+      // not while it eases somewhere, as back from 3D when a card is closed: a pan would stop it half way, tilted
+      if (grown && !map.isEasing()) map.panBy([0, grown / 2], { duration: 0 });
       // drawn at once: a map made another size is blank, grey, until it is drawn, which it would do a frame later.
       // MapLibre's redraw; Mapbox has none, but its own frame, which its types name
       const m = map as unknown as { redraw?: () => void; _frame?: { cancel(): void } | null; _render?: (at: number) => void };
