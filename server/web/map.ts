@@ -69,8 +69,8 @@ export const over = (font: string[]): LayerSpecification[] => [
 
 interface Padding { top: number; right: number; bottom: number; left: number }
 interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
-/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. `peek`: what a pin under the mouse shows of its place, before it is pressed; null, nothing. */
-export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void; peek: (id: string) => HTMLElement | null }
+/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. `peek`: what a pin under the mouse shows of its place, before it is pressed; null, nothing. `onPlace`: the map now is at a pressed place, or no longer. */
+export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void; peek: (id: string) => HTMLElement | null; onPlace: (here: boolean) => void }
 
 /** What both maps are made with, whichever draws them. */
 export const common = (o: Options) => ({
@@ -176,6 +176,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     show(place: Place, closer: boolean, down: number): void {
       const p = o.padding();
       at = { place, down };
+      o.onPlace(true);
       const offset: [number, number] = [0, down + (p.top - p.bottom) / 2];
       flying = !still.matches;
       fit();
@@ -197,6 +198,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       if (before) map.easeTo({ ...before, duration: still.matches ? 0 : 1200 });
       before = null;
       at = null;
+      o.onPlace(false);
     },
     /** To its box; `grown`: the box grew down by so much, and what was on the map stays where it was. */
     resize(grown = 0): void {
@@ -219,6 +221,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       outline();
       before = null;
       at = null;
+      o.onPlace(false);
       map.fitBounds(frameOf(ids), { padding: o.padding(), duration: still.matches ? 0 : 400, ...(tilt && { pitch: 0, bearing: 0 }) });
     },
   };
