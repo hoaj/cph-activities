@@ -1,0 +1,820 @@
+{
+  "operation": "GET /koncerter/kommende-koncerter/",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "5oeren.dk",
+  "method": "GET",
+  "path": "/koncerter/kommende-koncerter/",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "accept-ranges": null,
+        "connection": null,
+        "content-length": null,
+        "content-type": "text/html",
+        "date": null,
+        "etag": null,
+        "last-modified": null,
+        "server": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "body",
+            "classes": [
+              "custom-background",
+              "custom-font-enabled",
+              "page",
+              "page-child",
+              "page-id-:id",
+              "page-template-default",
+              "single-author",
+              "tribe-no-js",
+              "wp-embed-responsive",
+              "wp-singular",
+              "wp-theme-twentytwelve"
+            ],
+            "attrs": [
+              "data-rsssl"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "id": "page",
+                "classes": [
+                  "hfeed",
+                  "site"
+                ],
+                "children": [
+                  {
+                    "tag": "header",
+                    "id": "masthead",
+                    "classes": [
+                      "site-header"
+                    ],
+                    "attrs": [
+                      "role"
+                    ],
+                    "children": [
+                      {
+                        "tag": "hgroup",
+                        "children": [
+                          {
+                            "tag": "h1",
+                            "classes": [
+                              "site-title"
+                            ],
+                            "children": [
+                              {
+                                "tag": "a",
+                                "attrs": [
+                                  "href",
+                                  "rel",
+                                  "title"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "h2",
+                            "classes": [
+                              "site-description"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "img",
+                            "classes": [
+                              "header-image"
+                            ],
+                            "attrs": [
+                              "alt",
+                              "height",
+                              "src",
+                              "width"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "id": "site-navigation",
+                        "classes": [
+                          "main-navigation"
+                        ],
+                        "attrs": [
+                          "role"
+                        ],
+                        "children": [
+                          {
+                            "tag": "button",
+                            "classes": [
+                              "menu-toggle"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "assistive-text"
+                            ],
+                            "attrs": [
+                              "href",
+                              "title"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "ul",
+                                "id": "menu-hovedmenu",
+                                "classes": [
+                                  "nav-menu"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "li",
+                                    "id": ":id",
+                                    "classes": [
+                                      "menu-item"
+                                    ],
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "ul",
+                                        "classes": [
+                                          "sub-menu"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "li",
+                                            "id": ":id",
+                                            "classes": [
+                                              "menu-item",
+                                              "menu-item-object-page"
+                                            ],
+                                            "many": true,
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "aria-current",
+                                                  "href",
+                                                  "rel"
+                                                ],
+                                                "text": true
+                                              },
+                                              {
+                                                "tag": "ul",
+                                                "classes": [
+                                                  "sub-menu"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "li",
+                                                    "id": ":id",
+                                                    "classes": [
+                                                      "menu-item",
+                                                      "menu-item-object-page"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "attrs": [
+                                                          "href"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ],
+                                                    "many": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "id": "main",
+                    "classes": [
+                      "wrapper"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "id": "primary",
+                        "classes": [
+                          "site-content"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "id": "content",
+                            "attrs": [
+                              "role"
+                            ],
+                            "children": [
+                              {
+                                "tag": "article",
+                                "id": "post-:id",
+                                "classes": [
+                                  "hentry",
+                                  "page",
+                                  "post-:id",
+                                  "status-publish",
+                                  "type-page"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "header",
+                                    "classes": [
+                                      "entry-header"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "h1",
+                                        "classes": [
+                                          "entry-title"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "entry-content"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "ul",
+                                        "classes": [
+                                          "ecs-event-list"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "li",
+                                            "classes": [
+                                              "ecs-event"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "h4",
+                                                "classes": [
+                                                  "entry-title",
+                                                  "summary"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "a",
+                                                    "attrs": [
+                                                      "href",
+                                                      "rel"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "classes": [
+                                                  "duration"
+                                                ],
+                                                "text": true,
+                                                "many": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "span",
+                                                    "classes": [
+                                                      "tribe-event-date-start"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "em",
+                                                    "text": true
+                                                  }
+                                                ]
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "script",
+                                        "attrs": [
+                                          "type"
+                                        ],
+                                        "type": "application/ld+json",
+                                        "json": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "record",
+                                            "values": {
+                                              "type": "union",
+                                              "anyOf": [
+                                                {
+                                                  "type": "string"
+                                                },
+                                                {
+                                                  "type": "record",
+                                                  "values": {
+                                                    "type": "union",
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "record",
+                                                        "values": {
+                                                          "type": "string"
+                                                        }
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              ]
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "footer",
+                                    "classes": [
+                                      "entry-meta"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "id": "secondary",
+                        "classes": [
+                          "widget-area"
+                        ],
+                        "attrs": [
+                          "role"
+                        ],
+                        "children": [
+                          {
+                            "tag": "aside",
+                            "id": ":id",
+                            "classes": [
+                              "widget"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": ":id",
+                                "attrs": [
+                                  "data-implementation",
+                                  "data-method",
+                                  "data-version"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "id": "fb-root"
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "fb-page"
+                                    ],
+                                    "attrs": [
+                                      "data-adapt-container-width",
+                                      "data-height",
+                                      "data-hide-cover",
+                                      "data-hide-cta",
+                                      "data-href",
+                                      "data-max-width",
+                                      "data-show-facepile",
+                                      "data-small-header",
+                                      "data-width"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "fb-xfbml-parse-ignore"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "blockquote",
+                                            "attrs": [
+                                              "cite"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "text": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "aside",
+                            "id": "block-3",
+                            "classes": [
+                              "widget",
+                              "widget_block"
+                            ],
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "classes": [
+                                  "wp-block-heading"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "aside",
+                            "id": "block-8",
+                            "classes": [
+                              "widget",
+                              "widget_block"
+                            ],
+                            "children": [
+                              {
+                                "tag": "p",
+                                "many": true
+                              },
+                              {
+                                "tag": "ul",
+                                "classes": [
+                                  "ecs-event-list"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "li",
+                                    "classes": [
+                                      "ecs-event"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "h4",
+                                        "classes": [
+                                          "entry-title",
+                                          "summary"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href",
+                                              "rel"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "duration"
+                                        ],
+                                        "text": true,
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "classes": [
+                                              "tribe-event-date-start"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "em",
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "script",
+                                "attrs": [
+                                  "type"
+                                ],
+                                "type": "application/ld+json",
+                                "json": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "record",
+                                    "values": {
+                                      "type": "union",
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "record",
+                                          "values": {
+                                            "type": "union",
+                                            "anyOf": [
+                                              {
+                                                "type": "string"
+                                              },
+                                              {
+                                                "type": "record",
+                                                "values": {
+                                                  "type": "string"
+                                                }
+                                              }
+                                            ]
+                                          }
+                                        }
+                                      ]
+                                    }
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "footer",
+                    "id": "colophon",
+                    "attrs": [
+                      "role"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "site-info"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "attrs": [
+                              "href",
+                              "title"
+                            ],
+                            "text": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "script",
+                "jsVars": {
+                  "tribe_l10n_datatables": {
+                    "type": "object",
+                    "fields": {
+                      "aria": {
+                        "type": "object",
+                        "fields": {
+                          "sort_ascending": {
+                            "type": "string"
+                          },
+                          "sort_descending": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "length_menu": {
+                        "type": "string"
+                      },
+                      "empty_table": {
+                        "type": "string"
+                      },
+                      "info": {
+                        "type": "string"
+                      },
+                      "info_empty": {
+                        "type": "string"
+                      },
+                      "info_filtered": {
+                        "type": "string"
+                      },
+                      "zero_records": {
+                        "type": "string"
+                      },
+                      "search": {
+                        "type": "string"
+                      },
+                      "all_selected_text": {
+                        "type": "string"
+                      },
+                      "select_all_link": {
+                        "type": "string"
+                      },
+                      "clear_selection": {
+                        "type": "string"
+                      },
+                      "pagination": {
+                        "type": "object",
+                        "fields": {
+                          "all": {
+                            "type": "string"
+                          },
+                          "next": {
+                            "type": "string"
+                          },
+                          "previous": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "select": {
+                        "type": "object",
+                        "fields": {
+                          "rows": {
+                            "type": "record",
+                            "values": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "datepicker": {
+                        "type": "object",
+                        "fields": {
+                          "dayNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "dayNamesShort": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "dayNamesMin": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "monthNames": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "monthNamesShort": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "monthNamesMin": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "nextText": {
+                            "type": "string"
+                          },
+                          "prevText": {
+                            "type": "string"
+                          },
+                          "currentText": {
+                            "type": "string"
+                          },
+                          "closeText": {
+                            "type": "string"
+                          },
+                          "today": {
+                            "type": "string"
+                          },
+                          "clear": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "tag": "script",
+                "id": "wp-emoji-settings",
+                "attrs": [
+                  "type"
+                ],
+                "type": "application/json",
+                "json": {
+                  "type": "object",
+                  "fields": {
+                    "baseUrl": {
+                      "type": "string"
+                    },
+                    "ext": {
+                      "type": "string"
+                    },
+                    "svgUrl": {
+                      "type": "string"
+                    },
+                    "svgExt": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "object",
+                      "fields": {
+                        "concatemoji": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "tag": "script",
+                "attrs": [
+                  "type"
+                ],
+                "type": "module",
+                "jsVars": {
+                  "o": {
+                    "type": "object",
+                    "fields": {}
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
