@@ -1,0 +1,1032 @@
+{
+  "operation": "GET /basm/get-config",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "teaterbilletter.billetten.dk",
+  "method": "GET",
+  "path": "/basm/get-config",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "_basmtoken": {
+          "type": "string"
+        },
+        "k": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "access-control-allow-headers": null,
+        "access-control-allow-methods": null,
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "expires": null,
+        "p3p": null,
+        "pragma": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null
+      },
+      "setCookies": [
+        "PHPSESSID"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "status": {
+              "type": "number"
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {
+              "type": "object",
+              "fields": {
+                "namespace": {
+                  "type": "string"
+                },
+                "api": {
+                  "type": "string"
+                },
+                "checkoutPath": {
+                  "type": "string"
+                },
+                "resaleCheckoutPath": {
+                  "type": "string"
+                },
+                "eventQueuePath": {
+                  "type": "string"
+                },
+                "terminalRenewPath": {
+                  "type": "string"
+                },
+                "linkPath": {
+                  "type": "string"
+                },
+                "bodyWaitClass": {
+                  "type": "string"
+                },
+                "currencyFormat": {
+                  "type": "object",
+                  "fields": {
+                    "thousandsep": {
+                      "type": "string"
+                    },
+                    "decimalsep": {
+                      "type": "string"
+                    },
+                    "symbol": {
+                      "type": "string"
+                    },
+                    "iso": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "disableConsole": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "enableIndicatorUpdates": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "enableAutoShowCustomCampaign": {
+                  "type": "string"
+                },
+                "enableBasketCampaignBtn": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "enableBasketTimeout": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "askForConsents": {
+                  "type": "object",
+                  "fields": {
+                    "email": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "sms": {
+                      "type": "string"
+                    },
+                    "post": {
+                      "type": "string"
+                    },
+                    "showInfoLink": {
+                      "type": "string"
+                    },
+                    "partnerClients": {
+                      "type": "string",
+                      "format": "numeric"
+                    }
+                  }
+                },
+                "precheckConsent": {
+                  "type": "object",
+                  "fields": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "sms": {
+                      "type": "string"
+                    },
+                    "post": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "forceCheckConsent": {
+                  "type": "object",
+                  "fields": {
+                    "email": {
+                      "type": "string"
+                    },
+                    "sms": {
+                      "type": "string"
+                    },
+                    "post": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "showInvoiceButton": {
+                  "type": "string"
+                },
+                "showReturnLinks": {
+                  "type": "string"
+                },
+                "mobileFloorplanMode": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "skipDebtorAddress": {
+                  "type": "string"
+                },
+                "fastCheckout": {
+                  "type": "string"
+                },
+                "fastCheckoutRequireForExisting": {
+                  "type": "string"
+                },
+                "fastCheckoutRequirements": {
+                  "type": "object",
+                  "fields": {
+                    "email": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "street": {
+                      "type": "string"
+                    },
+                    "zip": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "city": {
+                      "type": "string"
+                    },
+                    "country": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "showRelatedEventsInBasket": {
+                  "type": "string"
+                },
+                "showToGoActionInBasket": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "basketExpandItems": {
+                  "type": "string"
+                },
+                "togoSeatSelectOptions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "seatselectorURL": {
+                  "type": "string"
+                },
+                "productPricesInDetails": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "dataLayer": {
+                  "type": "object",
+                  "fields": {
+                    "enable": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "version": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "eventrepository": {
+                  "type": "object",
+                  "fields": {
+                    "enabled": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "method": {
+                      "type": "string"
+                    },
+                    "host": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "customerIdTokenName": {
+                  "type": "string"
+                },
+                "terminal": {
+                  "type": "object",
+                  "fields": {
+                    "usePresentationPage": {
+                      "type": "string"
+                    },
+                    "keepRedeeming": {
+                      "type": "string",
+                      "format": "numeric"
+                    }
+                  }
+                },
+                "tpoOverviewUri": {
+                  "type": "string"
+                },
+                "defaultMultivoucherSerie": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "showLinkToMultivoucher": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "fullscreenMaxWidth": {
+                  "type": "string"
+                },
+                "tracking": {
+                  "type": "object",
+                  "fields": {
+                    "enableDataLayer": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "enableModernDataLayer": {
+                      "type": "string",
+                      "format": "numeric"
+                    }
+                  }
+                },
+                "mc3ecomTracking": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "requireLogin": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "showCampaign": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "enableTerminal": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "showTerminal": {
+                  "type": "string"
+                },
+                "showTerminalShowList": {
+                  "type": "string"
+                },
+                "enableVouchers": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "enableDelayedVouchers": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "enableAlternativeVouchers": {
+                  "type": "string"
+                },
+                "enableLanguage": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "enableInsurance": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "isSchoolBooking": {
+                  "type": "string"
+                },
+                "defaultLanguage": {
+                  "type": "string"
+                },
+                "requireSeparateTerminalTerms": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "defaultPhoneCountryCode": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "expireMinutesAfter": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "threePointO": {
+                  "type": "string"
+                },
+                "thirdPartyLogin": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "languages": {
+                  "type": "object",
+                  "fields": {
+                    "da": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    },
+                    "de": {
+                      "type": "string"
+                    },
+                    "nb": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "visuals": {
+                  "type": "object",
+                  "fields": {
+                    "orderHistoryTemplate": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "dateTimeOffset": {
+                  "type": "number"
+                },
+                "dateFormats": {
+                  "type": "object",
+                  "fields": {
+                    "datetime": {
+                      "type": "string"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "datelong": {
+                      "type": "string"
+                    },
+                    "time": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "floorplan": {
+                  "type": "object",
+                  "fields": {
+                    "seatSelectorType": {
+                      "type": "number"
+                    },
+                    "requestSeats": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "requestSeatsOnTheFly": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "checkJacketSeats": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "checkSameRow": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "showSectionInTooltip": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "useEuroConverter": {
+                      "type": "boolean"
+                    },
+                    "euroConversionRate": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "reductionsEnabled": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "overviewImageUrl": {
+                      "type": "string"
+                    },
+                    "centerFloorplan": {
+                      "type": "boolean"
+                    },
+                    "matterportHost": {
+                      "type": "string"
+                    },
+                    "exposeTypes": {
+                      "type": "array"
+                    }
+                  }
+                },
+                "address": {
+                  "type": "object",
+                  "fields": {
+                    "countries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "phonecodes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "code": {
+                            "type": "number"
+                          },
+                          "label": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "requirements": {
+                      "type": "object",
+                      "fields": {
+                        "name": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "email": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "phonectry": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "mobilectry": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "mobile": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "streetaddress": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "zip": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "city": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "country": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "resaleEnabled": {
+                  "type": "boolean"
+                },
+                "togoEnabled": {
+                  "type": "boolean"
+                },
+                "togoAvailable": {
+                  "type": "boolean"
+                },
+                "packagesAvailable": {
+                  "type": "boolean"
+                },
+                "hostServerId": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "minVoucherAmount": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "maxVoucherAmount": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "theme": {
+                  "type": "object",
+                  "fields": {
+                    "colors": {
+                      "type": "object",
+                      "fields": {
+                        "primary100": {
+                          "type": "string"
+                        },
+                        "primary200": {
+                          "type": "string"
+                        },
+                        "primary300": {
+                          "type": "string"
+                        },
+                        "primary400": {
+                          "type": "string"
+                        },
+                        "primary500": {
+                          "type": "string"
+                        },
+                        "primary600": {
+                          "type": "string"
+                        },
+                        "primary700": {
+                          "type": "string"
+                        },
+                        "primary800": {
+                          "type": "string"
+                        },
+                        "primary900": {
+                          "type": "string"
+                        },
+                        "secondary100": {
+                          "type": "string"
+                        },
+                        "secondary200": {
+                          "type": "string"
+                        },
+                        "secondary300": {
+                          "type": "string"
+                        },
+                        "secondary400": {
+                          "type": "string"
+                        },
+                        "secondary500": {
+                          "type": "string"
+                        },
+                        "secondary600": {
+                          "type": "string"
+                        },
+                        "secondary700": {
+                          "type": "string"
+                        },
+                        "secondary800": {
+                          "type": "string"
+                        },
+                        "secondary900": {
+                          "type": "string"
+                        },
+                        "error4": {
+                          "type": "string"
+                        },
+                        "info4": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "redirectToQueue": {
+                  "type": "array"
+                },
+                "translations": {
+                  "type": "record",
+                  "values": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "_basmtoken": {
+              "type": "string"
+            },
+            "sessionExpired": {
+              "type": "boolean"
+            },
+            "_rand_seed": {
+              "type": "string",
+              "format": "numeric"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "data.translations.redeem-voucher-notice",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "span",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "br"
+                    }
+                  ],
+                  "many": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href",
+                    "target"
+                  ],
+                  "children": [
+                    {
+                      "tag": "span",
+                      "text": true
+                    }
+                  ],
+                  "many": true
+                },
+                {
+                  "tag": "br",
+                  "many": true
+                }
+              ],
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.event-is-future-starts-extra-text",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br"
+                },
+                {
+                  "tag": "strong",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "a",
+                      "attrs": [
+                        "href"
+                      ],
+                      "text": true
+                    }
+                  ],
+                  "many": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.floorplan-seats-on-multiple-rows",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "b",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "u",
+                      "text": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.voucher-purchase-description",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.voucher-textlink-to-multi",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.address-login-required",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.address-email-consent",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href",
+                    "target"
+                  ],
+                  "text": true
+                }
+              ],
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.address-email-consent-conditions",
+          "outline": [
+            {
+              "tag": "h2",
+              "text": true
+            },
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.address-sms-consent",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.address-sms-consent-conditions",
+          "outline": [
+            {
+              "tag": "h2",
+              "text": true
+            },
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.address-post-consent",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href"
+                  ],
+                  "text": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.address-post-consent-conditions",
+          "outline": [
+            {
+              "tag": "h2",
+              "text": true
+            },
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.login-signup-head",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.login-login-head",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ],
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.profile-gdpr-consent-text",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href",
+                    "target"
+                  ],
+                  "text": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.waitlist-signup-description-show",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br"
+                },
+                {
+                  "tag": "em",
+                  "text": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.waitlist-signup-description-event",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br"
+                },
+                {
+                  "tag": "em",
+                  "text": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.ticket-exchange-confirm-description",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.ticket-exchange-next-steps-description",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ],
+              "many": true
+            },
+            {
+              "tag": "ol",
+              "children": [
+                {
+                  "tag": "li",
+                  "text": true,
+                  "many": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "data.translations.resale-welcome-buyer-text",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "data.translations.togo-select-seat-description",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

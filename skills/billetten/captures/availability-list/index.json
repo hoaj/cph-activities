@@ -1,0 +1,62 @@
+{
+  "task": "availability-list",
+  "startPath": "/kalender",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /basm/get-config",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "teaterbilletter.billetten.dk",
+      "path": "/basm/get-config",
+      "file": "GET-basm-get-config.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /basm/get-basket",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "teaterbilletter.billetten.dk",
+      "path": "/basm/get-basket",
+      "file": "GET-basm-get-basket.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /basm/get-profile/includeorders/:id",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "teaterbilletter.billetten.dk",
+      "path": "/basm/get-profile/includeorders/:id",
+      "file": "GET-basm-get-profile-includeorders-id.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /basm/get-session-state",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "teaterbilletter.billetten.dk",
+      "path": "/basm/get-session-state",
+      "file": "GET-basm-get-session-state.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /basm/get-calendar",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "teaterbilletter.billetten.dk",
+      "path": "/basm/get-calendar",
+      "file": "GET-basm-get-calendar.shape.json",
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

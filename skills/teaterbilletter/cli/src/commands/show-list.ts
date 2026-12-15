@@ -15,7 +15,7 @@ const orNull = (s: string | null | undefined) => (s && s.trim() ? s.trim() : nul
 export default defineCommand({
   name: "show list",
   summary:
-    "Theatre, revue, stand-up, musicals, opera, ballet and children's theatre in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period, soonest first, with price, age limit and a link to buy tickets yourself",
+    "Theatre, revue, stand-up, musicals, opera, ballet and children's theatre in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period, soonest first, with price, age limit, the production's eventNo and a link to buy tickets yourself",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: the same as --from)"),
@@ -80,6 +80,7 @@ export default defineCommand({
           if (args.fromTime && time < args.fromTime) continue;
           if (args.toTime && time > args.toTime) continue;
           rows.push({
+            eventNo: item.eventNo,
             title,
             category: orNull(item.categoryName),
             subCategory: orNull(item.subCategoryName),
