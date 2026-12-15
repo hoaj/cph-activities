@@ -104,7 +104,7 @@ describe("the list", () => {
     expect([cost("known", 40, 135), cost("known", 40, 40), cost("known", 40, null), cost("unknown", null, null, "Se billetsiden"), cost("unknown")]).toEqual(["40–135 kr.", "40 kr.", "40 kr.", null, null]);
   });
   test("a price no source gives is the lowest adult price the analysis read in the text; a source's price comes first", () => {
-    const A = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: 120, language: "none" as const };
+    const A = { category: "koncert" as const, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 120, language: "none" as const };
     const known = { kind: "known" as const, min: 80, max: null, text: null };
     expect(price(ev({ analysis: A }))).toBe("120 kr.");
     expect(price(ev({ price: { kind: "unknown", min: null, max: null, text: "Se billetsiden" }, analysis: A }))).toBe("120 kr.");
@@ -122,9 +122,9 @@ describe("the list", () => {
 });
 
 describe("the filters", () => {
-  const A = { category: "koncert" as const, forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const };
+  const A = { category: "koncert" as const, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const };
   const jazz = ev({ id: "jazz", title: "Planted Jazz Night", analysis: A });
-  const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", forKids: true, minAge: 3, free: true, language: "da" } });
+  const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", forKids: true, minAge: 3, maxAge: null, free: true, language: "da" } });
   const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", description: "An evening about planted whales.", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "foredrag", language: "en" } });
   const fresh = ev({ id: "fresh", title: "Planted market", analysis: null });
   const all = [jazz, puppets, talk, fresh];
