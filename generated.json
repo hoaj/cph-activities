@@ -26,6 +26,8 @@
     "icc": "0.35.1",
     "thepond": "0.35.1",
     "rort": "0.35.1",
-    "jernbanecafeen": "0.35.1"
+    "jernbanecafeen": "0.35.1",
+    "billetten": "0.35.1",
+    "folketeatret": "0.35.1"
   }
 }

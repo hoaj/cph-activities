@@ -2,7 +2,7 @@
 name: teaterbilletter
 description: Use when the user asks for theatre, revue, stand-up, musicals, opera, ballet, children's theatre or new circus in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period, by price or by the age it suits. Reads teaterbilletter.dk (Det Københavnske Teatersamarbejde, 100+ theatres) for shows soonest first, each with price, age limit and a link where the user buys tickets themselves.
 ---
-<!-- version: 0.44.3 -->
+<!-- version: 0.45.0 -->
 
 # teaterbilletter
 
@@ -17,7 +17,7 @@ description: Use when the user asks for theatre, revue, stand-up, musicals, oper
 | Command | Flags | Does |
 |---|---|---|
 | `teaterbilletter category list` |  | The theatre categories teaterbilletter.dk files productions under, for `show list --category` |
-| `teaterbilletter show list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--category <category>]` category from `category list`, e.g. stand-up, musical, børneteater (part of a name is enough)<br>`[--age <n>]` only productions suitable for someone this old (no age limit, or a limit at most this)<br>`[--min-age-from <n>]` leave out productions meant for younger children: ageFrom below N (e.g. --age 17 --min-age-from 10 for a teenager)<br>`[--max-price <n>]` keep shows whose cheapest ticket (`priceMinDKK`, often a child or youth price) is at most this many kroner<br>`[--from-time <from-time>]` earliest start time, HH:MM<br>`[--to-time <to-time>]` latest start time, HH:MM<br>`[--query <query>]` words that must all be in the title<br>`[--include-outside]` also venues outside Copenhagen (Københavns and Frederiksberg Kommune), e.g. Gentofte, Lyngby, Hvidovre …<br>`[--limit <n>]` most shows to return (default 40) | Theatre, revue, stand-up, musicals, opera, ballet and children's theatre in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period, soonest first, with price, age limit and a link to buy tickets yourself |
+| `teaterbilletter show list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--category <category>]` category from `category list`, e.g. stand-up, musical, børneteater (part of a name is enough)<br>`[--age <n>]` only productions suitable for someone this old (no age limit, or a limit at most this)<br>`[--min-age-from <n>]` leave out productions meant for younger children: ageFrom below N (e.g. --age 17 --min-age-from 10 for a teenager)<br>`[--max-price <n>]` keep shows whose cheapest ticket (`priceMinDKK`, often a child or youth price) is at most this many kroner<br>`[--from-time <from-time>]` earliest start time, HH:MM<br>`[--to-time <to-time>]` latest start time, HH:MM<br>`[--query <query>]` words that must all be in the title<br>`[--include-outside]` also venues outside Copenhagen (Københavns and Frederiksberg Kommune), e.g. Gentofte, Lyngby, Hvidovre …<br>`[--limit <n>]` most shows to return (default 40) | Theatre, revue, stand-up, musicals, opera, ballet and children's theatre in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period, soonest first, with price, age limit, the production's eventNo and a link to buy tickets yourself |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -47,6 +47,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Buying tickets: never; give the user the show's `bookingUrl` so they buy themselves.
+- Whether a show is sold out: teaterbilletter.dk never says. Its ticket systems do: `billetten availability list` (by the show's `eventNo`, date and time) for most shows, and `folketeatret show list --production <id>` for a `bookingUrl` at billet.folketeatret.dk/da/buyingflow/tickets/<id>/.
 - Concerts and other events: that is `kulturkbh`, `kultunaut` and `billetto`.
 - Anyone else's account on https://teaterbilletter.dk.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.

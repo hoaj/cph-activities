@@ -1,0 +1,398 @@
+{
+  "operation": "GET /basm/get-basket",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "teaterbilletter.billetten.dk",
+  "method": "GET",
+  "path": "/basm/get-basket",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "_basmtoken": {
+          "type": "string"
+        },
+        "k": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "access-control-allow-headers": null,
+        "access-control-allow-methods": null,
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "expires": null,
+        "p3p": null,
+        "pragma": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null
+      },
+      "setCookies": [
+        "PHPSESSID"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "status": {
+              "type": "number"
+            },
+            "message": {
+              "type": "string"
+            },
+            "data": {
+              "type": "object",
+              "fields": {
+                "notempty": {
+                  "type": "boolean"
+                },
+                "basketevents": {
+                  "type": "array"
+                },
+                "basketproducts": {
+                  "type": "array"
+                },
+                "basketvouchers": {
+                  "type": "null"
+                },
+                "complete_basket_packages": {
+                  "type": "array"
+                },
+                "incomplete_basket_packages": {
+                  "type": "array"
+                },
+                "item_count": {
+                  "type": "number"
+                },
+                "insurance": {
+                  "type": "object",
+                  "fields": {
+                    "availableInsurances": {
+                      "type": "array"
+                    },
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "selectedInsurance": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "exchange_summary": {
+                  "type": "object",
+                  "fields": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "errors": {
+                      "type": "array"
+                    },
+                    "return_count": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "ticket_fees_total_cents": {
+                  "type": "number"
+                },
+                "ticket_fees_total": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "allow_postal": {
+                  "type": "boolean"
+                },
+                "allow_invoice": {
+                  "type": "boolean"
+                },
+                "instalments": {
+                  "type": "object",
+                  "fields": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    },
+                    "schedule": {
+                      "type": "array"
+                    },
+                    "autoActivateOn": {
+                      "type": "boolean"
+                    },
+                    "makeInitialPayment": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "sepa": {
+                  "type": "object",
+                  "fields": {
+                    "available": {
+                      "type": "boolean"
+                    },
+                    "active": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "subscription": {
+                  "type": "boolean"
+                },
+                "postal_fee_cents": {
+                  "type": "number"
+                },
+                "postal_fee": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "pah_fee_cents": {
+                  "type": "number"
+                },
+                "pah_fee": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "selected_shipping_type": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "selected_payment_type": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "current_order_fee": {
+                  "type": "number"
+                },
+                "togo_fee": {
+                  "type": "number"
+                },
+                "voucher": {
+                  "type": "array"
+                },
+                "voucher_surplus": {
+                  "type": "boolean"
+                },
+                "customer_account": {
+                  "type": "null"
+                },
+                "discounts": {
+                  "type": "array"
+                },
+                "discount_amount": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "discount_cents": {
+                  "type": "number"
+                },
+                "total_before_payments": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "total_before_payments_cents": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "total_cents": {
+                  "type": "number"
+                },
+                "total_wo_shipping": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "has_error": {
+                  "type": "boolean"
+                },
+                "errors": {
+                  "type": "array"
+                },
+                "holds_terminal_membership": {
+                  "type": "boolean"
+                },
+                "terminal_status": {
+                  "type": "number"
+                },
+                "tpo_status": {
+                  "type": "boolean"
+                },
+                "extra_checkout_step": {
+                  "type": "boolean"
+                },
+                "extra_checkout_steps": {
+                  "type": "array"
+                },
+                "ticket_holder_fields": {
+                  "type": "boolean"
+                },
+                "schoolbooking_enabled": {
+                  "type": "boolean"
+                },
+                "schoolbooking_was_submitted": {
+                  "type": "boolean"
+                },
+                "resale_purchase_in_progress": {
+                  "type": "boolean"
+                },
+                "resale_selling_in_progress": {
+                  "type": "boolean"
+                },
+                "resale_purchase_offers": {
+                  "type": "array"
+                },
+                "membership_notices": {
+                  "type": "array"
+                },
+                "terminal_notices": {
+                  "type": "array"
+                },
+                "terminal_free_notices": {
+                  "type": "array"
+                },
+                "terminal_add_membership": {
+                  "type": "array"
+                },
+                "campaign_notices": {
+                  "type": "null"
+                },
+                "togo_session": {
+                  "type": "null"
+                },
+                "address": {
+                  "type": "object",
+                  "fields": {
+                    "session_found": {
+                      "type": "boolean"
+                    },
+                    "country": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "timeout": {
+                  "type": "boolean"
+                },
+                "force_notices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "fields": {
+                      "msg": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "_basmtoken": {
+              "type": "string"
+            },
+            "_rand_seed": {
+              "type": "string",
+              "format": "numeric"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "data.force_notices[].msg",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href",
+                    "target"
+                  ],
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "children": [
+                        {
+                          "tag": "em",
+                          "text": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "em",
+                  "text": true
+                }
+              ],
+              "many": true
+            },
+            {
+              "tag": "ul",
+              "children": [
+                {
+                  "tag": "li",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "a",
+                      "attrs": [
+                        "href",
+                        "target"
+                      ],
+                      "children": [
+                        {
+                          "tag": "strong",
+                          "text": true
+                        }
+                      ]
+                    }
+                  ],
+                  "many": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

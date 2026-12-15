@@ -74,6 +74,38 @@ describe("normalise", () => {
     expect(rows[0]).toMatchObject({ kind: "show", priceText: "100–300 kr.", priceMin: 100, ageFrom: 6, audience: ["børn"], indoor: true, url: "https://t", extra: { premiere: true } });
   });
 
+  test("teaterbilletter: sold out when Folketeatret's booking page says so (#230)", () => {
+    const D = "2026-12-11";
+    const show = { eventNo: 146001, title: "Omgivet af idioter", date: D, time: "17:00", venue: "Folketeatret", bookingUrl: "https://billet.folketeatret.dk/da/buyingflow/tickets/30513/" };
+    const tixly = (o: object = {}) => ({ productionId: "30513", showId: "85640", date: D, time: "17:00", soldOut: true, cancelled: false, ...o });
+    const onSale = (t: object[]) => N.teaterbilletter({ shows: [show] }, D, undefined, t as any)[0]!.extra.onSale;
+    expect(onSale([tixly()])).toBe(false);
+    expect(onSale([tixly({ soldOut: false })])).toBeUndefined();
+    // another start, another production, no answer from Folketeatret
+    expect(onSale([tixly({ time: "19:30" })])).toBeUndefined();
+    expect(onSale([tixly({ productionId: "30514" })])).toBeUndefined();
+    expect(N.teaterbilletter({ shows: [show] }, D)[0]!.extra.onSale).toBeUndefined();
+  });
+
+  test("teaterbilletter: sold out when Billetten's show of its eventNo at its start is (#230)", () => {
+    const D = "2030-12-16";
+    const show = (o: object = {}) => ({ eventNo: 146307, title: "PLANTED", date: D, time: "14:00", bookingUrl: "https://www.teaterbilletter.dk/link/eventcode/EV1", ...o });
+    const billetten = (o: object = {}) => ({ eventNo: 146307, showNo: 9, date: D, time: "14:00", soldOut: true, fewLeft: false, ...o });
+    const onSale = (b: object[], shows = [show()]) => N.teaterbilletter({ shows }, D, b as any).map((i) => i.extra.onSale);
+    expect(onSale([billetten()])).toEqual([false]);
+    expect(onSale([billetten({ soldOut: false, fewLeft: true })])).toEqual([undefined]);
+    // the eventNo's only Billetten show that date, at another time (teaterbilletter 20:00, Billetten 19:30)
+    expect(onSale([billetten({ time: "19:30" })], [show({ time: "20:00" })])).toEqual([false]);
+    // not when the eventNo has two shows that date at teaterbilletter: only the one at Billetten's time
+    expect(onSale([billetten({ time: "19:30" })], [show({ time: "14:00" }), show({ time: "19:30" })])).toEqual([undefined, false]);
+    // nor when Billetten has two that date, none at its start
+    expect(onSale([billetten({ time: "12:00" }), billetten({ time: "19:30" })])).toEqual([undefined]);
+    // another eventNo, another date: unmatched, so no onSale
+    expect(onSale([billetten({ eventNo: 146308 })])).toEqual([undefined]);
+    expect(onSale([billetten({ date: "2030-12-17" })])).toEqual([undefined]);
+    expect(N.teaterbilletterSoldOut(show(), [billetten()], undefined)).toBe(true);
+  });
+
   test("absalon: sold out when Understory's times of its experiences at its start have no seat left (#141)", () => {
     const D = "2030-12-11";
     const ev = (o: object = {}) => ({ title: "PLANTED", date: D, time: "17:00", experienceIds: ["e1"], ...o });

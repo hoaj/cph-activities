@@ -2,7 +2,7 @@
 name: cph-activities
 description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, wannasport, visitorservice, culturebox, hangaren, vega, icc, parken, rort, thepond, salsaacademy, jernbanecafeen, loppemarkeder, facebook, migogkbh) and the weather (dmi), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.44.3 -->
+<!-- version: 0.45.0 -->
 
 # cph-activities: the right plan, not a list
 
@@ -95,7 +95,7 @@ Keep it to these suggestions. Show more only when the user asks for more, for a 
 | Billetto | `billetto event search` | Small venues, culture houses, libraries, clubs, comedy, workshops, courses, church concerts; prices; slots grouped (`times`, `slots`) | Link to the ticket page |
 | KultuNaut | `kultunaut event list` (`genre list`; `event show --url <url>` for one event's price, address and text) | The broadest calendar: concerts, theatre, cinema, exhibitions, talks, church, sport, children; no prices in the list; can return hundreds a day | Link to the event's KultuNaut page |
 | brugbyen | `brugbyen event list` (`filter list`; `event show --url <url>` for one event's price, address, days and text) | The municipality's culture houses, libraries and halls; filters on the site for audience, free, category and district; no prices in the list; sometimes slow | Link to the event's brugbyen page |
-| teaterbilletter | `teaterbilletter show list` (`category list`) | Theatre, revue, stand-up, musicals, opera, ballet, children's theatre, new circus at 100+ theatres; price range and age limit (`ageFrom`) | The seller's ticket page (`bookingUrl`) |
+| teaterbilletter | `teaterbilletter show list` (`category list`; `billetten availability list --from <day>` (by `eventNo`) or `folketeatret show list --production <id from bookingUrl>` for whether a show is sold out) | Theatre, revue, stand-up, musicals, opera, ballet, children's theatre, new circus at 100+ theatres; price range and age limit (`ageFrom`) | The seller's ticket page (`bookingUrl`) |
 | kglteater | `kglteater show list` (`genre list`, `stage list`) | Det Kongelige Teater (Operaen, Gamle Scene, Skuespilhuset): opera, ballet, plays, musicals, dance, concerts; cheapest price and availability, top price and age with `--details`; not part of teaterbilletter | The performance's page on kglteater.dk (`url`) or the ticket link (`bookingUrl`) |
 | absalon | `absalon event list` (`category list`; `understory availability list --company 9cb90a4674d340d1962b92603c06db31 --experience <id> --from <day>` for whether an event's `experienceIds` are sold out that day) | Folkehuset Absalon (Vesterbro): communal dinners, dance, yoga, workshops, ceramics, bingo, quiz, parties, concerts, markets, children's activities | The event's page on absaloncph.dk |
 | wannasport | `wannasport slot search --sport <slug>` (`sport list`) | Free times to play a sport: padel, tennis, squash, table tennis, badminton … | The venue's booking page |
@@ -141,7 +141,7 @@ The sources often list the same event; one may be more current or say more. Merg
 | age limit | teaterbilletter's or kglteater's `ageFrom` |
 | description | the longer one |
 | venue and address | the one with a street and postcode |
-| on sale / sold out | Billetto's; kglteater's `availability` for its own performances |
+| on sale / sold out | Billetto's; kglteater's `availability` for its own performances; for teaterbilletter's shows `billetten availability list` (by `eventNo`, date and time) or `folketeatret show list` (a `bookingUrl` at billet.folketeatret.dk) |
 | links | every source's: the ticket link first, then the others as "more info" |
 
 **When they disagree** on time, price or place, Billetto leads (it sells the tickets, so it is usually the most current) unless its `timeMayDiffer` is true, and kglteater leads for Det Kongelige Teater's own performances. Show both values and who says what: "Billetto: Chr. Hansen Auditorium; kulturKBH: Universitetets Festsal — tjek billetsiden."
