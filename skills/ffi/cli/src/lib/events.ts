@@ -7,13 +7,14 @@ export const CALENDAR_URL = "https://www.kobenhavnsstift.dk/ffi/calendar";
 export const TIME_ZONE = "Europe/Copenhagen";
 export const ORGANISER = "Folkekirken for Internationals";
 
-export type When = { date: string; time?: string | null };
+export type When = { date: string; time?: string | null; type?: string };
 export type Occurrence = { eventId: string; start: When; end?: When | null; timeZone?: string | null };
 export type Event = {
   id: string;
   name: string;
   description?: string | null;
   isHidden?: boolean;
+  isAllDay?: boolean;
   eventTypeIds?: string[] | null;
   locationIds?: string[] | null;
 };
@@ -134,13 +135,21 @@ const addressOf = (place: Named | undefined): string | null => {
   return a && !/°/.test(a) ? a : null;
 };
 
+/**
+ * When an occurrence starts and ends in Copenhagen. An all-day one (its start's type "date", or an all-day event) has
+ * no clock and keeps the date it is given: a day is the same day in every time zone.
+ */
+export function startOf(o: Occurrence, e: Event | undefined): { start: { date: string; time: string | null }; end: { date: string; time: string | null } | null } {
+  if (o.start.type === "date" || e?.isAllDay) return { start: { date: o.start.date, time: null }, end: null };
+  return { start: inCopenhagen(o.start, o.timeZone), end: o.end ? inCopenhagen(o.end, o.timeZone) : null };
+}
+
 /** One occurrence as a row; null when its event did not come back or has no name. */
 export function toRow(o: Occurrence, events: ReadonlyMap<string, Event>, catalog: Catalog): Row | null | "hidden" {
   const e = events.get(o.eventId);
   if (!e || !e.name.trim()) return null;
   if (e.isHidden) return "hidden";
-  const start = inCopenhagen(o.start, o.timeZone);
-  const end = o.end ? inCopenhagen(o.end, o.timeZone) : null;
+  const { start, end } = startOf(o, e);
   const place = catalog.location.find((l) => l.id === e.locationIds?.[0]);
   const types = (e.eventTypeIds ?? []).flatMap((id) => catalog.eventType.find((t) => t.id === id)?.name ?? []);
   const description = plainText(e.description);
@@ -172,13 +181,16 @@ export function selectEvents(occurrences: readonly Occurrence[], events: Readonl
   const rows: Row[] = [];
   let unreadable = 0;
   for (const o of occurrences) {
+    // The query asks for a day more on each side: what falls outside the asked dates is no part of the answer, readable or not.
+    const { date } = startOf(o, events.get(o.eventId)).start;
+    if (date < sel.from || date > sel.to) continue;
     const row = toRow(o, events, catalog);
     if (row === "hidden") continue;
     if (!row) {
       unreadable++;
       continue;
     }
-    if (seen.has(row.id) || row.date < sel.from || row.date > sel.to) continue;
+    if (seen.has(row.id)) continue;
     seen.add(row.id);
     if (row.cancelled && !sel.includeCancelled) continue;
     rows.push(row);

@@ -3,7 +3,8 @@ import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import eventList from "../src/commands/event-list";
 import site from "../src/site";
-import { inCopenhagen, SOURCE_ID, WIDGET_ID } from "../src/lib/events";
+import queryOccurrences from "../src/operations/queryOccurrences";
+import { addDays, inCopenhagen, SOURCE_ID, WIDGET_ID } from "../src/lib/events";
 import { fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
 
 let home: ReturnType<typeof tempHome>;
@@ -29,20 +30,20 @@ const filters = {
     },
   },
 };
-type O = { eventId: string; date: string; time?: string; end?: string; tz?: string };
+type O = { eventId: string; date: string; time?: string | null; end?: string; tz?: string; type?: string };
 const occ = (o: O) => ({
   eventId: o.eventId,
   occurrenceId: `${o.eventId}-1`,
-  start: { date: o.date, time: `${o.time ?? "13:00"}:00`, type: "datetime" },
+  start: { date: o.date, time: o.time === null ? null : `${o.time ?? "13:00"}:00`, type: o.type ?? "datetime" },
   end: { date: o.date, time: `${o.end ?? "14:00"}:00`, type: "datetime" },
   timeZone: o.tz ?? "Africa/Ceuta",
 });
-type E = { id: string; name?: string; description?: string; types?: string[]; places?: string[]; hidden?: boolean };
+type E = { id: string; name?: string; description?: string; types?: string[]; places?: string[]; hidden?: boolean; allDay?: boolean };
 const event = (e: E) => ({
   id: e.id,
   name: e.name ?? "Sunday Jazz Service",
   description: e.description ?? "<div>Experience a Danish National Church service in English.&nbsp;</div><br><div>Free entrance.</div>",
-  isAllDay: false,
+  isAllDay: e.allDay ?? false,
   isHidden: e.hidden ?? false,
   timeZone: "Africa/Ceuta",
   eventTypeIds: e.types ?? ["t-sun"],
@@ -53,10 +54,10 @@ const page = (past: unknown[], upcoming: unknown[], nextCursor: string | null = 
   payload: { upcoming: { none: upcoming }, past, pageInfo: { nextCursor, hasNextPage: nextCursor !== null }, counts: {} },
 });
 
-type Answers = { pages: ReturnType<typeof page>[]; events: ReturnType<typeof event>[]; boot?: unknown };
+type Answers = { pages: ReturnType<typeof page>[]; events: ReturnType<typeof event>[]; boot?: unknown; bootAnswer?: () => Response };
 const handler = (a: Answers) => (req: Recorded) => {
   const url = new URL(req.url);
-  if (url.hostname === "core.service.elfsight.com") return json(a.boot ?? boot());
+  if (url.hostname === "core.service.elfsight.com") return a.bootAnswer ? a.bootAnswer() : json(a.boot ?? boot());
   if (req.headers["x-widget-token"] !== TOKEN) return json({ payload: [], code: 401, message: "Signature verification failed" }, 401);
   if (url.pathname.endsWith("/query/filters")) return json(filters);
   if (url.pathname.endsWith("/query")) {
@@ -215,8 +216,50 @@ describe("event list", () => {
     expect(out.events).toHaveLength(1);
   });
 
-  test("a widget that reads another event source fails the bootstrap instead of reading the wrong calendar", async () => {
-    await expect(run({ pages: [page([], [])], events: [], boot: boot("another-source") })).rejects.toThrow(/another event source/);
+  test("a widget that reads another event source, is gone or answers another shape is Drift, not a bug", async () => {
+    const none = { pages: [page([], [])], events: [] };
+    for (const answer of [boot("another-source"), { status: 1, data: { widgets: {} } }, { status: 1, data: { apps: [] } }]) {
+      const e = await failure(run({ ...none, boot: answer }));
+      expect([e.kind, e.fingerprint?.startsWith("cph-activities:ffi:GET /p/boot/:")]).toEqual(["drift", true]);
+    }
+    expect((await failure(run({ ...none, bootAnswer: () => new Response("Not found", { status: 404 }) }))).kind).toBe("drift");
+  });
+
+  test("Elfsight's boot call down, busy or out of reach is a network failure, not a bug", async () => {
+    const none = { pages: [page([], [])], events: [] };
+    for (const status of [500, 503, 429]) {
+      const e = await failure(run({ ...none, bootAnswer: () => new Response("busy", { status }) }));
+      expect([status, e.kind]).toEqual([status, "network"]);
+    }
+    const e = await failure(run({ ...none, bootAnswer: () => { throw new TypeError("fetch failed"); } }));
+    expect(e.kind).toBe("network");
+  });
+
+  test("an occurrence in the day of padding on each side whose event did not come back leaves the asked days whole", async () => {
+    const { out } = await run(
+      { pages: [page([], [occ({ eventId: "gone", date: "2030-12-09" }), occ({ eventId: "e1", date: "2030-12-10" }), occ({ eventId: "gone", date: "2030-12-11" })])], events: [event({ id: "e1" })] },
+      { from: "2030-12-10", to: "2030-12-10" },
+    );
+    expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
+  });
+
+  test("an all-day event has no clock and keeps its date, whatever its time zone", async () => {
+    const { out } = await run(
+      {
+        pages: [page([], [
+          occ({ eventId: "d", date: "2030-12-10", time: null, type: "date", tz: "America/New_York" }),
+          occ({ eventId: "m", date: "2030-12-10", time: "00:00", type: "date", tz: "UTC" }),
+          occ({ eventId: "a", date: "2030-12-10", time: "23:30", tz: "UTC" }),
+        ])],
+        events: [event({ id: "d" }), event({ id: "m" }), event({ id: "a", allDay: true })],
+      },
+      { from: "2030-12-10", to: "2030-12-10" },
+    );
+    expect(out.events.map((e: { id: string; date: string; time: string | null; endTime: string | null }) => [e.id, e.date, e.time, e.endTime])).toEqual([
+      ["d:2030-12-10:", "2030-12-10", null, null],
+      ["m:2030-12-10:", "2030-12-10", null, null],
+      ["a:2030-12-10:", "2030-12-10", null, null],
+    ]);
   });
 
   test("an answer of another shape is Drift", async () => {
@@ -227,6 +270,15 @@ describe("event list", () => {
   test("--to before --from is an input failure", async () => {
     const e = await failure(run({ pages: [page([], [])], events: [] }, { from: "2030-12-10", to: "2030-12-01" }));
     expect(e.kind).toBe("input");
+  });
+});
+
+describe("queryOccurrences", () => {
+  test("check reads a window around today, so it never goes stale", () => {
+    const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+    const needs = queryOccurrences.needs as Record<string, { value: string }>;
+    // A week back and four ahead of the day check runs, not dates fixed when the skill was written.
+    expect([needs.from!.value, needs.to!.value]).toEqual([addDays(today, -7), addDays(today, 28)]);
   });
 });
 

@@ -20,6 +20,7 @@ export default defineOperation({
         name: z.string(),
         description: z.string().nullable().optional(),
         isHidden: z.boolean().optional(),
+        isAllDay: z.boolean().optional(),
         eventTypeIds: z.array(z.string()).nullable().optional(),
         locationIds: z.array(z.string()).nullable().optional(),
       }),

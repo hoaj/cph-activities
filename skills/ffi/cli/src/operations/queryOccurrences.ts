@@ -4,9 +4,13 @@
 // ones too, under `past`, so a day that has begun is still whole.
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
-import { SOURCE_ID, TIME_ZONE } from "../lib/events";
+import { addDays, SOURCE_ID, TIME_ZONE } from "../lib/events";
 
-const when = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().nullable().optional() });
+// check reads a window around the day it runs (each run is a new process), so it never goes stale.
+const today = new Date().toLocaleDateString("sv-SE", { timeZone: TIME_ZONE });
+
+// type "date": an all-day start, with no clock that counts.
+const when = z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: z.string().nullable().optional(), type: z.string().optional() });
 const occurrence = z.object({
   eventId: z.string().min(1),
   start: when,
@@ -48,7 +52,7 @@ export default defineOperation({
     id: { value: SOURCE_ID },
     timeZone: { value: TIME_ZONE },
     mode: { value: "range" },
-    from: { value: "2026-12-14" },
-    to: { value: "2026-12-27" },
+    from: { value: addDays(today, -7) },
+    to: { value: addDays(today, 28) },
   },
 });
