@@ -1,0 +1,38 @@
+{
+  "task": "event-list",
+  "startPath": "/koncerter/kommende-koncerter/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /koncerter/kommende-koncerter/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "5oeren.dk",
+      "path": "/koncerter/kommende-koncerter/",
+      "file": "GET-koncerter-kommende-koncerter.shape.json",
+      "pages": [
+        "/koncerter/kommende-koncerter/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /wp-json/tribe/events/v1/events",
+      "kind": "rest",
+      "effect": "read",
+      "html": true,
+      "method": "GET",
+      "host": "5oeren.dk",
+      "path": "/wp-json/tribe/events/v1/events",
+      "file": "GET-wp-json-tribe-events-v1-events.shape.json",
+      "pages": [
+        "/koncerter/kommende-koncerter/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
