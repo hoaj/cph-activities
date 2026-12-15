@@ -453,8 +453,7 @@ const tiltButton = $<HTMLButtonElement>("tilt");
 // the map at a pressed place, and a card or a place's coming days open: a card can go without the map leaving (a search, a filter)
 let atPlace = false;
 let opened = false;
-// on a phone the pill leaves its calendar out while «3D» is there, so that the buttons fit beside it
-const showTilt = () => $("pill").classList.toggle("short", !(tiltButton.hidden = !(map?.tilts && atPlace && opened)));
+const showTilt = () => (tiltButton.hidden = !(map?.tilts && atPlace && opened));
 let flyIn = (() => {
   try {
     return localStorage.getItem(TILT_KEY) !== "off";
@@ -494,7 +493,7 @@ const search = $<HTMLInputElement>("search");
 search.placeholder = t.searchHint;
 search.value = query;
 search.before(icon(18, SEARCH));
-$("open-search").append(icon(20, SEARCH));
+$("open-search").append(icon(18, SEARCH));
 const FLAGS = [["f-free", "free"], ["f-kids", "kids"], ["f-adults", "adults"]] as const;
 function setFilters(f: Filters): void {
   filters = f;
@@ -548,24 +547,20 @@ search.addEventListener("input", () => {
 const loadState = (): "loading" | "failed" | "done" => (venue ? venue.state : multi() ? (week?.state ?? "loading") : data ? "done" : asked ? "loading" : "failed");
 /** What could not be had asked for again. */
 const retry = () => void (venue ? enterVenue(venue.place.id) : multi() ? loadWeek(true) : load());
-const retryButton = h("button", { type: "button", class: "link", hidden: "", click: retry }, t.retry);
-$("sum-when").after(retryButton);
+$("failed").append(t.failed, " ", h("button", { type: "button", class: "link", click: retry }, t.retry));
 /** The overview: how many there are and of what, and each flag and kind with how many it would show. */
 function renderOverview(): void {
   const shown = venue ? "list" : view;
   side.dataset.view = shown;
   $("overview").hidden = view === "search" && !venue;
-  // a place's coming days: its own heading says what and where
-  $("overview").querySelector<HTMLElement>(".sum")!.hidden = !!venue;
   $("searchbar").hidden = view !== "search" || !!venue;
   $("results").hidden = PHONE.matches && shown === "map";
-  const n = listed().length;
   const state = loadState();
   const waiting = state !== "done";
-  $("total").textContent = state === "failed" ? t.failed : waiting ? t.loading : t.count(n, false);
-  retryButton.hidden = state !== "failed";
-  $("sum-when").textContent = venue ? whereMore(venue.place) : `${when()} · ${whereLabel(areas)}`;
-  $("to-list").replaceChildren(icon(16, view === "map" ? LIST : MAP), view === "map" ? t.toList : t.toMap);
+  // a place's coming days say it in their own list
+  $("failed").hidden = state !== "failed" || !!venue;
+  $("to-list").replaceChildren(icon(20, view === "map" ? LIST : MAP));
+  $("to-list").setAttribute("aria-label", view === "map" ? t.toList : t.toMap);
   $("f-kids").querySelector("span")!.textContent = kidsName();
   $("f-kids").setAttribute("aria-expanded", String(pop === "kids"));
   for (const [id, key] of FLAGS) {
@@ -761,7 +756,15 @@ function open(p: Place | undefined, closer: boolean): void {
 }
 const focusCard = () => cardOf()?.querySelector("button")?.focus({ preventScroll: true });
 /** What is pressed has changed, and nothing else: the list stays, its marks change. */
+/** On a phone: the map's own buttons are left out while the list or the search covers the map,
+ * and the list's button while a card or a place's days are open, where «3D» may take its room. */
+function marks(): void {
+  const open = !!(venue || eventId || placeId);
+  document.body.toggleAttribute("data-covered", PHONE.matches && !open && view !== "map" && sheet === "high");
+  $("to-list").hidden = open;
+}
 function select(): void {
+  marks();
   for (const el of list.querySelectorAll('[aria-pressed="true"]')) el.setAttribute("aria-pressed", "false");
   if (eventId) rowEl(eventId)?.setAttribute("aria-pressed", "true");
   const at = pinned();
@@ -895,6 +898,7 @@ function renderPins(pinMap = pinned()): void {
   map?.pins([...pinMap].map(([id, at]) => ({ place: placesNow().get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) })));
 }
 function render(): void {
+  marks();
   renderVenue();
   renderPill();
   renderOverview();
@@ -908,13 +912,13 @@ function render(): void {
 
 // --- the sheet on a phone
 
-/** The bar is the overview's own height, under the map; open is the height of a pressed event's card, which the list has too; high is the search's, above the keyboard. */
+/** The bar is the overview's own height and its grip's, under the map; open is the height of a pressed event's card, which the list has too; high is the search's, above the keyboard. */
 type Sheet = "bar" | "low" | "open" | "high";
 let sheet: Sheet = "bar";
-/** The overview under the map, the list at the card's height, the search filling the page above the keyboard. */
-const listSheet = (): Sheet => (view === "search" ? "high" : view === "list" || venue ? "open" : "bar");
+/** The overview under the map; the list, and the search above the keyboard, in the map's place under its buttons; a place's days at the card's height. */
+const listSheet = (): Sheet => (view === "search" ? "high" : venue ? "open" : view === "list" ? "high" : "bar");
 const side = $("side");
-const height = (s: Sheet): number => (s === "bar" ? $("overview").offsetHeight : { low: 76, open: innerHeight * 0.66, high: innerHeight - 68 }[s]);
+const height = (s: Sheet): number => (s === "bar" ? $("grip").offsetHeight + $("overview").offsetHeight : { low: 76, open: innerHeight * 0.66, high: innerHeight - 68 }[s]);
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
 const stage = $("stage");
 /**
@@ -936,6 +940,7 @@ function setSheet(s: Sheet): void {
   setPx(height(s));
   setPx(Math.min(height(s), height("open")), "--under");
   map?.resize(stage.offsetHeight - was);
+  marks();
 }
 setSheet(listSheet());
 // the bar follows the overview's height, which its counts and chips change
@@ -962,14 +967,29 @@ for (const handle of [$("grip")]) {
     side.classList.remove("dragged");
     if (drag?.moved) {
       const at = side.offsetHeight;
-      setSheet((["low", "open", "high"] as const).toSorted((a, b) => Math.abs(height(a) - at) - Math.abs(height(b) - at))[0]!);
+      // a card, a place's days and the search keep the sheet's own heights; the overview and the list are one sheet, the bar under the map at its foot
+      const own = !!(eventId || placeId || venue) || view === "search";
+      const to = ((own ? ["low", "open", "high"] : ["bar", "open", "high"]) as Sheet[]).toSorted((a, b) => Math.abs(height(a) - at) - Math.abs(height(b) - at))[0]!;
+      settle(to, own);
     }
     setTimeout(() => (drag = null));
   };
   handle.addEventListener("pointerup", end);
   handle.addEventListener("pointercancel", end);
 }
-$("grip").onclick = () => drag?.moved || setSheet(sheet === "low" ? "open" : sheet === "high" ? "low" : "high");
+/** The sheet let go at a height: dragged up from the map's overview it is the list, down to the bar it is the map's overview again. */
+function settle(to: Sheet, own: boolean): void {
+  if (own) return setSheet(to);
+  if (to === "bar") return view === "list" ? setView("map") : setSheet("bar");
+  if (view === "map") setView("list");
+  setSheet(to);
+}
+$("grip").onclick = () => {
+  if (drag?.moved) return;
+  const own = !!(eventId || placeId || venue) || view === "search";
+  if (own) setSheet(sheet === "low" ? "open" : sheet === "high" ? "low" : "high");
+  else settle(sheet === "bar" ? "open" : sheet === "open" ? "high" : "bar", false);
+};
 
 /** Inside the map's buttons at its top. */
 const padding = () => (PHONE.matches ? { top: 72, right: 16, left: 16, bottom: 48 } : { top: 88, right: 32, left: 32, bottom: 40 });
