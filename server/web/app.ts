@@ -381,8 +381,10 @@ $("zoom-out").onclick = () => map?.areas(areas);
 // Shown only while the map is at a pressed place: elsewhere it would change nothing that is seen.
 const TILT_KEY = "tilt";
 const tiltButton = $<HTMLButtonElement>("tilt");
+// the map at a pressed place, and a card or a place's coming days open: a card can go without the map leaving (a search, a filter)
 let atPlace = false;
-const showTilt = () => (tiltButton.hidden = !(map?.tilts && atPlace));
+let opened = false;
+const showTilt = () => (tiltButton.hidden = !(map?.tilts && atPlace && opened));
 let flyIn = (() => {
   try {
     return localStorage.getItem(TILT_KEY) !== "off";
@@ -798,6 +800,8 @@ function renderCard(pinMap = pinned()): void {
   const at = (!venue && p && pinMap.get(p.id)) || [];
   if (!e) eventId = null;
   const card = e ? eventCard(e, at) : placeId && p && at.length ? placeCard(p, at) : null;
+  opened = !!card || !!venue;
+  showTilt();
   const onMap = !PHONE.matches && !!p?.point && !!map;
   const host = !card ? "" : PHONE.matches ? "panel" : onMap ? "map" : "corner";
   const old = cardOf();
