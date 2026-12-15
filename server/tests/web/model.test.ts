@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -177,6 +177,9 @@ describe("the filters", () => {
   });
   test("the age box: one press is one age, a second another the oldest, and a press after two starts again", () => {
     expect([pressAge(null, 4), pressAge([4, 4], 1), pressAge([4, 4], 7), pressAge([1, 4], 6), pressAge([4, 4], 4)]).toEqual([[4, 4], [1, 4], [4, 7], [6, 6], [4, 4]]);
+    // «Fra» pressed after one age: the next press starts again; «Til» pressed after two: it moves the other end
+    expect([nextAge(null), nextAge([4, 4]), nextAge([1, 4])]).toEqual(["from", "to", "from"]);
+    expect([pressAge([4, 4], 2, "from"), pressAge([1, 4], 6, "to"), pressAge([3, 8], 1, "to"), pressAge(null, 5, "to")]).toEqual([[2, 2], [1, 6], [1, 3], [5, 5]]);
     expect([agesLabel([1, 4]), agesLabel([4, 4]), agesLabel([0, 0]), agesLabel([0, 12])]).toEqual(["1–4 år", "4 år", "<1 år", "<1–12+ år"]);
     // «For børn» off, or «For voksne» on, forgets the ages
     const kids4 = { ...NO_FILTERS, kids: true, ages: [4, 4] as [number, number] };
