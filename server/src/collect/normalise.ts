@@ -268,6 +268,24 @@ export function rallys(raw: Raw, date: string): Item[] {
     );
 }
 
+/**
+ * An event of Folkekirken for Internationals (FFI), the Danish church's English-language congregation, from its calendar on
+ * kobenhavnsstift.dk: Sunday jazz services, babysalmesang, playroom, concerts and groups, at Eliaskirken, the Church Ship and other churches.
+ */
+export function ffi(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `ffi:${e.id}`, source: "ffi", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", free: e.free ?? null,
+        audience: (e.types ?? []).some((t: string) => /kids|famil/i.test(t)) ? ["børn"] : [], categories: e.types ?? [], indoor: e.address ? true : null,
+        url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])

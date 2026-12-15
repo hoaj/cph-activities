@@ -1,0 +1,199 @@
+{
+  "operation": "GET /api/event-calendar/v1/sources/:id/query/filters",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "widget-data.service.elfsight.com",
+  "method": "GET",
+  "path": "/api/event-calendar/v1/sources/:id/query/filters",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-widget-token": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "include": {
+          "type": "string"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "repeatsAfterNow": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "age": null,
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-apo-via": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "last-modified": null,
+        "priority": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "payload": {
+              "type": "object",
+              "fields": {
+                "date": {
+                  "type": "array"
+                },
+                "eventType": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                },
+                "location": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "address": {
+                        "type": "string"
+                      },
+                      "website": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                },
+                "host": {
+                  "type": "array"
+                },
+                "tag": {
+                  "type": "array"
+                },
+                "catalog": {
+                  "type": "object",
+                  "fields": {
+                    "eventType": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "color": {
+                            "type": "string"
+                          },
+                          "icon": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "location": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "address": {
+                            "type": "string"
+                          },
+                          "website": {
+                            "type": "union",
+                            "anyOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "host": {
+                      "type": "array"
+                    },
+                    "tag": {
+                      "type": "array"
+                    }
+                  }
+                }
+              }
+            },
+            "code": {
+              "type": "number"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
