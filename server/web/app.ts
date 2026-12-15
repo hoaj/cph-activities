@@ -143,6 +143,8 @@ function openLinked(): void {
   linked = null;
   const e = data.events.find((x) => x.id === id);
   if (!e) return syncUrl();
+  // the box would lie over its card
+  pop = pending = null;
   if (!listed().some((x) => x.id === id)) {
     times = ["all"];
     filters = NO_FILTERS;
@@ -299,7 +301,7 @@ function renderPill(): void {
 }
 whenButton.onclick = () => openPop(pop === "when" ? null : "when");
 whereButton.onclick = () => openPop(pop === "where" ? null : "where");
-$("colors").onclick = () => openPop("what");
+$("colors").onclick = () => openPop(pop === "what" ? null : "what");
 /** What opened the box: focus goes back there. */
 let popFrom: HTMLElement | null = null;
 /** When a box was last closed: the press that closed it must not also close a card on the map. */
@@ -326,9 +328,10 @@ function renderPop(): void {
   const active = document.activeElement as HTMLElement | null;
   const key = active && popBox.contains(active) ? active.dataset.key : undefined;
   const n = listed().length;
-  const waiting = multi() ? week?.state !== "done" : !data;
+  const state = loadState();
+  const waiting = state !== "done";
   const head = (title: string) => h("div", { class: "pop-head" }, h("h2", { id: "pop-title", tabindex: "-1" }, title), h("button", { type: "button", class: "close", "data-key": "close", "aria-label": t.close, click: () => openPop(null) }, icon(18, CLOSE)));
-  const show = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, waiting ? t.loading : t.show(n)) as HTMLButtonElement;
+  const show = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
   show.disabled = !waiting && n === 0;
   let body: (Node | false)[];
   if (pop === "when") {
@@ -487,6 +490,7 @@ const flagButton = (key: "free" | "kids" | "adults", waiting: boolean) =>
     h("span", {}, t[`${key}Filter`]), h("small", {}, waiting ? "" : String(countOf(withFlag(key)))));
 /** To the overview, the list or the search. On a phone the search has the sheet high, above the keyboard. */
 function setView(v: View): void {
+  const from = view;
   if (v === "search" && view !== "search") beforeSearch = view;
   view = v;
   if (v === "search") search.value = query = "";
@@ -502,7 +506,7 @@ function setView(v: View): void {
   atStart = v === "list";
   render();
   if (multi()) void loadWeek();
-  (v === "search" ? search : v === "list" ? list : $("to-list")).focus({ preventScroll: true });
+  (v === "search" ? search : v === "list" ? list : from === "search" ? $("open-search") : $("to-list")).focus({ preventScroll: true });
 }
 $("to-list").onclick = () => setView(view === "map" ? "list" : "map");
 $("open-search").onclick = () => setView("search");
@@ -514,6 +518,12 @@ search.addEventListener("input", () => {
   clear();
   render();
 });
+/** Whether what is listed is here: a place's coming days, the days chosen, or the day. */
+const loadState = (): "loading" | "failed" | "done" => (venue ? venue.state : multi() ? (week?.state ?? "loading") : data ? "done" : asked ? "loading" : "failed");
+/** What could not be had asked for again. */
+const retry = () => void (venue ? enterVenue(venue.place.id) : multi() ? loadWeek(true) : load());
+const retryButton = h("button", { type: "button", class: "link", hidden: "", click: retry }, t.retry);
+$("sum-when").after(retryButton);
 /** The overview: how many there are and of what, and each flag and kind with how many it would show. */
 function renderOverview(): void {
   const shown = venue ? "list" : view;
@@ -524,8 +534,10 @@ function renderOverview(): void {
   $("searchbar").hidden = view !== "search" || !!venue;
   $("results").hidden = PHONE.matches && shown === "map";
   const n = listed().length;
-  const waiting = venue ? venue.state !== "done" : multi() ? week?.state !== "done" : !data;
-  $("total").textContent = waiting ? t.loading : t.count(n, false);
+  const state = loadState();
+  const waiting = state !== "done";
+  $("total").textContent = state === "failed" ? t.failed : waiting ? t.loading : t.count(n, false);
+  retryButton.hidden = state !== "failed";
   $("sum-when").textContent = venue ? whereMore(venue.place) : `${when()} · ${whereLabel(areas)}`;
   $("to-list").replaceChildren(icon(16, view === "map" ? LIST : MAP), view === "map" ? t.toList : t.toMap);
   for (const [id, key] of FLAGS) {
@@ -998,6 +1010,7 @@ function tick(): void {
     // the day that was chosen is today now
     if (turned) clear();
     if (until !== null && until <= today()) until = null;
+    if (newDay) pending = null;
     if (day() !== data?.day) {
       if (asked !== day()) void load();
       return;
