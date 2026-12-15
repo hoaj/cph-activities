@@ -5,12 +5,12 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 | File | What it does |
 |---|---|
 | `prompt.md` | what Claude is told; the routine's own prompt only points here |
-| `next` | the next issue: picks it, checks that it happens on main here too, marks it `fixer-working` |
+| `next` | the next issue: picks it, checks that it happens on main here too, marks it `fixer-working`; tested by `tests/fixer-routine.test.ts` with `open-pr` |
 | `open-pr` | how Claude ends an issue with a fix: one commit, the gate, a search for tokens, then the pull request with a fixed text |
 | `merge` | how a pull request of the fixer is merged: only what GitHub checked, then the branch deleted and the release awaited |
 | `stop` | how Claude ends an issue without one: a word from a fixed list |
 | `relay` | how the routine has an issue told how it ended: a comment `drift-fixer: RESULT …` that `drift-fixer-report.yml` takes off and hands to `report` |
-| `verify` | what the workflows ask of a pull request: the gate and a token search, then `check --writes` against the live site on main and on the change |
+| `verify` | what the workflows ask of a pull request: the gate and a token search, then `check --writes` against the live site on main and on the change; tested by `tests/fixer-verify.test.ts` |
 | `gate` | which files a fix may change; tested by `tests/fixer-gate.test.ts` |
 | `report` | what the issue says about how it ended, over GitHub's REST API; tested by `tests/fixer-report.test.ts` with `stop`, `relay` and `lib.sh` |
 | `lib.sh` | which issues the fixer takes, and how `check` is run |
@@ -33,7 +33,7 @@ A fix may change its skill's code, tests, Captures and SKILL.md, and elsewhere o
 | a fault in the code that site-cli-creator generates: fix it there, then upgrade this plugin. The fixer works in this repo only | `site-cli-creator` |
 | something only the maintainer can do: a decision, a sign-in, a captcha, a site that blocks the routine or GitHub | `needs-you` |
 | no fix, after one try | |
-| an outage (the routine, GitHub, a usage limit, a run cut off with the issue still `fixer-working` for three hours): tried again after the next daily check, without a comment | `fixer-retry-1`, `fixer-retry-2`, and the third time `needs-you` |
+| an outage (the routine, GitHub, a usage limit, a run cut off with the issue still `fixer-working` for three hours, a site that stopped answering while Claude worked (`stop outage`)): tried again after the next daily check, without a comment | `fixer-retry-1`, `fixer-retry-2`, and the third time `needs-you` |
 
 Claude picks its reason with `stop` from a fixed list (`review` for a critical finding it cannot fix), and `open-pr` writes the pull request's title and text. In the routine GitHub sees the maintainer act (through Claude's app) and tells nobody of their own comment, so what tells the maintainer goes through `relay`, and github-actions says it. Nothing else Claude writes is published: its explanation is in the routine's session on claude.ai. One pull request is open at a time, since each takes the next version. **Never touched:** issues that users or agents file.
 
