@@ -110,6 +110,8 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   let before: { center: maplibregl.LngLat; zoom: number; pitch: number; bearing: number } | null = null;
   const markers = new Map<string, maplibregl.Marker>();
   let popup: maplibregl.Popup | null = null;
+  /** The place the map was moved to, and how far below it, until the map leaves it: «3D» turned on there flies to it. */
+  let at: { place: Place; down: number } | null = null;
   /** Whether a pressed place is flown to in 3D, where the map can: the visitor's choice. Off, the map only moves to it, as ours does. */
   let flyIn = true;
   /** The place under the mouse, and what it shows of it. */
@@ -173,6 +175,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     /** Moves the place to the middle of what is seen of the map; `down`: so far below it, for the card above the pin. */
     show(place: Place, closer: boolean, down: number): void {
       const p = o.padding();
+      at = { place, down };
       const offset: [number, number] = [0, down + (p.top - p.bottom) / 2];
       flying = !still.matches;
       fit();
@@ -182,15 +185,18 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     },
     /** Whether this map can fly to a place in 3D. */
     tilts: tilt,
-    /** Flies to a pressed place in 3D, or not; turned off while it is there, the map lies flat again, and goes back when the card is closed. */
+    /** Flies to a pressed place in 3D, or not; turned off while it is there, the map lies flat again, turned on, it flies there; either way it goes back when the card is closed. */
     fly(on: boolean): void {
+      if (on === flyIn) return;
       flyIn = on;
       if (!on && before) map.easeTo({ pitch: 0, bearing: 0, duration: still.matches ? 0 : 600 });
+      if (on && at && tilt) this.show(at.place, true, at.down);
     },
     /** Back to where the map was before it flew to a place. */
     level(): void {
       if (before) map.easeTo({ ...before, duration: still.matches ? 0 : 1200 });
       before = null;
+      at = null;
     },
     /** To its box; `grown`: the box grew down by so much, and what was on the map stays where it was. */
     resize(grown = 0): void {
@@ -212,6 +218,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       outlined = ids;
       outline();
       before = null;
+      at = null;
       map.fitBounds(frameOf(ids), { padding: o.padding(), duration: still.matches ? 0 : 400, ...(tilt && { pitch: 0, bearing: 0 }) });
     },
   };
