@@ -3,7 +3,7 @@ import areas from "../data/areas-simple.geojson" with { type: "json" };
 import type { Category } from "../src/analyse";
 import type { Day, Event, Place, Source } from "../src/api";
 import { cleanText } from "../src/collect/normalise";
-import { addDays, copenhagen } from "../src/clock";
+import { addDays, copenhagen, days } from "../src/clock";
 import { dayOfTime } from "../src/events/showings";
 import { t } from "./i18n";
 
@@ -35,12 +35,6 @@ const weekday = (date: string): string => named(date, "long").split(" ")[0]!;
 
 /** Above the list. Never two lines. */
 export const heading = (day: string, now: Time): string => (day === todayOf(now) && isNight(now) ? t.night(weekday(day), weekday(addDays(day, 1))) : capital(named(day, "short")));
-/** In the strip of days: "I dag" or the short weekday ("Man"), over the day of the month. */
-export function stripDay(day: string, n: number, now: Time): { main: string; num: string } {
-  const main = n === 0 ? (isNight(now) ? t.tonight : t.today) : capital((SHORT[t.locale] ??= new Intl.DateTimeFormat(t.locale, { weekday: "short", timeZone: "UTC" })).format(new Date(`${day}T12:00:00Z`)).replace(".", ""));
-  return { main, num: String(Number(day.slice(8))) };
-}
-const SHORT: Record<string, Intl.DateTimeFormat> = {};
 /** Over a day of a place's coming days: "I dag · Søndag 6. dec.", "Mandag 7. dec.". */
 export function dayTitle(day: string, n: number, now: Time): string {
   const full = capital(named(day, "short"));
@@ -136,14 +130,36 @@ export function filtered(events: Event[], places: Map<string, Place>, f: Filters
   const w = words(f.q);
   return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));
 }
-/** The answer to «Hvornår?» over the list: "I dag, aften", "I morgen", "Lør 12., dag og aften", "Alle aftener". `day` null: every day. */
-export function whenLabel(day: string | null, n: number, times: Slot[], now: Time): string {
-  const words = new Intl.ListFormat(t.locale, { type: "conjunction" }).format(times.filter((s) => s !== "all").map((s) => t.slotWord[s]));
-  if (day === null) return times.length === 1 ? t.everyDayAt[times[0]!] : words ? `${t.everyDayAt.all}, ${words}` : t.everyDayAt.all;
-  const { main, num } = stripDay(day, n, now);
-  const name = n === 0 ? main : n === 1 && !isNight(now) ? t.tomorrow : t.dateShort(main, num);
-  return words ? `${name}, ${words}` : name;
+/** On the pill over the map, the days chosen: "I dag", "I morgen", "Lør 19. dec.", "18.–20. dec.", or the 14, "Alle 14 dage". */
+export function periodLabel(from: string, to: string, all: boolean, now: Time): string {
+  if (all) return t.everyDay;
+  if (from !== to) {
+    const f = (d: string, o: Intl.DateTimeFormatOptions) => (RANGE[t.locale + o.month] ??= new Intl.DateTimeFormat(t.locale, { ...o, timeZone: "UTC" })).format(new Date(`${d}T12:00:00Z`));
+    // "18.–20. dec.", and the month twice only when they are two
+    return `${from.slice(0, 7) === to.slice(0, 7) ? f(from, { day: "numeric" }) : f(from, { day: "numeric", month: "short" })}–${f(to, { day: "numeric", month: "short" })}`;
+  }
+  const today = todayOf(now);
+  if (from === today) return isNight(now) ? t.tonight : t.today;
+  if (from === addDays(today, 1) && !isNight(now)) return t.tomorrow;
+  const [weekday, ...date] = named(from, "short").split(" ");
+  return `${capital(weekday!.slice(0, 3))} ${date.join(" ")}`;
 }
+const RANGE: Record<string, Intl.DateTimeFormat> = {};
+/** Under the days on the pill, the times chosen: none is «Fra nu af» today (`fromNow`) and «Hele dagen» otherwise; one by its name; parts of the day together, "Dag og aften". */
+export function slotLabel(times: Slot[], fromNow: boolean): string {
+  if (!times.length) return t.slots[fromNow ? "now" : "all"][0]!;
+  if (times.length === 1) return t.slots[times[0]!][0]!;
+  return capital(new Intl.ListFormat(t.locale, { type: "conjunction" }).format(times.map((s) => t.slotWord[s])));
+}
+/** A day pressed in the calendar: that day alone, or, pressed after another (`pending`), the days from the one to the other. A third press begins again. */
+export function pressDay(pending: string | null, d: string): { from: string; to: string; pending: string | null } {
+  if (pending && pending !== d) return { from: pending < d ? pending : d, to: pending < d ? d : pending, pending: null };
+  return { from: d, to: d, pending: d };
+}
+/** The 14 days from `first` in weeks from Monday: null for the days before it in its week. */
+export const weeks = (first: string): (string | null)[] => [...Array<null>((new Date(`${first}T12:00:00Z`).getUTCDay() + 6) % 7).fill(null), ...days(first)];
+/** The days of the week from Monday, short: "M", "T"... over the calendar. */
+export const weekdays = (): string[] => [...Array(7).keys()].map((i) => capital(new Intl.DateTimeFormat(t.locale, { weekday: "narrow", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 11, 7 + i, 12)))));
 /** The answer to «Hvor skal det være?»: the first area chosen and how many more, or the whole city. */
 export const whereLabel = (areas: string[]): string => (areas.length ? areaName(areas[0]!) + (areas.length > 1 ? ` +${areas.length - 1}` : "") : t.allCity);
 /** The answer to «Hvad?»: the first category and how many more, then «for børn» or «for voksne», and «gratis»; nothing chosen is everything. */

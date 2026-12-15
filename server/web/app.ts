@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { AREAS, clock, colorOf, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -70,11 +70,18 @@ let chosen: string | null = null;
 let everyDay = false;
 /** The times chosen under «Hvornår?»; none is the rest of today, or the whole of another day. */
 let times: Slot[] = [];
-type Screen = "when" | "what" | "where" | "list" | "search";
-/** The two questions, one at a time, then the list; the search is over the list. */
-let screen: Screen = "when";
-/** The list has been shown: the questions' buttons go straight back to it. */
-let seen = false;
+/** On a phone, what the sheet under the map shows: the overview of the kinds, the list, or the search. Wider, the overview and the list are side by side, and the search is over them. */
+type View = "map" | "list" | "search";
+let view: View = "map";
+/** Where the search goes back to. */
+let beforeSearch: View = "map";
+/** The last day of a period chosen in the calendar; null: one day. */
+let until: string | null = null;
+/** The calendar's first press, while a second may make a period of it. */
+let pending: string | null = null;
+/** The box open under the pill over the map, or under «Hvad betyder farverne?». */
+type Pop = "when" | "where" | "what";
+let pop: Pop | null = null;
 let query = "";
 /** The areas chosen under «Hvor skal det være?»; none is the whole city. */
 let areas: string[] = [];
@@ -91,14 +98,15 @@ let opener: { event?: string; place?: string } | null = null;
 /** On a phone, the sheet's height before a card was opened. */
 let cardFrom: Sheet | null = null;
 /** The answers, kept in this page's history entry when an event's own page is opened in its place: back from it, they are as they were. A day that has passed is today. */
-type Kept = { screen: Screen; seen: boolean; chosen: string | null; everyDay: boolean; times: Slot[]; filters: Filters; query: string; areas: string[] };
-const keep = () => history.replaceState({ screen, seen, chosen, everyDay, times, filters, query, areas } satisfies Kept, "");
+type Kept = { view: View; chosen: string | null; until: string | null; everyDay: boolean; times: Slot[]; filters: Filters; query: string; areas: string[] };
+const keep = () => history.replaceState({ view, chosen, until, everyDay, times, filters, query, areas } satisfies Kept, "");
 const kept = history.state as Kept | null;
-if (kept?.screen) {
-  ({ screen, seen, everyDay, filters, query } = kept);
+if (kept?.view) {
+  ({ view, everyDay, filters, query } = kept);
   times = kept.times ?? [];
   areas = kept.areas ?? [];
   chosen = kept.chosen && kept.chosen > todayOf(now) ? kept.chosen : null;
+  until = kept.until && kept.until > (chosen ?? todayOf(now)) ? kept.until : null;
 }
 let map: CityMap | null = null;
 /** A place's events on the coming 14 days, and the day each is on: while it is open the list is of them. */
@@ -118,8 +126,7 @@ let linked: string | null = null;
     linked = e;
     chosen = d === today() ? null : d;
     everyDay = false;
-    screen = "list";
-    seen = true;
+    until = null;
   }
 }
 /** The address names the event shown, so that it can be shared; with none, it is the page's own. */
@@ -149,15 +156,17 @@ function openLinked(): void {
 async function showEvent(d: string, id: string): Promise<boolean> {
   exitVenue();
   everyDay = false;
-  go("list");
+  until = null;
   linked = id;
   await choose(d === today() ? null : d);
   openLinked();
   if (linked === id) linked = null;
   return eventId === id;
 }
-/** The 14 days are listed: every day, or the search. */
-const multi = () => !venue && (everyDay || screen === "search");
+/** One day is chosen, not a period or the 14. */
+const single = () => !everyDay && until === null;
+/** More days than one are listed: a period, every day, or the search. */
+const multi = () => !venue && (!single() || view === "search");
 /** The places of what is listed. */
 const placesNow = (): Map<string, Place> => (venue ? venuePlaces() : multi() ? (week?.places ?? new Map()) : byId);
 /** The day an event is on: of the place's coming days, of the 14 days, or the chosen one. */
@@ -174,28 +183,31 @@ const inAreaNow = (a = areas) => (data ? inArea(data.events, byId, a) : []);
 const STEP = 15;
 /** The minute it is now, within the day. */
 const startNow = () => Math.min(Math.max(minutes(today(), now), MIN), MAX - STEP);
-const spans = () => slotSpans(times, startNow(), isToday() && !everyDay);
+const spans = () => slotSpans(times, startNow(), isToday() && single());
 /** The list begins at the time now: today, with «Fra nu af» or no time chosen. */
-const fromNow = () => !everyDay && isToday() && (!times.length || times.includes("now"));
+const fromNow = () => single() && isToday() && (!times.length || times.includes("now"));
 const from = () => timeAt(day(), spans()[0]![0]);
 const inSpans = (e: Event, d: string) => spans().some(([a, b]) => inWindow(e, timeAt(d, a), timeAt(d, b)));
 const inTime = (a = areas) => inAreaNow(a).filter((e) => inSpans(e, day()));
-/** The 14 days' in the area, each in the time chosen on its own day. */
+/** The days chosen of the 14 in the area, each in the time chosen on its own day. */
 function inWeek(a = areas): Event[] {
   if (!week) return [];
   const w = week;
-  return inArea(w.events, w.places, a).filter((e) => inSpans(e, w.dayOf.get(e.id)!));
+  const inPeriod = (d: string) => everyDay || (d >= day() && d <= (until ?? day()));
+  return inArea(w.events, w.places, a).filter((e) => inPeriod(w.dayOf.get(e.id)!) && inSpans(e, w.dayOf.get(e.id)!));
 }
-/** The day's, or the 14 days', in an area and the time chosen, with the filters. */
-const answered = (a = areas) => (everyDay ? filtered(inWeek(a), placesNow(), filters) : filtered(inTime(a), byId, filters));
+/** The day's, or the days', in an area and the time chosen, with the filters. */
+const answered = (a = areas) => (single() ? filtered(inTime(a), byId, filters) : filtered(inWeek(a), placesNow(), filters));
 /** What the list shows: a place's coming days; what the search finds in the 14 days; the day's, or the 14 days', in the area and the time chosen; then the filters. */
 function listed(): Event[] {
   if (venue) return filtered(venue.events, venuePlaces(), filters);
-  if (screen === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, areas), week.places, { ...NO_FILTERS, q: query }) : [];
+  if (view === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, areas), week.places, { ...NO_FILTERS, q: query }) : [];
   return answered();
 }
-/** «Fra nu af» today, «Hele dagen» another day; then the parts of the day. */
-const tiles = (): Slot[] => [isToday() && !everyDay ? "now" : "all", ...PARTS];
+/** «Fra nu af» and «Hele dagen» today, «Hele dagen» on other days; then the parts of the day. */
+const tiles = (): Slot[] => [...(isToday() && single() ? ["now" as const] : []), "all", ...PARTS];
+/** Pressed: a time chosen, or with none the one that stands for none. */
+const slotOn = (s: Slot) => times.includes(s) || (!times.length && s === (isToday() && single() ? "now" : "all"));
 function pickSlot(s: Slot): void {
   times = toggleSlot(times, s);
   clear();
@@ -260,102 +272,132 @@ async function loadWeek(retry = false): Promise<void> {
   render();
 }
 
-// --- the day: a strip of the next five, and a list of all 14
+// --- the pill over the map: the days and times chosen, and the areas; each opens its box under it
 
-const strip = $("strip");
-const dayButton = $("day");
-const dayList = $("days");
 const CALENDAR = '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>';
-const STRIP = 5;
-function renderFilters(): void {
-  const all = days(today());
-  const at = chosen === null ? 0 : all.indexOf(chosen);
-  const focusedAt = [...strip.children].indexOf(document.activeElement!);
-  strip.replaceChildren(...all.slice(0, STRIP).map((d, i) => {
-    const { main, num } = stripDay(d, i, now);
-    const { main: name, sub } = dayChoice(d, i, now);
-    return h("button", { type: "button", class: "date", "aria-pressed": String(!everyDay && i === at), "aria-label": `${name}, ${sub}`, click: () => pickDay(i === 0 ? null : d) }, h("span", {}, main), h("b", {}, num));
-  }));
-  if (focusedAt >= 0) (strip.children[focusedAt] as HTMLElement).focus();
-  // a later day is on the button for the list
-  const later = !everyDay && at >= STRIP;
-  dayButton.classList.toggle("on", later);
-  if (later) {
-    const { main, num } = stripDay(chosen!, at, now);
-    dayButton.replaceChildren(h("span", {}, main), h("b", {}, num));
-  } else dayButton.replaceChildren(icon(22, CALENDAR));
-  dayButton.setAttribute("aria-label", later ? `${t.day}: ${dayLabel(chosen!, at, now)}` : t.otherDay);
-  everyDayButton.setAttribute("aria-pressed", String(everyDay));
-  const focused = dayList.contains(document.activeElement);
-  dayList.replaceChildren(...all.map((d, i) => {
-    const value = i === 0 ? null : d;
-    const on = !everyDay && value === chosen;
-    const { main, sub } = dayChoice(d, i, now);
-    return h("li", { role: "none" },
-      h("button", { type: "button", role: "option", "aria-selected": String(on), click: () => (pickDay(value), dayButton.focus()) }, h("span", {}, h("b", {}, main), h("small", {}, sub)), on && icon(16, CHECK)));
-  }));
-  // made anew while open (at 05:00): the focus stays in it
-  if (focused) dayList.querySelector<HTMLElement>('[aria-selected="true"]')?.focus();
+const PIN = '<path d="M12 21c4.5-5 7-8.4 7-11.4A7 7 0 0 0 5 9.6c0 3 2.5 6.4 7 11.4z"/><circle cx="12" cy="9.6" r="2.5"/>';
+const whenButton = $("when-btn");
+const whereButton = $("where-btn");
+whenButton.prepend(icon(18, CALENDAR));
+whereButton.prepend(icon(18, PIN));
+const period = () => periodLabel(day(), until ?? day(), everyDay, now);
+const slot = () => slotLabel(times, isToday() && single());
+/** "Lør 19. dec., aften": the days and the times in a line. */
+const when = () => `${period()}, ${slot().toLocaleLowerCase(t.locale)}`;
+function renderPill(): void {
+  whenButton.querySelector("b")!.textContent = period();
+  whenButton.querySelector("small")!.textContent = slot();
+  whenButton.setAttribute("aria-label", t.whenPill(when()));
+  whenButton.setAttribute("aria-expanded", String(pop === "when"));
+  const badge = whereButton.querySelector("i")!;
+  badge.hidden = !areas.length;
+  badge.textContent = String(areas.length);
+  whereButton.classList.toggle("on", areas.length > 0);
+  whereButton.setAttribute("aria-label", t.wherePill(whereLabel(areas)));
+  whereButton.setAttribute("aria-expanded", String(pop === "where"));
+  $("colors").setAttribute("aria-expanded", String(pop === "what"));
 }
-/** When the list was last closed: the click that closed it must not also close a card on the map. */
-let daysClosedAt = 0;
-function showDays(open: boolean): void {
-  if (!open && !dayList.hidden) daysClosedAt = performance.now();
-  dayList.hidden = !open;
-  dayButton.setAttribute("aria-expanded", String(open));
-  // no lower than the panel's, or the sheet's, bottom: what does not fit scrolls
-  if (open) dayList.style.maxHeight = `${Math.max(150, Math.min(380, Math.min(innerHeight, $("side").getBoundingClientRect().bottom) - dayList.getBoundingClientRect().top - 12))}px`;
-  if (open) (dayList.querySelector<HTMLElement>('[aria-selected="true"]') ?? dayList.querySelector("button"))?.focus();
+whenButton.onclick = () => openPop(pop === "when" ? null : "when");
+whereButton.onclick = () => openPop(pop === "where" ? null : "where");
+$("colors").onclick = () => openPop("what");
+/** What opened the box: focus goes back there. */
+let popFrom: HTMLElement | null = null;
+/** When a box was last closed: the press that closed it must not also close a card on the map. */
+let popClosedAt = 0;
+/** A box opened, another in its place, or none. A card under it is closed. */
+function openPop(p: Pop | null): void {
+  const was = pop;
+  if (p && !was) popFrom = document.activeElement as HTMLElement | null;
+  pop = p;
+  pending = null;
+  if (p) close();
+  else popClosedAt = performance.now();
+  render();
+  if (p) $("pop").querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  else if (was && $("pop").contains(document.activeElement) === false && (!document.activeElement || document.activeElement === document.body)) popFrom?.focus({ preventScroll: true });
 }
-/** The day chosen, pressed again, is every day. */
-function pickDay(value: string | null): void {
-  showDays(false);
-  if (value === chosen && !everyDay) return setEveryDay();
+// a press anywhere else, a drag on the map too, closes the box
+document.addEventListener("pointerdown", (e) => pop && !(e.target as Element).closest("#pop, #pill, #colors") && openPop(null), true);
+const popBox = $("pop");
+/** The box: the calendar and the times, the areas, or the kinds with what each colour is. Each with how many there are, and a button that closes it. */
+function renderPop(): void {
+  popBox.hidden = !pop;
+  if (!pop) return void popBox.replaceChildren();
+  const active = document.activeElement as HTMLElement | null;
+  const key = active && popBox.contains(active) ? active.dataset.key : undefined;
+  const n = listed().length;
+  const waiting = multi() ? week?.state !== "done" : !data;
+  const head = (title: string) => h("div", { class: "pop-head" }, h("h2", { id: "pop-title", tabindex: "-1" }, title), h("button", { type: "button", class: "close", "data-key": "close", "aria-label": t.close, click: () => openPop(null) }, icon(18, CLOSE)));
+  const show = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, waiting ? t.loading : t.show(n)) as HTMLButtonElement;
+  show.disabled = !waiting && n === 0;
+  let body: (Node | false)[];
+  if (pop === "when") {
+    const all = days(today());
+    const [from, to] = [day(), until ?? day()];
+    const cells = weeks(today()).map((d) => {
+      if (d === null) return h("span", {});
+      const on = everyDay || (d >= from && d <= to);
+      const end = !everyDay && (d === from || d === to);
+      return h("button", { type: "button", class: `d${end ? " end" : on ? " in" : ""}${d === today() ? " today" : ""}`, "data-key": d, "aria-pressed": String(on), "aria-label": dayTitle(d, all.indexOf(d), now), click: () => pressCal(d) }, String(Number(d.slice(8))));
+    });
+    body = [
+      head(t.when),
+      h("div", { class: "hint-row" }, h("p", { class: "hint" }, t.periodHint), h("button", { type: "button", class: "flag", "data-key": "every", "aria-pressed": String(everyDay), click: () => (everyDay ? ((everyDay = false), void choose(chosen)) : setEveryDay()) }, t.everyDay)),
+      h("div", { class: "cal", role: "group", "aria-label": t.day }, ...weekdays().map((w) => h("span", { class: "wd", "aria-hidden": "true" }, w)), ...cells),
+      h("div", { class: "slots", role: "group", "aria-label": t.timeRange }, ...tiles().map((s) => h("button", { type: "button", class: "slot", "data-key": `slot-${s}`, "aria-pressed": String(slotOn(s)), click: () => pickSlot(s) },
+        h("b", {}, t.slots[s][0]!), h("span", {}, s === "now" ? t.fromTime(hm(startNow())) : t.slots[s][1]!)))),
+      show,
+    ];
+  } else if (pop === "where") {
+    // each area with how many there are in it
+    body = [
+      head(t.whereTitle),
+      h("p", { class: "hint" }, t.whereHint),
+      h("div", { class: "areas", role: "group", "aria-label": t.whereTitle }, ...[{ id: "all", name: t.allCity }, ...AREAS].map(({ id, name }) => {
+        const k = waiting ? null : answered(id === "all" ? [] : [id]).length;
+        return h("button", { type: "button", class: `kind${k === 0 ? " zero" : ""}`, "data-key": `area-${id}`, "aria-pressed": String(id === "all" ? !areas.length : areas.includes(id)), click: () => pickArea(id) }, name, k !== null && h("small", {}, String(k)));
+      })),
+      show,
+    ];
+  } else {
+    const none = !filters.kinds.length && !filters.free && !filters.kids && !filters.adults;
+    body = [
+      head(t.what),
+      h("div", { class: "flags" }, h("button", { type: "button", class: "flag", "data-key": "all", "aria-pressed": String(none), click: () => setFilters({ ...NO_FILTERS, q: filters.q }) }, t.everything), ...FLAGS.map(([, key]) => flagButton(key, waiting))),
+      h("h3", {}, t.colorsTitle),
+      h("ul", { class: "colors" }, ...KINDS().map((c) => h("li", {},
+        h("button", { type: "button", "data-key": `kind-${c}`, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) },
+          h("i", { class: "swatch", style: `--c:${COLORS[c]}` }), h("span", {}, h("b", {}, t.categories[c]), h("small", {}, t.kindAbout[c])), h("em", {}, waiting ? "" : String(countOf({ ...filters, kinds: [c] }))), h("span", { class: "box" }, icon(14, CHECK)))))),
+      show,
+    ];
+  }
+  popBox.replaceChildren(...body.filter((x): x is Node => !!x));
+  popBox.setAttribute("aria-labelledby", "pop-title");
+  if (key) popBox.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
+}
+/** A day pressed in the calendar: that day, or with the one pressed before it the days between. */
+function pressCal(d: string): void {
+  const r = pressDay(pending, d);
   everyDay = false;
-  choose(value);
+  until = r.to === r.from ? null : r.to;
+  void choose(r.from === today() ? null : r.from);
+  pending = r.pending;
 }
 function setEveryDay(): void {
   everyDay = true;
+  until = pending = null;
   times = times.filter((s) => s !== "now");
   clear();
-  renderFilters();
   render();
   void loadWeek();
 }
-dayButton.onclick = () => showDays(dayList.hidden);
-/** «Alle 14 dage», on the hint's line: on, or off again to the day that was chosen. */
-const everyDayButton = $("every-day");
-everyDayButton.prepend(icon(16, CHECK));
-everyDayButton.onclick = () => (everyDay ? ((everyDay = false), choose(chosen)) : setEveryDay());
-dayButton.addEventListener("keydown", (e) => {
-  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-  e.preventDefault();
-  showDays(true);
-});
-dayList.addEventListener("keydown", (e) => {
-  const all = [...dayList.querySelectorAll<HTMLElement>("button")];
-  const at = all.indexOf(document.activeElement as HTMLElement);
-  const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];
-  if (to !== undefined) {
-    e.preventDefault();
-    all[Math.max(0, Math.min(all.length - 1, to))]?.focus();
-  } else if (e.key === "Escape") {
-    // the list, not the card under it
-    e.stopPropagation();
-    showDays(false);
-    dayButton.focus();
-  } else if (e.key === "Tab") showDays(false);
-});
-// a press anywhere else, a drag on the map too, or the focus leaving it, closes the list
-document.addEventListener("pointerdown", (e) => !dayList.hidden && !(e.target as Element).closest(".day") && showDays(false), true);
-dayButton.parentElement!.addEventListener("focusout", (e) => !dayList.hidden && !(e.relatedTarget as Element | null)?.closest(".day") && e.relatedTarget && showDays(false));
-/** Another day, at the times chosen; «Fra nu af» is today's, «Hele dagen» the other days'. */
+/** Another day, or the first of a period, at the times chosen; «Fra nu af» is one day's, today's. */
 function choose(d: string | null): Promise<void> {
   chosen = d;
-  times = times.filter((s) => s !== (isToday() ? "all" : "now"));
+  times = times.filter((s) => s !== "now" || (isToday() && single()));
   clear();
-  renderFilters();
   if (data?.day === day()) render();
+  if (multi()) void loadWeek();
   return load();
 }
 
@@ -375,7 +417,7 @@ $("zoom-out").prepend(icon(TOOL_ICON, '<path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3
 const reportAny = $<HTMLAnchorElement>("report-any");
 reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>'));
 reportAny.title = t.reportAny;
-reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : day(), [whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now), whatLabel(filters), whereLabel(areas)])));
+reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
 // «3D»: a pressed place is flown to, close and tilted among the buildings, or the map only moves to it; on until the visitor turns it off, and remembered.
 // Shown only while the map is at a pressed place: elsewhere it would change nothing that is seen.
@@ -384,7 +426,8 @@ const tiltButton = $<HTMLButtonElement>("tilt");
 // the map at a pressed place, and a card or a place's coming days open: a card can go without the map leaving (a search, a filter)
 let atPlace = false;
 let opened = false;
-const showTilt = () => (tiltButton.hidden = !(map?.tilts && atPlace && opened));
+// on a phone the pill leaves its calendar out while «3D» is there, so that the buttons fit beside it
+const showTilt = () => $("pill").classList.toggle("short", !(tiltButton.hidden = !(map?.tilts && atPlace && opened)));
 let flyIn = (() => {
   try {
     return localStorage.getItem(TILT_KEY) !== "off";
@@ -415,105 +458,87 @@ function located(denied: boolean): void {
   if (denied) (locate.disabled = true), (locate.title = t.notFound), locate.setAttribute("aria-label", t.notFound);
 }
 
-// --- the two questions, the answers over the list, and the search
+// --- the overview under the map: how many, the flags and the kinds, each with how many it has; the list, and the search
 
 const SEARCH = '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>';
+const LIST = '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>';
+const MAP = '<path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>';
 const search = $<HTMLInputElement>("search");
 search.placeholder = t.searchHint;
 search.value = query;
 search.before(icon(18, SEARCH));
 $("open-search").append(icon(20, SEARCH));
-const TOGGLES = [["f-kids", "kids"], ["f-adults", "adults"], ["f-free", "free"]] as const;
-for (const [id] of TOGGLES) $(id).prepend(icon(16, CHECK));
+const FLAGS = [["f-free", "free"], ["f-kids", "kids"], ["f-adults", "adults"]] as const;
 function setFilters(f: Filters): void {
   filters = f;
   clear();
   render();
 }
 const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
-for (const [id, key] of TOGGLES) $(id).onclick = () => setFilters(toggled(filters, key));
-/** To a question, the list or the search. On a phone the search has the sheet high, above the keyboard. */
-function go(s: Screen): void {
-  screen = s;
-  if (s === "list" || s === "search") seen = true;
-  if (s === "search") search.value = query = "";
+for (const [id, key] of FLAGS) $(id).onclick = () => setFilters(toggled(filters, key));
+/** What the counts are of: a place's coming days, else the day's or the days' in the area and the time chosen. */
+const pool = (): Event[] => (venue ? venue.events : single() ? inTime() : inWeek());
+const countOf = (f: Filters): number => filtered(pool(), placesNow(), f).length;
+/** How many there would be with the flag on, «For børn» and «For voksne» each without the other. */
+const withFlag = (key: "free" | "kids" | "adults"): Filters => ({ ...filters, ...(key === "kids" && { adults: false }), ...(key === "adults" && { kids: false }), [key]: true });
+/** A flag in «Hvad betyder farverne?», as under the map. */
+const flagButton = (key: "free" | "kids" | "adults", waiting: boolean) =>
+  h("button", { type: "button", class: "flag", "data-key": `flag-${key}`, "aria-pressed": String(filters[key]), click: () => setFilters(toggled(filters, key)) },
+    h("span", {}, t[`${key}Filter`]), h("small", {}, waiting ? "" : String(countOf(withFlag(key)))));
+/** To the overview, the list or the search. On a phone the search has the sheet high, above the keyboard. */
+function setView(v: View): void {
+  if (v === "search" && view !== "search") beforeSearch = view;
+  view = v;
+  if (v === "search") search.value = query = "";
   clear();
   if (PHONE.matches) {
     // to the search the sheet is at its height at once, with the keyboard: grown in steps it lags behind it
-    side.classList.toggle("dragged", s === "search");
+    side.classList.toggle("dragged", v === "search");
     setSheet(listSheet());
     void side.offsetHeight;
     side.classList.remove("dragged");
   }
   scroller.scrollTop = 0;
-  atStart = s === "list";
+  atStart = v === "list";
   render();
   if (multi()) void loadWeek();
-  (s === "when" ? $("when-title") : s === "what" ? $("what-title") : s === "where" ? $("where-title") : s === "search" ? search : list).focus({ preventScroll: true });
+  (v === "search" ? search : v === "list" ? list : $("to-list")).focus({ preventScroll: true });
 }
-$("next-when").onclick = () => go(seen ? "list" : "what");
-$("back-when").onclick = () => go("when");
-$("show").onclick = () => go(seen ? "list" : "where");
-$("back-what").onclick = () => go("what");
-$("show-where").onclick = () => go("list");
-$("a-when").onclick = () => go("when");
-$("a-what").onclick = () => go("what");
-$("a-where").onclick = () => go("where");
-$("open-search").onclick = () => go("search");
-$("search-cancel").onclick = () => go("list");
-// Escape in the search goes back to the list, unless it closes a card
-search.addEventListener("keydown", (e) => e.key === "Escape" && !eventId && !placeId && go("list"));
+$("to-list").onclick = () => setView(view === "map" ? "list" : "map");
+$("open-search").onclick = () => setView("search");
+$("search-cancel").onclick = () => setView(beforeSearch);
+// Escape in the search goes back, unless it closes a card
+search.addEventListener("keydown", (e) => e.key === "Escape" && !eventId && !placeId && setView(beforeSearch));
 search.addEventListener("input", () => {
   query = search.value;
   clear();
   render();
 });
-/** What is shown of the questions, the answers and the search, and what they say. */
-function renderAsk(): void {
-  const ask = venue ? null : screen;
-  $("ask-when").hidden = ask !== "when";
-  $("ask-what").hidden = ask !== "what";
-  $("ask-where").hidden = ask !== "where";
-  $("answers").hidden = ask !== "list";
-  $("searchbar").hidden = ask !== "search";
-  $("results").hidden = ask === "when" || ask === "what" || ask === "where";
-  const when = whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now);
+/** The overview: how many there are and of what, and each flag and kind with how many it would show. */
+function renderOverview(): void {
+  const shown = venue ? "list" : view;
+  side.dataset.view = shown;
+  $("overview").hidden = view === "search" && !venue;
+  // a place's coming days: its own heading says what and where
+  $("overview").querySelector<HTMLElement>(".sum")!.hidden = !!venue;
+  $("searchbar").hidden = view !== "search" || !!venue;
+  $("results").hidden = PHONE.matches && shown === "map";
   const n = listed().length;
-  const waiting = multi() ? week?.state !== "done" : !data;
-  const show = waiting ? t.loading : t.show(n);
-  $("when-hint").textContent = everyDay ? t.whenHintAll : t.whenHint;
-  const focused = (document.activeElement as HTMLElement | null)?.dataset;
-  $("slots").replaceChildren(...tiles().map((s) => h("button", { type: "button", class: "slot", "data-slot": s, "aria-pressed": String(times.includes(s) || (!times.length && !PARTS.includes(s))), click: () => pickSlot(s) },
-    h("b", {}, t.slots[s][0]!), h("span", {}, s === "now" ? t.fromTime(hm(startNow())) : t.slots[s][1]!))));
-  if (focused?.slot) $("slots").querySelector<HTMLElement>(`[data-slot="${focused.slot}"]`)?.focus();
-  $("next-when").textContent = seen ? show : t.nextWhat;
-  $("back-when").replaceChildren(icon(20, BACK));
-  $("back-when").setAttribute("aria-label", t.backTo(when));
-  // «Alt» first, pressed while no category is: as «Hele byen» is for the areas
-  $("kinds-list").replaceChildren(
-    h("button", { type: "button", class: "kind", "data-kind": "all", "aria-pressed": String(!filters.kinds.length), click: () => setFilters({ ...filters, kinds: [] }) }, t.everything),
-    ...KINDS().map((c) =>
-      h("button", { type: "button", class: "kind", "data-kind": c, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) }, dot(COLORS[c]), t.categories[c])));
-  if (focused?.kind) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused.kind}"]`)?.focus();
-  for (const [id, key] of TOGGLES) $(id).setAttribute("aria-pressed", String(filters[key]));
-  const none = !waiting && n === 0;
-  $("show").textContent = seen || none ? show : t.nextWhere;
-  $<HTMLButtonElement>("show").disabled = none;
-  $("back-what").replaceChildren(icon(20, BACK));
-  $("back-what").setAttribute("aria-label", t.backTo(whatLabel(filters)));
-  // each area with how many there are in it, counted only while the question is asked
-  if (ask === "where") {
-    $("areas").replaceChildren(...[{ id: "all", name: t.allCity }, ...AREAS].map(({ id, name }) => {
-      const k = waiting ? null : answered(id === "all" ? [] : [id]).length;
-      return h("button", { type: "button", class: `kind${k === 0 ? " zero" : ""}`, "data-area": id, "aria-pressed": String(id === "all" ? !areas.length : areas.includes(id)), click: () => pickArea(id) }, name, k !== null && h("small", {}, String(k)));
-    }));
-    if (focused?.area) $("areas").querySelector<HTMLElement>(`[data-area="${focused.area}"]`)?.focus();
+  const waiting = venue ? venue.state !== "done" : multi() ? week?.state !== "done" : !data;
+  $("total").textContent = waiting ? t.loading : t.count(n, false);
+  $("sum-when").textContent = venue ? whereMore(venue.place) : `${when()} · ${whereLabel(areas)}`;
+  $("to-list").replaceChildren(icon(16, view === "map" ? LIST : MAP), view === "map" ? t.toList : t.toMap);
+  for (const [id, key] of FLAGS) {
+    $(id).setAttribute("aria-pressed", String(filters[key]));
+    $(id).querySelector("small")!.textContent = waiting ? "" : String(countOf(withFlag(key)));
   }
-  $("show-where").textContent = show;
-  $<HTMLButtonElement>("show-where").disabled = none;
-  $("a-when").querySelector("b")!.textContent = when;
-  $("a-what").querySelector("b")!.textContent = whatLabel(filters);
-  $("a-where").querySelector("b")!.textContent = whereLabel(areas);
+  const focused = (document.activeElement as HTMLElement | null)?.dataset.kind;
+  $("kinds-list").replaceChildren(...KINDS().map((c) => {
+    const on = filters.kinds.includes(c);
+    const k = waiting ? "" : String(countOf({ ...filters, kinds: [c] }));
+    return h("button", { type: "button", class: "chip", "data-kind": c, "aria-pressed": String(on), "aria-label": `${t.categories[c]}${k && `, ${k}`}`, style: `--c:${COLORS[c]}`, click: () => toggleKind(c) }, dot(COLORS[c]), t.kindShort[c], h("small", {}, k));
+  }));
+  if (focused) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused}"]`)?.focus();
 }
 
 // --- a place's coming days
@@ -589,12 +614,12 @@ const part = (title: string | null, events: Event[], cls = "", count = "") => h(
 /** The list was just opened, and is to begin at what begins once it is there. */
 let atStart = false;
 function renderList(): void {
-  $("heading").textContent = venue ? `${t.venueKicker}: ${venue.place.name || t.unnamed}` : screen === "search" ? t.search : everyDay ? whenLabel(null, 0, times, now) : heading(day(), now);
+  $("heading").textContent = venue ? `${t.venueKicker}: ${venue.place.name || t.unnamed}` : view === "search" ? t.search : !single() ? when() : heading(day(), now);
   renderNotes();
   const events = listed();
   const q = query.trim();
   const ready = !venue && (multi() ? week?.state === "done" : !!data);
-  $("count").textContent = !ready || !events.length ? "" : screen === "search" ? t.searchCount(events.length, q) : t.count(events.length, everyDay);
+  $("count").textContent = !ready || !events.length || view !== "search" ? "" : t.searchCount(events.length, q);
   $("count").hidden = !$("count").textContent;
   if (!events.length) return renderNone();
   const [top, focused] = [scroller.scrollTop, (document.activeElement as HTMLElement | null)?.dataset.event];
@@ -613,12 +638,6 @@ function renderList(): void {
       later.length > 0 && part(going.length ? t.comingUp : null, later, "later"),
       untimed.length > 0 && part(t.untimed, untimed),
     ];
-    // the count on the first heading's line, when the list begins with one
-    const lead = parts.find((x): x is HTMLElement => !!x)?.querySelector("h3");
-    if (lead && !$("count").hidden) {
-      lead.append(h("small", {}, $("count").textContent!));
-      $("count").hidden = true;
-    }
   }
   list.replaceChildren(...parts.filter((x): x is HTMLElement => !!x));
   scroller.scrollTop = top;
@@ -626,7 +645,7 @@ function renderList(): void {
   if (atStart && ready) {
     atStart = false;
     const first = list.querySelector<HTMLElement>(".part.later");
-    if (first) scroller.scrollTop += first.getBoundingClientRect().top - scroller.getBoundingClientRect().top - $("answers").offsetHeight;
+    if (first) scroller.scrollTop += first.getBoundingClientRect().top - scroller.getBoundingClientRect().top - $("overview").offsetHeight;
   }
   if (focused) rowEl(focused)?.focus({ preventScroll: true });
 }
@@ -643,25 +662,25 @@ function renderNone(): void {
   } else if (multi() && week?.state !== "done") {
     say = week?.state === "failed" ? t.failed : t.loading;
     if (week?.state === "failed") help = [button(t.retry, () => void loadWeek(true))];
-  } else if (screen === "search") {
+  } else if (view === "search") {
     const q = query.trim();
     say = q ? t.searchNone(q) : t.searchStart;
     more = q ? t.searchNoneMore : t.searchStartMore;
-    if (q) help = [button(t.backToList, () => go("list"))];
+    if (q) help = [button(t.backToList, () => setView(beforeSearch))];
   } else if (!multi() && !data) {
     const failed = !asked;
     say = failed ? t.failed : t.loading;
     if (failed) help = [button(t.retry, () => void load())];
   } else if (!(multi() ? inArea(week!.events, week!.places, areas) : inAreaNow()).length) {
     say = t.none;
-    help = [button(t.otherTime, () => go("when")), areas.length > 0 && button(t.otherArea, () => go("where"))];
+    help = [button(t.otherTime, () => openPop("when")), areas.length > 0 && button(t.otherArea, () => openPop("where"))];
   } else if (!filtersOn(filters)) {
     say = t.noTime;
-    help = [button(t.otherTime, () => go("when"))];
+    help = [button(t.otherTime, () => openPop("when"))];
   } else {
     say = t.noMatchBoth;
     more = t.noMatchMore;
-    help = [button(t.otherTime, () => go("when")), button(t.moreKinds, () => go("what"))];
+    help = [button(t.otherTime, () => openPop("when")), button(t.moreKinds, () => openPop("what"))];
   }
   list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", { class: "lead" }, say), more && h("p", {}, more), help.some(Boolean) && h("div", {}, ...help)));
 }
@@ -728,7 +747,8 @@ function close(): void {
 const pinElement = (id: string) => document.querySelector<HTMLElement>(`.pin[data-place="${CSS.escape(id)}"]`);
 // a card first, then a place's coming days
 // (Escape in the search clears it, and no more)
-document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
+// the box over the map first
+document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (pop ? openPop(null) : eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
 
 const pinned = () => pins(listed(), placesNow());
 const cardOf = () => document.querySelector<HTMLElement>(".card");
@@ -746,7 +766,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   const name = p?.name || t.place;
   // from the list on a phone the way back is the list
   const toPlace = several && !(PHONE.matches && opener?.event);
-  const back = toPlace ? `${name} (${at.length})` : PHONE.matches ? (screen === "search" ? t.toSearch : t.list) : null;
+  const back = toPlace ? `${name} (${at.length})` : PHONE.matches && view !== "map" ? (view === "search" ? t.toSearch : t.list) : null;
   const fact = (paths: string, label: string, main: string | Node, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
   // the place opens on Google Maps, for the way there
   const place = d.maps ? h("a", { class: "maps", href: d.maps, target: "_blank", rel: "noopener", title: t.onMaps, "aria-label": `${d.place}, ${t.onMaps}` }, d.place, icon(14, OUT)) : d.place;
@@ -787,7 +807,7 @@ function placeCard(p: Place, at: Event[]): HTMLElement {
       })
     : at.map(row);
   return h("div", { class: "card", role: "dialog", "aria-label": t.chosenPlace },
-    bar(PHONE.matches && backButton(t.list, close)),
+    bar(PHONE.matches && view !== "map" && backButton(t.list, close)),
     h("div", { class: "spot" }, h("h2", {}, p.name || t.unnamed), h("small", {}, whereMore(p))),
     h("ul", {}, ...rows),
     h("div", { class: "foot" }, allDays(p)));
@@ -836,7 +856,9 @@ function renderPins(pinMap = pinned()): void {
 }
 function render(): void {
   renderVenue();
-  renderAsk();
+  renderPill();
+  renderOverview();
+  renderPop();
   renderList();
   const at = pinned();
   renderCard(at);
@@ -846,13 +868,13 @@ function render(): void {
 
 // --- the sheet on a phone
 
-/** Open is the height of a pressed event's card, which the questions and the list have too; high is the search's, above the keyboard. */
-type Sheet = "low" | "open" | "high";
-let sheet: Sheet = "open";
-/** The questions and the list have the card's height, the map above; the search fills the page, above the keyboard. */
-const listSheet = (): Sheet => (screen === "search" ? "high" : "open");
+/** The bar is the overview's own height, under the map; open is the height of a pressed event's card, which the list has too; high is the search's, above the keyboard. */
+type Sheet = "bar" | "low" | "open" | "high";
+let sheet: Sheet = "bar";
+/** The overview under the map, the list at the card's height, the search filling the page above the keyboard. */
+const listSheet = (): Sheet => (view === "search" ? "high" : view === "list" || venue ? "open" : "bar");
 const side = $("side");
-const height = (s: Sheet): number => ({ low: 76, open: innerHeight * 0.66, high: innerHeight - 68 })[s];
+const height = (s: Sheet): number => (s === "bar" ? $("overview").offsetHeight : { low: 76, open: innerHeight * 0.66, high: innerHeight - 68 }[s]);
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
 const stage = $("stage");
 /**
@@ -876,6 +898,8 @@ function setSheet(s: Sheet): void {
   map?.resize(stage.offsetHeight - was);
 }
 setSheet(listSheet());
+// the bar follows the overview's height, which its counts and chips change
+new ResizeObserver(() => PHONE.matches && sheet === "bar" && setSheet("bar")).observe($("overview"));
 let drag: { from: number; height: number; moved: boolean } | null = null;
 for (const handle of [$("grip")]) {
   handle.addEventListener("pointerdown", (e) => {
@@ -937,7 +961,7 @@ function peekOf(id: string): HTMLElement | null {
     ...at.slice(0, PEEK).map((e) => h("p", {}, dot(colorOf(e)), h("b", {}, when(e)), h("span", {}, e.title))),
     ...(at.length > PEEK ? [h("small", {}, t.peekMore(at.length - PEEK))] : []));
 }
-const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()), onPlace: (here: boolean) => ((atPlace = here), showTilt()) };
+const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf, onEmpty: () => performance.now() - popClosedAt > 500 && (foldCredit(), close()), onPlace: (here: boolean) => ((atPlace = here), showTilt()) };
 /** Mapbox's map when the server has its token, else ours, and ours when Mapbox's cannot be had. Each is loaded only when it is used. */
 async function startMap(mapbox: boolean): Promise<void> {
   map = null;
@@ -973,14 +997,14 @@ function tick(): void {
     const turned = newDay && day() === today();
     // the day that was chosen is today now
     if (turned) clear();
-    if (newDay || isNight(now) !== isNight(before)) renderFilters();
+    if (until !== null && until <= today()) until = null;
     if (day() !== data?.day) {
       if (asked !== day()) void load();
       return;
     }
     // «Fra nu» moves with the time
     // and the «Fra nu» tile says it
-    if (turned || fromNow() || screen === "when") render();
+    if (turned || newDay || isNight(now) !== isNight(before) || fromNow() || pop === "when") render();
     else {
       $("heading").textContent = venue || multi() ? $("heading").textContent : heading(day(), now);
       select();
@@ -991,7 +1015,6 @@ function tick(): void {
 }
 setInterval(tick, 5_000);
 document.addEventListener("visibilitychange", tick);
-renderFilters();
 void load();
 if (multi()) void loadWeek();
 registerTools(showEvent, timeNow);

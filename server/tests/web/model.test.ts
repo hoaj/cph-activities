@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, stripDay, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whenLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, pressDay, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -27,7 +27,6 @@ describe("the day", () => {
     expect([dayChoice(DAY, 0, NIGHT), dayChoice("2026-12-06", 1, NIGHT)]).toEqual([{ main: "I nat", sub: "5. dec." }, { main: "Søndag", sub: "6. dec." }]);
   });
   test("in the strip of days, today or the short weekday over the day of the month", () => {
-    expect([stripDay(DAY, 0, NOW), stripDay("2026-12-07", 2, NOW), stripDay(DAY, 0, NIGHT)]).toEqual([{ main: "I dag", num: "5" }, { main: "Man", num: "7" }, { main: "I nat", num: "5" }]);
   });
   test("over a place's coming days, today and tomorrow are named before the date", () => {
     expect([dayTitle(DAY, 0, NOW), dayTitle("2026-12-06", 1, NOW), dayTitle("2026-12-07", 2, NOW)]).toEqual(["I dag · Lørdag 5. dec.", "I morgen · Søndag 6. dec.", "Mandag 7. dec."]);
@@ -67,8 +66,24 @@ describe("the time chosen", () => {
     expect([toggleSlot([], "day"), toggleSlot(["evening"], "day"), toggleSlot(["day", "evening"], "day"), toggleSlot(["day"], "all"), toggleSlot(["all"], "evening"), toggleSlot(["now"], "now"), toggleSlot(["now"], "night")]).toEqual([["day"], ["day", "evening"], ["evening"], ["all"], ["evening"], [], ["night"]]);
   });
   test("«Hvornår?» answered: the day, and the time when one is chosen; every day has its own words", () => {
-    expect([whenLabel(DAY, 0, [], NOW), whenLabel(DAY, 0, ["evening"], NOW), whenLabel(DAY, 0, ["now"], NOW), whenLabel("2026-12-06", 1, ["all"], NOW), whenLabel("2026-12-07", 2, ["night"], NOW), whenLabel("2026-12-07", 2, ["day", "evening"], NOW), whenLabel(DAY, 0, [], NIGHT)]).toEqual(["I dag", "I dag, aften", "I dag, fra nu af", "I morgen", "Man 7., nat", "Man 7., dag og aften", "I nat"]);
-    expect([whenLabel(null, 0, [], NOW), whenLabel(null, 0, ["evening"], NOW), whenLabel(null, 0, ["night"], NOW), whenLabel(null, 0, ["morning"], NOW), whenLabel(null, 0, ["day", "evening"], NOW)]).toEqual(["Alle dage", "Alle aftener", "Alle nætter", "Alle morgener", "Alle dage, dag og aften"]);
+  });
+  test("the pill over the map says the days and the times chosen", () => {
+    expect([periodLabel(DAY, DAY, false, NOW), periodLabel("2026-12-06", "2026-12-06", false, NOW), periodLabel("2026-12-19", "2026-12-19", false, NOW), periodLabel(DAY, DAY, false, NIGHT), periodLabel("2026-12-06", "2026-12-06", false, NIGHT)]).toEqual(["I dag", "I morgen", "Lør 19. dec.", "I nat", "Søn 6. dec."]);
+    expect([periodLabel("2026-12-18", "2026-12-20", false, NOW), periodLabel("2026-12-30", "2027-01-02", false, NOW), periodLabel(DAY, "2026-12-18", true, NOW)]).toEqual(["18.–20. dec.", "30. dec.–2. jan.", "Alle 14 dage"]);
+    expect([slotLabel([], true), slotLabel([], false), slotLabel(["evening"], false), slotLabel(["now"], true), slotLabel(["day", "evening"], false)]).toEqual(["Fra nu af", "Hele dagen", "Aften", "Fra nu af", "Dag og aften"]);
+  });
+  test("a day pressed in the calendar is that day; a second makes a period, either way round; a third begins again", () => {
+    const one = pressDay(null, "2026-12-18");
+    const two = pressDay(one.pending, "2026-12-20");
+    expect([one, two, pressDay(two.pending, "2026-12-19")]).toEqual([{ from: "2026-12-18", to: "2026-12-18", pending: "2026-12-18" }, { from: "2026-12-18", to: "2026-12-20", pending: null }, { from: "2026-12-19", to: "2026-12-19", pending: "2026-12-19" }]);
+    expect(pressDay("2026-12-20", "2026-12-18")).toEqual({ from: "2026-12-18", to: "2026-12-20", pending: null });
+    expect(pressDay("2026-12-18", "2026-12-18")).toEqual({ from: "2026-12-18", to: "2026-12-18", pending: "2026-12-18" });
+  });
+  test("the calendar's weeks begin on Monday", () => {
+    // 5 December 2026 is a Saturday
+    expect(weeks(DAY).slice(0, 7)).toEqual([null, null, null, null, null, DAY, "2026-12-06"]);
+    expect(weeks(DAY).filter(Boolean)).toHaveLength(14);
+    expect(weekdays()).toEqual(["M", "T", "O", "T", "F", "L", "S"]);
   });
   test("parts the list: on at its start, later, no time", () => {
     const s = sections([ev({ id: "on", start: `${DAY}T17:00`, end: `${DAY}T20:00` }), ev({ id: "at", start: `${DAY}T18:00` }), ev({ id: "none", start: null })], `${DAY}T18:00`);
@@ -276,9 +291,8 @@ describe("in English", () => {
     expect([heading(DAY, NOW), heading(DAY, NIGHT)]).toEqual(["Saturday 5 Dec", "Saturday night"]);
     expect([dayChoice(DAY, 0, NOW), dayChoice("2026-12-06", 1, NOW), dayChoice("2026-12-07", 2, NOW), dayChoice(DAY, 0, NIGHT)]).toEqual([{ main: "Today", sub: "5 Dec" }, { main: "Tomorrow", sub: "6 Dec" }, { main: "Monday", sub: "7 Dec" }, { main: "Tonight", sub: "5 Dec" }]);
     expect([dayLabel("2026-12-06", 1, NOW), dayLabel("2026-12-07", 2, NOW)]).toEqual(["Tomorrow", "Monday 7 Dec"]);
-    expect([stripDay("2026-12-07", 2, NOW), dayTitle(DAY, 0, NOW)]).toEqual([{ main: "Mon", num: "7" }, "Today · Saturday 5 Dec"]);
-    expect([whenLabel(DAY, 0, ["evening"], NOW), whenLabel("2026-12-07", 2, [], NOW), whenLabel(null, 0, ["evening"], NOW), whenLabel("2026-12-07", 2, ["day", "evening"], NOW)]).toEqual(["Today, evening", "Mon 7", "Every evening", "Mon 7, daytime and evening"]);
     expect(whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene"], kids: true })).toBe("Concert +1, for kids");
+    expect([periodLabel("2026-12-19", "2026-12-19", false, NOW), periodLabel("2026-12-18", "2026-12-20", false, NOW), slotLabel(["day", "evening"], false)]).toEqual(["Sat 19 Dec", "18–20 Dec", "Daytime and evening"]);
   });
   test("the list and the card", () => {
     expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "free", min: 0, max: 0, text: null }, soldOut: true }), pl({ point: null }))).toBe("until 21:00 · free · not on the map");
