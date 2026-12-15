@@ -182,6 +182,8 @@ a.tool { color: var(--ink); text-decoration: none; }
 .lang { flex: none; width: 40px; justify-content: center; padding: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
 .tool.busy, .tool:disabled { color: var(--mute); }
 .tool:disabled { background-color: #fff; cursor: default; }
+/* «3D», off: faint and struck through */
+#tilt[aria-pressed="false"] { color: var(--mute); text-decoration: line-through; }
 /* the map's own button for where the visitor is: #locate presses it */
 .maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { display: none; }
 /* each pin in its first event's colour; the number of its events on a badge */
@@ -200,6 +202,14 @@ a.tool { color: var(--ink); text-decoration: none; }
 /* where the visitor is: sky blue, the colour of no category's pin */
 .maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: #0ea5e9; }
 .maplibregl-popup, .mapboxgl-popup { z-index: 70; }
+/* a pin under the mouse: its place and first events, small, over the pin; the mouse goes through it */
+.peek { pointer-events: none; }
+.peek .maplibregl-popup-content, .peek .mapboxgl-popup-content { padding: 10px 14px; border-radius: 14px; box-shadow: 0 8px 24px rgb(15 23 42 / 0.22); }
+.peek strong { display: block; margin-bottom: 4px; font-size: 14px; color: var(--ink); }
+.peek p { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 13px; line-height: 1.35; color: var(--text); }
+.peek p span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.peek p b { flex: none; font-weight: 600; color: var(--ink); }
+.peek small { display: block; margin-top: 4px; font-size: 12px; color: var(--mute); }
 /* the card's shell, at its pin and in the map's corner */
 .maplibregl-popup-content, .mapboxgl-popup-content, #corner { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
 .maplibregl-popup-content, .mapboxgl-popup-content { padding: 0; }

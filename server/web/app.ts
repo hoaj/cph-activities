@@ -377,6 +377,29 @@ reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 
 reportAny.title = t.reportAny;
 reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : day(), [whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
+// «3D»: a pressed place is flown to, close and tilted among the buildings, or the map only moves to it; on until the visitor turns it off, and remembered
+const TILT_KEY = "tilt";
+const tiltButton = $<HTMLButtonElement>("tilt");
+let flyIn = (() => {
+  try {
+    return localStorage.getItem(TILT_KEY) !== "off";
+  } catch {
+    return true;
+  }
+})();
+function setTilt(on: boolean): void {
+  flyIn = on;
+  tiltButton.setAttribute("aria-pressed", String(on));
+  tiltButton.title = on ? t.tiltOn : t.tiltOff;
+  map?.fly(on);
+}
+setTilt(flyIn);
+tiltButton.onclick = () => {
+  setTilt(!flyIn);
+  try {
+    localStorage.setItem(TILT_KEY, flyIn ? "on" : "off");
+  } catch {}
+};
 // a crosshair: where the visitor is; faint while it is looked for, and off once they have said no
 const locate = $<HTMLButtonElement>("locate");
 locate.prepend(icon(TOOL_ICON, '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'));
@@ -894,7 +917,20 @@ foldCredit();
 
 /** Put in when the page is bundled (src/site.ts): the server's MAPBOX_TOKEN, or "". */
 declare const MAPBOX_TOKEN: string;
-const mapOptions = { padding, onPin: pressPin, onLocated: located, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) };
+/** A pin under the mouse: its place and first events, so they are seen before the map flies there. */
+const PEEK = 3;
+function peekOf(id: string): HTMLElement | null {
+  const at = pinned().get(id);
+  const p = placesNow().get(id);
+  if (!at?.length || !p) return null;
+  const all = days(today());
+  // of the 14 days, the day too: a time alone does not say which
+  const when = (e: Event) => (multi() ? `${dayLabel(dayOf(e), all.indexOf(dayOf(e)), now)} ` : "") + (e.start ? clock(e.start) : "–");
+  return h("div", {}, h("strong", {}, p.name || where(p)),
+    ...at.slice(0, PEEK).map((e) => h("p", {}, dot(colorOf(e)), h("b", {}, when(e)), h("span", {}, e.title))),
+    ...(at.length > PEEK ? [h("small", {}, t.peekMore(at.length - PEEK))] : []));
+}
+const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) };
 /** Mapbox's map when the server has its token, else ours, and ours when Mapbox's cannot be had. Each is loaded only when it is used. */
 async function startMap(mapbox: boolean): Promise<void> {
   map = null;
@@ -912,6 +948,8 @@ async function startMap(mapbox: boolean): Promise<void> {
     return;
   }
   // what was chosen while it loaded
+  tiltButton.hidden = !map.tilts;
+  map.fly(flyIn);
   if (areas.length) map.areas(areas);
   const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
   if (p?.point) map.show(p, true, PHONE.matches || venue ? 0 : 250);
