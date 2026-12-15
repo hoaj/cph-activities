@@ -78,8 +78,10 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .pill-where i { position: absolute; top: 3px; right: 5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--blue); color: #fff; font: 700 11px/18px Inter, sans-serif; text-align: center; }
 
 /* the box under the pill: the calendar and the times, the areas, or the kinds and their colours */
-#pop { position: absolute; z-index: 72; top: 76px; left: calc(440px + 16px); width: min(400px, calc(100% - 472px)); max-height: calc(100% - 92px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24), 0 0 0 100vmax rgb(15 23 42 / 0.45); }
+#pop { position: absolute; z-index: 72; top: 76px; left: calc(440px + 16px); width: min(400px, calc(100% - 472px)); max-height: calc(100% - 92px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
 #pop > * { flex-shrink: 0; }
+/* under a box the page is dark, and a press there only closes the box */
+#shade { position: absolute; z-index: 71; inset: 0; background: rgb(15 23 42 / 0.45); }
 .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pop-head h2 { font: 700 22px/1.2 var(--head); color: var(--ink); outline: none; }
 .pop-head .close { width: 36px; height: 36px; }
@@ -345,6 +347,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   .pill-where i { top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; line-height: 15px; }
   /* on a phone the pill's words have the room: its shape says what it is */
   .pill-when svg { display: none; }
+  #shade { z-index: 7; }
   #pop { z-index: 8; top: calc(max(12px, env(safe-area-inset-top)) + 46px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 46px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
   .cal .d { height: 38px; }
   #searchbar { padding: 4px 20px 4px; }

@@ -325,8 +325,10 @@ function openPop(p: Pop | null): void {
 document.addEventListener("pointerdown", (e) => pop && !(e.target as Element).closest("#pop, #pill, #colors, #f-kids") && openPop(null), true);
 const popBox = $("pop");
 /** The box: the calendar and the times, the areas, or the kinds with what each colour is. Each with how many there are, and a button that closes it. */
+$("shade").addEventListener("click", () => openPop(null));
 function renderPop(): void {
   popBox.hidden = !pop;
+  $("shade").hidden = !pop;
   if (!pop) return void popBox.replaceChildren();
   const active = document.activeElement as HTMLElement | null;
   const key = active && popBox.contains(active) ? active.dataset.key : undefined;
