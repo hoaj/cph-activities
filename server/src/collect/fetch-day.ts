@@ -53,6 +53,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   rort: () => load(import("../../../skills/rort/cli/src/main"), import("../../../skills/rort/cli/src/site"), import("../../../skills/rort/cli/src/registry")),
   jernbanecafeen: () => load(import("../../../skills/jernbanecafeen/cli/src/main"), import("../../../skills/jernbanecafeen/cli/src/site"), import("../../../skills/jernbanecafeen/cli/src/registry")),
   pylonen: () => load(import("../../../skills/pylonen/cli/src/main"), import("../../../skills/pylonen/cli/src/site"), import("../../../skills/pylonen/cli/src/registry")),
+  rallys: () => load(import("../../../skills/rallys/cli/src/main"), import("../../../skills/rallys/cli/src/site"), import("../../../skills/rallys/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
   folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
@@ -215,6 +216,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "pylonen":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.pylonen(o, D)); } });
+      break;
+    case "rallys":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.rallys(o, D)); } });
       break;
     case "vega":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.vega(o, D)); } });

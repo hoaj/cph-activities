@@ -1,4 +1,4 @@
-/** Shared types: the twenty-one sources and the normalised Item. */
+/** Shared types: the twenty-two sources and the normalised Item. */
 
 export const SOURCES = [
   "kulturkbh",
@@ -22,6 +22,7 @@ export const SOURCES = [
   "rort",
   "jernbanecafeen",
   "pylonen",
+  "rallys",
 ] as const;
 export type Source = (typeof SOURCES)[number];
 
