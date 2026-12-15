@@ -30,68 +30,22 @@
 <button type="button" id="grip" aria-label="Gør listen større eller mindre" data-t-label="grip"></button>
 <div id="scroll">
 <div id="venue" hidden></div>
-<section id="ask-when" class="ask" aria-labelledby="when-title">
-<div>
-<h2 id="when-title" tabindex="-1" data-t="when">Hvornår vil du afsted?</h2>
-<div class="hint-row">
-<p id="when-hint" class="hint"></p>
-<button type="button" id="every-day" class="flag" aria-pressed="false" data-t="everyDay">Alle 14 dage</button>
+<section id="overview" aria-labelledby="total">
+<div class="sum">
+<div><h2 id="total" tabindex="-1"></h2><p id="sum-when"></p></div>
+<button type="button" id="open-search" class="round" aria-label="Søg" data-t-label="search"></button>
+<button type="button" id="to-list" class="to-list"></button>
 </div>
-</div>
-<nav class="day" aria-label="Dag" data-t-label="day">
-<div id="strip"></div>
-<button type="button" id="day" aria-haspopup="listbox" aria-expanded="false" aria-controls="days"></button>
-<ul id="days" role="listbox" aria-label="Dag" data-t-label="day" hidden></ul>
-</nav>
-<div id="slots" role="group" aria-label="Tidsrum" data-t-label="timeRange"></div>
-<div class="ask-foot">
-<button type="button" id="next-when" class="primary"></button>
-</div>
-<details id="pages">
-<summary data-t="pages">Vis som liste</summary>
-<p class="hint" data-t="description">Hvad sker der i København i dag og de næste 13 dage? Koncerter, teater, udstillinger, markeder, foredrag og meget mere, samlet fra byens kalendere og vist på et kort.</p>
-<ul>
-<li><a href="/i-dag">Hvad sker der i København i dag</a></li>
-<li><a href="/i-morgen">Hvad sker der i København i morgen</a></li>
-<li><a href="/weekend">Hvad sker der i København i weekenden</a></li>
-<li><a href="/gratis">Gratis arrangementer i København</a></li>
-<li><a href="/for-boern">Ting at lave med børn i København</a></li>
-</ul>
-</details>
-</section>
-<section id="ask-what" class="ask" aria-labelledby="what-title" hidden>
-<div>
-<h2 id="what-title" tabindex="-1" data-t="what">Hvad vil du opleve?</h2>
-<p class="hint" data-t="whatHint">Vælg en eller flere slags, eller Alt.</p>
-</div>
+<div id="chips">
 <div class="flags">
-<button type="button" id="f-kids" class="flag" aria-pressed="false" data-t="kidsFilter">For børn</button>
-<button type="button" id="f-adults" class="flag" aria-pressed="false" data-t="adultsFilter">For voksne</button>
-<button type="button" id="f-free" class="flag" aria-pressed="false" data-t="freeFilter">Gratis</button>
+<button type="button" id="f-free" class="flag" aria-pressed="false"><span data-t="freeFilter">Gratis</span><small></small></button>
+<button type="button" id="f-kids" class="flag" aria-pressed="false"><span data-t="kidsFilter">For børn</span><small></small></button>
+<button type="button" id="f-adults" class="flag" aria-pressed="false"><span data-t="adultsFilter">For voksne</span><small></small></button>
 </div>
 <div id="kinds-list" role="group" aria-label="Hvad slags" data-t-label="kinds"></div>
-<div class="ask-foot">
-<button type="button" id="back-when" class="back"></button>
-<button type="button" id="show" class="primary"></button>
 </div>
+<button type="button" id="colors" class="link" aria-haspopup="dialog" data-t="colorsLink">Hvad betyder farverne?</button>
 </section>
-<section id="ask-where" class="ask" aria-labelledby="where-title" hidden>
-<div>
-<h2 id="where-title" tabindex="-1" data-t="whereTitle">Hvor skal det være?</h2>
-<p class="hint" data-t="whereHint">Vælg et område, eller hele byen.</p>
-</div>
-<div id="areas" role="group" aria-label="Hvor skal det være?" data-t-label="whereTitle"></div>
-<div class="ask-foot">
-<button type="button" id="back-what" class="back"></button>
-<button type="button" id="show-where" class="primary"></button>
-</div>
-</section>
-<div id="answers" class="answers" hidden>
-<button type="button" id="a-when" class="answer"><span data-t="whenShort">Hvornår</span><b></b></button>
-<button type="button" id="a-what" class="answer"><span data-t="whatShort">Hvad</span><b></b></button>
-<button type="button" id="a-where" class="answer"><span data-t="whereShort">Hvor</span><b></b></button>
-<button type="button" id="open-search" class="answer icon" aria-label="Søg" data-t-label="search"></button>
-</div>
 <div id="searchbar" hidden>
 <div class="search">
 <label for="search" class="sr" data-t="search">Søg</label>
@@ -106,12 +60,27 @@
 <p id="count" hidden></p>
 <div id="list" tabindex="-1"></div>
 </div>
+<details id="pages">
+<summary data-t="pages">Vis som liste</summary>
+<p class="hint" data-t="description">Hvad sker der i København i dag og de næste 13 dage? Koncerter, teater, udstillinger, markeder, foredrag og meget mere, samlet fra byens kalendere og vist på et kort.</p>
+<ul>
+<li><a href="/i-dag">Hvad sker der i København i dag</a></li>
+<li><a href="/i-morgen">Hvad sker der i København i morgen</a></li>
+<li><a href="/weekend">Hvad sker der i København i weekenden</a></li>
+<li><a href="/gratis">Gratis arrangementer i København</a></li>
+<li><a href="/for-boern">Ting at lave med børn i København</a></li>
+</ul>
+</details>
 </div>
 <div id="panel" hidden></div>
 </aside>
 <div id="stage">
 <div id="map"></div>
 <div class="tools">
+<div id="pill" class="pill">
+<button type="button" id="when-btn" class="pill-when" aria-haspopup="dialog" aria-expanded="false"><span><b></b><small></small></span></button>
+<button type="button" id="where-btn" class="pill-where" aria-haspopup="dialog" aria-expanded="false"><i hidden></i></button>
+</div>
 <a id="report-any" class="tool icon" href="https://github.com/hoaj/cph-activities/issues/new" target="_blank" rel="noopener" aria-label="Meld fejl eller manglende begivenhed" title="Meld fejl eller manglende begivenhed" data-t-label="reportAny"></a>
 <button type="button" id="locate" class="tool icon" aria-label="Vis hvor jeg er" data-t-label="findMe"></button>
 <button type="button" id="zoom-out" class="tool icon" aria-label="Zoom ud" data-t-label="zoomOut"></button>
@@ -124,6 +93,7 @@
 <p><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> · <span data-t="districts">Bydele: Københavns Kommune (CC BY)</span> · <span data-t="border">Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)</span></p>
 </details>
 </div>
+<section id="pop" role="dialog" hidden></section>
 </main>
 <noscript>Siden skal bruge JavaScript. <span lang="en">This page needs JavaScript.</span></noscript>
 <script type="module" src="./app.ts"></script>
