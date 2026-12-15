@@ -377,9 +377,14 @@ reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 
 reportAny.title = t.reportAny;
 reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : day(), [whenLabel(everyDay ? null : day(), days(today()).indexOf(day()), times, now), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
-// «3D»: a pressed place is flown to, close and tilted among the buildings, or the map only moves to it; on until the visitor turns it off, and remembered
+// «3D»: a pressed place is flown to, close and tilted among the buildings, or the map only moves to it; on until the visitor turns it off, and remembered.
+// Shown only while the map is at a pressed place: elsewhere it would change nothing that is seen.
 const TILT_KEY = "tilt";
 const tiltButton = $<HTMLButtonElement>("tilt");
+// the map at a pressed place, and a card or a place's coming days open: a card can go without the map leaving (a search, a filter)
+let atPlace = false;
+let opened = false;
+const showTilt = () => (tiltButton.hidden = !(map?.tilts && atPlace && opened));
 let flyIn = (() => {
   try {
     return localStorage.getItem(TILT_KEY) !== "off";
@@ -795,6 +800,8 @@ function renderCard(pinMap = pinned()): void {
   const at = (!venue && p && pinMap.get(p.id)) || [];
   if (!e) eventId = null;
   const card = e ? eventCard(e, at) : placeId && p && at.length ? placeCard(p, at) : null;
+  opened = !!card || !!venue;
+  showTilt();
   const onMap = !PHONE.matches && !!p?.point && !!map;
   const host = !card ? "" : PHONE.matches ? "panel" : onMap ? "map" : "corner";
   const old = cardOf();
@@ -930,7 +937,7 @@ function peekOf(id: string): HTMLElement | null {
     ...at.slice(0, PEEK).map((e) => h("p", {}, dot(colorOf(e)), h("b", {}, when(e)), h("span", {}, e.title))),
     ...(at.length > PEEK ? [h("small", {}, t.peekMore(at.length - PEEK))] : []));
 }
-const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()) };
+const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf, onEmpty: () => performance.now() - daysClosedAt > 500 && (foldCredit(), close()), onPlace: (here: boolean) => ((atPlace = here), showTilt()) };
 /** Mapbox's map when the server has its token, else ours, and ours when Mapbox's cannot be had. Each is loaded only when it is used. */
 async function startMap(mapbox: boolean): Promise<void> {
   map = null;
@@ -948,7 +955,7 @@ async function startMap(mapbox: boolean): Promise<void> {
     return;
   }
   // what was chosen while it loaded
-  tiltButton.hidden = !map.tilts;
+  showTilt();
   map.fly(flyIn);
   if (areas.length) map.areas(areas);
   const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
