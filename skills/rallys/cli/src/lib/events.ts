@@ -48,8 +48,8 @@ export function timeOf(text: string): string | null {
 export function priceOf(text: string | null): { priceDKK: number | null; free: boolean | null; priceText: string | null } {
   const shown = text?.replace(/^pris\s*:\s*/i, "").trim() || null;
   if (!shown) return { priceDKK: null, free: null, priceText: null };
-  if (/^(gratis|free|fri entr[eé])\b/i.test(shown)) return { priceDKK: 0, free: true, priceText: shown };
-  const m = /^(\d{1,3}(?:\.\d{3})*|\d+)(?:,\d{1,2})?\s*(?:kr\.?|dkk|,-)?/i.exec(shown);
+  if (/^(?:gratis|free|fri entr[eé])(?!\p{L})/iu.test(shown)) return { priceDKK: 0, free: true, priceText: shown };
+  const m = /^(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?\s*(?:kr\.?|dkk|,-)?/i.exec(shown);
   const amount = m ? Number(m[1]!.replace(/\./g, "")) : null;
   return { priceDKK: amount, free: amount === null ? null : amount === 0, priceText: shown };
 }
@@ -81,7 +81,8 @@ export function toRow(item: Item): Row | null | "empty" {
   const link = item.link?.trim() || null;
   const fbEvent = link ? /facebook\.com\/events\/(?:s\/[^/]+\/)?(\d+)/.exec(link) : null;
   return {
-    id: fbEvent ? fbEvent[1]! : `${date}-${(time ?? "").replace(":", "")}-${slug(title)}`.replace(/--/g, "-"),
+    // One Facebook event may span two days, each its own item: the date keeps their ids apart.
+    id: fbEvent ? `${fbEvent[1]!}:${date}` : `${date}-${(time ?? "").replace(":", "")}-${slug(title)}`.replace(/--/g, "-"),
     title,
     date,
     time,

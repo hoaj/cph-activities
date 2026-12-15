@@ -72,7 +72,7 @@ describe("event list", () => {
   test("an event with a Facebook link takes its id and url from it", async () => {
     const link = "https://facebook.com/events/s/tto-stigbergets/2068431704085847/";
     const { out } = await run(() => html(page([item({ date: "16-12-30", time: "14:00", title: "Stigbergets (SE) Tap Takeover", link })])));
-    expect(out.events[0]).toMatchObject({ id: "2068431704085847", url: link, time: "14:00" });
+    expect(out.events[0]).toMatchObject({ id: "2068431704085847:2030-12-16", url: link, time: "14:00" });
   });
 
   test("an event elsewhere keeps its place, a price in kroner and the sign-up link in its text", async () => {
@@ -80,7 +80,7 @@ describe("event list", () => {
       html(page([item({ date: "29-12-30", time: "15:00", title: "Bridge Pubcrawl i Sydhavnen", text: "Start på Moxy Hotel. Tilmelding her: https://luma.com/a3oqcf64.", place: "Sydhavnen", price: "125 Kr", link: "https://www.facebook.com/events/1655732042126163" })])),
     );
     expect(out.events[0]).toMatchObject({
-      id: "1655732042126163",
+      id: "1655732042126163:2030-12-29",
       venue: "Sydhavnen",
       address: null,
       priceDKK: 125,
@@ -88,6 +88,20 @@ describe("event list", () => {
       priceText: "125 Kr",
       ticketUrl: "https://luma.com/a3oqcf64",
     });
+  });
+
+  test("a price of a thousand kroner or more keeps every digit; «Fri entré» is free", async () => {
+    const { out } = await run(() => html(page([item({ title: "A", price: "1250 kr" }), item({ title: "B", price: "1.250,- kr" }), item({ title: "C", price: "Fri entré" })])));
+    expect(out.events.map((e: { priceDKK: number | null; free: boolean | null }) => [e.priceDKK, e.free])).toEqual([[1250, false], [1250, false], [0, true]]);
+  });
+
+  test("two days that link one Facebook event are two rows, and each day keeps its own", async () => {
+    const link = "https://www.facebook.com/events/555";
+    const both = () => html(page([item({ date: "18-12-30", title: "Weekend", link }), item({ date: "19-12-30", title: "Weekend", link })]));
+    const { out } = await run(both, { from: "2030-12-19", to: "2030-12-19" });
+    expect(out).toMatchObject({ total: 1, complete: true });
+    expect(out.events[0]).toMatchObject({ id: "555:2030-12-19", date: "2030-12-19", url: link });
+    expect((await run(both)).out.total).toBe(2);
   });
 
   test("an item without its text or price still gives a row", async () => {
