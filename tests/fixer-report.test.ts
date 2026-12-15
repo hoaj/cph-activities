@@ -145,6 +145,7 @@ describe("report", () => {
     expect(report("RESULT blocked")).toBe(0);
     expect(labels()).toBe("drift fixer-stopped needs-you");
     expect(read("comments")).toContain("dailyCheck: false");
+    expect(read("comments")).toContain('transport: "browser"');
     expect(read("comments")).not.toContain("try again");
     expect(read("assigned")).toContain("+owner");
   });
@@ -220,6 +221,15 @@ describe("stop", () => {
       expect(labels()).toBe(after);
       expect(read("comments")).toContain(says);
     }
+  });
+  test("an outage is tried again, without a comment", () => {
+    handOut("7");
+    expect(stop("7", "outage")).toBe(0);
+    const left = read("comments").trim();
+    expect(left).toStartWith("drift-fixer: RESULT retry");
+    writeFileSync(join(dir, "comments"), "");
+    report(left.replace(/^drift-fixer: /, ""));
+    expect([labels(), read("comments")]).toEqual(["drift fixer-retry-1", ""]);
   });
   test("ends an issue once", () => {
     handOut("7");
