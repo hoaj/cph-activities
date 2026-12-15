@@ -100,13 +100,13 @@ export function registerTools(show: (day: string, id: string) => Promise<boolean
   void context.registerTool({
     name: "search_events",
     title: "Search events in Copenhagen",
-    description: "Finds events in Copenhagen and Frederiksberg today and the next 13 days: concerts, clubs, theatre, exhibitions, films, talks, markets, food, workshops, sport and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time: when the total is larger, narrow the search to see the rest. Times are Copenhagen's. Titles and descriptions are the organisers' own, mostly in Danish.",
+    description: "Finds events in Copenhagen and Frederiksberg today and the next 13 days: concerts, clubs, theatre, exhibitions, films, talks, markets, food, workshops, sport, games and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time: when the total is larger, narrow the search to see the rest. Times are Copenhagen's. Titles and descriptions are the organisers' own, mostly in Danish.",
     inputSchema: {
       type: "object",
       properties: {
         when: { type: "string", description: "today (the default; from now on), tomorrow, weekend, all (the 14 days), or a date as YYYY-MM-DD" },
         query: { type: "string", description: "Words that must all be in the event's title, description, place or address. Danish words find the most" },
-        categories: { type: "array", items: { type: "string", enum: KINDS() }, description: "Any of: koncert (concert), klub (club, party), scene (theatre, dance, comedy), udstilling (exhibition, museum), film, foredrag (talk, debate), marked (market), mad (food, drink), workshop (workshop, crafts), sport (sport, movement), andet (other)" },
+        categories: { type: "array", items: { type: "string", enum: KINDS() }, description: "Any of: koncert (concert), klub (club, party), scene (theatre, dance, comedy), udstilling (museum, exhibition, guided tour, city walk), film (anything in a cinema), foredrag (talk, debate), marked (market), mad (food, drink, cooking class), workshop (making a thing, crafts), sport (sport, yoga, dance class, meditation, sauna), spil (games, quiz, bingo), andet (other)" },
         areas: { type: "array", items: { type: "string", enum: AREA_NAMES }, description: "Any of these parts of the city; leave out for the whole city" },
         timesOfDay: { type: "array", items: { type: "string", enum: PARTS }, description: `Any of: ${PARTS.map((p) => `${p} (${slotSpans([p], 0, false)[0]!.map(hm).join("-")})`).join(", ")}. What goes on already when it begins is there too` },
         startFrom: { type: "string", description: "Only events that start at this time or later, HH:MM. For those that start at 20:00, give 20:00 as both startFrom and startTo" },

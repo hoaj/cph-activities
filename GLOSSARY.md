@@ -49,5 +49,5 @@ What an LLM reads out of an event, once: its category, whether it is for childre
 _Avoid_: Tags, classification, enrichment
 
 **Category**:
-One of the analysis's eleven kinds of event, such as koncert or marked. An event has exactly one; a source's own categories are not it.
+One of the analysis's twelve kinds of event, such as koncert or marked. An event has exactly one; a source's own categories are not it.
 _Avoid_: Genre, type
