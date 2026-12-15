@@ -31,6 +31,13 @@ describe("scope", () => {
     ] as [Partial<Row>, boolean][])
       expect([o.title, inScope(row(o))]).toEqual([o.title, scope]);
   });
+  test.each([["Sunday service", false], ["Service", false], ["Christmas Eve service", false], ["Gudstjeneste", false], ["Mass", false], ["Kids and families", true], ["Concert", true], ["Community", true], ["Other", true]])("FFI's event type %s", (type, scope) => {
+    expect(inScope(row({ source: "ffi", title: "Planted FFI Event", categories: [type] }))).toBe(scope);
+  });
+  test("FFI's service rule is FFI's only: a service type elsewhere and an FFI title naming a service stay", () => {
+    expect(inScope(row({ source: "billetto", title: "Planted Koncert", categories: ["Service"] }))).toBe(true);
+    expect(inScope(row({ source: "ffi", title: "Family Christmas Service", categories: ["Kids and families"] }))).toBe(true);
+  });
   test("no other such rule for the other sources", () => {
     expect(inScope(row({ source: "billetto", title: "Keramik forløb", categories: ["Film"] }))).toBe(true);
   });
