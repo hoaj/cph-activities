@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, agesLabel, AREAS, clock, colorOf, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, noAge, notes, periodLabel, pins, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, agesLabel, AREAS, clock, colorOf, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -82,6 +82,8 @@ let pending: string | null = null;
 /** The box open under the pill over the map, or under «Hvad betyder farverne?». */
 type Pop = "when" | "where" | "what" | "kids";
 let pop: Pop | null = null;
+/** In the age box, the field the visitor pressed, «Fra» or «Til», which the next age press sets; none is `nextAge`'s. */
+let ageAt: "from" | "to" | null = null;
 let query = "";
 /** The areas chosen under «Hvor skal det være?»; none is the whole city. */
 let areas: string[] = [];
@@ -188,7 +190,7 @@ const STEP = 15;
 /** The minute it is now, within the day. */
 const startNow = () => Math.min(Math.max(minutes(today(), now), MIN), MAX - STEP);
 const spans = () => slotSpans(times, startNow(), isToday() && single());
-/** The list begins at the time now: today, with «Fra nu af» or no time chosen. */
+/** The list begins at the time now: today, with «Resten af dagen» or no time chosen. */
 const fromNow = () => single() && isToday() && (!times.length || times.includes("now"));
 const from = () => timeAt(day(), spans()[0]![0]);
 const inSpans = (e: Event, d: string) => spans().some(([a, b]) => inWindow(e, timeAt(d, a), timeAt(d, b)));
@@ -208,7 +210,7 @@ function listed(): Event[] {
   if (view === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, areas), week.places, { ...NO_FILTERS, q: query }) : [];
   return answered();
 }
-/** «Fra nu af» and «Hele dagen» today, «Hele dagen» on other days; then the parts of the day. */
+/** «Resten af dagen» and «Hele dagen» today, «Hele dagen» on other days; then the parts of the day. */
 const tiles = (): Slot[] => [...(isToday() && single() ? ["now" as const] : []), "all", ...PARTS];
 /** Pressed: a time chosen, or with none the one that stands for none. */
 const slotOn = (s: Slot) => times.includes(s) || (!times.length && s === (isToday() && single() ? "now" : "all"));
@@ -314,7 +316,7 @@ function openPop(p: Pop | null): void {
   // from one box to another by a button outside it, as «For børn» is, focus goes back to that button
   if (p && (!was || !popBox.contains(document.activeElement))) popFrom = document.activeElement as HTMLElement | null;
   pop = p;
-  pending = null;
+  pending = ageAt = null;
   if (p) close();
   else popClosedAt = performance.now();
   render();
@@ -325,8 +327,10 @@ function openPop(p: Pop | null): void {
 document.addEventListener("pointerdown", (e) => pop && !(e.target as Element).closest("#pop, #pill, #colors, #f-kids") && openPop(null), true);
 const popBox = $("pop");
 /** The box: the calendar and the times, the areas, or the kinds with what each colour is. Each with how many there are, and a button that closes it. */
+$("shade").addEventListener("click", () => openPop(null));
 function renderPop(): void {
   popBox.hidden = !pop;
+  $("shade").hidden = !pop;
   if (!pop) return void popBox.replaceChildren();
   const active = document.activeElement as HTMLElement | null;
   const key = active && popBox.contains(active) ? active.dataset.key : undefined;
@@ -354,23 +358,24 @@ function renderPop(): void {
       show,
     ];
   } else if (pop === "kids") {
-    // the children's ages: one press, one child; the youngest's and the oldest's for more
+    // the ages, from and to: the first press is «Fra», the next «Til»; one press alone is that age
     const ages = filters.kids ? filters.ages : null;
-    const label = ages && agesLabel(ages);
-    const unknown = waiting ? null : filtered(pool(), placesNow(), { ...filters, kids: true, adults: false, ages: null }).filter((e) => noAge(e.analysis!)).length;
+    // the field the next press sets; a press on «Fra» starts again, on «Til» changes the other end
+    const next = ageAt ?? nextAge(ages);
+    const field = (key: "from" | "to", name: string, a: number | undefined) =>
+      h("button", { type: "button", class: next === key ? "next" : "", "data-key": `at-${key}`, "aria-pressed": String(next === key), click: () => { ageAt = key; renderPop(); } }, h("small", {}, name), h("b", {}, a === undefined ? "–" : agesLabel([a, a])));
     // «For børn» with no ages is every event for children
     const none = !ages && !filters.kids;
     const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, none ? t.pickAge : state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
     go.disabled = none;
     body = [
       head(t.agesTitle),
-      h("p", { class: "hint" }, !ages ? t.agesHint.none : ages[0] === ages[1] ? t.agesHint.one(label!) : t.agesHint.two(label!)),
+      h("div", { class: "range" }, field("from", t.ageFrom, ages?.[0]), field("to", t.ageTo, ages?.[1])),
       h("div", { class: "cal ages", role: "group", "aria-label": t.agesTitle }, ...[...Array(13).keys()].map((a) => {
         const end = !!ages && (a === ages[0] || a === ages[1]);
         const between = !!ages && a > ages[0] && a < ages[1];
-        return h("button", { type: "button", class: `d${end ? " end" : between ? " in" : ""}`, "data-key": `age-${a}`, "aria-pressed": String(end || between), "aria-label": t.ageLabel(a), click: () => setFilters({ ...filters, kids: true, adults: false, ages: pressAge(ages, a) }) }, ageName(a));
+        return h("button", { type: "button", class: `d${end ? " end" : between ? " in" : ""}`, "data-key": `age-${a}`, "aria-pressed": String(end || between), "aria-label": t.ageLabel(a), click: () => { const at = next; ageAt = null; setFilters({ ...filters, kids: true, adults: false, ages: pressAge(ages, a, at) }); } }, ageName(a));
       })),
-      !!ages && h("button", { type: "button", class: "check", "data-key": "unknown", "aria-pressed": String(filters.unknownAge), click: () => setFilters({ ...filters, unknownAge: !filters.unknownAge }) }, h("span", { class: "box" }, icon(14, CHECK)), t.unknownAge(unknown ?? 0)),
       go,
       h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(filters.kids ? toggled(filters, "kids") : { ...filters, kids: true, adults: false, ages: null }); openPop(null); } }, filters.kids ? t.kidsOff : t.allKids),
     ];
@@ -417,7 +422,7 @@ function setEveryDay(): void {
   render();
   void loadWeek();
 }
-/** Another day, or the first of a period, at the times chosen; «Fra nu af» is one day's, today's. */
+/** Another day, or the first of a period, at the times chosen; «Resten af dagen» is one day's, today's. */
 function choose(d: string | null): Promise<void> {
   chosen = d;
   times = times.filter((s) => s !== "now" || (isToday() && single()));
@@ -502,7 +507,7 @@ function setFilters(f: Filters): void {
 const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
 // «For børn» asks the children's ages first
 for (const [id, key] of FLAGS) $(id).onclick = () => (key === "kids" ? openPop(pop === "kids" ? null : "kids") : setFilters(toggled(filters, key)));
-const kidsName = () => (filters.kids && filters.ages ? `${t.kidsFilter} · ${agesLabel(filters.ages)}` : t.kidsFilter);
+const kidsName = () => (filters.kids && filters.ages ? t.kidsAges(agesLabel(filters.ages)) : t.kidsFilter);
 /** What the counts are of: a place's coming days, else the day's or the days' in the area and the time chosen. */
 const pool = (): Event[] => (venue ? venue.events : single() ? inTime() : inWeek());
 const countOf = (f: Filters): number => filtered(pool(), placesNow(), f).length;
