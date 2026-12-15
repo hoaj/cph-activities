@@ -33,7 +33,7 @@ export interface Analysis {
   language: Language;
   /** null when nothing says. */
   outdoor: boolean | null;
-  /** An event anyone may go to; false for a course over weeks, a class, a service, aid or counselling, a closed meeting. Logged, not yet used. */
+  /** An event anyone may go to; false for a course over weeks, a class, a service, aid or counselling, a closed meeting. One that does not belong is not served. */
   belongs: boolean;
   /** One short sentence, for `belongs` false. */
   reason: string;
