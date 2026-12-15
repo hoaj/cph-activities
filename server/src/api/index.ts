@@ -40,15 +40,17 @@ function makeDay(store: Store, day: string): Day {
     day,
     collectedAt: SOURCES.map((source) => ({ source, at: age.get(source) ?? null })),
     places,
-    events: events.map(({ title, start, end, price, soldOut, description, home, links, rows }, i) => {
+    // what the analysis says does not belong (a course over weeks, aid, a closed meeting) is not served; its id is counted all the same, so the others' stay
+    events: events.flatMap(({ title, start, end, price, soldOut, description, home, links, rows }, i) => {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
       const a = analyses.get(keys[i]!) ?? before.get(keyed[i]!.before);
+      if (a?.belongs === false) return [];
       const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
-      return { id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis };
+      return [{ id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis }];
     }),
   };
 }
