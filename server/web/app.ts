@@ -2,7 +2,8 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { AREAS, clock, colorOf, COLORS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, MAX, meta, MIN, minutes, anyReportUrl, NO_FILTERS, notes, pins, reportUrl, sections, PARTS, slotSpans, stateOf, stripDay, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, whatLabel, whenLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
@@ -40,6 +41,10 @@ document.title = t.title;
 document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = t.description;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) el.textContent = t[el.dataset.t as keyof typeof t] as string;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel as keyof typeof t] as string);
+for (const a of document.querySelectorAll<HTMLAnchorElement>("#pages a")) {
+  a.textContent = t.landings[a.pathname.slice(1) as keyof typeof t.landings];
+  if (lang === "en") a.search = "lang=en";
+}
 /** The other language, by its code on a quiet round button over the map. The page is made anew in it, the map's names too. */
 const langButton = $("lang");
 langButton.textContent = t.other.short;
@@ -139,6 +144,17 @@ function openLinked(): void {
   }
   press(e);
   rowEl(id)?.scrollIntoView({ block: "center" });
+}
+/** An event shown for the visitor's AI agent, as a shared one is: its day's list, and its card. False when it is not there. */
+async function showEvent(d: string, id: string): Promise<boolean> {
+  exitVenue();
+  everyDay = false;
+  go("list");
+  linked = id;
+  await choose(d === today() ? null : d);
+  openLinked();
+  if (linked === id) linked = null;
+  return eventId === id;
 }
 /** The 14 days are listed: every day, or the search. */
 const multi = () => !venue && (everyDay || screen === "search");
@@ -334,13 +350,13 @@ dayList.addEventListener("keydown", (e) => {
 document.addEventListener("pointerdown", (e) => !dayList.hidden && !(e.target as Element).closest(".day") && showDays(false), true);
 dayButton.parentElement!.addEventListener("focusout", (e) => !dayList.hidden && !(e.relatedTarget as Element | null)?.closest(".day") && e.relatedTarget && showDays(false));
 /** Another day, at the times chosen; «Fra nu af» is today's, «Hele dagen» the other days'. */
-function choose(d: string | null): void {
+function choose(d: string | null): Promise<void> {
   chosen = d;
   times = times.filter((s) => s !== (isToday() ? "all" : "now"));
   clear();
   renderFilters();
   if (data?.day === day()) render();
-  void load();
+  return load();
 }
 
 // --- the map's buttons: the area chosen, all of it again, where the visitor is, and the language
@@ -379,7 +395,7 @@ search.placeholder = t.searchHint;
 search.value = query;
 search.before(icon(18, SEARCH));
 $("open-search").append(icon(20, SEARCH));
-const TOGGLES = [["f-kids", "kids"], ["f-free", "free"]] as const;
+const TOGGLES = [["f-kids", "kids"], ["f-adults", "adults"], ["f-free", "free"]] as const;
 for (const [id] of TOGGLES) $(id).prepend(icon(16, CHECK));
 function setFilters(f: Filters): void {
   filters = f;
@@ -387,7 +403,7 @@ function setFilters(f: Filters): void {
   render();
 }
 const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
-for (const [id, key] of TOGGLES) $(id).onclick = () => setFilters({ ...filters, [key]: !filters[key] });
+for (const [id, key] of TOGGLES) $(id).onclick = () => setFilters(toggled(filters, key));
 /** To a question, the list or the search. On a phone the search has the sheet high, above the keyboard. */
 function go(s: Screen): void {
   screen = s;
@@ -933,9 +949,5 @@ document.addEventListener("visibilitychange", tick);
 renderFilters();
 void load();
 if (multi()) void loadWeek();
-// Page views go to Cloudflare Web Analytics, cookieless. Cloudflare adds the beacon itself on cphtoday.dk, which it proxies; *.hoaj.io is not proxied, so the page adds it there, with the hoaj.io site's token.
-if (location.hostname.endsWith(".hoaj.io")) {
-  const beacon = h("script", { src: "https://static.cloudflareinsights.com/beacon.min.js", "data-cf-beacon": JSON.stringify({ token: "61da34ccbf7548349f350077aaa6c5ab" }) }) as HTMLScriptElement;
-  beacon.defer = true;
-  document.head.append(beacon);
-}
+registerTools(showEvent, timeNow);
+// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvaskerder.dk, which it proxies.

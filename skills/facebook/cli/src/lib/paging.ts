@@ -10,6 +10,13 @@ const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.i
 /** The events tab's pagination query, as Facebook names it in the x-fb-friendly-name header. */
 export const PAGINATION = "ProfileCometAppCollectionEventsRendererPaginationQuery";
 
+/**
+ * The requests the tab must be let send: the pagination query, and the query with which the page at times loads its
+ * events section again before it pages (measured on 2026-12-13: never from some addresses, every time from others). With
+ * that one aborted the tab stays empty and never asks for more than its first 8 events. Both only read.
+ */
+export const TAB_QUERIES = /^ProfileComet(?:AppCollectionEventsRendererPagination|TopAppSection)Query$/;
+
 /** At most this many calls past the scrolling in one reading (about 80 more events). */
 export const MAX_CALLS = 10;
 

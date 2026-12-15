@@ -1,16 +1,16 @@
 /**
  * What search engines and AI answers read: five pages made on the server from the days (the page itself is built in
- * the browser, so a crawler that runs no script sees nothing in it), robots.txt, sitemap.xml and llms.txt. Each page
+ * the browser, so a crawler that runs no script sees no events in it), robots.txt, sitemap.xml and llms.txt. Each page
  * lists its events with schema.org Event data, and a few questions answered from the same numbers. Danish at its own
  * path, English at `?lang=en`, each canonical to itself, the pair named by hreflang (the pattern of boligher.dk).
  */
-import { addDays, copenhagen, days as daysFrom } from "./clock";
+import { addDays, copenhagen, days as daysFrom, weekendOf } from "./clock";
 import { today } from "./collect/schedule";
 import { asset, type Asset } from "./assets";
 import type { Day, Event, Place } from "./api";
 import { da, en, type Lang } from "../web/i18n";
 
-export const ORIGIN = "https://cphtoday.dk";
+export const ORIGIN = "https://kbh.hvaskerder.dk";
 
 export type LandingId = "i-dag" | "i-morgen" | "weekend" | "gratis" | "for-boern";
 export const LANDINGS: LandingId[] = ["i-dag", "i-morgen", "weekend", "gratis", "for-boern"];
@@ -20,11 +20,11 @@ const WEEK = 7;
 
 const words = {
   da: {
-    "i-dag": { title: "Hvad sker der i København i dag", short: "I dag" },
-    "i-morgen": { title: "Hvad sker der i København i morgen", short: "I morgen" },
-    weekend: { title: "Hvad sker der i København i weekenden", short: "Weekenden" },
-    gratis: { title: "Gratis arrangementer i København", short: "Gratis" },
-    "for-boern": { title: "Ting at lave med børn i København", short: "For børn" },
+    "i-dag": { short: "I dag" },
+    "i-morgen": { short: "I morgen" },
+    weekend: { short: "Weekenden" },
+    gratis: { short: "Gratis" },
+    "for-boern": { short: "For børn" },
     lead: (n: number, when: string) => `${n} ${n === 1 ? "begivenhed" : "begivenheder"} i København og på Frederiksberg ${when}: koncerter, teater, udstillinger, markeder, foredrag og meget mere, samlet fra byens kalendere og opdateret hele dagen.`,
     leadFree: (n: number) => `${n} gratis ${n === 1 ? "begivenhed" : "begivenheder"} i København og på Frederiksberg de næste ${WEEK} dage, samlet fra byens kalendere og opdateret hele dagen.`,
     leadKids: (n: number) => `${n} ${n === 1 ? "begivenhed" : "begivenheder"} for børn i København og på Frederiksberg de næste ${WEEK} dage, samlet fra byens kalendere og opdateret hele dagen.`,
@@ -47,11 +47,11 @@ const words = {
     llms: "Begivenheder i København og på Frederiksberg i dag og de næste 13 dage, samlet fra byens kalendere (spillesteder, teatre, museer, biblioteker, kirker, markeder, Facebook-sider og flere) og opdateret hele dagen. Hver begivenhed står én gang, med tid, sted, pris og kategori. Gratis, uden login.",
   },
   en: {
-    "i-dag": { title: "What's on in Copenhagen today", short: "Today" },
-    "i-morgen": { title: "What's on in Copenhagen tomorrow", short: "Tomorrow" },
-    weekend: { title: "What's on in Copenhagen this weekend", short: "Weekend" },
-    gratis: { title: "Free events in Copenhagen", short: "Free" },
-    "for-boern": { title: "Things to do with kids in Copenhagen", short: "For kids" },
+    "i-dag": { short: "Today" },
+    "i-morgen": { short: "Tomorrow" },
+    weekend: { short: "Weekend" },
+    gratis: { short: "Free" },
+    "for-boern": { short: "For kids" },
     lead: (n: number, when: string) => `${n} ${n === 1 ? "event" : "events"} in Copenhagen and Frederiksberg ${when}: concerts, theatre, exhibitions, markets, talks and more, gathered from the city's calendars and updated all day.`,
     leadFree: (n: number) => `${n} free ${n === 1 ? "event" : "events"} in Copenhagen and Frederiksberg in the next ${WEEK} days, gathered from the city's calendars and updated all day.`,
     leadKids: (n: number) => `${n} ${n === 1 ? "event" : "events"} for children in Copenhagen and Frederiksberg in the next ${WEEK} days, gathered from the city's calendars and updated all day.`,
@@ -85,14 +85,10 @@ export const escapeHtml = (s: string): string =>
 
 /** The dates a landing shows, from today's. */
 export function landingDays(id: LandingId, first: string): string[] {
-  const all = daysFrom(first);
   if (id === "i-dag") return [first];
   if (id === "i-morgen") return [addDays(first, 1)];
-  if (id === "gratis" || id === "for-boern") return all.slice(0, WEEK);
-  // the coming Saturday and Sunday; on a Sunday, the Sunday
-  const weekday = (d: string) => new Date(`${d}T12:00:00Z`).getUTCDay();
-  const i = all.findIndex((d) => weekday(d) === 6 || weekday(d) === 0);
-  return weekday(all[i]!) === 0 ? [all[i]!] : [all[i]!, all[i + 1]!];
+  if (id === "gratis" || id === "for-boern") return daysFrom(first, WEEK);
+  return weekendOf(first);
 }
 
 const keep = (id: LandingId) => (e: Event): boolean =>
@@ -215,14 +211,14 @@ function document(p: { title: string; description: string; path: string; lang: L
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${escapeHtml(p.title)} · cph today</title>
+<title>${escapeHtml(p.title)} · hvaskerder</title>
 <meta name="description" content="${escapeHtml(p.description)}">
 <link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="da" href="${ORIGIN}${p.path}">
 <link rel="alternate" hreflang="en" href="${ORIGIN}${withLang(p.path, "en")}">
 <link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.path}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="cph today">
+<meta property="og:site_name" content="hvaskerder">
 <meta property="og:locale" content="${p.lang === "en" ? "en_GB" : "da_DK"}">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${escapeHtml(p.title)}">
@@ -237,7 +233,7 @@ function document(p: { title: string; description: string; path: string; lang: L
 <script type="application/ld+json">${ld}</script>
 </head>
 <body>
-<header><a class="home" href="/"><img src="/icon.svg?v=gables" width="32" height="32" alt="">cph today</a><a class="lang" href="${withLang(p.path, other)}" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a></header>
+<header><a class="home" href="/"><img src="/icon.svg?v=gables" width="32" height="32" alt="">hvaskerder</a><a class="lang" href="${withLang(p.path, other)}" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a></header>
 <main>
 ${p.main}
 </main>
@@ -260,7 +256,7 @@ export function landingHtml(id: LandingId, days: Day[], lang: Lang, from = ""): 
   const shown = shownByDay.flatMap((d) => d.shown);
   const when = id === "i-dag" ? `${w.whenToday}, ${dateText(days[0]?.day ?? "", lang)}` : id === "i-morgen" ? `${w.whenTomorrow}, ${dateText(days[0]?.day ?? "", lang)}` : w.whenWeekend;
   const lead = id === "gratis" ? w.leadFree(shown.length) : id === "for-boern" ? w.leadKids(shown.length) : w.lead(shown.length, days.length ? when : "");
-  const title = w[id].title;
+  const title = labels[lang].landings[id];
   const questions = faq(id, shown, lang, from);
   const item = (s: Shown) => {
     const e = s.event;
@@ -277,7 +273,7 @@ export function landingHtml(id: LandingId, days: Day[], lang: Lang, from = ""): 
     .filter((d) => d.shown.length || days.length === 1)
     .map((d) => `<section>\n<h2>${escapeHtml(dateText(d.day, lang))}</h2>\n${d.shown.length ? `<ol>\n${d.shown.map(item).join("\n")}\n</ol>` : `<p>${w.none}</p>`}\n</section>`)
     .join("\n");
-  const nav = `<nav aria-label="cph today"><ul>${LANDINGS.map((l) => `<li><a href="${withLang(`/${l}`, lang)}"${l === id ? ' aria-current="page"' : ""}>${w[l].short}</a></li>`).join("")}</ul></nav>`;
+  const nav = `<nav aria-label="hvaskerder"><ul>${LANDINGS.map((l) => `<li><a href="${withLang(`/${l}`, lang)}"${l === id ? ' aria-current="page"' : ""}>${w[l].short}</a></li>`).join("")}</ul></nav>`;
   const main = `<h1>${escapeHtml(title)}</h1>
 <p class="lead">${escapeHtml(lead)}</p>
 ${nav}
@@ -293,7 +289,7 @@ ${questions.map((q) => `<dt>${escapeHtml(q.q)}</dt><dd>${escapeHtml(q.a)}</dd>`)
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "CollectionPage", "@id": `${ORIGIN}${withLang(path, lang)}`, name: title, description: lead, inLanguage: lang, isPartOf: { "@type": "WebSite", name: "cph today", url: `${ORIGIN}/` } },
+      { "@type": "CollectionPage", "@id": `${ORIGIN}${withLang(path, lang)}`, name: title, description: lead, inLanguage: lang, isPartOf: { "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/` } },
       { "@type": "ItemList", numberOfItems: events.length, itemListElement: events.map((item, i) => ({ "@type": "ListItem", position: i + 1, item })) },
       { "@type": "FAQPage", mainEntity: questions.map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })) },
     ],
@@ -320,9 +316,9 @@ ${urls.join("\n")}
 
 /** The llms.txt convention (llmstxt.org): what the site is and where its readable pages are, for an agent deciding what to fetch. */
 export function llmsTxt(): string {
-  const page = (l: LandingId) => `- [${words.da[l].title}](${ORIGIN}/${l}) ([English](${ORIGIN}/${l}?lang=en): ${words.en[l].title})`;
+  const page = (l: LandingId) => `- [${da.landings[l]}](${ORIGIN}/${l}) ([English](${ORIGIN}/${l}?lang=en): ${en.landings[l]})`;
   return [
-    "# cph today",
+    "# hvaskerder",
     "",
     `> ${words.da.llms}`,
     "",
@@ -334,7 +330,7 @@ export function llmsTxt(): string {
     "",
     "## Kortet / The map",
     "",
-    `- [cph today](${ORIGIN}/): kortet med alle begivenheder, filtre for dag, tid, kategori, gratis, for børn og bydel / the map with every event, filtered by day, time, category, free, for kids and area`,
+    `- [hvaskerder](${ORIGIN}/): kortet med alle begivenheder, filtre for dag, tid, kategori, gratis, for børn, for voksne og bydel / the map with every event, filtered by day, time, category, free, for kids, for adults and area`,
     "",
   ].join("\n");
 }

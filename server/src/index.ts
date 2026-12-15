@@ -1,6 +1,7 @@
 // Entry point: PORT (default 8080), TRUST_PROXY, DATA_DIR (the collector runs when it is set) and LLM_API_KEY (with
-// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set), MAPBOX_TOKEN (a public token: the page uses Mapbox's map) and
-// ARCHIVE_TOKEN (the weekly judge reads the archive with it). See server/README.md.
+// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set), MAPBOX_TOKEN (a public token: the page uses Mapbox's map),
+// ARCHIVE_TOKEN (the weekly judge reads the archive with it) and FACEBOOK_PROXY (Facebook's pages are read through it when
+// Facebook walls the server). See server/README.md.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { llmFromEnv } from "./analyse";
@@ -21,7 +22,7 @@ if (dir) mkdirSync(dir, { recursive: true });
 const store = dir ? new Store(join(dir, "events.sqlite")) : undefined;
 const llm = llmFromEnv(process.env);
 if (dir && !llm) log("warning", { message: "LLM_API_KEY is not set: the analysis is off" });
-const collector = dir && store ? createCollector({ store, filer: filerFromEnv(process.env, log), log, stateRoot: join(dir, "state"), llm }) : undefined;
+const collector = dir && store ? createCollector({ store, filer: filerFromEnv(process.env, log), log, stateRoot: join(dir, "state"), llm, facebookProxy: process.env.FACEBOOK_PROXY }) : undefined;
 
 const days = store && createDays(store);
 const server = startServer({

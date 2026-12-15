@@ -2,7 +2,8 @@ import { describe, expect, test } from "bun:test";
 import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
-import { createPages, isoCopenhagen, landingDays, landingHtml, llmsTxt, robotsTxt, sitemapXml } from "../src/seo";
+import { createPages, isoCopenhagen, LANDINGS, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml } from "../src/seo";
+import { da } from "../web/i18n";
 
 const event = (over: Partial<Event>): Event => ({
   id: "kulturkbh:1@2026-12-11T19:00", title: "Julekoncert", start: "2026-12-11T19:00", end: "2026-12-11T21:00", placeId: "p1",
@@ -53,9 +54,9 @@ describe("a page", () => {
 
   test("canonical to itself, with the pair named by hreflang", () => {
     expect(html).toContain('<html lang="da">');
-    expect(html).toContain('<link rel="canonical" href="https://cphtoday.dk/i-dag">');
-    expect(html).toContain('<link rel="alternate" hreflang="en" href="https://cphtoday.dk/i-dag?lang=en">');
-    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://cphtoday.dk/i-dag">');
+    expect(html).toContain('<link rel="canonical" href="https://kbh.hvaskerder.dk/i-dag">');
+    expect(html).toContain('<link rel="alternate" hreflang="en" href="https://kbh.hvaskerder.dk/i-dag?lang=en">');
+    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="https://kbh.hvaskerder.dk/i-dag">');
     expect(html).toContain("<h1>Hvad sker der i København i dag</h1>");
   });
 
@@ -102,7 +103,7 @@ describe("a page", () => {
   test("the English page says so in its HTML", () => {
     const en = landingHtml("i-dag", [day], "en");
     expect(en).toContain('<html lang="en">');
-    expect(en).toContain('<link rel="canonical" href="https://cphtoday.dk/i-dag?lang=en">');
+    expect(en).toContain('<link rel="canonical" href="https://kbh.hvaskerder.dk/i-dag?lang=en">');
     expect(en).toContain("<h1>What&#39;s on in Copenhagen today</h1>");
   });
 
@@ -114,11 +115,11 @@ describe("a page", () => {
 });
 
 test("robots.txt, the sitemap and llms.txt", () => {
-  expect(robotsTxt()).toContain("Sitemap: https://cphtoday.dk/sitemap.xml");
+  expect(robotsTxt()).toContain("Sitemap: https://kbh.hvaskerder.dk/sitemap.xml");
   const map = sitemapXml();
   expect(map.match(/<url>/g)).toHaveLength(11);
-  expect(map).toContain("<loc>https://cphtoday.dk/weekend?lang=en</loc>");
-  expect(llmsTxt()).toContain("(https://cphtoday.dk/gratis)");
+  expect(map).toContain("<loc>https://kbh.hvaskerder.dk/weekend?lang=en</loc>");
+  expect(llmsTxt()).toContain("(https://kbh.hvaskerder.dk/gratis)");
 });
 
 describe("served", () => {
@@ -149,4 +150,14 @@ describe("served", () => {
     expect((await bare(new Request("http://localhost/i-dag"))).status).toBe(404);
     expect((await bare(new Request("http://localhost/robots.txt"))).status).toBe(200);
   });
+});
+
+test("the front page says what it is, names the site and links to every landing, without a script", async () => {
+  const html = await Bun.file(new URL("../web/index.html", import.meta.url)).text();
+  expect(ldOf(html)).toMatchObject({ "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/`, description: da.description });
+  expect(html).toContain(`<meta name="description" content="${da.description}">`);
+  expect(html).toContain(`data-t="description">${da.description}</p>`);
+  for (const id of LANDINGS) expect(html).toContain(`<a href="/${id}">${da.landings[id]}</a>`);
+  // some readers skip what is hidden
+  expect(html).toMatch(/<section id="ask-when"(?![^>]* hidden)[^>]*>/);
 });
