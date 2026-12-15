@@ -1,5 +1,5 @@
-// The events of the 14 days the analysis says do not belong on the website, with its reason, by source: what /api/days
-// leaves out (#144). It reads the store only.
+// The events of the 14 days the analysis says do not belong on the website, with its reason, by source: what to look
+// over before such events are left out (#144). It reads the store only.
 //   bun server/scripts/not-belonging.ts <DATA_DIR>
 import { join } from "node:path";
 import { keysOf } from "../src/analyse";
