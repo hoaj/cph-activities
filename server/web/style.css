@@ -30,7 +30,7 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 /* the days could not be fetched: said over the chips, with a retry */
 #failed { margin: 0; font-size: 14px; color: var(--ink); }
 #chips { display: flex; flex-direction: column; gap: 8px; }
-.flags { display: flex; gap: 6px; }
+.flags { display: flex; flex-wrap: wrap; gap: 6px; }
 #chips .flag { flex: 1 1 auto; padding: 0 10px; }
 /* the search: a round chip before the flags */
 #chips .find { flex: none; width: 36px; display: inline-grid; place-items: center; padding: 0; }
@@ -308,7 +308,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   #to-list { display: inline-flex; margin-left: auto; }
   #report-any { margin-left: 0; }
   /* over the list the map's own buttons would do nothing that is seen */
-  body[data-view="list"] :is(#locate, #zoom-out, #tilt) { display: none; }
+  body[data-covered] :is(#locate, #zoom-out, #tilt) { display: none; }
   /* under the map, the overview alone, with its grip: the list is a drag or a button away */
   #side[data-view="map"] #pages { display: none; }
   #overview { gap: 10px; padding: 0 16px max(16px, env(safe-area-inset-bottom)); border-bottom: 0; }
@@ -364,5 +364,4 @@ a.tool { color: var(--ink); text-decoration: none; }
 /* the smallest phone, 320 px wide: smaller chips still */
 @media (max-width: 360px) {
   .chip { padding: 0 9px 0 8px; font-size: 12.5px; }
-  .flags { flex-wrap: wrap; }
 }

@@ -557,11 +557,10 @@ function renderOverview(): void {
   $("results").hidden = PHONE.matches && shown === "map";
   const state = loadState();
   const waiting = state !== "done";
-  $("failed").hidden = state !== "failed";
+  // a place's coming days say it in their own list
+  $("failed").hidden = state !== "failed" || !!venue;
   $("to-list").replaceChildren(icon(20, view === "map" ? LIST : MAP));
   $("to-list").setAttribute("aria-label", view === "map" ? t.toList : t.toMap);
-  $("to-list").setAttribute("aria-pressed", String(view === "list"));
-  document.body.dataset.view = shown;
   $("f-kids").querySelector("span")!.textContent = kidsName();
   $("f-kids").setAttribute("aria-expanded", String(pop === "kids"));
   for (const [id, key] of FLAGS) {
@@ -757,7 +756,15 @@ function open(p: Place | undefined, closer: boolean): void {
 }
 const focusCard = () => cardOf()?.querySelector("button")?.focus({ preventScroll: true });
 /** What is pressed has changed, and nothing else: the list stays, its marks change. */
+/** On a phone: the map's own buttons are left out while the list or the search covers the map,
+ * and the list's button while a card or a place's days are open, where «3D» may take its room. */
+function marks(): void {
+  const open = !!(venue || eventId || placeId);
+  document.body.toggleAttribute("data-covered", PHONE.matches && !open && view !== "map" && sheet === "high");
+  $("to-list").hidden = open;
+}
 function select(): void {
+  marks();
   for (const el of list.querySelectorAll('[aria-pressed="true"]')) el.setAttribute("aria-pressed", "false");
   if (eventId) rowEl(eventId)?.setAttribute("aria-pressed", "true");
   const at = pinned();
@@ -891,6 +898,7 @@ function renderPins(pinMap = pinned()): void {
   map?.pins([...pinMap].map(([id, at]) => ({ place: placesNow().get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) })));
 }
 function render(): void {
+  marks();
   renderVenue();
   renderPill();
   renderOverview();
@@ -932,6 +940,7 @@ function setSheet(s: Sheet): void {
   setPx(height(s));
   setPx(Math.min(height(s), height("open")), "--under");
   map?.resize(stage.offsetHeight - was);
+  marks();
 }
 setSheet(listSheet());
 // the bar follows the overview's height, which its counts and chips change
