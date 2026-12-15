@@ -17,6 +17,8 @@ const CARD = 520;
 /** Between the pin and the card. */
 const GAP = 20;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+/** A mouse, which can point at a pin before it presses it; not a finger. */
+const pointer = matchMedia("(hover: hover) and (pointer: fine)");
 
 /** The S-train's and the Metro's colours, for their stations and lines; quieter than the events' pins. */
 const LINE: Record<string, string> = { S: "#c0392b", M: "#475569" };
@@ -67,8 +69,8 @@ export const over = (font: string[]): LayerSpecification[] => [
 
 interface Padding { top: number; right: number; bottom: number; left: number }
 interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
-/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. */
-export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void }
+/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. `peek`: what a pin under the mouse shows of its place, before it is pressed; null, nothing. */
+export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void; peek: (id: string) => HTMLElement | null }
 
 /** What both maps are made with, whichever draws them. */
 export const common = (o: Options) => ({
@@ -108,6 +110,11 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   let before: { center: maplibregl.LngLat; zoom: number; pitch: number; bearing: number } | null = null;
   const markers = new Map<string, maplibregl.Marker>();
   let popup: maplibregl.Popup | null = null;
+  /** Whether a pressed place is flown to in 3D, where the map can: the visitor's choice. Off, the map only moves to it, as ours does. */
+  let flyIn = true;
+  /** The place under the mouse, and what it shows of it. */
+  let peeked: { id: string; popup: maplibregl.Popup } | null = null;
+  const unpeek = () => (peeked?.popup.remove(), (peeked = null));
   /** While the map moves to the pressed place the card keeps its full height; it is fitted when the map stops. */
   let flying = false;
   map.on("moveend", () => ((flying = false), fit()));
@@ -126,6 +133,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     pins(pins: Pin[]): void {
       const ids = new Set(pins.map((p) => p.place.id));
       for (const [id, m] of markers) if (!ids.has(id)) (m.remove(), markers.delete(id));
+      if (peeked && !ids.has(peeked.id)) unpeek();
       for (const { place, n, on, color, now } of pins) {
         const { lng, lat } = place.point!;
         let m = markers.get(place.id);
@@ -133,7 +141,13 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
           const el = document.createElement("button");
           el.type = "button";
           el.dataset.place = place.id;
-          el.addEventListener("click", (e) => (e.stopPropagation(), o.onPin(place.id)));
+          el.addEventListener("click", (e) => (e.stopPropagation(), unpeek(), o.onPin(place.id)));
+          el.addEventListener("mouseenter", () => {
+            const content = pointer.matches && !el.classList.contains("on") ? o.peek(place.id) : null;
+            unpeek();
+            if (content) peeked = { id: place.id, popup: new lib.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, className: "peek", maxWidth: "280px", offset: 16, anchor: "bottom" }).setDOMContent(content).setLngLat(markers.get(place.id)!.getLngLat()).addTo(map) };
+          });
+          el.addEventListener("mouseleave", () => peeked?.id === place.id && unpeek());
           m = new lib.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
           markers.set(place.id, m);
         }
@@ -162,9 +176,16 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       const offset: [number, number] = [0, down + (p.top - p.bottom) / 2];
       flying = !still.matches;
       fit();
-      if (!tilt) return void map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: still.matches ? 0 : 350 });
+      if (!tilt || !flyIn) return void map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: still.matches ? 0 : 350 });
       before ??= { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
       map.flyTo({ center: place.point!, ...TILTED, offset, duration: still.matches ? 0 : 1600 });
+    },
+    /** Whether this map can fly to a place in 3D. */
+    tilts: tilt,
+    /** Flies to a pressed place in 3D, or not; turned off while it is there, the map lies flat again, and goes back when the card is closed. */
+    fly(on: boolean): void {
+      flyIn = on;
+      if (!on && before) map.easeTo({ pitch: 0, bearing: 0, duration: still.matches ? 0 : 600 });
     },
     /** Back to where the map was before it flew to a place. */
     level(): void {
