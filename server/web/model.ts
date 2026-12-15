@@ -191,11 +191,11 @@ export function whatLabel(f: Filters): string {
   const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter + (f.ages ? ` · ${agesLabel(f.ages)}` : "") : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
   return parts.length ? parts.map((p, i) => (i ? p.toLocaleLowerCase(t.locale) : p)).join(", ") : t.everything;
 }
-/** "Børn 1–3", "Børn <1 år", "Børn 3+", "For børn". */
+/** "Børn 1–3 år", "Børn <1 år", "Børn 3+", "For børn". */
 function kidsTag(a: { minAge: number | null; maxAge: number | null }): string {
   const lo = a.minAge ?? 0;
   const hi = a.maxAge !== null && a.maxAge >= lo ? a.maxAge : null;
-  if (hi !== null) return t.kidsAges(lo === hi ? agesLabel([lo, hi]) : `${lo}–${hi}`);
+  if (hi !== null) return t.kidsAges(agesLabel([lo, hi]));
   return a.minAge ? t.kidsFrom(a.minAge) : t.kidsTag;
 }
 export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };

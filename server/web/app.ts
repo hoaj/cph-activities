@@ -311,7 +311,8 @@ let popClosedAt = 0;
 /** A box opened, another in its place, or none. A card under it is closed. */
 function openPop(p: Pop | null): void {
   const was = pop;
-  if (p && !was) popFrom = document.activeElement as HTMLElement | null;
+  // from one box to another by a button outside it, as «For børn» is, focus goes back to that button
+  if (p && (!was || !popBox.contains(document.activeElement))) popFrom = document.activeElement as HTMLElement | null;
   pop = p;
   pending = null;
   if (p) close();
@@ -358,8 +359,10 @@ function renderPop(): void {
     const ages = filters.kids ? filters.ages : null;
     const label = ages && agesLabel(ages);
     const unknown = waiting ? null : filtered(pool(), placesNow(), { ...filters, kids: true, adults: false, ages: null }).filter((e) => noAge(e.analysis!)).length;
-    const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, !ages ? t.pickAge : state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
-    go.disabled = !ages || (!waiting && n === 0);
+    // «For børn» with no ages is every event for children
+    const none = !ages && !filters.kids;
+    const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, none ? t.pickAge : state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
+    go.disabled = none || (!waiting && n === 0);
     body = [
       head(t.agesTitle),
       h("p", { class: "hint" }, !ages ? t.agesHint.none : ages[0] === ages[1] ? t.agesHint.one(label!) : t.agesHint.two(label!)),
@@ -368,7 +371,7 @@ function renderPop(): void {
         const between = !!ages && a > ages[0] && a < ages[1];
         return h("button", { type: "button", class: `d${end ? " end" : between ? " in" : ""}`, "data-key": `age-${a}`, "aria-pressed": String(end || between), "aria-label": t.ageLabel(a), click: () => setFilters({ ...filters, kids: true, adults: false, ages: pressAge(ages, a) }) }, ageName(a));
       })),
-      h("button", { type: "button", class: "check", "data-key": "unknown", "aria-pressed": String(filters.unknownAge), click: () => setFilters({ ...filters, unknownAge: !filters.unknownAge }) }, h("span", { class: "box" }, icon(14, CHECK)), t.unknownAge(unknown ?? 0)),
+      !!ages && h("button", { type: "button", class: "check", "data-key": "unknown", "aria-pressed": String(filters.unknownAge), click: () => setFilters({ ...filters, unknownAge: !filters.unknownAge }) }, h("span", { class: "box" }, icon(14, CHECK)), t.unknownAge(unknown ?? 0)),
       go,
       h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(filters.kids ? toggled(filters, "kids") : { ...filters, kids: true, adults: false, ages: null }); openPop(null); } }, filters.kids ? t.kidsOff : t.allKids),
     ];
