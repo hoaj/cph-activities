@@ -254,6 +254,20 @@ export function jernbanecafeen(raw: Raw, date: string): Item[] {
     );
 }
 
+/** An event at Rallys, the café and craft beer bar in Sydhavnen, from the events list on rallys.dk: mostly its monthly pub quiz and tap takeovers. */
+export function rallys(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `rallys:${e.id}`, source: "rallys", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Rallys",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: /quiz/i.test(e.title) ? ["Quiz"] : [], indoor: e.address ? true : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])

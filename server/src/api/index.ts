@@ -17,7 +17,7 @@ export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" 
   analysis: ServedAnalysis | null;
 };
 /** What the page filters on and shows; lowestPrice only when no source gives a price. */
-export type ServedAnalysis = Pick<Analysis, "category" | "forKids" | "minAge" | "adultsOnly" | "free" | "lowestPrice" | "language">;
+export type ServedAnalysis = Pick<Analysis, "category" | "forKids" | "minAge" | "maxAge" | "adultsOnly" | "free" | "lowestPrice" | "language">;
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
@@ -29,8 +29,11 @@ export interface Day {
 function makeDay(store: Store, day: string): Day {
   const placed = placedDay(store, day);
   const { events, places, placeIds } = placed;
-  const keys = keysOf(placed).map((k) => k.key);
+  const keyed = keysOf(placed);
+  const keys = keyed.map((k) => k.key);
   const analyses = store.analyses(keys);
+  // after PROMPT_VERSION is raised, the answer under the prompt before until it is asked again: the page is not without categories meanwhile
+  const before = store.analyses(keyed.filter((k) => !analyses.has(k.key)).map((k) => k.before));
   const age = new Map(store.states(day, day).map((s) => [s.source, s.okAt]));
   const seen = new Map<string, number>();
   return {
@@ -41,8 +44,8 @@ function makeDay(store: Store, day: string): Day {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
-      const a = analyses.get(keys[i]!);
-      const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
+      const a = analyses.get(keys[i]!) ?? before.get(keyed[i]!.before);
+      const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
       return { id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis };

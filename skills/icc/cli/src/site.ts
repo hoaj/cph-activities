@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "icc",
   repo: "hoaj/cph-activities",
-  version: "0.46.0",
+  version: "0.47.0",
   generatedWith: "0.35.1",
   origin: "https://icc.culmas.io",
   graphqlPath: "/graphql",

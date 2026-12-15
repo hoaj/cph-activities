@@ -6,7 +6,7 @@ import { DAY, row } from "../events/helpers";
 
 const AT = "2026-12-05T09:00:00.000Z";
 const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted-key", model: "planted-model" };
-const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, belongs: true, reason: "", startTime: null };
+const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, belongs: true, reason: "", startTime: null };
 let store: Store;
 let logs: [string, any][];
 beforeEach(() => {
@@ -26,8 +26,15 @@ describe("the answer", () => {
     expect(parseAnalysis(JSON.stringify(ANSWER))).toEqual(ANSWER);
     expect(parseAnalysis("```json\n" + JSON.stringify({ ...ANSWER, minAge: 3.4 }) + "\n```")).toEqual({ ...ANSWER, minAge: 3 });
   });
+  test("has the ages it is for in whole years, the oldest too", () => {
+    const ages = (minAge: unknown, maxAge: unknown) => parseAnalysis(JSON.stringify({ ...ANSWER, forKids: true, minAge, maxAge }));
+    expect([ages(3, 8), ages(0.4, 1.2), ages(5, null)].map((a) => [a?.minAge, a?.maxAge])).toEqual([[3, 8], [0, 1], [5, null]]);
+    // an answer without the oldest age is not the shape asked for
+    const { maxAge: _, ...old } = ANSWER;
+    expect(parseAnalysis(JSON.stringify(old))).toBeNull();
+  });
   test("is none when a field is not of its kind", () => {
-    for (const bad of [{ category: "Koncert" }, { language: "english" }, { forKids: "yes" }, { minAge: -1 }, { free: "maybe" }, { belongs: null }]) expect(parseAnalysis(JSON.stringify({ ...ANSWER, ...bad }))).toBeNull();
+    for (const bad of [{ category: "Koncert" }, { language: "english" }, { forKids: "yes" }, { minAge: -1 }, { maxAge: "8" }, { free: "maybe" }, { belongs: null }]) expect(parseAnalysis(JSON.stringify({ ...ANSWER, ...bad }))).toBeNull();
     expect(parseAnalysis("no json")).toBeNull();
   });
 

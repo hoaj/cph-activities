@@ -47,7 +47,7 @@ test("by when they start, both times with it, the night after the day too", () =
 });
 
 test("by words, category, area, price and for children", () => {
-  const analysis = { category: "koncert", forKids: true, minAge: null, adultsOnly: false, free: false, lowestPrice: null, language: "da" } as Event["analysis"];
+  const analysis = { category: "koncert", forKids: true, minAge: null, maxAge: null, adultsOnly: false, free: false, lowestPrice: null, language: "da" } as Event["analysis"];
   const day = of(NEXT, ev("jazz", null, { description: "Planted jazz", analysis }), ev("free", null, { placeId: "q", price: { kind: "free", min: 0, max: 0, text: null } }));
   expect([ids([day], { query: "JAZZ" }), ids([day], { categories: ["koncert"] }), ids([day], { areas: ["Valby"] }), ids([day], { forKids: true })]).toEqual([["jazz"], ["jazz"], ["jazz"], ["jazz"]]);
   expect([ids([day], { free: true }), ids([day], { areas: ["Indre By"] })]).toEqual([["free"], ["free"]]);
