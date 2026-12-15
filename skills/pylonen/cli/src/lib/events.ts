@@ -62,7 +62,8 @@ export function toRow(item: Item, origin: string): Row | null {
   const m = /^(\d{4}-\d{2}-\d{2})(?:T(\d{2}):(\d{2}))?/.exec(item.start ?? "");
   const title = item.title?.trim();
   if (!id || !m || !isRealDate(m[1]!) || !title) return null;
-  const time = m[2] ? `${m[2]}:${m[3]}` : null;
+  // The list writes T00:00:00 for an event with no time: midnight there is unknown, and the event's page tells.
+  const time = m[2] && `${m[2]}:${m[3]}` !== "00:00" ? `${m[2]}:${m[3]}` : null;
   return {
     id: `${id}:${m[1]}`, title, date: m[1]!, time, endDate: null, endTime: null, venue: VENUE, address: ADDRESS, area: "cph",
     organiser: null, price: null, priceMinDKK: null, priceMaxDKK: null, free: null, soldOut: null, cancelled: CANCELLED.test(title),
@@ -97,10 +98,10 @@ const hhmm = (s: string | null | undefined): string | null => (/^([01]\d|2[0-3])
 const detail = (page: EventPage, label: string) => page.details.find((d) => d.label?.trim().toLowerCase() === label);
 const TICKET = /ticket|billet/i;
 
-/** The row with what its page adds: the end (the next day when it is not after the start), organiser, entrance, text and ticket link. */
+/** The row with what its page adds: the start (the page's Time line decides; empty is unknown), the end (the next day when it is not after the start), organiser, entrance, text and ticket link. */
 export function withPage(row: Row, page: EventPage): Row {
   const times = detail(page, "time")?.times ?? [];
-  const time = row.time ?? hhmm(times[0]);
+  const time = hhmm(times[0]);
   const endTime = time ? hhmm(times[1]) : null;
   const ticket = page.links.find((l) => l.href && TICKET.test((l.text ?? []).join(" ")));
   const description = (page.description ?? []).join("\n").trim() || null;

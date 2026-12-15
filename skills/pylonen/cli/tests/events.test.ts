@@ -64,6 +64,14 @@ describe("parsing", () => {
     expect(priceOf("Donation")).toMatchObject({ priceMinDKK: null, free: null });
     expect(priceOf(null)).toMatchObject({ price: null, free: null });
   });
+  test("no time: the list's midnight is unknown, and the page's empty Time line gives no start", () => {
+    const row = toRow({ link: `${O}/events/a/`, start: "2038-11-12T00:00:00", title: "PLANTED" }, O)!;
+    expect(row.time).toBeNull();
+    const listed = toRow({ link: `${O}/events/a/`, start: "2038-11-12T17:00:00", title: "PLANTED" }, O)!;
+    const empty = { title: "PLANTED", details: [{ label: "Time", value: "–", times: ["", ""] }], description: null, links: [] };
+    expect(withPage(listed, empty)).toMatchObject({ time: null, endTime: null, endDate: null });
+    expect(withPage(row, { ...empty, details: [{ label: "Time", value: "00:00 – 05:00", times: ["00:00", "05:00"] }] })).toMatchObject({ time: "00:00", endTime: "05:00", endDate: "2038-11-12" });
+  });
   test("an end at or before the start is the next morning", () => {
     const row = toRow({ link: `${O}/events/a/`, start: "2038-12-19T21:00:00", title: "PLANTED" }, O)!;
     const page = { title: "PLANTED", details: [{ label: "Time", value: "21:00 – 04:00", times: ["21:00", "04:00"] }], description: null, links: [] };
@@ -74,7 +82,7 @@ describe("parsing", () => {
 
 describe("event list", () => {
   test("the day's events from both lists, with their pages' details; other days are not asked", async () => {
-    const { out, paths } = await run(site1([item("planted-night", "2038-12-19T21:00:00", "PLANTED NIGHT"), item("later", "2038-12-24T15:00:00", "LATER")], [item("earlier", "2038-12-19T11:00:00", "PLANTED MORNING")]));
+    const { out, paths } = await run(site1([item("planted-night", "2038-12-19T21:00:00", "PLANTED NIGHT"), item("later", "2038-12-24T15:00:00", "LATER")], [item("earlier", "2038-12-19T11:00:00", "PLANTED MORNING")], (path) => html(eventPage(path === "/events/earlier/" ? { from: "11:00", to: "14:00" } : {}))));
     expect(out).toMatchObject({ from: "2038-12-19", to: "2038-12-19", total: 2, complete: true, unreadable: 0, withoutDetails: 0 });
     expect(out.events.map((e: any) => [e.title, e.time])).toEqual([["PLANTED MORNING", "11:00"], ["PLANTED NIGHT", "21:00"]]);
     expect(out.events[1]).toMatchObject({ venue: "Pylonen", area: "cph", endDate: "2038-12-20", endTime: "04:00", organiser: "Planted Crew", priceMinDKK: 110, ticketUrl: "https://tickets.example.test/planted", soldOut: null, cancelled: false, detailsRead: true });
