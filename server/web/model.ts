@@ -103,10 +103,34 @@ export interface Filters {
   free: boolean;
   kids: boolean;
   adults: boolean;
+  /** With «For børn», the youngest child's age and the oldest's, the same for one child; 0 is under 1, 12 is 12 or older. */
+  ages: [number, number] | null;
+  /** With ages, those for children with no age given too. */
+  unknownAge: boolean;
 }
-export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false, adults: false };
-/** «For børn» and «For voksne» turn each other off: no event is both. */
-export const toggled = (f: Filters, key: "kids" | "adults" | "free"): Filters => ({ ...f, ...(key === "kids" && { adults: false }), ...(key === "adults" && { kids: false }), [key]: !f[key] });
+export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false, adults: false, ages: null, unknownAge: false };
+/** «For børn» and «For voksne» turn each other off: no event is both. «For børn» off forgets the ages. */
+export function toggled(f: Filters, key: "kids" | "adults" | "free"): Filters {
+  const r = { ...f, ...(key === "kids" && { adults: false }), ...(key === "adults" && { kids: false }), [key]: !f[key] };
+  return r.kids ? r : { ...r, ages: null };
+}
+/** A press in the age box: one age, or with one age before another, the two as the youngest and the oldest; after two it starts again. */
+export const pressAge = (ages: [number, number] | null, a: number): [number, number] => (ages && ages[0] === ages[1] && ages[0] !== a ? [Math.min(a, ages[0]), Math.max(a, ages[0])] : [a, a]);
+/** "<1", "4", "12+". */
+export const ageName = (a: number): string => (a === 0 ? "<1" : a === 12 ? "12+" : String(a));
+/** "1–4 år", "4 år", "<1 år". */
+export const agesLabel = ([lo, hi]: [number, number]): string => t.ages(lo === hi ? ageName(lo) : `${ageName(lo)}–${ageName(hi)}`);
+/** No age given: neither the youngest's nor the oldest's. */
+export const noAge = (a: { minAge: number | null; maxAge: number | null }): boolean => a.minAge === null && a.maxAge === null;
+/** An event fits the children when all of them can join: it is from the youngest's age or younger, and to the oldest's or older.
+ * An oldest age under the youngest is a wrong answer, read as none. One with neither age fits only when those are asked for. */
+export function fitsAges(a: { minAge: number | null; maxAge: number | null } | null, ages: [number, number] | null, unknownAge: boolean): boolean {
+  if (!ages) return true;
+  if (!a) return false;
+  const hi = a.maxAge !== null && a.maxAge >= (a.minAge ?? 0) ? a.maxAge : null;
+  if (noAge(a)) return unknownAge;
+  return (a.minAge ?? 0) <= ages[0] && (hi === null || hi >= ages[1]);
+}
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
 /** Each category's colour: its chip's dot, the dot in the list and its pins. */
@@ -125,7 +149,7 @@ function found(e: Event, p: Place | undefined, w: string[]): boolean {
   return w.every((x) => text.includes(x));
 }
 const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>
-  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || e.analysis?.forKids === true) && (!f.adults || e.analysis?.forKids === false);
+  found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || (e.analysis?.forKids === true && fitsAges(e.analysis, f.ages, f.unknownAge))) && (!f.adults || e.analysis?.forKids === false);
 export function filtered(events: Event[], places: Map<string, Place>, f: Filters): Event[] {
   const w = words(f.q);
   return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));
@@ -164,8 +188,15 @@ export const weekdays = (): string[] => [...Array(7).keys()].map((i) => capital(
 export const whereLabel = (areas: string[]): string => (areas.length ? areaName(areas[0]!) + (areas.length > 1 ? ` +${areas.length - 1}` : "") : t.allCity);
 /** The answer to «Hvad?»: the first category and how many more, then «for børn» or «for voksne», and «gratis»; nothing chosen is everything. */
 export function whatLabel(f: Filters): string {
-  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
+  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? t.kidsFilter + (f.ages ? ` · ${agesLabel(f.ages)}` : "") : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
   return parts.length ? parts.map((p, i) => (i ? p.toLocaleLowerCase(t.locale) : p)).join(", ") : t.everything;
+}
+/** "Børn 1–3 år", "Børn <1 år", "Børn 3+", "For børn". */
+function kidsTag(a: { minAge: number | null; maxAge: number | null }): string {
+  const lo = a.minAge ?? 0;
+  const hi = a.maxAge !== null && a.maxAge >= lo ? a.maxAge : null;
+  if (hi !== null) return t.kidsAges(agesLabel([lo, hi]));
+  return a.minAge ? t.kidsFrom(a.minAge) : t.kidsTag;
 }
 export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };
 /** The small marks under an event in the list and on its card, each with its own colour. */
@@ -175,7 +206,7 @@ export function tags(e: Event): Tag[] {
   const all: (Tag | false | null | undefined)[] = [
     e.soldOut && { text: t.soldOut, kind: "sold" },
     e.price.kind !== "free" && isFree(e) && { text: t.freeTag, kind: "free" },
-    a?.forKids && { text: a.minAge ? t.kidsFrom(a.minAge) : t.kidsTag, kind: "kids" },
+    a?.forKids && { text: kidsTag(a), kind: "kids" },
     a?.adultsOnly && { text: t.adultsTag, kind: "adults" },
     a?.language === "en" && { text: t.englishTag, kind: "english" },
   ];
