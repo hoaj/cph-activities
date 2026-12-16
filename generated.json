@@ -31,6 +31,7 @@
     "folketeatret": "0.35.1",
     "pylonen": "0.35.1",
     "rallys": "0.35.1",
-    "femoeren": "0.35.1"
+    "femoeren": "0.35.1",
+    "ffi": "0.35.1"
   }
 }

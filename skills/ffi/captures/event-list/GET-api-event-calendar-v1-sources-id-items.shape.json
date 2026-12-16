@@ -1,0 +1,405 @@
+{
+  "operation": "GET /api/event-calendar/v1/sources/:id/items",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "widget-data.service.elfsight.com",
+  "method": "GET",
+  "path": "/api/event-calendar/v1/sources/:id/items",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-widget-token": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "ids": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "age": null,
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-apo-via": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "last-modified": null,
+        "priority": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "payload": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "type": "object",
+                    "fields": {
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "time": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "end": {
+                    "type": "object",
+                    "fields": {
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "time": {
+                        "type": "string"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "isAllDay": {
+                    "type": "boolean"
+                  },
+                  "isHidden": {
+                    "type": "boolean"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "timeZone": {
+                    "type": "string"
+                  },
+                  "repeatPeriod": {
+                    "type": "string"
+                  },
+                  "repeatInterval": {
+                    "type": "number"
+                  },
+                  "repeatFrequency": {
+                    "type": "string"
+                  },
+                  "repeatWeeklyOnDays": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "repeatMonthlyOnDay": {
+                    "type": "string"
+                  },
+                  "repeatEnds": {
+                    "type": "string"
+                  },
+                  "repeatEndsOccurrences": {
+                    "type": "number"
+                  },
+                  "repeatEndsDate": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "fields": {
+                          "date": {
+                            "type": "string",
+                            "format": "date"
+                          },
+                          "time": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "exceptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "originalDate": {
+                          "type": "number"
+                        },
+                        "rescheduledEnd": {
+                          "type": "object",
+                          "fields": {
+                            "date": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "time": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "rescheduledStart": {
+                          "type": "object",
+                          "fields": {
+                            "date": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "time": {
+                              "type": "string"
+                            },
+                            "type": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "optional": [
+                        "rescheduledEnd",
+                        "rescheduledStart"
+                      ]
+                    }
+                  },
+                  "eventTypeIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "locationIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "hostIds": {
+                    "type": "array"
+                  },
+                  "tags": {
+                    "type": "array"
+                  },
+                  "color": {
+                    "type": "string"
+                  },
+                  "images": {
+                    "type": "array"
+                  },
+                  "coverImage": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "size": {
+                        "type": "number"
+                      },
+                      "type": {
+                        "type": "string"
+                      },
+                      "extension": {
+                        "type": "string"
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "height": {
+                        "type": "number"
+                      },
+                      "alt": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "video": {
+                    "type": "null"
+                  },
+                  "file": {
+                    "type": "null"
+                  },
+                  "actions": {
+                    "type": "array"
+                  },
+                  "actionsCaption": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "code": {
+              "type": "number"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "payload[].description",
+          "outline": [
+            {
+              "tag": "div",
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href"
+                  ],
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "span",
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "em",
+                          "text": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "text": true
+                    },
+                    {
+                      "tag": "br",
+                      "many": true
+                    },
+                    {
+                      "tag": "em",
+                      "children": [
+                        {
+                          "tag": "u"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "u"
+                    }
+                  ]
+                },
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "em",
+                  "text": true
+                },
+                {
+                  "tag": "a",
+                  "classes": [
+                    "x_OWAAutoLink"
+                  ],
+                  "attrs": [
+                    "href"
+                  ],
+                  "children": [
+                    {
+                      "tag": "span",
+                      "children": [
+                        {
+                          "tag": "em",
+                          "text": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "br",
+              "many": true
+            },
+            {
+              "tag": "ul",
+              "children": [
+                {
+                  "tag": "li",
+                  "children": [
+                    {
+                      "tag": "div",
+                      "text": true
+                    }
+                  ],
+                  "many": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 2,
+  "aborted": 0,
+  "html": true
+}
