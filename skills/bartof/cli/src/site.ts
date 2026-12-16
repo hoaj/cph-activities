@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "bartof",
   repo: "hoaj/cph-activities",
-  version: "0.48.0",
+  version: "0.51.0",
   generatedWith: "0.35.1",
   origin: "https://bartofcafe.dk",
   graphqlPath: "/graphql",
