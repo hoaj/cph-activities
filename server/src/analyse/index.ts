@@ -48,7 +48,7 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 6;
+export const PROMPT_VERSION = 7;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
@@ -70,7 +70,7 @@ category, exactly one of, each thing in one only:
 - "andet": anything else: a play room, a festival of mixed things, a choir one joins to sing in
 
 forKids: true when it is made for children or families, false when children may come but it is not for them.
-minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9).
+minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9). Made for the whole family or for all ages, with no age given ("for hele familien", "alle aldre", "for store og små", a family show, a family day): 0 and null.
 adultsOnly: true for 18+ or what is plainly only for adults (a whisky tasting, a club night); false otherwise.
 free: true when going is free (free entry, "gratis", "fri entré"), false when it costs, null when nothing says.
 lowestPrice: the lowest full price for one adult in DKK as a number, when it says; null otherwise.
