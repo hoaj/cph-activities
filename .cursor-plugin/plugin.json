@@ -21,7 +21,6 @@
     "./skills/cph-activities",
     "./skills/cph-activities-feedback",
     "./skills/culturebox",
-    "./skills/dmi",
     "./skills/facebook",
     "./skills/femoeren",
     "./skills/ffi",
@@ -43,7 +42,6 @@
     "./skills/thepond",
     "./skills/understory",
     "./skills/vega",
-    "./skills/visitorservice",
-    "./skills/wannasport"
+    "./skills/visitorservice"
   ]
 }
