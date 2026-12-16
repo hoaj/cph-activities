@@ -514,9 +514,11 @@ let openKind: Category | null = null;
 function openField(c: Category | null): void {
   const from = openKind;
   const list = $("kinds-list");
-  // on a phone the field has the categories' height, so the sheet under the map stays where it is; in a row (the list's) they have none
-  if (c && !from && PHONE.matches && side.dataset.view !== "list" && list.offsetHeight > 0) list.style.setProperty("--kinds-h", `${list.offsetHeight}px`);
+  const chips = $("chips");
+  // on a phone the field takes the place of the flags and the categories, at their height, so the sheet under the map stays where it is; in a row (the list's) they have none
+  if (c && !from && PHONE.matches && side.dataset.view !== "list" && chips.offsetHeight > 0) list.style.setProperty("--kinds-h", `${chips.offsetHeight}px`);
   if (!c) list.style.removeProperty("--kinds-h");
+  chips.toggleAttribute("data-field", !!c);
   openKind = c;
   render();
   $("kinds-list").querySelector<HTMLElement>(`[data-kind="${c ? "back" : from}"]`)?.focus({ preventScroll: true });
@@ -606,7 +608,7 @@ function renderOverview(): void {
     $("kinds-list").replaceChildren(h("div", { class: "field", style: `--c:${COLORS[c]}` },
       h("div", { class: "field-head" },
         h("button", { type: "button", class: "back", "data-kind": "back", "aria-label": t.backToKinds, click: () => openField(null) }, icon(16, BACK), t.allKinds),
-        h("b", {}, t.kindShort[c]), h("small", {}, only({ kinds: [c] })),
+        h("b", {}, t.kindShort[c]),
         h("button", { type: "button", class: "all", "data-kind": "all", "aria-pressed": String(whole), click: () => setFilters(toggleWhole(filters, c)) }, whole ? t.unpickAll : t.pickAll)),
       h("div", { class: "subs" }, ...SUBS(c).map((s) => {
         const on = whole || filters.subs.includes(subKey(c, s));
