@@ -39,5 +39,6 @@
   { "key": "a:mozartsvej 9", "name": "Rallys", "lat": 55.648441, "lng": 12.53251 },
   { "key": "n:poolen", "source": "femoeren", "name": "Poolen, Refshalevej 189", "lat": 55.69105, "lng": 12.62233 },
   { "key": "a:vesterbrogade 49", "name": "Eliaskirken", "lat": 55.671897, "lng": 12.555309 },
-  { "key": "a:topstykket 20", "name": "Kirkeskibet 2450, the Church Ship", "lat": 55.652504, "lng": 12.555563 }
+  { "key": "a:topstykket 20", "name": "Kirkeskibet 2450, the Church Ship", "lat": 55.652504, "lng": 12.555563 },
+  { "key": "a:nordre fasanvej 46", "name": "Bartof Café", "lat": 55.683763, "lng": 12.524565 }
 ]
