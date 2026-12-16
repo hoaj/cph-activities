@@ -3,12 +3,12 @@
 @font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url("/fonts/space-grotesk.woff2") format("woff2"); }
 
-:root { --ink: #0f172a; --text: #334155; --mute: #5b6779; --soft: #f3f5f8; --hover: #e9edf3; --line: #e3e6ee; --edge: #cfd6e4; --blue: #1d4ed8; --red: #c81e1e; --head: "Space Grotesk", Inter, sans-serif; --card: 520px; color-scheme: light; }
+:root { --ink: #0f172a; --text: #334155; --mute: #5b6779; --soft: #f3f5f8; --hover: #e9edf3; --line: #e3e6ee; --edge: #cfd6e4; --blue: #1d4ed8; --head: "Space Grotesk", Inter, sans-serif; --card: 520px; color-scheme: light; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; margin: 0; }
 body { display: flex; flex-direction: column; overflow: hidden; background: #fff; color: var(--text); font: 16px/1.5 Inter, system-ui, sans-serif; }
-button, select { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--blue); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -36,9 +36,9 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 #chips .find { flex: none; width: 36px; display: inline-grid; place-items: center; padding: 0; }
 .flag { height: 36px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 600; white-space: nowrap; }
 .flag small, .chip small { font-size: 12px; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; }
-.flag:hover, .chip:hover { background: var(--hover); }
-.flag[aria-pressed="true"] { background: var(--ink); color: #fff; }
-.flag[aria-pressed="true"] small { color: #cbd5e1; }
+.flag:hover, .chip:hover, .kind:hover { background: var(--hover); }
+.flag[aria-pressed="true"], .kind[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.flag[aria-pressed="true"] small, .kind[aria-pressed="true"] small { color: #cbd5e1; }
 #kinds-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { height: 34px; display: inline-flex; align-items: center; gap: 7px; padding: 0 11px 0 10px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .chip .dot { width: 10px; height: 10px; }
@@ -59,12 +59,13 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 /* a quiet line at the list's foot, folded: what the page is, and the same events as plain pages (src/seo.ts) */
 #pages { margin: 16px 28px 32px; font-size: 13px; color: var(--mute); }
 #pages summary { width: fit-content; cursor: pointer; }
-#pages ul { margin: 8px 0 0; padding: 0; list-style: none; }
+#pages ul { margin: 8px 0 0; }
 #pages a { display: inline-block; padding: 6px 0; font-size: 14px; font-weight: 600; text-decoration: none; }
 #pages a:hover { text-decoration: underline; }
 
 /* the pill over the map: the days and times, and the areas */
-.pill { flex: 0 1 auto; min-width: 0; display: flex; height: 48px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgb(15 23 42 / 0.16); }
+/* first over the map: the round buttons after it are at the far end, whichever of them are there */
+.pill { flex: 0 1 auto; min-width: 0; margin-right: auto; display: flex; height: 48px; border-radius: 999px; background: #fff; box-shadow: 0 2px 10px rgb(15 23 42 / 0.16); }
 .pill button { display: flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; background: none; color: var(--ink); }
 .pill button:hover { background: #f7f9fc; }
 .pill button[aria-expanded="true"] { background: #e8effd; }
@@ -78,10 +79,10 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .pill-where i { position: absolute; top: 3px; right: 5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--blue); color: #fff; font: 700 11px/18px Inter, sans-serif; text-align: center; }
 
 /* the box under the pill: the calendar and the times, the areas, or the kinds and their colours */
-#pop { position: absolute; z-index: 72; top: 76px; left: calc(440px + 16px); width: min(400px, calc(100% - 472px)); max-height: calc(100% - 92px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
+#pop { position: absolute; z-index: 8; top: 76px; left: calc(440px + 16px); width: min(400px, calc(100% - 472px)); max-height: calc(100% - 92px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; border-radius: 20px; background: #fff; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
 #pop > * { flex-shrink: 0; }
 /* under a box the page is dark, and a press there only closes the box */
-#shade { position: absolute; z-index: 71; inset: 0; background: rgb(15 23 42 / 0.45); }
+#shade { position: absolute; z-index: 7; inset: 0; background: rgb(15 23 42 / 0.45); }
 .pop-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .pop-head h2 { font: 700 22px/1.2 var(--head); color: var(--ink); outline: none; }
 .pop-head .close { width: 36px; height: 36px; }
@@ -99,7 +100,7 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .ages .d { font-size: 14px; }
 /* the ages chosen, «Fra» and «Til»: the one the next press sets has the blue edge */
 .range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.range button { height: 54px; text-align: left; box-sizing: border-box; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--soft); display: flex; flex-direction: column; justify-content: center; }
+.range button { height: 54px; text-align: left; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--soft); display: flex; flex-direction: column; justify-content: center; }
 .range .next { border-color: var(--blue); background: #fff; }
 .range button:not(.next):hover { background: var(--hover); }
 .range small { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--mute); }
@@ -114,11 +115,8 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .slot[aria-pressed="true"] span { color: var(--blue); }
 .areas { display: flex; flex-wrap: wrap; gap: 6px; }
 .kind { height: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 500; }
-.kind:hover { background: var(--hover); }
-.kind[aria-pressed="true"] { background: var(--ink); color: #fff; }
 /* an area's number of events; none there, quieter */
 .kind small { font-size: 12px; font-weight: 600; color: var(--mute); }
-.kind[aria-pressed="true"] small { color: #cbd5e1; }
 .kind.zero { color: var(--mute); }
 #pop h3 { margin-top: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
 .colors { display: flex; flex-direction: column; margin: -6px -8px 0; }
@@ -136,13 +134,12 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 /* the search: across the 14 days, whatever is chosen */
 #searchbar { position: sticky; top: 0; z-index: 5; padding: 28px 28px 4px; background: #fff; }
 .search { position: relative; display: flex; align-items: center; gap: 8px; }
-.search > svg { position: absolute; left: 16px; top: 16px; color: var(--mute); pointer-events: none; }
+.search > svg { position: absolute; z-index: 1; left: 16px; top: 16px; color: var(--mute); pointer-events: none; }
 #search { flex: 1; min-width: 0; height: 52px; padding: 0 16px 0 46px; border: 2px solid var(--blue); border-radius: 999px; background: #fff; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
 #search::-webkit-search-cancel-button { display: none; }
 /* the search opens out of its button: the field grows from the right, then the rest comes in */
 #searchbar:not([hidden]) #search { animation: search-grow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #searchbar:not([hidden]) #search-cancel { animation: come-in 0.22s 0.1s ease-out both; }
-.search > svg { z-index: 1; }
 #searchbar:not([hidden]) .search > svg { animation: come-in 0.2s 0.16s ease-out both; }
 #searchbar:not([hidden]) .hint, #searchbar:not([hidden]) ~ #results { animation: rise-in 0.25s 0.12s ease-out both; }
 @keyframes search-grow { from { clip-path: inset(0 0 0 calc(100% - 52px) round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
@@ -185,12 +182,12 @@ li.sold .title { text-decoration: line-through; }
 #list .where > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .meta { padding-left: 16px; font-size: 14px; color: var(--mute); overflow-wrap: anywhere; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.tags span, .tag { padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; line-height: 1.3; }
-.tags .free, .tag.free { background: #dcfce7; color: #166534; }
-.tags .kids, .tag.kids { background: #fef3c7; color: #92400e; }
-.tags .sold, .tag.sold { background: #fee2e2; color: #991b1b; }
-.tags .english, .tag.english { background: #e0e7ff; color: #3730a3; }
-.tags .adults, .tag.adults { background: #f1f5f9; color: var(--text); }
+.tag { padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; line-height: 1.3; }
+.tag.free { background: #dcfce7; color: #166534; }
+.tag.kids { background: #fef3c7; color: #92400e; }
+.tag.sold { background: #fee2e2; color: #991b1b; }
+.tag.english { background: #e0e7ff; color: #3730a3; }
+.tag.adults { background: #f1f5f9; color: var(--text); }
 
 /* the map, and its buttons along its top */
 #stage { flex: 1; min-width: 0; position: relative; z-index: 0; overflow: hidden; background: #edf0f4; }
@@ -200,14 +197,12 @@ li.sold .title { text-decoration: line-through; }
 .tools > * { pointer-events: auto; }
 .tool { height: 40px; display: inline-flex; align-items: center; gap: 8px; padding: 0 18px; border: 0; border-radius: 999px; background-color: #fff; box-shadow: 0 2px 10px rgb(15 23 42 / 0.16); font-size: 15px; font-weight: 600; color: var(--ink); white-space: nowrap; }
 .tool:hover { background-color: #f7f9fc; }
-/* the other language: its code, as dark as the icons beside it, at the far end */
 /* «Vis hvor jeg er», «Zoom ud» and the language, round, at the far end */
-.tool.icon { flex: none; width: 40px; justify-content: center; padding: 0; }
+.tool.icon, .lang { flex: none; width: 40px; justify-content: center; padding: 0; }
 a.tool { color: var(--ink); text-decoration: none; }
-#report-any { margin-left: auto; }
 /* on a phone only: the list in the map's place, and back */
 #to-list { display: none; }
-.lang { flex: none; width: 40px; justify-content: center; padding: 0; font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
+.lang { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
 .tool.busy, .tool:disabled { color: var(--mute); }
 .tool:disabled { background-color: #fff; cursor: default; }
 /* «3D», off: faint and struck through */
@@ -226,7 +221,6 @@ a.tool { color: var(--ink); text-decoration: none; }
 [data-zoom="far"] .pin:not(.on) b { display: none; }
 [data-zoom="mid"] .pin:not(.on) { width: 16px; height: 16px; }
 [data-zoom="mid"] .pin:not(.on) b { left: 8px; top: -12px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; }
-/* where the visitor is: red */
 /* where the visitor is: sky blue, the colour of no category's pin */
 .maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: #0ea5e9; }
 .maplibregl-popup, .mapboxgl-popup { z-index: 70; }
@@ -243,7 +237,7 @@ a.tool { color: var(--ink); text-decoration: none; }
 .maplibregl-popup-content, .mapboxgl-popup-content { padding: 0; }
 .maplibregl-popup-tip, .mapboxgl-popup-tip { display: none; }
 #stage .card { width: 400px; max-width: calc(100vw - 32px); max-height: var(--card); }
-#corner { position: absolute; left: 16px; top: 80px; max-width: calc(100% - 32px); z-index: 71; }
+#corner { position: absolute; left: 16px; top: 80px; max-width: calc(100% - 32px); z-index: 4; }
 .nomap { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 24px; text-align: center; color: var(--mute); }
 /* clear of Mapbox's logo and credit at the bottom left */
 #credit { position: absolute; right: 0; bottom: 0; max-width: calc(100% - 140px); padding: 3px 8px; background: rgb(255 255 255 / 0.9); font-size: 12px; z-index: 2; }
@@ -258,7 +252,6 @@ a.tool { color: var(--ink); text-decoration: none; }
 .back { min-width: 0; height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--blue); font-size: 15px; font-weight: 600; }
 .back:hover { background: #eef3fe; }
 .back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* the way on, at the top right of a question: the way back mirrored */
 .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 24px 28px 28px; }
 /* the body scrolls; what is in it keeps its height */
 .body > * { flex-shrink: 0; }
@@ -318,10 +311,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   #side[data-sheet="down"]:not(.dragged) #overview { visibility: hidden; }
   #grip { flex: none; display: block; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
-  #to-list { display: inline-flex; margin-left: auto; }
-  #report-any { margin-left: 0; }
-  /* with a card or a place open the list button gives way, and the row still ends at the right */
-  #to-list[hidden] + #report-any { margin-left: auto; }
+  #to-list { display: inline-flex; }
   /* over the list the map's own buttons would do nothing that is seen */
   body[data-covered] :is(#locate, #zoom-out, #tilt) { display: none; }
   /* under the map, the overview alone, with its grip: the list is a drag or a button away */
@@ -355,13 +345,11 @@ a.tool { color: var(--ink); text-decoration: none; }
   .pill-where i { top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; line-height: 15px; }
   /* on a phone the pill's words have the room: its shape says what it is */
   .pill-when svg { display: none; }
-  #shade { z-index: 7; }
-  #pop { z-index: 8; top: calc(max(12px, env(safe-area-inset-top)) + 52px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 52px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
+  #pop { top: calc(max(12px, env(safe-area-inset-top)) + 52px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 52px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
   .cal .d { height: 38px; }
   #searchbar { padding: 4px 20px 4px; }
   #venue { padding: 4px 20px 8px; }
   #count { padding: 8px 20px 6px; }
-  #search { font-size: 16px; }
   #notes p { margin: 8px 20px 0; }
   .say { padding: 24px 20px; }
   .part h3 { padding: 20px 20px 8px; }

@@ -1,6 +1,6 @@
 /** The page's tools for the visitor's AI agent, over WebMCP (https://webmachinelearning.github.io/webmcp/): find events, and show one on the map. In English, as agents read them; what a source says stays in its own words. */
 import { days, weekendOf } from "../src/clock";
-import { AREAS, filtered, hm, inArea, inWindow, isFree, KINDS, MAX, MIN, minutes, NO_FILTERS, PARTS, price, slotSpans, timeAt, todayOf, type Category, type Day, type Slot, type Time } from "./model";
+import { AREAS, areaName, filtered, hm, inArea, inWindow, isFree, KINDS, MIN, minutes, NO_FILTERS, PARTS, price, slotSpans, startMinute, timeAt, todayOf, type Category, type Day, type Slot, type Time } from "./model";
 
 interface Tool {
   name: string;
@@ -72,7 +72,7 @@ export function searchEvents(got: Day[], s: Search, now: Time, origin: string) {
   const areas = AREAS.filter((a) => s.areas?.includes(a.name)).map((a) => a.id);
   const filters = { ...NO_FILTERS, q: s.query ?? "", kinds: (s.categories ?? []) as Category[], free: s.free ?? false, kids: s.forKids ?? false };
   const today = todayOf(now);
-  const spans = (day: string) => slotSpans((s.timesOfDay?.length ? s.timesOfDay : s.startFrom ? ["all"] : []) as Slot[], Math.min(Math.max(minutes(today, now), MIN), MAX - 15), day === today);
+  const spans = (day: string) => slotSpans((s.timesOfDay?.length ? s.timesOfDay : s.startFrom ? ["all"] : []) as Slot[], startMinute(now), day === today);
   const begins = (day: string, start: Time | null) =>
     (!s.startFrom && !s.startTo) || (start !== null && minutes(day, start) >= minuteOf(s.startFrom ?? "05:00") && minutes(day, start) <= minuteOf(s.startTo ?? "04:59"));
   const seen = new Set<string>();
@@ -84,7 +84,7 @@ export function searchEvents(got: Day[], s: Search, now: Time, origin: string) {
         const p = e.placeId ? byId.get(e.placeId) : undefined;
         return {
           id: e.id, day, title: e.title, start: e.start, end: e.end,
-          place: p?.name ?? null, address: p?.address ?? null, area: AREAS.find((a) => a.id === p?.area)?.name ?? null,
+          place: p?.name ?? null, address: p?.address ?? null, area: areaName(p?.area ?? null) || null,
           category: e.analysis?.category ?? null, price: isFree(e) ? "free" : price(e), soldOut: e.soldOut, forKids: e.analysis?.forKids ?? null,
           description: e.description, organiserUrl: e.home ?? e.links[0]?.url ?? null, url: `${origin}/?d=${day}&e=${encodeURIComponent(e.id)}`,
         };

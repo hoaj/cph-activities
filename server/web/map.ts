@@ -17,6 +17,8 @@ const CARD = 520;
 /** Between the pin and the card. */
 const GAP = 20;
 const still = matchMedia("(prefers-reduced-motion: reduce)");
+/** A move's time, none when the visitor asks for less motion. */
+const ms = (n: number): number => (still.matches ? 0 : n);
 /** A mouse, which can point at a pin before it presses it; not a finger. */
 const pointer = matchMedia("(hover: hover) and (pointer: fine)");
 
@@ -180,9 +182,9 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       const offset: [number, number] = [0, down + (p.top - p.bottom) / 2];
       flying = !still.matches;
       fit();
-      if (!tilt || !flyIn) return void map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: still.matches ? 0 : 350 });
+      if (!tilt || !flyIn) return void map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: ms(350) });
       before ??= { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
-      map.flyTo({ center: place.point!, ...TILTED, offset, duration: still.matches ? 0 : 1600 });
+      map.flyTo({ center: place.point!, ...TILTED, offset, duration: ms(1600) });
     },
     /** Whether this map can fly to a place in 3D. */
     tilts: tilt,
@@ -190,12 +192,12 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     fly(on: boolean): void {
       if (on === flyIn) return;
       flyIn = on;
-      if (!on && before) map.easeTo({ pitch: 0, bearing: 0, duration: still.matches ? 0 : 600 });
+      if (!on && before) map.easeTo({ pitch: 0, bearing: 0, duration: ms(600) });
       if (on && at && tilt) this.show(at.place, true, at.down);
     },
     /** Back to where the map was before it flew to a place. */
     level(): void {
-      if (before) map.easeTo({ ...before, duration: still.matches ? 0 : 1200 });
+      if (before) map.easeTo({ ...before, duration: ms(1200) });
       before = null;
       at = null;
       o.onPlace(false);
@@ -223,7 +225,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       before = null;
       at = null;
       o.onPlace(false);
-      map.fitBounds(frameOf(ids), { padding: o.padding(), duration: still.matches ? 0 : 400, ...(tilt && { pitch: 0, bearing: 0 }) });
+      map.fitBounds(frameOf(ids), { padding: o.padding(), duration: ms(400), ...(tilt && { pitch: 0, bearing: 0 }) });
     },
   };
 }
