@@ -809,7 +809,8 @@ function open(p: Place | undefined, closer: boolean): void {
   if (p?.point) map?.show(p, closer, PHONE.matches ? 0 : 250);
   focusCard();
 }
-const focusCard = () => cardOf()?.querySelector("button")?.focus({ preventScroll: true });
+/** The card itself, not its first button: a button focused so, with no click before (a link opened, the page reloaded), would wear the ring. Tab goes on to its buttons. */
+const focusCard = () => cardOf()?.focus({ preventScroll: true });
 /** On a phone: the map's own buttons are left out while the list or the search covers the map,
  * and the list's button while a card or a place's days are open, where «3D» may take its room. */
 function marks(): void {
@@ -880,7 +881,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   const place = d.maps ? h("a", { class: "maps", href: d.maps, target: "_blank", rel: "noopener", title: t.onMaps, "aria-label": `${d.place}, ${t.onMaps}` }, d.place, icon(14, OUT)) : d.place;
   // sold out is said by the price
   const marks = tags(e).filter((x) => x.kind !== "sold");
-  return h("div", { class: "card", role: "dialog", "aria-label": t.chosenEvent },
+  return h("div", { class: "card", role: "dialog", tabindex: "-1", "aria-label": t.chosenEvent },
     bar(back ? backButton(back, () => (toPlace ? toEvents() : close())) : null, shareButton(e)),
     h("div", { class: "body" },
       (e.analysis || marks.length > 0) && h("div", { class: "kicker" }, e.analysis && h("span", { class: "cat" }, dot(colorOf(e)), [t.categories[e.analysis.category], subName(e.analysis)].filter(Boolean).join(" · ")), ...marks.map((x) => h("span", { class: `tag ${x.kind}` }, x.text))),
@@ -914,7 +915,7 @@ function placeCard(p: Place, at: Event[]): HTMLElement {
         return on.length ? [h("li", { class: "on-day", role: "presentation" }, dayTitle(d, i, now)), ...on.map(row)] : [];
       })
     : at.map(row);
-  return h("div", { class: "card", role: "dialog", "aria-label": t.chosenPlace },
+  return h("div", { class: "card", role: "dialog", tabindex: "-1", "aria-label": t.chosenPlace },
     bar(PHONE.matches && view !== "map" && backButton(t.list, close)),
     h("div", { class: "spot" }, h("h2", {}, p.name || t.unnamed), h("small", {}, whereMore(p))),
     h("ul", {}, ...rows),

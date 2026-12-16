@@ -257,6 +257,8 @@ a.tool { color: var(--ink); text-decoration: none; }
 
 /* the card */
 .card { position: relative; display: flex; flex-direction: column; background: #fff; color: var(--text); line-height: 1.5; }
+/* focused itself when it opens: no ring round the whole card */
+.card:focus { outline: none; }
 .bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 16px 0 14px; }
 .bar.solo { position: absolute; z-index: 1; top: 16px; right: 16px; padding: 0; }
 .back { min-width: 0; height: 44px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 999px; background: transparent; color: var(--blue); font-size: 15px; font-weight: 600; }
