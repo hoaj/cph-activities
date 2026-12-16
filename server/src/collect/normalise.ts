@@ -254,6 +254,19 @@ export function jernbanecafeen(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A public event at Bella Center Copenhagen in Ørestad from its own events page: fairs, festivals, sports and gaming events, one row per day of each, with no clock. */
+export function bellacenter(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `bellacenter:${e.id}`, source: "bellacenter", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Bella Center Copenhagen",
+        address: e.address ?? null, area: e.area ?? "cph", indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Rallys, the café and craft beer bar in Sydhavnen, from the events list on rallys.dk: mostly its monthly pub quiz and tap takeovers. */
 export function rallys(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
