@@ -245,7 +245,7 @@ describe("the filters", () => {
     expect(meta(ev({ analysis: { ...A, category: "scene", subcategory: "comedy" } }), pl())).toMatch(/^Stand-up og comedy/);
     expect(subName({ ...A, category: "scene", subcategory: "comedy" })).toBe("Stand-up og comedy");
     expect([subName({ ...A, category: "scene", subcategory: null }), subName({ ...A, category: "scene", subcategory: "jazz" }), subName(null)]).toEqual(["", "", ""]);
-    expect([colorOf(jazz), colorOf(fresh)]).toEqual(["#e11d48", "#94a3b8"]);
+    expect([colorOf(jazz), colorOf(fresh)]).toEqual(["#a21caf", "#94a3b8"]);
   });
   test("each category has a colour of its own, not the grey of one not yet analysed, and a name in both languages", () => {
     const colours = Object.values(COLORS);
