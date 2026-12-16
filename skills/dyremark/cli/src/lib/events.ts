@@ -70,13 +70,14 @@ export const areaOf = (zip: string | null): "cph" | "outside" =>
   zip && /^\d{4}$/.test(zip) && !((zip >= "1000" && zip <= "2000") || CPH_POSTCODES.includes(zip)) ? "outside" : "cph";
 
 /** The sign-up evenings for the waitlist for horse and rabbit shares ("Ventelisteopskrivning"): not events for the map, so never a row. */
-export const WAITLIST = /venteliste/i;
+export const WAITLIST = /ventelisteopskrivning/i;
 
 const DAY = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/;
 
 /**
- * One row per day of the entry inside from..to: the Christmas tree sale runs for weeks, open the same hours each day.
- * Null when its dates cannot be read or it has no title.
+ * One row per day of the entry inside from..to: the Christmas tree sale runs for weeks, open the same hours each day. An entry
+ * whose end comes on a later day at an earlier clock (22:00 to 01:00, a weekend camp) is one run, not daily hours: only its
+ * first day is a row. Null when its dates cannot be read or it has no title.
  */
 export function toRows(e: Entry, from: string, to: string): Row[] | null {
   const title = text(e.title);
@@ -86,6 +87,7 @@ export function toRows(e: Entry, from: string, to: string): Row[] | null {
   const firstDate = start[1]!;
   // an entry that ends at midnight is over when the day before ends
   const lastDate = end[1]! > firstDate && end[2] === "00:00" ? addDays(end[1]!, -1) : end[1]! < firstDate ? firstDate : end[1]!;
+  const oneRun = !e.all_day && end[1]! > firstDate && end[2]! <= start[2]!;
   const v = e.venue && !Array.isArray(e.venue) ? e.venue : null;
   const zip = text(v?.zip);
   const street = text(v?.address);
@@ -93,7 +95,8 @@ export function toRows(e: Entry, from: string, to: string): Row[] | null {
   const shared = {
     title,
     time: e.all_day ? null : start[2]!,
-    endTime: e.all_day || end[2] === "00:00" ? null : end[2]!,
+    // a run over more than one night has no end on its first day
+    endTime: e.all_day || end[2] === "00:00" || (oneRun && end[1] !== addDays(firstDate, 1)) ? null : end[2]!,
     firstDate,
     lastDate,
     venue: text(v?.venue),
@@ -105,7 +108,8 @@ export function toRows(e: Entry, from: string, to: string): Row[] | null {
     description: plain(e.description),
   };
   const rows: Row[] = [];
-  for (let day = firstDate < from ? from : firstDate; day <= lastDate && day <= to; day = addDays(day, 1)) {
+  const last = oneRun ? firstDate : lastDate;
+  for (let day = firstDate < from ? from : firstDate; day <= last && day <= to; day = addDays(day, 1)) {
     rows.push({ id: `${e.id}@${day}`, date: day, ...shared });
   }
   return rows;

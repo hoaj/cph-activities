@@ -66,6 +66,14 @@ describe("rows", () => {
     ]);
     expect(rows[0]).toMatchObject({ firstDate: "2030-03-18", lastDate: "2030-03-25" });
   });
+  test("one run past midnight is one row on its first day, not the same hours each day", () => {
+    expect(toRows(entry({ start_date: "2030-03-24 22:00:00", end_date: "2030-03-25 01:00:00" }), "2030-03-01", "2030-03-31")!.map((r) => [r.date, r.time, r.endTime])).toEqual([
+      ["2030-03-24", "22:00", "01:00"],
+    ]);
+    expect(toRows(entry({ start_date: "2030-03-24 22:00:00", end_date: "2030-03-25 01:00:00" }), "2030-03-25", "2030-03-25")).toEqual([]);
+    const camp = toRows(entry({ start_date: "2030-03-22 16:00:00", end_date: "2030-03-24 12:00:00" }), "2030-03-01", "2030-03-31")!;
+    expect(camp.map((r) => [r.date, r.time, r.endTime, r.lastDate])).toEqual([["2030-03-22", "16:00", null, "2030-03-24"]]);
+  });
   test("one that ends at midnight is over the day before; all-day has no hours; no place is null; unreadable is null", () => {
     expect(toRows(entry({ start_date: "2030-03-20 18:00:00", end_date: "2030-03-21 00:00:00" }), "2030-03-01", "2030-03-31")!.map((r) => [r.date, r.endTime])).toEqual([
       ["2030-03-20", null],
@@ -113,7 +121,7 @@ describe("event list", () => {
     expect(calls).toHaveLength(1);
     expect(out).toMatchObject({ total: 0, complete: true, events: [] });
   });
-  test("keeps the period's days, leaves cancelled and hidden events out unless asked, and sorts by start", async () => {
+  test("keeps the period's days, leaves hidden events out and cancelled ones unless asked, and sorts by start", async () => {
     const data = [
       entry({ id: 1, start_date: "2030-03-25 10:00:00", end_date: "2030-03-25 17:00:00" }),
       entry({ id: 2, title: "Aflyst: Fastelavn" }),

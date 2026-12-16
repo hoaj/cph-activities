@@ -34,7 +34,7 @@ export default defineOperation({
         description: z.string().nullable().optional(),
         url: z.string(),
         all_day: z.boolean(),
-        // the wall clock in Copenhagen, "YYYY-MM-DD HH:MM:SS" (the site's timezone is set to UTC+0, so it is not UTC)
+        // the wall clock in Copenhagen, "YYYY-MM-DD HH:MM:SS"; the site labels it UTC+0, but it is the time as entered
         start_date: z.string(),
         end_date: z.string(),
         // free text, empty when the event has no price
