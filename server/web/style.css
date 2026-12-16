@@ -338,11 +338,12 @@ a.tool { color: var(--ink); text-decoration: none; }
   #side[data-view="list"] #chips .flag { order: -2; }
   #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
   /* a category's field is in the row too: the way back first, then its kinds */
+  /* the categories' height, so the sheet stays where it is; more kinds scroll */
+  .field { height: var(--kinds-h, auto); overflow-y: auto; }
   #side[data-view="list"] :is(.field, .field-head, .subs) { display: contents; }
   #side[data-view="list"] .field-head :is(b, small) { display: none; }
   #side[data-view="list"] .field .back { order: -2; flex: none; }
   #side[data-view="list"] .field .all { flex: none; margin: 0; }
-  #side[data-view="list"] #colors { display: none; }
   #pages { margin: 16px 20px 32px; }
   /* small round buttons, so the pill and five of them fit side by side */
   .tools { gap: 5px; }

@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -241,6 +241,10 @@ describe("the filters", () => {
     // the price says it already
     expect(marks(talk)).toEqual(["english:Engelsk"]);
     expect(meta(puppets, pl())).toMatch(/^Scene/);
+    // its kind when it has one, in the list after the category's dot
+    expect(meta(ev({ analysis: { ...A, category: "scene", subcategory: "comedy" } }), pl())).toMatch(/^Stand-up og comedy/);
+    expect(subName({ ...A, category: "scene", subcategory: "comedy" })).toBe("Stand-up og comedy");
+    expect([subName({ ...A, category: "scene", subcategory: null }), subName({ ...A, category: "scene", subcategory: "jazz" }), subName(null)]).toEqual(["", "", ""]);
     expect([colorOf(jazz), colorOf(fresh)]).toEqual(["#e11d48", "#94a3b8"]);
   });
   test("each category has a colour of its own, not the grey of one not yet analysed, and a name in both languages", () => {

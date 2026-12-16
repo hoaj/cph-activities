@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "bellacenter",
   repo: "hoaj/cph-activities",
-  version: "0.53.0",
+  version: "0.54.0",
   generatedWith: "0.35.1",
   origin: "https://bellacenter.dk",
   graphqlPath: "/graphql",
