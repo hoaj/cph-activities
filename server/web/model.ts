@@ -283,10 +283,12 @@ export function where(p: Place | undefined): string {
 /** Under the place's name: its address and its area. */
 export const whereMore = (p: Place | undefined): string => (p ? [addressOf(p), areaName(p.area)].filter(Boolean).join(" · ") : "");
 
-/** In grey under an event in the list; sold out is one of its marks. */
+/** The name of an event's kind inside its category, "Stand-up og comedy"; "" when it has none. */
+export const subName = (a: Event["analysis"]): string => (a?.subcategory && t.subcategories[a.category]?.[a.subcategory]) || "";
+/** In grey under an event in the list, after its category's dot: its kind, else its category; sold out is one of its marks. */
 export function meta(e: Event, p: Place | undefined): string {
   const cost = price(e);
-  return [e.analysis && t.categories[e.analysis.category], e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), !p?.point && t.notOnMap].filter(Boolean).join(" · ");
+  return [e.analysis && (subName(e.analysis) || t.categories[e.analysis.category]), e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), !p?.point && t.notOnMap].filter(Boolean).join(" · ");
 }
 
 /** "10:00–17:00", or "10:00" when it has no end. */

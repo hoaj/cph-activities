@@ -70,7 +70,7 @@ export const da = {
   kinds: "Hvad slags",
   /** In the chips under the map, where there is little room. */
   kindShort: { koncert: "Koncert", klub: "Klub og fest", scene: "Scene", kunst: "Kunst", film: "Film", marked: "Marked", mad: "Mad og drikke", workshop: "Workshop", sport: "Sport og bevægelse", spil: "Spil og quiz", andet: "Andet" },
-  /** What each colour on the map is, under «Hvad betyder farverne?»: the analysis's own words for the category. */
+  /** What each colour on the map is, in the categories' box: the analysis's own words for the category. */
   kindAbout: { koncert: "Koncerter, livemusik, jazzaftener, korkoncerter og fællessang", klub: "Natteliv: klubaftener, DJ's, fester og dansefester", scene: "Teater, stand-up, dans, opera, musical, foredrag og oplæsning", kunst: "Udstillinger, museer, rundvisninger, byvandringer og tårnbestigninger", film: "Alt i biografen, også opera og ballet på lærredet", marked: "Jule-, loppe-, design- og madmarkeder", mad: "Fællesspisning, smagninger, middage, bage- og madkurser", workshop: "Lav selv en ting: tegning, keramik, strik, syning og reparationscaféer", sport: "Yoga, dans, løb, meditation, lydbad, træning og kampe at se", spil: "Quiz, bingo, banko, brætspil, kortspil, skak og dart", andet: "Alt det andet: sprogcaféer, dating, legestuer og ceremonier" },
   /** The kinds inside each category, in the order of their chips. */
   subcategories: {
@@ -93,7 +93,6 @@ export const da = {
   unpickAll: "Fravælg alle",
   /** On a category's chip when some of its kinds are chosen: "2 af 6". */
   someOf: (n: number, of: number) => `${n} af ${of}`,
-  colorsLink: "Hvad betyder farverne?",
   colorsTitle: "Farverne på kortet",
   toList: "Liste",
   toMap: "Kort",
@@ -251,7 +250,6 @@ export const en: typeof da = {
   pickAll: "Choose all",
   unpickAll: "Clear all",
   someOf: (n, of) => `${n} of ${of}`,
-  colorsLink: "What do the colours mean?",
   colorsTitle: "The colours on the map",
   toList: "List",
   toMap: "Map",
