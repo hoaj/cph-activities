@@ -35,6 +35,7 @@
     "vega": "0.35.2",
     "visitorservice": "0.35.2",
     "dyremark": "0.35.2",
-    "parkrun": "0.35.2"
+    "parkrun": "0.35.2",
+    "cykom": "0.35.2"
   }
 }

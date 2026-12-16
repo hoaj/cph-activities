@@ -1,0 +1,837 @@
+{
+  "operation": "GET /activities/:id",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "explore.cykom.com",
+  "method": "GET",
+  "path": "/activities/:id",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "alt-svc": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "referrer-policy": null,
+        "server": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "script",
+            "attrs": [
+              "type"
+            ],
+            "type": "application/ld+json",
+            "json": {
+              "type": "record",
+              "values": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "record",
+                    "values": {
+                      "type": "union",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "record",
+                          "values": {
+                            "type": "union",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "record",
+                      "values": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "many": true
+          },
+          {
+            "tag": "nav",
+            "classes": [
+              "nav"
+            ],
+            "attrs": [
+              "aria-label"
+            ],
+            "children": [
+              {
+                "tag": "a",
+                "classes": [
+                  "nav-logo"
+                ],
+                "attrs": [
+                  "aria-label",
+                  "href"
+                ],
+                "children": [
+                  {
+                    "tag": "svg",
+                    "classes": [
+                      "logo-graphic"
+                    ],
+                    "attrs": [
+                      "aria-hidden",
+                      "fill",
+                      "height",
+                      "viewbox",
+                      "width",
+                      "xmlns"
+                    ]
+                  },
+                  {
+                    "tag": "svg",
+                    "classes": [
+                      "logo-text"
+                    ],
+                    "attrs": [
+                      "aria-label",
+                      "fill",
+                      "height",
+                      "viewbox",
+                      "width",
+                      "xmlns"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "nav-links"
+                ],
+                "children": [
+                  {
+                    "tag": "a",
+                    "attrs": [
+                      "href",
+                      "rel",
+                      "target"
+                    ],
+                    "text": true,
+                    "many": true
+                  },
+                  {
+                    "tag": "a",
+                    "classes": [
+                      "nav-cta",
+                      "nav-cta--lime"
+                    ],
+                    "attrs": [
+                      "href",
+                      "rel",
+                      "target"
+                    ],
+                    "text": true
+                  },
+                  {
+                    "tag": "a",
+                    "classes": [
+                      "nav-cta"
+                    ],
+                    "attrs": [
+                      "href",
+                      "rel",
+                      "target"
+                    ],
+                    "text": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "main",
+            "id": "main-content",
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "detail-hero-band"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "detail-hero"
+                    ],
+                    "children": [
+                      {
+                        "tag": "nav",
+                        "classes": [
+                          "breadcrumb"
+                        ],
+                        "attrs": [
+                          "aria-label"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true,
+                            "many": true
+                          },
+                          {
+                            "tag": "span",
+                            "classes": [
+                              "sep"
+                            ],
+                            "attrs": [
+                              "aria-hidden"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "attrs": [
+                                  "aria-hidden",
+                                  "fill",
+                                  "height",
+                                  "stroke",
+                                  "stroke-linecap",
+                                  "stroke-linejoin",
+                                  "stroke-width",
+                                  "viewbox",
+                                  "width"
+                                ]
+                              }
+                            ],
+                            "many": true
+                          },
+                          {
+                            "tag": "span",
+                            "classes": [
+                              "current"
+                            ],
+                            "text": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "detail-title-row"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "detail-icon-accent"
+                            ],
+                            "children": [
+                              {
+                                "tag": "i",
+                                "classes": [
+                                  "ph",
+                                  "ph-sneaker-move"
+                                ],
+                                "attrs": [
+                                  "aria-hidden"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "detail-pills"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "pill"
+                                    ],
+                                    "text": true,
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "h1",
+                                "classes": [
+                                  "h1"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "detail-section"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "info-grid"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "info-grid-item"
+                        ],
+                        "children": [
+                          {
+                            "tag": "span",
+                            "classes": [
+                              "info-label"
+                            ],
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "attrs": [
+                                  "aria-hidden",
+                                  "fill",
+                                  "height",
+                                  "stroke",
+                                  "stroke-linecap",
+                                  "stroke-linejoin",
+                                  "stroke-width",
+                                  "viewbox",
+                                  "width"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "classes": [
+                              "info-value"
+                            ],
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "time",
+                                "attrs": [
+                                  "datetime"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "h2",
+                    "classes": [
+                      "h3"
+                    ],
+                    "text": true
+                  },
+                  {
+                    "tag": "p",
+                    "classes": [
+                      "detail-body"
+                    ],
+                    "text": true
+                  },
+                  {
+                    "tag": "a",
+                    "classes": [
+                      "organised-by-card"
+                    ],
+                    "attrs": [
+                      "href"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "organised-by-left"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "explore-avatar",
+                              "lime"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "h4"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "span",
+                        "classes": [
+                          "organised-by-arrow"
+                        ],
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "attrs": [
+                              "aria-hidden",
+                              "fill",
+                              "height",
+                              "stroke",
+                              "stroke-linecap",
+                              "stroke-linejoin",
+                              "stroke-width",
+                              "viewbox",
+                              "width"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ],
+                "many": true
+              },
+              {
+                "tag": "section",
+                "classes": [
+                  "detail-section"
+                ],
+                "attrs": [
+                  "aria-label"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "join-cta-band"
+                    ],
+                    "children": [
+                      {
+                        "tag": "h2",
+                        "classes": [
+                          "h3"
+                        ],
+                        "text": true
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "store-badges"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "store-badge"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "href",
+                              "rel",
+                              "target"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "attrs": [
+                                  "aria-hidden",
+                                  "fill",
+                                  "height",
+                                  "viewbox",
+                                  "width"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "text": true
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "h2",
+                    "classes": [
+                      "h3"
+                    ],
+                    "text": true
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "three-cols"
+                    ],
+                    "children": [
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "card",
+                          "explore-card"
+                        ],
+                        "attrs": [
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "explore-card-inner"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "explore-card-top"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "explore-card-pills"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "pill"
+                                        ],
+                                        "text": true,
+                                        "many": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "explore-card-icon"
+                                    ],
+                                    "attrs": [
+                                      "aria-hidden"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "i",
+                                        "classes": [
+                                          "ph",
+                                          "ph-sneaker-move"
+                                        ],
+                                        "attrs": [
+                                          "aria-hidden"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "h3",
+                                "classes": [
+                                  "h4"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "body-sm",
+                                  "explore-meta",
+                                  "t-secondary"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "attrs": [
+                                          "aria-hidden",
+                                          "fill",
+                                          "height",
+                                          "stroke",
+                                          "stroke-linecap",
+                                          "stroke-linejoin",
+                                          "stroke-width",
+                                          "viewbox",
+                                          "width"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "classes": [
+                                  "body-sm",
+                                  "t-dim"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "explore-divider"
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "explore-card-foot"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "body-sm"
+                                    ],
+                                    "text": true,
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "attrs": [
+                                          "aria-hidden",
+                                          "fill",
+                                          "height",
+                                          "stroke",
+                                          "stroke-linecap",
+                                          "stroke-linejoin",
+                                          "stroke-width",
+                                          "viewbox",
+                                          "width"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      }
+                    ]
+                  }
+                ],
+                "many": true
+              }
+            ]
+          },
+          {
+            "tag": "footer",
+            "classes": [
+              "site-footer"
+            ],
+            "attrs": [
+              "role"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "site-footer-inner"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "footer-brand-col"
+                    ],
+                    "children": [
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "nav-logo"
+                        ],
+                        "attrs": [
+                          "aria-label",
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "classes": [
+                              "logo-graphic"
+                            ],
+                            "attrs": [
+                              "aria-hidden",
+                              "fill",
+                              "height",
+                              "viewbox",
+                              "width",
+                              "xmlns"
+                            ]
+                          },
+                          {
+                            "tag": "svg",
+                            "classes": [
+                              "logo-text"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "fill",
+                              "height",
+                              "viewbox",
+                              "width",
+                              "xmlns"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "p",
+                        "text": true,
+                        "many": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "footer-col"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "footer-col-title"
+                        ],
+                        "text": true
+                      },
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href",
+                          "rel",
+                          "target"
+                        ],
+                        "text": true,
+                        "many": true
+                      }
+                    ],
+                    "many": true
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "site-footer-bottom"
+                ],
+                "children": [
+                  {
+                    "tag": "span",
+                    "text": true,
+                    "children": [
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href",
+                          "rel",
+                          "target"
+                        ],
+                        "text": true,
+                        "many": true
+                      }
+                    ],
+                    "many": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

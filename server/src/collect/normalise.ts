@@ -343,6 +343,20 @@ export function parkrun(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A CYKOM activity in Copenhagen or Frederiksberg: mostly free drop-in run-club runs, now and then a ride or a run with sauna; out of doors when it is a run or a ride. */
+export function cykom(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `cykom:${e.id}`, source: "cykom", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: e.categories ?? [], indoor: e.sport === "running" || e.sport === "cycling" ? false : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
