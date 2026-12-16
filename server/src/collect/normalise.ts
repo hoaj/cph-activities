@@ -330,6 +330,19 @@ export function citizen(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A parkrun in Copenhagen, from the event's own roster on parkrun.dk: a free, timed 5 km run or walk outdoors, at the event's point from parkrun's own map. */
+export function parkrun(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `parkrun:${e.id}`, source: "parkrun", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
+        point: e.point ?? null, area: e.area ?? "cph", priceText: "Gratis", priceMin: 0, priceMax: 0, free: true, categories: ["Løb"], indoor: false, url: e.url ?? null,
+        extra: { ...describe(e.description), ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
@@ -354,6 +367,23 @@ export function femoeren(raw: Raw, date: string): Item[] {
         id: `femoeren:${e.id}`, source: "femoeren", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
         area: e.area ?? "cph", priceText: e.price ?? null, priceMin: p.min, priceMax: p.max, categories: ["Koncert"], indoor: true, url: e.url ?? null,
         extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/**
+ * An event at Børnenes Dyremark, the children's farm in Karens Minde park, from its own calendar: one row per day of an event that runs
+ * for several days (the Christmas tree sale), mostly outdoors. The CLI already leaves out the waitlist sign-up evenings.
+ */
+export function dyremark(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const p = parsePrice(e.price);
+      return base({
+        id: `dyremark:${e.id}`, source: "dyremark", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Børnenes Dyremark",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.price ?? null, priceMin: p.min, priceMax: p.max, indoor: false, url: e.url ?? null,
+        extra: { ...describe(e.description), ...(e.cancelled ? { cancelled: true } : {}) },
       });
     });
 }

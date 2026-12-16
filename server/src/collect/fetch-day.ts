@@ -59,6 +59,8 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   bellacenter: () => load(import("../../../skills/bellacenter/cli/src/main"), import("../../../skills/bellacenter/cli/src/site"), import("../../../skills/bellacenter/cli/src/registry")),
   bartof: () => load(import("../../../skills/bartof/cli/src/main"), import("../../../skills/bartof/cli/src/site"), import("../../../skills/bartof/cli/src/registry")),
   citizen: () => load(import("../../../skills/citizen/cli/src/main"), import("../../../skills/citizen/cli/src/site"), import("../../../skills/citizen/cli/src/registry")),
+  dyremark: () => load(import("../../../skills/dyremark/cli/src/main"), import("../../../skills/dyremark/cli/src/site"), import("../../../skills/dyremark/cli/src/registry")),
+  parkrun: () => load(import("../../../skills/parkrun/cli/src/main"), import("../../../skills/parkrun/cli/src/site"), import("../../../skills/parkrun/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
   folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
@@ -248,6 +250,12 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "femoeren":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.femoeren(o, D)); } });
+      break;
+    case "dyremark":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.dyremark(o, D)); } });
+      break;
+    case "parkrun":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.parkrun(o, D)); } });
       break;
     case "ffi":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ffi(o, D)); } });

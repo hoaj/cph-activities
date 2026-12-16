@@ -33,6 +33,8 @@
     "thepond": "0.35.2",
     "understory": "0.35.2",
     "vega": "0.35.2",
-    "visitorservice": "0.35.2"
+    "visitorservice": "0.35.2",
+    "dyremark": "0.35.2",
+    "parkrun": "0.35.2"
   }
 }
