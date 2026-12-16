@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -83,7 +83,7 @@ let beforeSearch: View = "map";
 let until: string | null = null;
 /** The calendar's first press, while a second may make a period of it. */
 let pending: string | null = null;
-/** The box open under the pill over the map, or under «Hvad betyder farverne?». */
+/** The box open under the pill over the map, or the categories' box when nothing is found. */
 type Pop = "when" | "where" | "what" | "kids";
 let pop: Pop | null = null;
 /** In the age box, the field the visitor pressed, «Fra» or «Til», which the next age press sets; none is `nextAge`'s. */
@@ -319,11 +319,9 @@ function renderPill(): void {
   whereButton.classList.toggle("on", areas.length > 0);
   whereButton.setAttribute("aria-label", t.wherePill(whereLabel(areas)));
   whereButton.setAttribute("aria-expanded", String(pop === "where"));
-  $("colors").setAttribute("aria-expanded", String(pop === "what"));
 }
 whenButton.onclick = () => openPop(pop === "when" ? null : "when");
 whereButton.onclick = () => openPop(pop === "where" ? null : "where");
-$("colors").onclick = () => openPop(pop === "what" ? null : "what");
 /** What opened the box: focus goes back there. */
 let popFrom: HTMLElement | null = null;
 /** When a box was last closed: the press that closed it must not also close a card on the map. */
@@ -517,6 +515,10 @@ let openKind: Category | null = null;
 /** Into a category's field, or back to the categories; the button pressed gives its place to the one that leads back. */
 function openField(c: Category | null): void {
   const from = openKind;
+  const list = $("kinds-list");
+  // on a phone the field has the categories' height, so the sheet under the map stays where it is
+  if (c && !from && PHONE.matches && view !== "list") list.style.setProperty("--kinds-h", `${list.offsetHeight}px`);
+  if (!c) list.style.removeProperty("--kinds-h");
   openKind = c;
   render();
   $("kinds-list").querySelector<HTMLElement>(`[data-kind="${c ? "back" : from}"]`)?.focus({ preventScroll: true });
@@ -528,7 +530,7 @@ const pool = (): Event[] => (venue ? venue.events : single() ? inTime() : inWeek
 const countOf = (f: Filters): number => filtered(pool(), placesNow(), f).length;
 /** How many there would be with the flag on, «For børn» and «For voksne» each without the other. */
 const withFlag = (key: "free" | "kids" | "adults"): Filters => toggled({ ...filters, [key]: false }, key);
-/** A flag in «Hvad betyder farverne?», as under the map. */
+/** A flag in the categories' box, as under the map. */
 const flagButton = (key: "free" | "kids" | "adults", waiting: boolean) =>
   h("button", { type: "button", class: "flag", "data-key": `flag-${key}`, "aria-pressed": String(filters[key]), click: () => (key === "kids" ? openPop("kids") : setFilters(toggled(filters, key))) },
     h("span", {}, key === "kids" ? kidsName(filters) : t[`${key}Filter`]), h("small", {}, waiting ? "" : String(countOf(withFlag(key)))));
@@ -854,7 +856,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   return h("div", { class: "card", role: "dialog", "aria-label": t.chosenEvent },
     bar(back ? backButton(back, () => (toPlace ? toEvents() : close())) : null),
     h("div", { class: "body" },
-      (e.analysis || marks.length > 0) && h("div", { class: "kicker" }, e.analysis && h("span", { class: "cat" }, dot(colorOf(e)), t.categories[e.analysis.category]), ...marks.map((x) => h("span", { class: `tag ${x.kind}` }, x.text))),
+      (e.analysis || marks.length > 0) && h("div", { class: "kicker" }, e.analysis && h("span", { class: "cat" }, dot(colorOf(e)), [t.categories[e.analysis.category], subName(e.analysis)].filter(Boolean).join(" · ")), ...marks.map((x) => h("span", { class: `tag ${x.kind}` }, x.text))),
       h("h2", {}, d.title),
       h("div", { class: "facts" },
         fact('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', t.time, d.time, d.timeNote),
