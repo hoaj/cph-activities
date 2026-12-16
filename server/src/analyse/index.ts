@@ -14,6 +14,9 @@ export const CATEGORIES = ["koncert", "klub", "scene", "comedy", "udstilling", "
 export type Category = (typeof CATEGORIES)[number];
 export const LANGUAGES = ["da", "en", "none"] as const;
 export type Language = (typeof LANGUAGES)[number];
+/** Who may go: only "open" belongs on the website. */
+export const ACCESS = ["open", "members", "course", "service", "aid", "advert"] as const;
+export type Access = (typeof ACCESS)[number];
 
 export interface Analysis {
   category: Category;
@@ -33,10 +36,12 @@ export interface Analysis {
   language: Language;
   /** null when nothing says. */
   outdoor: boolean | null;
-  /** An event anyone may go to; false for a course over weeks, a class, a service, aid or counselling, a closed meeting. One that does not belong is not served. */
-  belongs: boolean;
-  /** One short sentence, for `belongs` false. */
+  /** One short sentence on what it is and who may go, asked first (since PROMPT_VERSION 8; before, only for `belongs` false). */
   reason: string;
+  /** What it is and who may go (since PROMPT_VERSION 8). */
+  access?: Access;
+  /** An event anyone may go to: `access` "open" (asked for itself before PROMPT_VERSION 8). One that does not belong is not served. */
+  belongs: boolean;
   /** When the text says the event begins, "HH:MM"; the start of an event that no source gives one (#187). */
   startTime: string | null;
 }
@@ -48,11 +53,11 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 7;
+export const PROMPT_VERSION = 8;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
-{"category": string, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "belongs": boolean, "reason": string, "startTime": string|null}
+{"category": string, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "reason": string, "access": "open"|"members"|"course"|"service"|"aid"|"advert", "startTime": string|null}
 
 category, exactly one of, each thing in one only:
 - "koncert": music to listen to: a concert, live music, a jazz night, a choir's concert
@@ -76,8 +81,14 @@ free: true when going is free (free entry, "gratis", "fri entré"), false when i
 lowestPrice: the lowest full price for one adult in DKK as a number, when it says; null otherwise.
 language: "en" when it is held in English, "da" in Danish, "none" when language does not matter (music, a market, a dance floor, an exhibition without talks). A Danish text about a talk, a play or a tour means "da" unless it says English. A film: the language spoken in it, when known.
 outdoor: true when it is outside, false inside, null when nothing says.
-belongs: false only for what the public cannot simply go to as an event: a course one signs up for over several times (a title with "forløb", a course of 5 weeks), a class or training for its members, a church service, aid or counselling (legal aid, homework help, a food handout), an advert, a web page that is no event, and a private event: most often one that needs a membership (of a club, an association, a union, a gym or a community: members only, members and their guests, sign up as a member to take part), or one for a closed circle of a close community (a congregation's own members, a housing association's residents, a class's parents, a workplace, a network or group one must belong to); also a private party, a wedding or birthday, a company's, a school's or a day care's own event, by invitation only. A member discount, or entry free for members, is not private when anyone may buy a ticket. An event for a group of people that anyone of that group may come to is not private either, nor is one that needs a ticket or a sign-up: for women, for FLINTA, for queer or LGBTQ+ people, for an age group (speed dating for 25-35), for young adults, for newcomers, for people with stress or grief; private is only where one must already be a member of the organiser or of its closed circle. What recurs still belongs when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class, an open workshop, a weekly club night or quiz); what is open for a time (an exhibition, a market) belongs. In a church only a service (a mass, a gudstjeneste) and what is for its own members (a dinner for the congregation) do not belong: a concert, carols, a sing-along, an open church, a morning song anyone may join, church coffee, a church cinema, a Christmas tree party belong. One time that needs a sign-up or a ticket still belongs (a one-day course, a chess afternoon, a workshop). Otherwise true.
-reason: when belongs is false, one short sentence in Danish why; otherwise "".
+reason: first, one short sentence in Danish on what it is and who may go and how: anyone, anyone with a ticket, anyone who signs up for that one time, anyone of a group, or only the organiser's members or the invited.
+access, from the reason, exactly one of:
+- "open": anyone may go, by coming, with a ticket, or signed up for that one time (a one-day course, a workshop, a chess afternoon, a dinner, a retreat); also what is made for a group that anyone of it may join (women, FLINTA, queer people, singles of an age, children of an age, young adults, parents with babies, people with stress or grief), and when members pay less. What recurs is open when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class, a run club, a club night, a quiz). What is open for a time is open (an exhibition, a market). In a church: a concert, carols, a sing-along, an open church, a morning song (morgensang), a morning prayer, babysalmesang, church coffee, a church cinema, a dinner anyone may come to
+- "members": only the organiser's members or its closed circle may go (a club's, an association's or a gym's members only, a congregation's own dinner, a housing association's residents, a school's, a day care's or a workplace's own event), by invitation only, a private party
+- "course": a course or class one signs up for over several times (a title with "forløb", a course of 5 weeks, a season's training, a weekly choir or team one joins)
+- "service": a church service itself only: a mass, a gudstjeneste, a højmesse. Never a morning song, a morning prayer, an open church, carols, babysalmesang or church coffee
+- "aid": aid or counselling, even when anyone may come (legal aid, homework help, a food handout, help for the homeless)
+- "advert": an advert, or a web page that is no one event (a page listing many events)
 startTime: when the text plainly says when this event begins, that time as "HH:MM" in 24 hours: the music's or the show's start rather than the doors', the doors' when that is all it says, a programme's first item. null when it names no time, or only the time of something else (a table booked before it, a deadline, an arrival of others).`;
 
 /** "Planted text " -> "planted text": what does not change the meaning does not change the key. */
@@ -132,13 +143,13 @@ export function parseAnalysis(text: string): Analysis | null {
     return null;
   }
   if (!v || typeof v !== "object") return null;
-  const { category, forKids, minAge, maxAge, adultsOnly, free, lowestPrice, language, outdoor, belongs, reason, startTime } = v;
-  if (!(CATEGORIES as readonly unknown[]).includes(category) || !(LANGUAGES as readonly unknown[]).includes(language)) return null;
-  if (typeof forKids !== "boolean" || typeof adultsOnly !== "boolean" || typeof belongs !== "boolean") return null;
+  const { category, forKids, minAge, maxAge, adultsOnly, free, lowestPrice, language, outdoor, access, reason, startTime } = v;
+  if (!(CATEGORIES as readonly unknown[]).includes(category) || !(LANGUAGES as readonly unknown[]).includes(language) || !(ACCESS as readonly unknown[]).includes(access)) return null;
+  if (typeof forKids !== "boolean" || typeof adultsOnly !== "boolean") return null;
   if (!isNumberOrNull(minAge) || !isNumberOrNull(maxAge) || !isNumberOrNull(lowestPrice) || !isBoolOrNull(free) || !isBoolOrNull(outdoor)) return null;
   return {
     category: category as Category, forKids, minAge: minAge === null ? null : Math.round(minAge), maxAge: maxAge === null ? null : Math.round(maxAge), adultsOnly, free,
-    lowestPrice, language: language as Language, outdoor, belongs, reason: typeof reason === "string" ? reason.slice(0, 200) : "",
+    lowestPrice, language: language as Language, outdoor, access: access as Access, belongs: access === "open", reason: typeof reason === "string" ? reason.slice(0, 200) : "",
     startTime: clockTime(startTime),
   };
 }
