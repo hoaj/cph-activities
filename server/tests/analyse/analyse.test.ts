@@ -26,8 +26,9 @@ describe("the answer", () => {
     expect(parseAnalysis(JSON.stringify(ANSWER))).toEqual(ANSWER);
     expect(parseAnalysis("```json\n" + JSON.stringify({ ...ANSWER, minAge: 3.4 }) + "\n```")).toEqual({ ...ANSWER, minAge: 3 });
   });
-  test("has one of the twelve categories, games and quizzes their own", () => {
+  test("has one of the thirteen categories, games and quizzes their own, stand-up and comedy too", () => {
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "spil" }))?.category).toBe("spil");
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "comedy" }))?.category).toBe("comedy");
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "quiz" }))).toBeNull();
   });
   test("has the ages it is for in whole years, the oldest too", () => {
