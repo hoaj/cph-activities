@@ -101,7 +101,7 @@ test("after PROMPT_VERSION is raised, the answer of the prompt before is served 
   ]);
 });
 
-test("what the analysis says does not belong is not served, under the prompt before too, and the others keep their ids", async () => {
+test("what the analysis says does not belong is still served while hiding it is paused, and the ids stay", async () => {
   const { keysOf } = await import("../../src/analyse");
   const { placedDay } = await import("../../src/places");
   save(row({ id: "kultunaut:1", title: "Planted jazz", venue: "Planted Hus" }), row({ id: "kultunaut:1", title: "Planted akvarel", venue: "Planted Sal" }), row({ id: "kultunaut:2", title: "Planted retshjælp" }));
@@ -115,7 +115,7 @@ test("what the analysis says does not belong is not served, under the prompt bef
   store.saveAnalysis(jazz!.key, { ...ANSWER, category: "koncert" }, "m", AT);
   store.saveAnalysis(aid!.before, { ...ANSWER, category: "andet", belongs: false, reason: "Rådgivning." }, "m", AT);
   now += 61_000;
-  expect(get().events.map((e) => [e.title, e.id])).toEqual(all.filter(([title]) => title === "Planted jazz"));
+  expect(get().events.map((e) => [e.title, e.id])).toEqual(all);
 });
 
 test("an event no source gives a time has the time its text says, and keeps its id (#187)", async () => {
