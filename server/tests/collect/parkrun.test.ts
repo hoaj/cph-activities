@@ -42,10 +42,13 @@ describe("parkrun", () => {
 
   test("fetchDay runs the real command on the cancellations page and the four rosters, and maps its rows", async () => {
     const paths: string[] = [];
+    const agents = new Set<string>();
     const page = (body: string) => new Response(`<!doctype html><html><body><main><div id="content"><div id="mainleft">${body}</div></div></main></body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
-    const fake = (async (input: RequestInfo | URL) => {
+    const fake = (async (input: RequestInfo | URL, init?: RequestInit) => {
       const path = new URL(String(input instanceof Request ? input.url : input)).pathname;
       paths.push(path);
+      const headers = new Headers(init?.headers);
+      agents.add(`${headers.get("user-agent")} | ${headers.has("accept-language")}`);
       if (path === "/cancellations/") {
         return page(`<p class="paddedt">Over the next three weeks:</p><h2>Saturday, 21 December 2030</h2><ul><li><a href='https://www.parkrun.dk/amager'>Amager Fælled parkrun</a>: Venue unavailable</li></ul>`);
       }
@@ -63,5 +66,8 @@ describe("parkrun", () => {
       ["Fælledparken parkrun", "09:00", "Fælledparken", false],
     ]);
     expect(r.items.every((i) => i.point && i.free === true)).toBe(true);
+    // the server's fetch goes with the skill's browser headers, as the CLI's does: parkrun.dk refuses Bun's user-agent
+    expect([...agents]).toHaveLength(1);
+    expect([...agents][0]).toMatch(/^Mozilla\/5\.0 .* Chrome\/\d+\.0\.0\.0 Safari\/537\.36 \| true$/);
   });
 });

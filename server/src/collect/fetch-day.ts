@@ -74,6 +74,16 @@ const appOf = (source: Skill) => {
   return apps.get(source)!;
 };
 
+/**
+ * A fetch handed in replaces the skill's own, which sends its Chrome's user-agent and an accept-language where a request
+ * names none (#111): without them the server's requests said `Bun/…`, which parkrun.dk refuses with 403. The skill's own
+ * runtime adds them here too, so the server sends what the CLI and its daily check send.
+ */
+async function browserLike(skill: Skill, f: typeof fetch, env: Record<string, string | undefined>): Promise<typeof fetch> {
+  const h = await import(`../../../skills/${skill}/cli/src/runtime/browser-headers`);
+  return h.withBrowserHeaders(f, h.defaultSources(env)) as typeof fetch;
+}
+
 /** Per-call injection: the collector hands in a counting fetch and its own state directory. */
 export interface FetchDayDeps {
   /** Replaces the skill's network fetch (to count or fake upstream requests). */
@@ -323,12 +333,15 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     return { ...result, ok: false, errors: [{ kind: "bug", code: 1, command: "import", message: `could not load the ${source} skill: ${(e as Error).message}` }] };
   }
 
-  const skillDeps = (skill: Skill) => ({
-    env: { ...process.env, ...deps.env, SITE_CLI_HOME: join(deps.stateRoot ?? join(tmpdir(), "cph-state"), skill), SITE_CLI_NONINTERACTIVE: "1" },
-    note: deps.note ?? (() => {}),
-    ...(deps.fetch ? { fetch: deps.fetch } : {}),
-    ...(deps.retryDelays ? { retryDelays: deps.retryDelays } : {}),
-  });
+  const skillDeps = async (skill: Skill) => {
+    const env = { ...process.env, ...deps.env, SITE_CLI_HOME: join(deps.stateRoot ?? join(tmpdir(), "cph-state"), skill), SITE_CLI_NONINTERACTIVE: "1" };
+    return {
+      env,
+      note: deps.note ?? (() => {}),
+      ...(deps.fetch ? { fetch: await browserLike(skill, deps.fetch, env) } : {}),
+      ...(deps.retryDelays ? { retryDelays: deps.retryDelays } : {}),
+    };
+  };
   const timeoutMs = opts.timeoutMs ?? 120_000;
 
   const runCall = async (c: Call) => {
@@ -347,7 +360,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
           throw new Error(`could not load the ${c.skill} skill: ${(e as Error).message}`);
         }
       }
-      const run = a.run(c.argv, { site: a.site, operations: a.operations, commands: a.commands, deps: skillDeps(c.skill ?? source) });
+      const run = a.run(c.argv, { site: a.site, operations: a.operations, commands: a.commands, deps: await skillDeps(c.skill ?? source) });
       const timeout = new Promise<"timeout">((res) => { timer = setTimeout(() => res("timeout"), timeoutMs); });
       const r = await Promise.race([run, timeout]);
       if (r === "timeout") {
@@ -403,7 +416,7 @@ export async function runSkill(source: Source, argv: string[], deps: FetchDayDep
     return fail("bug", 1, `could not load the ${source} skill: ${(e as Error).message}`);
   }
   const env = { ...process.env, ...deps.env, SITE_CLI_HOME: join(deps.stateRoot ?? join(tmpdir(), "cph-state"), source), SITE_CLI_NONINTERACTIVE: "1" };
-  const skillDeps = { env, note: deps.note ?? (() => {}), ...(deps.fetch ? { fetch: deps.fetch } : {}), ...(deps.retryDelays ? { retryDelays: deps.retryDelays } : {}), ...(deps.pageRead ? { pageRead: deps.pageRead } : {}) };
+  const skillDeps = { env, note: deps.note ?? (() => {}), ...(deps.fetch ? { fetch: await browserLike(source, deps.fetch, env) } : {}), ...(deps.retryDelays ? { retryDelays: deps.retryDelays } : {}), ...(deps.pageRead ? { pageRead: deps.pageRead } : {}) };
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const run = app.run(argv, { site: app.site, operations: app.operations, commands: app.commands, deps: skillDeps });
