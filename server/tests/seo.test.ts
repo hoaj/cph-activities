@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
-import { createPages, isoCopenhagen, LANDINGS, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml } from "../src/seo";
+import { createPages, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml } from "../src/seo";
 import { da } from "../web/i18n";
 
 const event = (over: Partial<Event>): Event => ({
@@ -152,13 +152,13 @@ describe("served", () => {
   });
 });
 
-test("the front page says what it is, names the site and links to every landing, without a script", async () => {
+test("the front page says what it is, names the site and links to the landings by its flags, without a script", async () => {
   const html = await Bun.file(new URL("../web/index.html", import.meta.url)).text();
   expect(ldOf(html)).toMatchObject({ "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/`, description: da.description });
   expect(html).toContain(`<meta name="description" content="${da.description}">`);
-  expect(html).toContain(`data-t="description">${da.description}</p>`);
-  for (const id of LANDINGS) expect(html).toContain(`<a href="/${id}">${da.landings[id]}</a>`);
+  // «Gratis» and «For børn» are links to their pages, and those link to all the others
+  expect(html).toMatch(/<a href="\/gratis" id="f-free"[^>]*>/);
+  expect(html).toMatch(/<a href="\/for-boern" id="f-kids"[^>]*>/);
   // some readers skip what is hidden
   expect(html).toMatch(/<div id="scroll"(?![^>]* hidden)[^>]*>/);
-  expect(html).toMatch(/<details id="pages"(?![^>]* hidden)[^>]*>/);
 });
