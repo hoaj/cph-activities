@@ -47,10 +47,8 @@ document.title = t.title;
 document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = t.description;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) el.textContent = t[el.dataset.t as keyof typeof t] as string;
 for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel as keyof typeof t] as string);
-for (const a of document.querySelectorAll<HTMLAnchorElement>("#pages a")) {
-  a.textContent = t.landings[a.pathname.slice(1) as keyof typeof t.landings];
-  if (lang === "en") a.search = "lang=en";
-}
+// «Gratis» and «For børn» are links to their pages, for search engines; pressed, they filter here
+if (lang === "en") for (const a of document.querySelectorAll<HTMLAnchorElement>("a.flag")) a.search = "lang=en";
 /** The other language, by its code on a quiet round button over the map. The page is made anew in it, the map's names too. */
 const langButton = $("lang");
 langButton.textContent = t.other.short;
@@ -221,7 +219,7 @@ function inWeek(a = areas): Event[] {
 const answered = (a = areas) => (single() ? filtered(inTime(a), byId, filters) : filtered(inWeek(a), placesNow(), filters));
 /** What the list shows: a place's coming days; what the search finds in the 14 days; the day's, or the 14 days', in the area and the time chosen; then the filters. */
 function listed(): Event[] {
-  if (venue) return filtered(venue.events, venuePlaces(), filters);
+  if (venue) return filtered(venue.events, venuePlaces(), atVenue(filters));
   if (view === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, areas), week.places, { ...NO_FILTERS, q: query }) : [];
   return answered();
 }
@@ -524,10 +522,20 @@ function openField(c: Category | null): void {
   $("kinds-list").querySelector<HTMLElement>(`[data-kind="${c ? "back" : from}"]`)?.focus({ preventScroll: true });
 }
 // «For børn» asks the children's ages first
-for (const [id, key] of FLAGS) $(id).onclick = () => (key === "kids" ? openPop(pop === "kids" ? null : "kids") : setFilters(toggled(filters, key)));
+for (const [id, key] of FLAGS) {
+  $(id).onclick = (e) => {
+    e.preventDefault();
+    if (key === "kids") openPop(pop === "kids" ? null : "kids");
+    else setFilters(toggled(filters, key));
+  };
+  // a link pressed as a button: Space too, as Enter
+  $(id).onkeydown = (e) => { if (e.key === " " && $(id).tagName === "A") { e.preventDefault(); $(id).click(); } };
+}
 /** What the counts are of: a place's coming days, else the day's or the days' in the area and the time chosen. */
 const pool = (): Event[] => (venue ? venue.events : single() ? inTime() : inWeek());
-const countOf = (f: Filters): number => filtered(pool(), placesNow(), f).length;
+/** A place's days have no categories to choose, so none chosen hides any of its events. */
+const atVenue = (f: Filters): Filters => (venue ? { ...f, kinds: [], subs: [] } : f);
+const countOf = (f: Filters): number => filtered(pool(), placesNow(), atVenue(f)).length;
 /** How many there would be with the flag on, «For børn» and «For voksne» each without the other. */
 const withFlag = (key: "free" | "kids" | "adults"): Filters => toggled({ ...filters, [key]: false }, key);
 /** A flag in the categories' box, as under the map. */
@@ -573,6 +581,7 @@ $("failed").append(t.failed, " ", h("button", { type: "button", class: "link", c
 function renderOverview(): void {
   const shown = venue ? "list" : view;
   side.dataset.view = shown;
+  side.toggleAttribute("data-venue", !!venue);
   $("overview").hidden = view === "search" && !venue;
   $("searchbar").hidden = view !== "search" || !!venue;
   $("results").hidden = PHONE.matches && shown === "map";
@@ -603,7 +612,7 @@ function renderOverview(): void {
         const on = whole || filters.subs.includes(subKey(c, s));
         const k = only({ subs: [subKey(c, s)] });
         const name = t.subcategories[c]![s]!;
-        return h("button", { type: "button", class: "chip", "data-kind": subKey(c, s), "aria-pressed": String(on), "aria-label": `${name}${k && `, ${k}`}`, click: () => setFilters(toggleSub(filters, c, s)) }, name, h("small", {}, k));
+        return h("button", { type: "button", class: "chip", "data-kind": subKey(c, s), "aria-pressed": String(on), "aria-label": `${name}${k && `, ${k}`}`, click: () => setFilters(toggleSub(filters, c, s)) }, h("span", {}, name), h("small", {}, k));
       }))));
   } else {
     $("kinds-list").replaceChildren(...KINDS().map((c) => {
