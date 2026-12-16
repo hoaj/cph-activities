@@ -25,8 +25,11 @@ const CLASS = /(?<!\p{L})(?:kursus|weekendkursus|forløb|sæsonkort|medlemskab|t
 const TRAINING = /(?<!\p{L})(?:(?:prøve)?træning(?:en|er|erne)?|træner(?:en|e|ne)?|prøvetime(?:n|r)?)(?!\p{L})/iu;
 const says = (text: string | null | undefined): boolean => !!text && TRAINING.test(text);
 
+/** A run club names itself so, and may still say "trænere": the analysis judges whether anyone may come. The maintainer's call, 2026-12-16. */
+const RUN_CLUB = /(?<!\p{L})(?:løbeklub(?:ben)?|løbefællesskab(?:et)?|run(?:ning)? club|social run(?:ners?)?|runners|parkrun)(?!\p{L})/iu;
+
 export const inScope = (row: Pick<Row, "source" | "title" | "categories" | "area" | "extra" | "page">): boolean =>
   row.area !== "outside" &&
-  !says(row.title) && !says(row.extra.description) && !says(row.page?.description) &&
+  (RUN_CLUB.test(row.title) || (!says(row.title) && !says(row.extra.description) && !says(row.page?.description))) &&
   (row.source !== "kultunaut" || !(row.categories.some((c) => OUT.has(c)) || CLASS.test(row.title))) &&
   (row.source !== "ffi" || !row.categories.some((c) => FFI_SERVICE.test(c)));
