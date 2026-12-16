@@ -1,0 +1,166 @@
+{
+  "operation": "GET /api/event-calendar/v1/sources/:id/query",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "widget-data.service.elfsight.com",
+  "method": "GET",
+  "path": "/api/event-calendar/v1/sources/:id/query",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-widget-token": null
+    },
+    "query": {
+      "type": "record",
+      "values": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "age": null,
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-apo-via": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "last-modified": null,
+        "priority": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "_cfuvid"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "payload": {
+              "type": "object",
+              "fields": {
+                "upcoming": {
+                  "type": "object",
+                  "fields": {
+                    "none": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "eventId": {
+                            "type": "string"
+                          },
+                          "occurrenceId": {
+                            "type": "string"
+                          },
+                          "start": {
+                            "type": "object",
+                            "fields": {
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "time": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "end": {
+                            "type": "object",
+                            "fields": {
+                              "date": {
+                                "type": "string",
+                                "format": "date"
+                              },
+                              "time": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "timeZone": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "past": {
+                  "type": "array"
+                },
+                "pageInfo": {
+                  "type": "object",
+                  "fields": {
+                    "nextCursor": {
+                      "type": "union",
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "hasNextPage": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "counts": {
+                  "type": "object",
+                  "fields": {
+                    "upcoming": {
+                      "type": "number"
+                    },
+                    "past": {
+                      "type": "number"
+                    },
+                    "total": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            },
+            "code": {
+              "type": "number"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 3,
+  "aborted": 0
+}

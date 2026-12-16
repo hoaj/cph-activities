@@ -254,6 +254,19 @@ export function jernbanecafeen(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A public event at Bella Center Copenhagen in Ørestad from its own events page: fairs, festivals, sports and gaming events, one row per day of each, with no clock. */
+export function bellacenter(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `bellacenter:${e.id}`, source: "bellacenter", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Bella Center Copenhagen",
+        address: e.address ?? null, area: e.area ?? "cph", indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Rallys, the café and craft beer bar in Sydhavnen, from the events list on rallys.dk: mostly its monthly pub quiz and tap takeovers. */
 export function rallys(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
@@ -263,6 +276,41 @@ export function rallys(raw: Raw, date: string): Item[] {
         id: `rallys:${e.id}`, source: "rallys", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Rallys",
         address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
         categories: /quiz/i.test(e.title) ? ["Quiz"] : [], indoor: e.address ? true : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/**
+ * An event of Folkekirken for Internationals (FFI), the Danish church's English-language congregation, from its calendar on
+ * kobenhavnsstift.dk: Sunday jazz services, babysalmesang, playroom, concerts and groups, at Eliaskirken, the Church Ship and other churches.
+ */
+export function ffi(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `ffi:${e.id}`, source: "ffi", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", free: e.free ?? null,
+        audience: (e.types ?? []).some((t: string) => /kids|famil/i.test(t)) ? ["børn"] : [], categories: e.types ?? [], indoor: e.address ? true : null,
+        url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const BARTOF_COMEDY = /(?<!\p{L})(?:stand[\s-]?up|open[\s-]?mic|comedy[\s-]?show)(?!\p{L})/iu;
+const BARTOF_MUSIC = /(?<!\p{L})(?:\p{L}*koncert\p{L}*|concerts?|\p{L}*jazz\p{L}*|blues|live|band|trio|duo|kvartet|quartet|kvintet|quintet|soul|funk|swing|americana|roots|folk|vokal|vocal|musik|music)(?!\p{L})/iu;
+
+/** An event at Bartof Café on Nordre Fasanvej, Frederiksberg, from its own programme: the weekly stand-up open mic and concerts. */
+export function bartof(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `bartof:${e.id}`, source: "bartof", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Bartof Café",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK), priceMax: num(e.priceMaxDKK), free: e.free ?? null,
+        categories: BARTOF_COMEDY.test(e.title) ? ["Comedy"] : BARTOF_MUSIC.test(`${e.title} ${e.description ?? ""}`) ? ["Koncert"] : [], indoor: true, url: e.ticketUrl ?? e.url ?? null,
         extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
       }),
     );
