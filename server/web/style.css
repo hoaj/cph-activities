@@ -269,6 +269,9 @@ a.tool { color: var(--ink); text-decoration: none; }
 .card:has(.bar.solo) .body > :first-child { padding-right: 52px; }
 /* the title's first line can be beside the close button too, when the line over it is short */
 .card:has(.bar.solo) .kicker + h2 { padding-right: 52px; }
+/* an event's share button, beside the close button: room for both */
+.bar .share { margin-left: auto; }
+.card:has(.bar.solo .share) :is(.body > :first-child, .kicker + h2) { padding-right: 104px; }
 .kicker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: -14px; }
 .cat { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--mute); }
 .cat .dot { width: 9px; height: 9px; }

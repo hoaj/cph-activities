@@ -62,6 +62,8 @@ langButton.onclick = () => {
 
 const BACK = '<path d="M15 5l-7 7 7 7"/>';
 const CLOSE = '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>';
+const SHARE = '<path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7h14v-7"/>';
+const DONE = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 const CHECK = '<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 const OUT = '<path d="M8 16L17 7"/><path d="M9.5 7H17v7.5"/>';
 
@@ -139,11 +141,13 @@ let linked: string | null = null;
     until = null;
   }
 }
+/** The address of an event: its day and its id. */
+const linkOf = (e: Event) => `?d=${dayOf(e)}&e=${encodeURIComponent(e.id).replace(/%3A/g, ":").replace(/%40/g, "@")}`;
 /** The address names the event shown, so that it can be shared; with none, it is the page's own. */
 function syncUrl(): void {
   if (linked) return;
   const e = eventOf(eventId);
-  const want = e ? `?d=${dayOf(e)}&e=${encodeURIComponent(e.id).replace(/%3A/g, ":").replace(/%40/g, "@")}` : "";
+  const want = e ? linkOf(e) : "";
   if (location.search !== want) history.replaceState(history.state, "", want || location.pathname);
 }
 /** The shared event, once its day is here: its card, with what was chosen widened if that hid it. A gone one is let go. */
@@ -845,8 +849,21 @@ document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" &&
 const pinned = () => pins(listed(), placesNow());
 const cardOf = () => document.querySelector<HTMLElement>(".card");
 
-/** The way back, when there is one, and the close button; with no way back the button is in the card's corner. */
-const bar = (back: Node | false | null) => h("div", { class: back ? "bar" : "bar solo" }, back, h("button", { type: "button", class: "close", "aria-label": t.close, click: close }, icon(18, CLOSE)));
+/** The way back, when there is one, and the close button, after a share button on an event; with no way back the buttons are in the card's corner. */
+const bar = (back: Node | false | null, share: Node | null = null) => h("div", { class: back ? "bar" : "bar solo" }, back, share, h("button", { type: "button", class: "close", "aria-label": t.close, click: close }, icon(18, CLOSE)));
+/** The phone's own sharing, with the event's title and address; where there is none, the address is copied, and the button says so a moment. */
+function shareButton(e: Event): HTMLElement {
+  const url = location.origin + location.pathname + linkOf(e);
+  const button = h("button", { type: "button", class: "close share", "aria-label": t.share, title: t.share, click: async () => {
+    if (navigator.share) return void navigator.share({ title: e.title, url }).catch(() => {});
+    await navigator.clipboard.writeText(url);
+    button.replaceChildren(icon(18, DONE));
+    button.setAttribute("aria-label", t.copied);
+    button.title = t.copied;
+    setTimeout(() => (button.replaceChildren(icon(18, SHARE)), button.setAttribute("aria-label", t.share), (button.title = t.share)), 2000);
+  } }, icon(18, SHARE));
+  return button;
+}
 const backButton = (label: string, click: () => void) => h("button", { type: "button", class: "back", click }, icon(18, BACK), h("span", {}, label));
 /** To the place's coming days. */
 const allDays = (p: Place | undefined) => !venue && p && h("button", { type: "button", class: "all", click: () => void enterVenue(p.id) }, t.allDays(p.name || p.address || t.place));
@@ -864,7 +881,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   // sold out is said by the price
   const marks = tags(e).filter((x) => x.kind !== "sold");
   return h("div", { class: "card", role: "dialog", "aria-label": t.chosenEvent },
-    bar(back ? backButton(back, () => (toPlace ? toEvents() : close())) : null),
+    bar(back ? backButton(back, () => (toPlace ? toEvents() : close())) : null, shareButton(e)),
     h("div", { class: "body" },
       (e.analysis || marks.length > 0) && h("div", { class: "kicker" }, e.analysis && h("span", { class: "cat" }, dot(colorOf(e)), [t.categories[e.analysis.category], subName(e.analysis)].filter(Boolean).join(" · ")), ...marks.map((x) => h("span", { class: `tag ${x.kind}` }, x.text))),
       h("h2", {}, d.title),
