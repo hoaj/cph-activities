@@ -10,7 +10,7 @@ import { t } from "./i18n";
 export type { Category, Day, Event, Place };
 
 export const AREAS = areas.features.map((f) => f.properties);
-const areaName = (id: string | null): string => AREAS.find((a) => a.id === id)?.name ?? "";
+export const areaName = (id: string | null): string => AREAS.find((a) => a.id === id)?.name ?? "";
 
 export const SOURCE_NAMES: Record<Source, string> = {
   kulturkbh: "KulturKBH", billetto: "Billetto", kultunaut: "KultuNaut", brugbyen: "Brug Byen", teaterbilletter: "Teaterbilletter",
@@ -25,6 +25,8 @@ export const todayOf = dayOfTime;
 /** Before 05:00, when the day is still yesterday's. */
 export const isNight = (now: Time): boolean => todayOf(now) !== now.slice(0, 10);
 export const clock = (t: Time): string => t.slice(11);
+/** Its start's clock, or a dash when it has none. */
+export const startClock = (e: Event): string => (e.start ? clock(e.start) : "–");
 
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 /** "lørdag 5. december", "lørdag 5. dec."; "Saturday 5 December", "Saturday 5 Dec". */
@@ -63,6 +65,8 @@ export const MAX = 1740;
 /** "19:30" of 1170, "01:00" of 1500. */
 export const hm = (m: number): string => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
 /** The minute of `day` that a time is, after midnight the next morning too. */
+/** The first time «Resten af dagen» starts from: now, on the quarter's grid, within the day's minutes. */
+export const startMinute = (now: Time): number => Math.min(Math.max(minutes(todayOf(now), now), MIN), MAX - 15);
 export const minutes = (day: string, at: Time): number => (at.slice(0, 10) === day ? 0 : 1440) + Number(at.slice(11, 13)) * 60 + Number(at.slice(14, 16));
 export const timeAt = (day: string, m: number): Time => `${m < 1440 ? day : addDays(day, 1)}T${hm(m)}`;
 /** The times to choose between under «Hvornår?»: «Resten af dagen» today, «Hele dagen» another day, each alone; or parts of the day, one or more. */
@@ -123,14 +127,16 @@ export const ageName = (a: number): string => (a === 0 ? "<1" : a === 12 ? "12+"
 /** "1–4 år", "4 år", "<1 år". */
 export const agesLabel = ([lo, hi]: [number, number]): string => t.ages(lo === hi ? ageName(lo) : `${ageName(lo)}–${ageName(hi)}`);
 /** No age given: neither the youngest's nor the oldest's. */
-export const noAge = (a: { minAge: number | null; maxAge: number | null }): boolean => a.minAge === null && a.maxAge === null;
+const noAge = (a: { minAge: number | null; maxAge: number | null }): boolean => a.minAge === null && a.maxAge === null;
+/** The oldest age; one under the youngest is a wrong answer, read as none. */
+const oldest = (a: { minAge: number | null; maxAge: number | null }): number | null => (a.maxAge !== null && a.maxAge >= (a.minAge ?? 0) ? a.maxAge : null);
 /** An event fits the ages when it is for all of them: from the youngest age or younger, and to the oldest or older.
  * An oldest age under the youngest is a wrong answer, read as none. One with neither age always fits: its card says the age is not given. */
 export function fitsAges(a: { minAge: number | null; maxAge: number | null } | null, ages: [number, number] | null): boolean {
   if (!ages) return true;
   if (!a) return false;
-  const hi = a.maxAge !== null && a.maxAge >= (a.minAge ?? 0) ? a.maxAge : null;
   if (noAge(a)) return true;
+  const hi = oldest(a);
   return (a.minAge ?? 0) <= ages[0] && (hi === null || hi >= ages[1]);
 }
 /** In the order of the chips. The page has its words, not the server's module. */
@@ -188,17 +194,18 @@ export const weeks = (first: string): (string | null)[] => [...Array<null>((new 
 export const weekdays = (): string[] => [...Array(7).keys()].map((i) => capital(new Intl.DateTimeFormat(t.locale, { weekday: "narrow", timeZone: "UTC" }).format(new Date(Date.UTC(2026, 11, 7 + i, 12)))));
 /** The answer to «Hvor skal det være?»: the first area chosen and how many more, or the whole city. */
 export const whereLabel = (areas: string[]): string => (areas.length ? areaName(areas[0]!) + (areas.length > 1 ? ` +${areas.length - 1}` : "") : t.allCity);
+/** «For børn», or with ages «Børn 1–4 år». */
+export const kidsName = (f: Filters): string => (f.ages ? t.kidsAges(agesLabel(f.ages)) : t.kidsFilter);
 /** The answer to «Hvad?»: the first category and how many more, then «for børn» or «for voksne», and «gratis»; nothing chosen is everything. */
 export function whatLabel(f: Filters): string {
-  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? (f.ages ? t.kidsAges(agesLabel(f.ages)) : t.kidsFilter) : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
+  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? kidsName(f) : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
   return parts.length ? parts.map((p, i) => (i ? p.toLocaleLowerCase(t.locale) : p)).join(", ") : t.everything;
 }
 /** "Børn 1–3 år", "Børn <1 år", "Børn 3+", "Børn · alle aldre", "Børn · alder ikke oplyst". */
 function kidsTag(a: { minAge: number | null; maxAge: number | null }): string {
   if (noAge(a)) return t.kidsTag;
-  const lo = a.minAge ?? 0;
-  const hi = a.maxAge !== null && a.maxAge >= lo ? a.maxAge : null;
-  if (hi !== null) return t.kidsAges(agesLabel([lo, hi]));
+  const hi = oldest(a);
+  if (hi !== null) return t.kidsAges(agesLabel([a.minAge ?? 0, hi]));
   return a.minAge ? t.kidsFrom(a.minAge) : t.kidsAll;
 }
 export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };
