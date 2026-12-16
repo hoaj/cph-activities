@@ -26,7 +26,7 @@ test("what is wrong with the input names what is right", () => {
 });
 
 test("one word is taken for a list of one", () => {
-  expect(read({ categories: "koncert", query: 5, limit: 3 })).toEqual({ categories: ["koncert"], areas: [], timesOfDay: [], query: "5", limit: 3 });
+  expect(read({ categories: "koncert", query: 5, limit: 3 })).toEqual({ categories: ["koncert"], subcategories: [], areas: [], timesOfDay: [], query: "5", limit: 3 });
 });
 
 test("today's are from now on, unless a time of day is asked for; another day's are all", () => {
@@ -53,6 +53,14 @@ test("by words, category, area, price and for children", () => {
   expect([ids([day], { free: true }), ids([day], { areas: ["Indre By"] })]).toEqual([["free"], ["free"]]);
 });
 
+test("by a kind inside a category, which each event found tells", () => {
+  const A = { forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: false, lowestPrice: null, language: "da" };
+  const day = of(NEXT, ev("standup", null, { analysis: { ...A, category: "scene", subcategory: "comedy" } as Event["analysis"] }), ev("play", null, { analysis: { ...A, category: "scene", subcategory: "teater" } as Event["analysis"] }));
+  expect([ids([day], { subcategories: ["scene/comedy"] }), ids([day], { categories: ["scene"] })]).toEqual([["standup"], ["standup", "play"]]);
+  expect(searchEvents([day], { subcategories: ["scene/comedy"] }, NOW, "https://planted.test").events[0]).toMatchObject({ category: "scene", subcategory: "comedy" });
+  expect(wrong({ subcategories: ["comedy"] }, NOW)).toContain("scene/comedy");
+});
+
 test("an event on several days is told once; all are counted, and no more than the limit are told", () => {
   const got = [of(DAY, ev("a", null)), of(NEXT, ev("a", null), ev("b", null), ev("c", null))];
   const { total, events } = searchEvents(got, { limit: 2 }, NOW, ORIGIN);
@@ -63,6 +71,6 @@ test("an event as it is told, with its own address on the page", () => {
   const e = ev("kultunaut:1@x", `${NEXT}T19:00`, { price: { kind: "known", min: 50, max: null, text: null } });
   expect(searchEvents([of(NEXT, e)], {}, NOW, ORIGIN).events[0]).toEqual({
     id: "kultunaut:1@x", day: NEXT, title: "Planted kultunaut:1@x", start: `${NEXT}T19:00`, end: null, place: "Planted Hus", address: "Planted Gade 1, 2500 Valby", area: "Valby",
-    category: null, price: "50 kr.", soldOut: false, forKids: null, description: null, organiserUrl: "https://www.example.test/1", url: `${ORIGIN}/?d=${NEXT}&e=kultunaut%3A1%40x`,
+    category: null, subcategory: null, price: "50 kr.", soldOut: false, forKids: null, description: null, organiserUrl: "https://www.example.test/1", url: `${ORIGIN}/?d=${NEXT}&e=kultunaut%3A1%40x`,
   });
 });

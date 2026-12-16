@@ -455,7 +455,7 @@ describe("pages", () => {
 describe("organisers' pages", () => {
   const HOME = "https://planted.test/trine-therkelsen-juleminder/";
   const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted", model: "planted-model" };
-  const ANALYSIS = { category: "koncert" as const, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "", startTime: null };
+  const ANALYSIS = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "", startTime: null };
   const QUOTE = "Bemærk: Grundet sygdom er denne koncert desværre aflyst.";
   const YES: HomeAnswer = { showings: ["2026-12-01 14:00"], quote: QUOTE, about: "event" };
   const said = (note: string) => `<html><head><title>Trine Therkelsen | Planted Hall</title></head><body><p>01. december 2026 KL. 14.00</p><p>${note}</p></body></html>`;
@@ -681,7 +681,7 @@ describe("run", () => {
 
 describe("analysis", () => {
   const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted", model: "planted-model" };
-  const ANSWER = { category: "koncert" as const, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "", startTime: null };
+  const ANSWER = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const, outdoor: null, belongs: true, reason: "", startTime: null };
   const oneEvent = (s: Source, d: string) => result(s, d, d === "2026-12-02" ? [row({ id: "kultunaut:1", source: s, date: d, title: "Planted jazz" })] : []);
   test("asks for each event once the sources are done, and not again until the store changes", async () => {
     let asked = 0;
