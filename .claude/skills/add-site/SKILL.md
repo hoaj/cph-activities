@@ -51,7 +51,7 @@ Add the source to every place a source is listed. `grep -rni hangaren server ski
 | File | What |
 |---|---|
 | `server/src/collect/types.ts` | `SOURCES`, and the count in its comment |
-| `server/src/collect/fetch-day.ts` | a `LOADERS` entry and a `case` running the command for one day, `--from D --to D --limit 300 --include-cancelled` |
+| `server/src/collect/fetch-day.ts` | a `LOADERS` entry and a `case` running the command for one day, `--from D --to D --limit 300 --include-cancelled`: the collector widens `--to` to ask once for all of a visit's dates, so the normaliser must keep only the asked date's events (`tests/collect/visit.test.ts`) |
 | `server/src/collect/normalise.ts` | a function from the command's output to `Item[]`, filtered to the asked `date`, with `categories`, `indoor` and `extra.onSale`/`extra.cancelled` |
 | `server/src/events/merge.ts` | `LEAD_ORDER`: a venue's own programme before the ticket sellers and calendars |
 | `server/web/model.ts` | `SOURCE_NAMES`: the name the map shows |
