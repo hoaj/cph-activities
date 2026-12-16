@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
-import { CATEGORIES } from "../../src/analyse";
+import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, COLORS, KINDS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { AREAS, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -120,7 +120,7 @@ describe("the list", () => {
     expect([cost("known", 40, 135), cost("known", 40, 40), cost("known", 40, null), cost("unknown", null, null, "Se billetsiden"), cost("unknown")]).toEqual(["40–135 kr.", "40 kr.", "40 kr.", null, null]);
   });
   test("a price no source gives is the lowest adult price the analysis read in the text; a source's price comes first", () => {
-    const A = { category: "koncert" as const, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 120, language: "none" as const };
+    const A = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 120, language: "none" as const };
     const known = { kind: "known" as const, min: 80, max: null, text: null };
     expect(price(ev({ analysis: A }))).toBe("120 kr.");
     expect(price(ev({ price: { kind: "unknown", min: null, max: null, text: "Se billetsiden" }, analysis: A }))).toBe("120 kr.");
@@ -138,10 +138,10 @@ describe("the list", () => {
 });
 
 describe("the filters", () => {
-  const A = { category: "koncert" as const, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const };
+  const A = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const };
   const jazz = ev({ id: "jazz", title: "Planted Jazz Night", analysis: A });
-  const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", forKids: true, minAge: 3, maxAge: null, free: true, language: "da" } });
-  const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", description: "An evening about planted whales.", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "foredrag", language: "en" } });
+  const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", subcategory: null, forKids: true, minAge: 3, maxAge: null, free: true, language: "da" } });
+  const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", description: "An evening about planted whales.", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "scene", subcategory: "foredrag", language: "en" } });
   const fresh = ev({ id: "fresh", title: "Planted market", analysis: null });
   const all = [jazz, puppets, talk, fresh];
   const places = of(pl(), pl({ id: "q", name: "Planted Bibliotek", address: "Planted Torv 9, 2300 København S" }));
@@ -151,7 +151,26 @@ describe("the filters", () => {
     expect(filtersOn(NO_FILTERS)).toBe(0);
   });
   test("categories: any of those chosen; one not yet analysed is none of them", () => {
-    expect(ids({ kinds: ["koncert", "foredrag"] })).toEqual(["jazz", "talk"]);
+    expect(ids({ kinds: ["koncert"] })).toEqual(["jazz"]);
+    expect(ids({ kinds: ["koncert", "scene"] })).toEqual(["jazz", "puppets", "talk"]);
+  });
+  test("kinds: an event of a kind chosen, with the categories chosen whole; one of no kind is in its category whole only", () => {
+    expect(ids({ subs: ["scene/foredrag"] })).toEqual(["talk"]);
+    expect(ids({ kinds: ["koncert"], subs: ["scene/foredrag"] })).toEqual(["jazz", "talk"]);
+    expect(ids({ subs: ["scene/teater"] })).toEqual([]);
+    expect(filtersOn({ ...NO_FILTERS, kinds: ["koncert"], subs: ["scene/foredrag", "scene/comedy"] })).toBe(3);
+  });
+  test("a category whole on or off forgets its kinds; a kind off in a category whole keeps the others; all its kinds are the category whole", () => {
+    const one = toggleSub(NO_FILTERS, "spil", "quiz");
+    expect([one.kinds, one.subs]).toEqual([[], ["spil/quiz"]]);
+    expect(kindChosen(one, "spil")).toEqual({ whole: false, some: 1 });
+    expect(toggleWhole(one, "spil")).toMatchObject({ kinds: ["spil"], subs: [] });
+    expect(toggleWhole(toggleWhole(one, "spil"), "spil")).toMatchObject({ kinds: [], subs: [] });
+    const allBut = toggleSub({ ...NO_FILTERS, kinds: ["spil"] }, "spil", "bingo");
+    expect([allBut.kinds, allBut.subs]).toEqual([[], ["spil/quiz", "spil/braetspil", "spil/barspil"]]);
+    expect(toggleSub(allBut, "spil", "bingo")).toMatchObject({ kinds: ["spil"], subs: [] });
+    expect(toggleSub(one, "spil", "quiz")).toMatchObject({ kinds: [], subs: [] });
+    expect(whatLabel({ ...NO_FILTERS, subs: ["scene/comedy"] })).toBe("Stand-up og comedy");
   });
   test("«Gratis» is the price's own word, or the analysis's when the price says nothing", () => {
     expect(ids({ free: true })).toEqual(["puppets", "talk"]);
@@ -188,7 +207,7 @@ describe("the filters", () => {
     expect([toggled(kids4, "free").ages, whatLabel(kids4), whatLabel({ ...NO_FILTERS, kids: true, ages: [1, 4] })]).toEqual([[4, 4], "Børn 4 år", "Børn 1–4 år"]);
   });
   test("«For voksne» is what the analysis says is not for children, 18+ or not, and it and «For børn» turn each other off", () => {
-    const club = ev({ id: "club", title: "Planted club", analysis: { ...A, category: "klub", adultsOnly: true } });
+    const club = ev({ id: "club", title: "Planted club", analysis: { ...A, category: "klub", subcategory: null, adultsOnly: true } });
     expect(filtered([...all, club], places, { ...NO_FILTERS, adults: true }).map((e) => e.id)).toEqual(["jazz", "talk", "club"]);
     const adults = toggled({ ...NO_FILTERS, kids: true, free: true }, "adults");
     expect(adults).toEqual({ ...NO_FILTERS, adults: true, free: true });
@@ -228,8 +247,13 @@ describe("the filters", () => {
     const colours = Object.values(COLORS);
     expect(new Set([...colours, "#94a3b8"]).size).toBe(CATEGORIES.length + 1);
     expect(KINDS()).toEqual([...CATEGORIES]);
-    expect(KINDS().indexOf("comedy")).toBe(KINDS().indexOf("scene") + 1);
     for (const lang of [da, en]) for (const c of CATEGORIES) expect([lang.categories[c], lang.kindShort[c], lang.kindAbout[c]].every(Boolean)).toBe(true);
+  });
+  test("each category's kinds are the analysis's, in the same order, with a name in both languages", () => {
+    for (const c of CATEGORIES) {
+      expect(SUBS(c)).toEqual([...SUBCATEGORIES[c]]);
+      for (const lang of [da, en]) expect(Object.keys(lang.subcategories[c]!)).toEqual([...SUBCATEGORIES[c]]);
+    }
   });
 });
 

@@ -8,7 +8,7 @@ import { da } from "../web/i18n";
 const event = (over: Partial<Event>): Event => ({
   id: "kulturkbh:1@2026-12-11T19:00", title: "Julekoncert", start: "2026-12-11T19:00", end: "2026-12-11T21:00", placeId: "p1",
   price: { kind: "known", min: 150, max: 250, text: "150-250 kr." }, soldOut: false, description: "Kor og orgel.", home: "https://example.dk/jul", links: [],
-  analysis: { category: "koncert", forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: false, lowestPrice: null, language: "da" },
+  analysis: { category: "koncert", subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: false, lowestPrice: null, language: "da" },
   ...over,
 });
 
@@ -21,7 +21,7 @@ const day: Day = {
   ],
   events: [
     event({}),
-    event({ id: "b@2026-12-11T10:00", title: "Børneteater </script><b>", start: "2026-12-11T10:00", end: null, placeId: "p2", price: { kind: "free", min: 0, max: 0, text: "Gratis" }, analysis: { category: "scene", forKids: true, minAge: 3, maxAge: null, adultsOnly: false, free: true, lowestPrice: null, language: "da" } }),
+    event({ id: "b@2026-12-11T10:00", title: "Børneteater </script><b>", start: "2026-12-11T10:00", end: null, placeId: "p2", price: { kind: "free", min: 0, max: 0, text: "Gratis" }, analysis: { category: "scene", subcategory: null, forKids: true, minAge: 3, maxAge: null, adultsOnly: false, free: true, lowestPrice: null, language: "da" } }),
     event({ id: "c@", title: "Udstilling hele dagen", start: null, end: null, placeId: "p2" }),
   ],
 };

@@ -103,14 +103,17 @@ export const inArea = (events: Event[], places: Map<string, Place>, areas: strin
 /** The filters of #145. An event not yet analysed passes all but the categories, «For børn» and «For voksne», which is what is not for children, not only what is 18+. */
 export interface Filters {
   q: string;
+  /** Categories chosen whole. */
   kinds: Category[];
+  /** Kinds chosen inside a category not chosen whole, as "scene/comedy". */
+  subs: string[];
   free: boolean;
   kids: boolean;
   adults: boolean;
   /** With «For børn», the youngest child's age and the oldest's, the same for one child; 0 is under 1, 12 is 12 or older. */
   ages: [number, number] | null;
 }
-export const NO_FILTERS: Filters = { q: "", kinds: [], free: false, kids: false, adults: false, ages: null };
+export const NO_FILTERS: Filters = { q: "", kinds: [], subs: [], free: false, kids: false, adults: false, ages: null };
 /** «For børn» and «For voksne» turn each other off: no event is both. «For børn» off forgets the ages. */
 export function toggled(f: Filters, key: "kids" | "adults" | "free"): Filters {
   const r = { ...f, ...(key === "kids" && { adults: false }), ...(key === "adults" && { kids: false }), [key]: !f[key] };
@@ -142,11 +145,37 @@ export function fitsAges(a: { minAge: number | null; maxAge: number | null } | n
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
 /** Each category's colour: its chip's dot, the dot in the list and its pins. */
-export const COLORS: Record<Category, string> = { koncert: "#e11d48", klub: "#be185d", scene: "#7c3aed", comedy: "#807000", udstilling: "#0e7490", film: "#334155", foredrag: "#b45309", marked: "#ea580c", mad: "#15803d", workshop: "#2563eb", sport: "#0d9488", spil: "#c026d3", andet: "#64748b" };
+export const COLORS: Record<Category, string> = { koncert: "#e11d48", klub: "#be185d", scene: "#7c3aed", kunst: "#0e7490", film: "#334155", marked: "#ea580c", mad: "#15803d", workshop: "#2563eb", sport: "#0d9488", spil: "#c026d3", andet: "#64748b" };
+/** A category's kinds, in the order of their chips. */
+export const SUBS = (c: Category): string[] => Object.keys(t.subcategories[c] ?? {});
+/** "scene/comedy": a kind in the filters. */
+export const subKey = (c: Category, s: string): string => `${c}/${s}`;
+/** How much of a category is chosen: whole, some of its kinds (how many), or none. */
+export function kindChosen(f: Filters, c: Category): { whole: boolean; some: number } {
+  return { whole: f.kinds.includes(c), some: f.subs.filter((k) => k.startsWith(`${c}/`)).length };
+}
+/** The whole category on or off; either way none of its kinds is chosen on its own. */
+export function toggleWhole(f: Filters, c: Category): Filters {
+  const subs = f.subs.filter((k) => !k.startsWith(`${c}/`));
+  return { ...f, kinds: f.kinds.includes(c) ? f.kinds.filter((k) => k !== c) : [...f.kinds, c], subs };
+}
+/** One kind on or off. Off in a category chosen whole leaves its other kinds; all its kinds on is the category whole. */
+export function toggleSub(f: Filters, c: Category, s: string): Filters {
+  const all = SUBS(c).map((x) => subKey(c, x));
+  const mine = f.kinds.includes(c) ? all : f.subs.filter((k) => k.startsWith(`${c}/`));
+  const key = subKey(c, s);
+  const next = mine.includes(key) ? mine.filter((k) => k !== key) : [...mine, key];
+  const others = f.subs.filter((k) => !k.startsWith(`${c}/`));
+  const kinds = f.kinds.filter((k) => k !== c);
+  return next.length === all.length ? { ...f, kinds: [...kinds, c], subs: others } : { ...f, kinds, subs: [...others, ...next] };
+}
+/** An event is of the categories and kinds chosen; none chosen is every one. */
+const ofKind = (e: Event, f: Filters): boolean =>
+  (!f.kinds.length && !f.subs.length) || (!!e.analysis && (f.kinds.includes(e.analysis.category) || (!!e.analysis.subcategory && f.subs.includes(subKey(e.analysis.category, e.analysis.subcategory)))));
 /** One not yet analysed is grey. */
 export const colorOf = (e: Event | undefined): string => (e?.analysis ? COLORS[e.analysis.category] : "#94a3b8");
 /** The search counts as one. */
-export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + Number(f.free) + Number(f.kids) + Number(f.adults);
+export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + f.subs.length + Number(f.free) + Number(f.kids) + Number(f.adults);
 /** The price's own word, or the analysis's when the price says nothing. */
 export const isFree = (e: Event): boolean => e.price.kind === "free" || (e.price.kind === "unknown" && e.analysis?.free === true);
 const words = (q: string): string[] => q.toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -160,7 +189,7 @@ const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolea
   found(e, p, w) && (!f.free || isFree(e)) && (!f.kids || (e.analysis?.forKids === true && fitsAges(e.analysis, f.ages))) && (!f.adults || e.analysis?.forKids === false);
 export function filtered(events: Event[], places: Map<string, Place>, f: Filters): Event[] {
   const w = words(f.q);
-  return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && (!f.kinds.length || (!!e.analysis && f.kinds.includes(e.analysis.category))));
+  return events.filter((e) => passes(e, e.placeId ? places.get(e.placeId) : undefined, f, w) && ofKind(e, f));
 }
 /** On the pill over the map, the days chosen: "I dag", "I morgen", "Lør 19. dec.", "18.–20. dec.", or the 14, "Alle 14 dage". */
 export function periodLabel(from: string, to: string, all: boolean, now: Time): string {
@@ -198,7 +227,8 @@ export const whereLabel = (areas: string[]): string => (areas.length ? areaName(
 export const kidsName = (f: Filters): string => (f.ages ? t.kidsAges(agesLabel(f.ages)) : t.kidsFilter);
 /** The answer to «Hvad?»: the first category and how many more, then «for børn» or «for voksne», and «gratis»; nothing chosen is everything. */
 export function whatLabel(f: Filters): string {
-  const parts = [f.kinds.length ? t.categories[f.kinds[0]!] + (f.kinds.length > 1 ? ` +${f.kinds.length - 1}` : "") : "", f.kids ? kidsName(f) : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
+  const names = [...f.kinds.map((c) => t.categories[c]), ...f.subs.map((k) => { const [c, s] = k.split("/") as [Category, string]; return t.subcategories[c]?.[s] ?? k; })];
+  const parts = [names.length ? names[0]! + (names.length > 1 ? ` +${names.length - 1}` : "") : "", f.kids ? kidsName(f) : "", f.adults ? t.adultsFilter : "", f.free ? t.freeFilter : ""].filter(Boolean);
   return parts.length ? parts.map((p, i) => (i ? p.toLocaleLowerCase(t.locale) : p)).join(", ") : t.everything;
 }
 /** "Børn 1–3 år", "Børn <1 år", "Børn 3+", "Børn · alle aldre", "Børn · alder ikke oplyst". */
