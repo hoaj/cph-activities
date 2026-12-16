@@ -86,9 +86,11 @@ export default defineCommand({
 
     // The card's day is a day either side of the page's start at most (it has no year, and "Today" is the server's).
     let unreadable = 0;
-    const wanted: { slug: string; card: Card }[] = [];
+    const wanted: { slug: string; card: Card; checkPlace: boolean }[] = [];
     for (const card of list.cards) {
-      if (!inCopenhagen(placeOf(card.meta))) continue;
+      const place = placeOf(card.meta);
+      // a card that names no place is read, and its page's place decides
+      if (place && !inCopenhagen(place)) continue;
       const slug = slugOf(card.href);
       if (!slug) {
         unreadable++;
@@ -96,7 +98,7 @@ export default defineCommand({
       }
       const day = cardDay(card.meta[0], now);
       if (day && (day < addDays(from, -1) || day > addDays(to, 1))) continue;
-      wanted.push({ slug, card });
+      wanted.push({ slug, card, checkPlace: !place });
     }
 
     const toRead = wanted.slice(0, MAX_PAGES);
@@ -107,7 +109,7 @@ export default defineCommand({
     let firstDrift: Failure | null = null;
     for (let i = 0; i < toRead.length; i++) {
       requests++;
-      const { slug, card } = toRead[i]!;
+      const { slug, card, checkPlace } = toRead[i]!;
       const outcome = await readPage(() => call(getActivity, { id: slug }));
       if (!outcome.page) {
         missed++;
@@ -119,6 +121,14 @@ export default defineCommand({
         break;
       }
       read++;
+      if (checkPlace) {
+        const where = [outcome.page.location?.address?.addressLocality, outcome.page.location?.name].find((p) => p?.trim());
+        if (!where) {
+          unreadable++;
+          continue;
+        }
+        if (!inCopenhagen(where)) continue;
+      }
       const row = toRow(slug, outcome.page, card);
       if (!row) unreadable++;
       else if (row.date >= from && row.date <= to) rows.push(row);

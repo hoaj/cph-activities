@@ -61,16 +61,22 @@ export function cardDay(text: string | null | undefined, today: string): string 
   return null;
 }
 
-/** A card's place: the line after its day ("Copenhagen", "2150 København", "Vesterbro/Kongens Enghave"). */
-export const placeOf = (meta: readonly string[]): string | null => meta[1]?.trim() || null;
+/** A card's place: the line after its day ("Copenhagen", "2150 København", "Vesterbro/Kongens Enghave"); null when the next line is a run's distance and pace, or there is none. */
+export const placeOf = (meta: readonly string[]): string | null => {
+  const place = meta[1]?.trim();
+  return place && !/\d\s*(?:km|min)\b/i.test(place) ? place : null;
+};
 
 /**
  * Whether the site's place is in Copenhagen or Frederiksberg. CYKOM names a place by its city, a postcode and city,
  * or a district: the Copenhagen listing leaves out the districts' activities, so the whole list is read and kept by this.
+ * A place it names otherwise (a street abroad, "2801 Alaskan Wy") is left out; one it does not name is read from the page.
  */
 const COPENHAGEN =
-  /(?<!\p{L})(?:københavn|kobenhavn|copenhagen|frederiksberg|vesterbro|kongens enghave|nørrebro|østerbro|amager (?:vest|øst)|valby|vanløse|brønshøj|husum|bispebjerg|indre by|christianshavn|nordhavn|sydhavn|ørestad)(?!\p{L})/iu;
-export const inCopenhagen = (place: string | null | undefined): boolean => !!place && COPENHAGEN.test(place);
+  /(?<!\p{L})(?:københavn|kobenhavn|kbh|copenhagen|frederiksberg|vesterbro|kongens enghave|nørrebro|nordvest|østerbro|amager|islands brygge|sundby|valby|vanløse|brønshøj|husum|bispebjerg|indre by|christianshavn|refshaleøen|nordhavn|sydhavn|ørestad(?:en)?)(?!\p{L})/iu;
+/** A Copenhagen or Frederiksberg postcode first, with no number or street after it: "2200 N", "1653 København". */
+const POSTCODE = /^(1\d{3}|2[0-4]\d{2}|2500|2700|2720)(?:\s+\p{L}{1,3}\.?|\s+(?:København|Frederiksberg|Valby|Vanløse|Brønshøj)\b.*)?$/iu;
+export const inCopenhagen = (place: string | null | undefined): boolean => !!place && (COPENHAGEN.test(place) || POSTCODE.test(place.trim()));
 
 /** Minutes of an ISO 8601 duration such as `PT2H20M`; null when it is none. */
 export function minutesOf(duration: string | null | undefined): number | null {
@@ -101,8 +107,8 @@ export function meetingPoint(description: string | null | undefined): { venue: s
     const text = m?.[1]!.replace(LABEL, "").replace(/\s+/g, " ").replace(/[\s,.;]+$/, "").trim();
     if (!text || /^(?:tba|tbd|to be announced)\b/i.test(text)) continue;
     if (!/\d/.test(text)) return { venue: text, address: null };
-    const [first, ...rest] = text.split(",").map((p) => p.trim());
-    return !/\d/.test(first!) && rest.length ? { venue: first!, address: rest.join(", ") } : { venue: null, address: text };
+    const [first, ...rest] = text.split(",").map((p) => p.trim()).filter(Boolean);
+    return !/\d/.test(first!) && rest.length ? { venue: first!, address: rest.join(", ") } : { venue: null, address: [first, ...rest].join(", ") };
   }
   return null;
 }
@@ -155,7 +161,7 @@ export function toRow(slug: string, page: Page, card: Card) {
     sport: clean(page.sport),
     free: page.isAccessibleForFree ?? (priceDKK === null ? null : priceDKK === 0),
     priceDKK,
-    capacity: page.maximumAttendeeCapacity ?? null,
+    capacity: Number.isInteger(page.maximumAttendeeCapacity) && page.maximumAttendeeCapacity! > 0 ? page.maximumAttendeeCapacity! : null,
     status,
     soldOut: /soldout/i.test(page.offers?.availability ?? ""),
     cancelled: /cancelled|postponed/i.test(status ?? ""),

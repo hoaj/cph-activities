@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import eventList from "../src/commands/event-list";
-import { addDays, cardDay, copenhagenOf, endOf, idOf, inCopenhagen, meetingPoint, minutesOf, slugOf, toRow, type Card, type Page } from "../src/lib/activities";
+import { addDays, cardDay, copenhagenOf, endOf, idOf, inCopenhagen, meetingPoint, minutesOf, placeOf, slugOf, toRow, type Card, type Page } from "../src/lib/activities";
 import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import site from "../src/site";
@@ -101,8 +101,13 @@ describe("parsing", () => {
     expect(cardDay(null, "2030-12-16")).toBeNull();
   });
   test("Copenhagen: the city in either language, a postcode with it, Frederiksberg and the districts; not the suburbs", () => {
-    for (const p of ["Copenhagen", "København", "2150 København", "1653 København", "Frederiksberg", "Vesterbro/Kongens Enghave", "Nørrebro", "Amager Vest"]) expect(inCopenhagen(p)).toBe(true);
-    for (const p of ["Lyngby", "Gentofte Municipality", "Hadsund", "Oslo", "Kastrup", "Amagerbrogade", null]) expect(inCopenhagen(p)).toBe(false);
+    for (const p of ["Copenhagen", "København", "2150 København", "1653 København", "Frederiksberg", "Vesterbro/Kongens Enghave", "Nørrebro", "Amager Vest", "Amager", "Islands Brygge", "Ørestaden", "Refshaleøen", "Nordvest", "Sundby", "Kbh", "2200 N", "2500 Valby"]) expect(inCopenhagen(p)).toBe(true);
+    for (const p of ["Lyngby", "Gentofte Municipality", "Hadsund", "Oslo", "Kastrup", "Amagerbrogade", "2801 Alaskan Wy", "3300 Rickenbacker Cswy", "2800 Kongens Lyngby", null]) expect(inCopenhagen(p)).toBe(false);
+  });
+  test("a card's place is the line after its day that is no distance or pace; null when there is none", () => {
+    expect(placeOf(["Sat 19 Dec · 10:00", "Copenhagen", "5 km · 30 min · 6 min/km"])).toBe("Copenhagen");
+    expect(placeOf(["Sat 19 Dec · 10:00", "5 km · 30 min · 6 min/km"])).toBeNull();
+    expect(placeOf(["Sat 19 Dec · 10:00"])).toBeNull();
   });
   test("meeting point: a pin line's name and address; an address alone; a name alone; nothing else is guessed", () => {
     expect(meetingPoint("Run!\n\n📍 Mokkariet, Jagtvej 72\n⏰ 10:00")).toEqual({ venue: "Mokkariet", address: "Jagtvej 72" });
@@ -111,6 +116,7 @@ describe("parsing", () => {
     expect(meetingPoint("📍 Start: Dronning Louises Bro.")).toEqual({ venue: "Dronning Louises Bro", address: null });
     expect(meetingPoint("Praktisk:\nMødested: Analog Sauna, Færgehavnsvej 35")).toEqual({ venue: "Analog Sauna", address: "Færgehavnsvej 35" });
     expect(meetingPoint("📍 TBA")).toBeNull();
+    expect(meetingPoint("📍 , Jagtvej 72")).toEqual({ venue: null, address: "Jagtvej 72" });
     expect(meetingPoint("We meet at Café Segalls and head out.")).toBeNull();
     expect(meetingPoint(null)).toBeNull();
   });
@@ -152,6 +158,8 @@ describe("parsing", () => {
       description: "Join us for a social 5K.\n\n📍 Mokkariet, Jagtvej 72\n⏰ 10:00",
     });
     const bare = toRow("x-1", event({ description: "Weekly run.", organizer: undefined, maximumAttendeeCapacity: undefined, offers: { availability: "https://schema.org/SoldOut" }, eventStatus: "https://schema.org/EventCancelled" }) as Page, c)!;
+    expect(toRow("x-1", event({ maximumAttendeeCapacity: 0 }) as Page, c)!.capacity).toBeNull();
+    expect(toRow("x-1", event({ maximumAttendeeCapacity: 12.5 }) as Page, c)!.capacity).toBeNull();
     expect(bare).toMatchObject({ venue: "Card Org", address: null, organiser: "Card Org", capacity: null, soldOut: true, cancelled: true, free: true, priceDKK: null });
   });
 });
@@ -194,6 +202,28 @@ describe("event list", () => {
     const { out, paths } = await run(siteOf(odd, { "odd-run-5": html(activityPage(event({ name: "Odd Run", startDate: instant(day, "08:00") }))) }), { from: day });
     expect(paths).toEqual(["/activities", "/activities/odd-run-5"]);
     expect(out.events.map((e: any) => e.title)).toEqual(["Odd Run"]);
+  });
+
+  test("a card with no place line is read, and kept when its page's place is in Copenhagen", async () => {
+    const bare = (slug: string, title: string) =>
+      card({ slug, title, day: shown(day) }).replace(/<div><svg><\/svg><span>Copenhagen<\/span><\/div>/, "");
+    const noPlace = [bare("here-6", "Here Run"), bare("there-7", "There Run")];
+    const morePages = {
+      "here-6": html(activityPage(event({ name: "Here Run", startDate: instant(day, "08:00") }))),
+      "there-7": html(activityPage(event({ name: "There Run", startDate: instant(day, "09:00"), location: { name: "Oslo", address: { addressLocality: "Oslo" } } }))),
+    };
+    const { out, paths } = await run(siteOf(noPlace, morePages), { from: day });
+    expect(paths).toEqual(["/activities", "/activities/here-6", "/activities/there-7"]);
+    expect(out.events.map((e: any) => e.title)).toEqual(["Here Run"]);
+    expect(out.complete).toBe(true);
+  });
+
+  test("a card with no place whose page names none known is unreadable: not complete", async () => {
+    const odd = [card({ slug: "odd-8", day: shown(day) }).replace(/<div><svg><\/svg><span>Copenhagen<\/span><\/div>/, "")];
+    const { out } = await run(siteOf(odd, { "odd-8": html(activityPage(event({ startDate: instant(day, "08:00"), location: null }))) }), { from: day });
+    expect(out.events).toEqual([]);
+    expect(out.unreadable).toBe(1);
+    expect(out.complete).toBe(false);
   });
 
   test("a period with today in it is not complete: started activities leave the list", async () => {
