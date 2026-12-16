@@ -23,7 +23,6 @@ export default defineCommand({
     total: z.number().int().min(0),
     complete: z.boolean(),
     unreadable: z.number().int().min(0),
-    cancellationsRead: z.boolean(),
     events: z.array(
       z.object({
         id: z.string().min(1),

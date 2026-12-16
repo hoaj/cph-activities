@@ -42,7 +42,7 @@ describe("parkrun", () => {
 
   test("fetchDay runs the real command on the cancellations page and the four rosters, and maps its rows", async () => {
     const paths: string[] = [];
-    const page = (body: string) => new Response(`<!doctype html><html><body><main><div id="mainleft">${body}</div></main></body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
+    const page = (body: string) => new Response(`<!doctype html><html><body><main><div id="content"><div id="mainleft">${body}</div></div></main></body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
     const fake = (async (input: RequestInfo | URL) => {
       const path = new URL(String(input instanceof Request ? input.url : input)).pathname;
       paths.push(path);

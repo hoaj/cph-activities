@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import eventList from "../src/commands/event-list";
@@ -7,8 +7,15 @@ import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
 
 let home: ReturnType<typeof tempHome>;
-beforeEach(() => (home = tempHome()));
-afterEach(() => home.cleanup());
+// Copenhagen's today is 2026-12-16, so the planted dates stay in the future
+beforeEach(() => {
+  home = tempHome();
+  setSystemTime(new Date("2026-12-16T12:00:00Z"));
+});
+afterEach(() => {
+  setSystemTime();
+  home.cleanup();
+});
 
 const html = (body: string, status = 200) => new Response(`<!DOCTYPE html><html><body><main id="page">${body}</main></body></html>`, { status, headers: { "content-type": "text/html; charset=UTF-8" } });
 
@@ -18,13 +25,13 @@ const roster = (dates: string[]) =>
     .map((d) => `<th>${d}</th>`)
     .join("")}</tr></thead><tbody><tr><th class="corerole"><a href="#">Tidtager</a></th>${dates.map(() => "<td>VOLUNTEER</td>").join("")}</tr></tbody></table></div></div>`);
 
-const NONE = `<div id="mainleft"><p class="paddedt">Over the next three weeks, the following event cancellations have been notified:</p>None!<p class="paddedt"><strong>Event teams</strong>: Please use EMS.</p></div>`;
+const NONE = `<div id="content"><div id="mainleft"><p class="paddedt">Over the next three weeks, the following event cancellations have been notified:</p>None!<p class="paddedt"><strong>Event teams</strong>: Please use EMS.</p></div></div>`;
 /** The markup of parkrun's cancellations pages (as on parkrun.org.uk/cancellations/), with Danish events in it. */
-const CANCELLED = `<div id="mainleft"><p class="paddedt">Over the next three weeks, the following event cancellations have been notified:</p>
+const CANCELLED = `<div id="content"><div id="mainleft"><p class="paddedt">Over the next three weeks, the following event cancellations have been notified:</p>
 <h2>Saturday, 26 December 2026</h2><ul><li><a href='https://www.parkrun.dk/faelledparken'>Fælledparken parkrun</a>: Venue unavailable</li>
-<li><a href='https://www.parkrun.dk/lyngby'>Lyngby parkrun</a>: Venue unavailable</li>
+<li><a href='https://www.parkrun.dk/lyngby'>Lyngby parkrun</a>: Venue unavailable, run <a href='https://www.parkrun.dk/amager/'>Amager Fælled parkrun</a> instead</li>
 </ul><h2>Saturday, 2 January 2027</h2><ul><li><a href='https://www.parkrun.dk/damhusengen'>Damhusengen parkrun</a>: Shortage of volunteers</li>
-</ul><p class="paddedt"><strong>Event teams</strong>: Please use EMS.</p></div>`;
+</ul><p class="paddedt"><strong>Event teams</strong>: Please use EMS.</p></div></div>`;
 
 const DATES = ["19. dec. 2026", "26. dec. 2026", "1. jan. 2027", "2. jan. 2027", "9. jan. 2027", "16. jan. 2027", "23. jan. 2027"];
 
@@ -62,17 +69,21 @@ describe("dates", () => {
 });
 
 describe("cancellations", () => {
-  const page = { text: "x", days: ["Saturday, 26 December 2026"], lists: [{ events: ["https://www.parkrun.dk/faelledparken", "https://www.parkrun.dk/amager/"] }] };
-  test("each linked event is cancelled on the heading's day", () => {
-    expect([...cancelledRuns(page)!]).toEqual(["faelledparken 2026-12-26", "amager 2026-12-26"]);
+  test("each item's first link is the event cancelled on its heading's day; a link in the reason is not", () => {
+    const page = { days: ["Saturday, 26 December 2026"], lists: [{ runs: [{ event: "https://www.parkrun.dk/faelledparken" }, { event: "https://www.parkrun.dk/amager/" }] }] };
+    expect([...cancelledRuns(page)]).toEqual(["faelledparken 2026-12-26", "amager 2026-12-26"]);
   });
-  test('"None!" with no headings is no cancellation', () => {
-    expect(cancelledRuns({ text: "Over the next three weeks … None! Event teams", days: [], lists: [] })!.size).toBe(0);
-  });
-  test("a page that cannot be read for sure is null, never a guess", () => {
-    expect(cancelledRuns({ text: "Ingen aflysninger", days: [], lists: [] })).toBeNull();
-    expect(cancelledRuns({ ...page, days: ["Lørdag i næste uge"] })).toBeNull();
-    expect(cancelledRuns({ ...page, lists: [] })).toBeNull();
+
+  /** A cancellations page the Operation cannot read for sure: Drift, so the day's fetch fails and nothing is guessed. */
+  const unsure = (body: string) => `<div id="content"><div id="mainleft"><p class="paddedt">Over the next three weeks:</p>${body}</div></div>`;
+  test.each([
+    ["a heading that is no date", `<h2>Lørdag i næste uge</h2><ul><li><a href="https://www.parkrun.dk/amager">Amager Fælled parkrun</a></li></ul>`],
+    ["an item with no link", `<h2>Saturday, 2 January 2027</h2><ul><li>Amager Fælled parkrun: weather</li></ul>`],
+    ["a heading with no list", `<h2>Saturday, 2 January 2027</h2><h2>Saturday, 9 January 2027</h2><ul><li><a href="/amager">A</a></li></ul>`],
+    ["a list nested elsewhere, pairing with the wrong heading", `<div><h2>Saturday, 26 December 2026</h2><ul><li><a href="/amager">A</a></li></ul></div><h2>Saturday, 2 January 2027</h2>`],
+    ["neither a heading nor None!", `Ingen aflysninger`],
+  ])("%s is Drift", async (_, body) => {
+    await expect(run({ from: "2027-01-02", to: "2027-01-02", includeCancelled: true }, { cancellations: unsure(body) })).rejects.toMatchObject({ kind: "drift" });
   });
 });
 
@@ -130,12 +141,6 @@ describe("event list", () => {
     test("false when a roster date cannot be read", async () => {
       const { out } = await run({ from: "2027-01-02", to: "2027-01-23" }, { rosters: { amager: [...DATES, "snart"] } });
       expect(out).toMatchObject({ complete: false, unreadable: 1 });
-    });
-    test("false when the cancellations page cannot be read for sure; no run is marked cancelled", async () => {
-      const odd = `<div id="mainleft"><p>Aflysninger de næste tre uger:</p><h2>Næste lørdag</h2><ul><li><a href="https://www.parkrun.dk/amager">Amager Fælled parkrun</a></li></ul></div>`;
-      const { out } = await run({ from: "2027-01-02", to: "2027-01-02", includeCancelled: true }, { cancellations: odd });
-      expect(out).toMatchObject({ complete: false, cancellationsRead: false, total: 4 });
-      expect(out.events.every((e: any) => !e.cancelled)).toBe(true);
     });
     test("false with more rows than --limit", async () => {
       const { out } = await run({ from: "2027-01-02", to: "2027-01-23", limit: 5 });

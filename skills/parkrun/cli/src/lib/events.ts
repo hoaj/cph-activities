@@ -64,22 +64,16 @@ const slugOf = (href: string): string | null => {
   }
 };
 
-export type Cancellations = { text: string; days: string[]; lists: { events: string[] }[] };
+export type Cancellations = { days: string[]; lists: { runs: { event: string }[] }[] };
 
-/**
- * The cancelled runs as `<slug> <date>`, or null when the page cannot be read with certainty: a day heading that is
- * no date, headings and lists that do not pair up, or no heading and no "None!". Null is never guessed from.
- */
-export function cancelledRuns(c: Cancellations): Set<string> | null {
-  if (c.days.length === 0) return c.lists.length === 0 && /\bNone!/.test(c.text) ? new Set() : null;
-  if (c.days.length !== c.lists.length) return null;
+/** The cancelled runs as `<slug> <date>`. The Operation has made sure every heading is a date with a list of its own. */
+export function cancelledRuns(c: Cancellations): Set<string> {
   const out = new Set<string>();
   for (const [i, day] of c.days.entries()) {
     const date = parseDate(day);
-    if (!date) return null;
-    for (const href of c.lists[i]!.events) {
-      const slug = slugOf(href);
-      if (slug) out.add(`${slug} ${date}`);
+    for (const { event } of c.lists[i]?.runs ?? []) {
+      const slug = slugOf(event);
+      if (date && slug) out.add(`${slug} ${date}`);
     }
   }
   return out;
@@ -135,7 +129,7 @@ export function selectEvents(rosters: readonly Roster[], cancellations: Cancella
     if (!last || last < sel.to) shortRoster = true;
     for (const date of r.dates) {
       if (date < sel.from || date > sel.to) continue;
-      const row = toRow(event, date, cancelled?.has(`${event.slug} ${date}`) ?? false);
+      const row = toRow(event, date, cancelled.has(`${event.slug} ${date}`));
       if (row.cancelled && !sel.includeCancelled) continue;
       rows.push(row);
     }
@@ -144,11 +138,10 @@ export function selectEvents(rosters: readonly Roster[], cancellations: Cancella
   return {
     source: "parkrun (parkrun.dk)",
     total: rows.length,
-    // The roster may drop today's run once it has started, and a roster or cancellations page that cannot be
-    // read may hide rows or a cancellation: complete only when none of that can be.
-    complete: sel.from > sel.today && !shortRoster && unreadable === 0 && cancelled !== null && rows.length <= sel.limit,
+    // The roster may drop today's run once it has started, and a roster date that cannot be read may hide a run:
+    // complete only when neither can be. (A cancellations page that cannot be read is Drift: listCancellations.)
+    complete: sel.from > sel.today && !shortRoster && unreadable === 0 && rows.length <= sel.limit,
     unreadable,
-    cancellationsRead: cancelled !== null,
     events: rows.slice(0, sel.limit),
   };
 }
