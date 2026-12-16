@@ -8,7 +8,7 @@ const FILE = "server/src/analyse/index.ts";
 const main = readFileSync(join(import.meta.dir, "..", FILE), "utf8");
 const version = Number(/export const PROMPT_VERSION = (\d+);/.exec(main)![1]);
 const raised = (t: string) => t.replace(`PROMPT_VERSION = ${version};`, `PROMPT_VERSION = ${version + 1};`);
-const rule = (t: string) => t.replace("reason: when belongs is false", "A planted rule.\nreason: when belongs is false");
+const rule = (t: string) => t.replace("reason: first,", "A planted rule.\nreason: first,");
 
 test("a new rule in the prompt, with the version raised by one, passes", () => {
   expect(problems([FILE], main, raised(rule(main)))).toEqual([]);

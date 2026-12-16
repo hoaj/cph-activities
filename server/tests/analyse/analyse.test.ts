@@ -6,7 +6,7 @@ import { DAY, row } from "../events/helpers";
 
 const AT = "2026-12-05T09:00:00.000Z";
 const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted-key", model: "planted-model" };
-const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, belongs: true, reason: "", startTime: null };
+const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, access: "open", belongs: true, reason: "", startTime: null };
 let store: Store;
 let logs: [string, any][];
 beforeEach(() => {
@@ -39,8 +39,13 @@ describe("the answer", () => {
     expect(parseAnalysis(JSON.stringify(old))).toBeNull();
   });
   test("is none when a field is not of its kind", () => {
-    for (const bad of [{ category: "Koncert" }, { language: "english" }, { forKids: "yes" }, { minAge: -1 }, { maxAge: "8" }, { free: "maybe" }, { belongs: null }]) expect(parseAnalysis(JSON.stringify({ ...ANSWER, ...bad }))).toBeNull();
+    for (const bad of [{ category: "Koncert" }, { language: "english" }, { forKids: "yes" }, { minAge: -1 }, { maxAge: "8" }, { free: "maybe" }, { access: "closed" }, { access: null }]) expect(parseAnalysis(JSON.stringify({ ...ANSWER, ...bad }))).toBeNull();
     expect(parseAnalysis("no json")).toBeNull();
+  });
+
+  test("belongs only when anyone may go (access open)", () => {
+    const belongs = (access: string) => parseAnalysis(JSON.stringify({ ...ANSWER, access, belongs: true }))?.belongs;
+    expect(["open", "members", "course", "service", "aid", "advert"].map(belongs)).toEqual([true, false, false, false, false, false]);
   });
 
   test("a start time is HH:MM, and anything else none (#187)", () => {
