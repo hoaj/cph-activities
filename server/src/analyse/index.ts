@@ -10,7 +10,7 @@ import type { Log } from "../log";
 import { placedDay, type PlacedDay } from "../places";
 import type { Store } from "../store";
 
-export const CATEGORIES = ["koncert", "klub", "scene", "udstilling", "film", "foredrag", "marked", "mad", "workshop", "sport", "spil", "andet"] as const;
+export const CATEGORIES = ["koncert", "klub", "scene", "comedy", "udstilling", "film", "foredrag", "marked", "mad", "workshop", "sport", "spil", "andet"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const LANGUAGES = ["da", "en", "none"] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -48,7 +48,7 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 4;
+export const PROMPT_VERSION = 5;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
@@ -57,7 +57,8 @@ export const PROMPT = `You read one event in Copenhagen and answer with one JSON
 category, exactly one of, each thing in one only:
 - "koncert": music to listen to: a concert, live music, a jazz night, a choir's concert
 - "klub": nightlife only: a club night, a DJ, a party, a dance night. A church's, seniors' or youth club is not klub
-- "scene": live on a stage: theatre, musical, opera, ballet, dance performance, stand-up, comedy, a drag show, circus
+- "scene": live on a stage: theatre, musical, opera, ballet, dance performance, a revue (revy), a drag show, circus. A comic play (komedie, farce, a funny play) is scene, and so is all children's and family theatre, even when it is funny or improvised. Stand-up, improv comedy and comedy clubs are comedy
+- "comedy": comedy to watch: stand-up, a comedy club night, a comedy open mic, improv (improv comedy), a comedian's comedy show or a roast, a live comedy podcast recording. Not a comic play or farce (scene), children's or family theatre (scene), a drag show (scene), drag bingo (spil), a revue or revy (scene), a comedy film (film)
 - "udstilling": a museum, an exhibition, an art installation, a guided tour, a city walk (byvandring), a tower climb, a mystery or history walk
 - "film": any screening in a cinema, an opera or ballet broadcast too
 - "foredrag": a talk, a debate, a reading, a book launch, an author meeting. A walk with a guide is not a talk (udstilling)

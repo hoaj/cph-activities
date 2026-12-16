@@ -142,7 +142,7 @@ export function fitsAges(a: { minAge: number | null; maxAge: number | null } | n
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
 /** Each category's colour: its chip's dot, the dot in the list and its pins. */
-export const COLORS: Record<Category, string> = { koncert: "#e11d48", klub: "#be185d", scene: "#7c3aed", udstilling: "#0e7490", film: "#334155", foredrag: "#b45309", marked: "#ea580c", mad: "#15803d", workshop: "#2563eb", sport: "#0d9488", spil: "#c026d3", andet: "#64748b" };
+export const COLORS: Record<Category, string> = { koncert: "#e11d48", klub: "#be185d", scene: "#7c3aed", comedy: "#807000", udstilling: "#0e7490", film: "#334155", foredrag: "#b45309", marked: "#ea580c", mad: "#15803d", workshop: "#2563eb", sport: "#0d9488", spil: "#c026d3", andet: "#64748b" };
 /** One not yet analysed is grey. */
 export const colorOf = (e: Event | undefined): string => (e?.analysis ? COLORS[e.analysis.category] : "#94a3b8");
 /** The search counts as one. */
