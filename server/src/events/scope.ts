@@ -15,6 +15,9 @@ const OUT = new Set([
   "Film", "Komedie/Romantik", "Dokumentar", "Action/Drama", "Tegnefilm/Animation", "Science Fiction", "Thriller/Gyser", "Familiefilm", "Andre Film",
 ]);
 
+/** FFI's event types that are church services ("Service", "Sunday service"), out like KultuNaut's "Gudstjeneste"; its other events stay. */
+const FFI_SERVICE = /(?<!\p{L})(?:services?|gudstjenester?|mass(?:es)?|messe)(?!\p{L})/iu;
+
 /** Training and courses filed under another genre. "Hold 2" is a class; "Hold dig skarp" is a talk. */
 const CLASS = /(?<!\p{L})(?:kursus|weekendkursus|forløb|sæsonkort|medlemskab|tilmelding|u\d{1,2}(?![\p{L}\d])|årgang|hold(?=\s*(?:\d|\(|$|[a-d](?!\p{L})|for\s))|holdet|træning|trin \d|ugentlig)/iu;
 
@@ -25,4 +28,5 @@ const says = (text: string | null | undefined): boolean => !!text && TRAINING.te
 export const inScope = (row: Pick<Row, "source" | "title" | "categories" | "area" | "extra" | "page">): boolean =>
   row.area !== "outside" &&
   !says(row.title) && !says(row.extra.description) && !says(row.page?.description) &&
-  (row.source !== "kultunaut" || !(row.categories.some((c) => OUT.has(c)) || CLASS.test(row.title)));
+  (row.source !== "kultunaut" || !(row.categories.some((c) => OUT.has(c)) || CLASS.test(row.title))) &&
+  (row.source !== "ffi" || !row.categories.some((c) => FFI_SERVICE.test(c)));

@@ -1,0 +1,41 @@
+{
+  "task": "event-list",
+  "startPath": "/ffi/calendar",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /api/event-calendar/v1/sources/:id/query/filters",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "widget-data.service.elfsight.com",
+      "path": "/api/event-calendar/v1/sources/:id/query/filters",
+      "file": "GET-api-event-calendar-v1-sources-id-query-filters.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/event-calendar/v1/sources/:id/query",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "widget-data.service.elfsight.com",
+      "path": "/api/event-calendar/v1/sources/:id/query",
+      "file": "GET-api-event-calendar-v1-sources-id-query.shape.json",
+      "seen": 3,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/event-calendar/v1/sources/:id/items",
+      "kind": "rest",
+      "effect": "read",
+      "html": true,
+      "method": "GET",
+      "host": "widget-data.service.elfsight.com",
+      "path": "/api/event-calendar/v1/sources/:id/items",
+      "file": "GET-api-event-calendar-v1-sources-id-items.shape.json",
+      "seen": 2,
+      "aborted": 0
+    }
+  ]
+}
