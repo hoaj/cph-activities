@@ -143,6 +143,7 @@ export function createCollector(o: CollectorOptions) {
     } else {
       store.failDay(source, date, r.errors[0]?.kind ?? "bug", at);
     }
+    store.countLoad(source, copenhagen(now()).slice(0, 10), c.requests);
     log(r.ok ? "day_collected" : "day_failed", {
       source, date, rows: r.items.length, requests: c.requests, ms: now() - started, ...(!r.complete && { complete: false }),
       ...(!r.ok && { errors: r.errors.map((e) => ({ kind: e.kind, command: e.command, message: e.message.slice(0, 200) })) }),
@@ -190,7 +191,10 @@ export function createCollector(o: CollectorOptions) {
       }
       await sleep(o.pagePauseMs ?? 500);
     }
-    if (read || gone || failed) log("pages_read", { source, read, gone, failed, requests: c.requests });
+    if (read || gone || failed) {
+      store.countLoad(`${source} pages`, copenhagen(now()).slice(0, 10), c.requests);
+      log("pages_read", { source, read, gone, failed, requests: c.requests });
+    }
     // one reading is one turn: failed when at least half its pages failed (one odd page among many is no fault of the
     // source), working when pages were read and none failed
     if (errors.length && failed >= read) turnFailed(`${source} pages`, source, errors);
@@ -266,6 +270,7 @@ export function createCollector(o: CollectorOptions) {
       else if (!known) store.failDay("facebook", d.date, errors[0]?.kind ?? "bug", at);
     }
     changed ||= known;
+    store.countLoad("facebook", copenhagen(now()).slice(0, 10), c.requests);
     log("source_done", { source: "facebook", read, failed: errors.length, left: todo.length - read - errors.length, requests: c.requests, proxied, proxyKb, cut });
     // a walled reading is routine (the others' events stay): the source is failing only once no page has read for FRESH_FOR
     const newest = Math.max(0, ...facebookPages.map((p) => facebook.state.readings[p]?.at ?? 0));

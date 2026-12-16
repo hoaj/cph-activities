@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { copenhagen } from "../../src/clock";
-import { DAYS, due, today } from "../../src/collect/schedule";
+import { DAYS, due, today, WAIT_MAX } from "../../src/collect/schedule";
 import type { FetchState } from "../../src/store";
 
 const at = (local: string) => Date.parse(`${local}:00+01:00`); // December: Copenhagen is UTC+1
 const iso = (local: string) => new Date(at(local)).toISOString();
 const S = ["kultunaut"] as const;
-const state = (date: string, tried: string, error: string | null = null): FetchState => ({ source: "kultunaut", date, okAt: iso(tried), triedAt: iso(tried), error });
+/** `changed`: when its rows last changed; by default at the try, so nothing waits. */
+const state = (date: string, tried: string, error: string | null = null, changed = tried): FetchState => ({ source: "kultunaut", date, okAt: iso(tried), triedAt: iso(tried), error, changedAt: iso(changed) });
 const dates = (states: FetchState[], now: string) => due(states, at(now), S).map((d) => d.date);
 const all = (first: number, tried: string, n = DAYS + 1) => Array.from({ length: n }, (_, i) => state(`2026-12-${String(first + i).padStart(2, "0")}`, tried));
 
@@ -57,5 +58,37 @@ describe("due", () => {
   });
   test("a server that was off over an hour catches up", () => {
     expect(dates(all(1, "2026-12-01T03:01"), "2026-12-01T14:30")).toEqual(["2026-12-01", "2026-12-02"]);
+  });
+});
+
+describe("a date that has not changed is asked less often (#299)", () => {
+  const unchanged = (since: string, tried: string, n = DAYS + 1) => Array.from({ length: n }, (_, i) => state(`2026-12-${String(1 + i).padStart(2, "0")}`, tried, null, since));
+  test("a later date unchanged for two days waits two days, not one night", () => {
+    const states = unchanged("2026-11-29T03:05", "2026-12-01T03:04");
+    expect(dates(states, "2026-12-02T03:00")).not.toContain("2026-12-05");
+    expect(dates(states, "2026-12-03T03:00")).toContain("2026-12-05");
+  });
+  test("it waits at most three days", () => {
+    const states = unchanged("2026-10-01T03:00", "2026-12-01T03:04");
+    expect(WAIT_MAX.far).toBe(3 * 24 * 3600_000);
+    expect(dates(states, "2026-12-03T03:00")).not.toContain("2026-12-05");
+    expect(dates(states, "2026-12-04T03:00")).toContain("2026-12-05");
+  });
+  test("today and tomorrow wait at most six hours", () => {
+    const states = unchanged("2026-11-20T03:00", "2026-12-01T10:01");
+    expect(dates(states, "2026-12-01T13:00")).toEqual([]);
+    expect(dates(states, "2026-12-01T16:00")).toEqual(["2026-12-01", "2026-12-02"]);
+  });
+  test("what changed at its last fetch is asked at each of its hours, as before", () => {
+    expect(dates(unchanged("2026-12-01T10:01", "2026-12-01T10:01"), "2026-12-01T13:00")).toEqual(["2026-12-01", "2026-12-02"]);
+  });
+  test("a failure does not wait", () => {
+    const states = unchanged("2026-11-20T03:00", "2026-12-01T10:01");
+    states[8] = state("2026-12-09", "2026-12-01T10:01", "network", "2026-11-20T03:00");
+    expect(dates(states, "2026-12-01T13:00")).toEqual(["2026-12-09"]);
+  });
+  test("a state from before changes were kept does not wait", () => {
+    const states = unchanged("2026-11-20T03:00", "2026-12-01T10:01").map((s) => ({ ...s, changedAt: null }));
+    expect(dates(states, "2026-12-01T13:00")).toEqual(["2026-12-01", "2026-12-02"]);
   });
 });

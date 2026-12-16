@@ -89,7 +89,7 @@ describe("days", () => {
     time = Date.parse("2026-12-01T13:00:00+01:00");
     await c.round();
     expect(store.rows("2026-12-01").filter((r) => r.date === "2026-12-01").map((r) => [r.id, r.time])).toEqual([["b-2026-12-01", "19:00"], ["a-2026-12-01", "19:00"]]);
-    expect(store.states("2026-12-01", "2026-12-01")[0]).toEqual({ source: "kultunaut", date: "2026-12-01", okAt: new Date(START).toISOString(), triedAt: new Date(time).toISOString(), error: "incomplete" });
+    expect(store.states("2026-12-01", "2026-12-01")[0]).toEqual({ source: "kultunaut", date: "2026-12-01", okAt: new Date(START).toISOString(), triedAt: new Date(time).toISOString(), error: "incomplete", changedAt: new Date(time).toISOString() });
   });
   test("a fetch is dated by its start", async () => {
     await collector({ fetchDay: async (s, d) => ((time += 1000), result(s, d, [])) }).round();
