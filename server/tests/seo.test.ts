@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
-import { createPages, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml } from "../src/seo";
+import { createPages, createShared, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml, sharedHtml } from "../src/seo";
 import { da } from "../web/i18n";
 
 const event = (over: Partial<Event>): Event => ({
@@ -161,4 +161,37 @@ test("the front page says what it is, names the site and links to the landings b
   expect(html).toMatch(/<a href="\/for-boern" id="f-kids"[^>]*>/);
   // some readers skip what is hidden
   expect(html).toMatch(/<div id="scroll"(?![^>]* hidden)[^>]*>/);
+});
+
+describe("a shared event's address", () => {
+  const front = () => Bun.file(new URL("../web/index.html", import.meta.url)).text();
+  const head = (html: string, re: RegExp) => re.exec(html)?.[1];
+
+  test("has the event's title, its day, time and place in the head, for a link's preview", async () => {
+    const html = sharedHtml(await front(), day, "kulturkbh:1@2026-12-11T19:00")!;
+    expect(head(html, /<title>([^<]*)<\/title>/)).toBe("Julekoncert · kbh, hva&#39; sker der");
+    expect(head(html, /<meta property="og:title" content="([^"]*)"/)).toBe("Julekoncert");
+    const told = "Fredag 11. december kl. 19:00 · Vor Frue Kirke";
+    expect(head(html, /<meta property="og:description" content="([^"]*)"/)).toBe(told);
+    expect(head(html, /<meta name="description" content="([^"]*)"/)).toBe(told);
+    expect(head(html, /<meta property="og:url" content="([^"]*)"/)).toBe(`${ORIGIN}/?d=2026-12-11&amp;e=kulturkbh%3A1%402026-12-11T19%3A00`);
+  });
+
+  test("escapes what a source wrote, and is none for an event that is not there", async () => {
+    const html = sharedHtml(await front(), day, "b@2026-12-11T10:00")!;
+    expect(html).toContain('<meta property="og:title" content="Børneteater &lt;/script&gt;&lt;b&gt;">');
+    expect(html).not.toContain("</script><b>");
+    expect(sharedHtml(await front(), day, "gone")).toBeNull();
+  });
+
+  test("served: the page with the event, else the page as it is", async () => {
+    const page = asset(await front(), "text/html; charset=utf-8", "no-cache");
+    const days = (d: string) => (d === "2026-12-11" ? asset(JSON.stringify(day), "application/json", "no-cache") : null);
+    const app = createApp({ log: () => {}, site: { files: new Map([["/", page]]), map: new Map(), headers: { "x-site": "1" } }, days, shared: createShared(page, days) });
+    const get = async (path: string) => { const res = await app(new Request(`http://localhost${path}`)); return { html: await res.text(), site: res.headers.get("x-site") }; };
+    const shared = await get("/?d=2026-12-11&e=kulturkbh:1@2026-12-11T19:00");
+    expect(shared.html).toContain('<meta property="og:title" content="Julekoncert">');
+    expect(shared.site).toBe("1");
+    for (const path of ["/", "/?d=2026-12-11&e=gone", "/?d=2026-01-01&e=kulturkbh:1@2026-12-11T19:00"]) expect((await get(path)).html).toBe(await front());
+  });
 });

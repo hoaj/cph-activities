@@ -10,7 +10,7 @@ import { judgedDay } from "./archive";
 import { createCollector } from "./collect/collector";
 import { filerFromEnv } from "./collect/issues";
 import { createLogger } from "./log";
-import { createPages } from "./seo";
+import { createPages, createShared } from "./seo";
 import { startServer } from "./server";
 import { buildSite } from "./site";
 import { Store } from "./store";
@@ -25,11 +25,13 @@ if (dir && !llm) log("warning", { message: "LLM_API_KEY is not set: the analysis
 const collector = dir && store ? createCollector({ store, filer: filerFromEnv(process.env, log), log, stateRoot: join(dir, "state"), llm, facebookProxy: process.env.FACEBOOK_PROXY }) : undefined;
 
 const days = store && createDays(store);
+const site = await buildSite(undefined, process.env.MAPBOX_TOKEN);
 const server = startServer({
   port: Number(process.env.PORT ?? 8080),
   log,
-  site: await buildSite(undefined, process.env.MAPBOX_TOKEN),
+  site,
   days,
+  shared: days && createShared(site.files.get("/")!, days),
   pages: createPages(days),
   archive: store && process.env.ARCHIVE_TOKEN ? { token: process.env.ARCHIVE_TOKEN, day: (day) => judgedDay(store, day) } : undefined,
   // Railway puts the client address last in X-Forwarded-For; set TRUST_PROXY=0 to use the socket.

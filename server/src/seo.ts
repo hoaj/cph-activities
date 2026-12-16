@@ -335,6 +335,38 @@ export function llmsTxt(): string {
   ].join("\n");
 }
 
+/** The page itself for a shared event, ?d=<day>&e=<id>, with the event's title, its day, time and place in the head, for the preview a chat app shows of the link; null when it is not there. */
+export function sharedHtml(html: string, day: Day, id: string): string | null {
+  const e = day.events.find((x) => x.id === id);
+  if (!e) return null;
+  const place = day.places.find((p) => p.id === e.placeId)?.name;
+  const when = dateText(day.day, "da").replace(/^./, (c) => c.toUpperCase()) + (e.start ? ` kl. ${time(e.start)}` : "");
+  const [title, description, url] = [e.title, [when, place].filter(Boolean).join(" · "), ORIGIN + eventPath(day.day, e)].map(escapeHtml);
+  return html
+    .replace(/<title>[^<]*<\/title>/, () => `<title>${title} · kbh, hva&#39; sker der</title>`)
+    .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, m: string) => m + description)
+    .replace(/(<meta property="og:title" content=")[^"]*/, (_, m: string) => m + title)
+    .replace(/(<meta property="og:url" content=")[^"]*/, (_, m: string) => m + url);
+}
+
+/** `page`: the page as it is sent; `days`: a day as the page gets it (src/api). A day is read once for each of its versions. */
+export function createShared(page: Asset, days: (day: string) => Asset | null) {
+  const html = new TextDecoder().decode(page.body);
+  const read = new Map<string, { etag: string; day: Day }>();
+  return (d: string, id: string): Asset | null => {
+    const sent = days(d);
+    if (!sent) return null;
+    let have = read.get(d);
+    if (have?.etag !== sent.etag) {
+      // only the 14 days are asked for: what is older is let go
+      if (read.size > 20) read.clear();
+      read.set(d, (have = { etag: sent.etag, day: JSON.parse(new TextDecoder().decode(sent.body)) as Day }));
+    }
+    const out = sharedHtml(html, have.day, id);
+    return out === null ? null : asset(out, page.type, page.cache);
+  };
+}
+
 const PAGE_HEADERS = {
   "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "referrer-policy": "strict-origin-when-cross-origin",
