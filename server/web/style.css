@@ -50,7 +50,7 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 /* with kinds chosen, the others are quieter */
 #kinds-list:has(.chip:is([aria-pressed="true"], [aria-pressed="mixed"])) .chip[aria-pressed="false"] { color: var(--mute); }
 /* a category's field: its kinds on its own light colour, a way back and all at once over them */
-.field { flex: 1 1 100%; height: var(--kinds-h, auto); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--c) 11%, #fff); }
+.field { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; padding: 2px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--c) 11%, #fff); }
 .field-head { display: flex; align-items: center; gap: 6px; }
 .field-head b { font-size: 15px; }
 .field-head :is(.back, .all) { height: 40px; display: inline-flex; align-items: center; gap: 2px; padding: 0 6px 0 0; border: 0; background: none; color: var(--ink); font-size: 14px; font-weight: 600; }
@@ -338,6 +338,8 @@ a.tool { color: var(--ink); text-decoration: none; }
   #side[data-view="list"] #chips .flag { order: -2; }
   #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
   /* a category's field is in the row too: the way back first, then its kinds */
+  /* the categories' height, so the sheet stays where it is; more kinds scroll */
+  .field { height: var(--kinds-h, auto); overflow-y: auto; }
   #side[data-view="list"] :is(.field, .field-head, .subs) { display: contents; }
   #side[data-view="list"] .field-head :is(b, small) { display: none; }
   #side[data-view="list"] .field .back { order: -2; flex: none; }

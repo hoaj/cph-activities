@@ -516,8 +516,8 @@ let openKind: Category | null = null;
 function openField(c: Category | null): void {
   const from = openKind;
   const list = $("kinds-list");
-  // on a phone the field has the categories' height, so the sheet under the map stays where it is
-  if (c && !from && PHONE.matches && view !== "list") list.style.setProperty("--kinds-h", `${list.offsetHeight}px`);
+  // on a phone the field has the categories' height, so the sheet under the map stays where it is; in a row (the list's) they have none
+  if (c && !from && PHONE.matches && side.dataset.view !== "list" && list.offsetHeight > 0) list.style.setProperty("--kinds-h", `${list.offsetHeight}px`);
   if (!c) list.style.removeProperty("--kinds-h");
   openKind = c;
   render();
