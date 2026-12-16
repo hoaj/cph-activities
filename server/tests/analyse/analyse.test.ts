@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { analyseDays, ask, keysOf, parseAnalysis, PROMPT_VERSION, TRIES, type Analysis } from "../../src/analyse";
+import { analyseDays, ask, CATEGORIES, keysOf, parseAnalysis, PROMPT, PROMPT_VERSION, SUBCATEGORIES, TRIES, upgraded, type Analysis } from "../../src/analyse";
 import { placedDay } from "../../src/places";
 import { Store } from "../../src/store";
 import { DAY, row } from "../events/helpers";
 
 const AT = "2026-12-05T09:00:00.000Z";
 const LLM = { baseUrl: "https://llm.example.test/v1", apiKey: "planted-key", model: "planted-model" };
-const ANSWER: Analysis = { category: "koncert", forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, access: "open", belongs: true, reason: "", startTime: null };
+const ANSWER: Analysis = { category: "koncert", subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 150, language: "none", outdoor: false, access: "open", belongs: true, reason: "", startTime: null };
 let store: Store;
 let logs: [string, any][];
 beforeEach(() => {
@@ -26,10 +26,31 @@ describe("the answer", () => {
     expect(parseAnalysis(JSON.stringify(ANSWER))).toEqual(ANSWER);
     expect(parseAnalysis("```json\n" + JSON.stringify({ ...ANSWER, minAge: 3.4 }) + "\n```")).toEqual({ ...ANSWER, minAge: 3 });
   });
-  test("has one of the thirteen categories, games and quizzes their own, stand-up and comedy too", () => {
-    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "spil" }))?.category).toBe("spil");
-    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "comedy" }))?.category).toBe("comedy");
+  test("has one of the eleven categories, and one of its own kinds or none", () => {
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "spil", subcategory: "quiz" }))).toMatchObject({ category: "spil", subcategory: "quiz" });
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "scene", subcategory: "comedy" }))).toMatchObject({ category: "scene", subcategory: "comedy" });
+    // a kind of another category, or none it knows, is none; the answer stands
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "koncert", subcategory: "comedy" }))?.subcategory).toBeNull();
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "koncert" }))?.subcategory).toBeNull();
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "comedy" }))).toBeNull();
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "quiz" }))).toBeNull();
+  });
+  test("the prompt lists the categories and each one's kinds by the keys the page knows, in their order", () => {
+    const listed: Record<string, string[]> = {};
+    let at = "";
+    for (const line of PROMPT.slice(PROMPT.indexOf("\ncategory,"), PROMPT.indexOf("\nforKids:")).split("\n")) {
+      const c = /^- "([a-z-]+)":/.exec(line), k = /^  - "([a-z-]+)":/.exec(line);
+      if (c) listed[(at = c[1]!)] = [];
+      else if (k) listed[at]!.push(k[1]!);
+    }
+    expect(listed).toEqual(Object.fromEntries(CATEGORIES.map((c) => [c, [...SUBCATEGORIES[c]]])));
+  });
+  test("an answer under the prompt before is read in today's categories: stand-up and talks on the stage, exhibitions as art", () => {
+    expect(upgraded({ category: "comedy", forKids: false })).toEqual({ category: "scene", subcategory: "comedy", forKids: false });
+    expect(upgraded({ category: "foredrag" })).toEqual({ category: "scene", subcategory: "foredrag" });
+    expect(upgraded({ category: "udstilling" })).toEqual({ category: "kunst", subcategory: null });
+    expect(upgraded({ category: "koncert" })).toEqual({ category: "koncert", subcategory: null });
+    expect(upgraded({ category: "spil", subcategory: "quiz" })).toEqual({ category: "spil", subcategory: "quiz" });
   });
   test("has the ages it is for in whole years, the oldest too", () => {
     const ages = (minAge: unknown, maxAge: unknown) => parseAnalysis(JSON.stringify({ ...ANSWER, forKids: true, minAge, maxAge }));

@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -109,8 +109,8 @@ const keep = () => history.replaceState({ view, chosen, until, everyDay, times, 
 const kept = history.state as Kept | null;
 if (kept?.view) {
   ({ view, everyDay, query } = kept);
-  // a state kept before the ages has none
-  filters = { ...NO_FILTERS, ...kept.filters };
+  // a state kept before the ages has none, and one kept before the kinds may name a category there is no more
+  filters = { ...NO_FILTERS, ...kept.filters, kinds: (kept.filters?.kinds ?? []).filter((c) => KINDS().includes(c)) };
   times = kept.times ?? [];
   areas = kept.areas ?? [];
   chosen = kept.chosen && kept.chosen > todayOf(now) ? kept.chosen : null;
@@ -414,8 +414,8 @@ function renderPop(): void {
       h("div", { class: "flags" }, h("button", { type: "button", class: "flag", "data-key": "all", "aria-pressed": String(none), click: () => setFilters({ ...NO_FILTERS, q: filters.q }) }, t.everything), ...FLAGS.map(([, key]) => flagButton(key, waiting))),
       h("h3", {}, t.colorsTitle),
       h("ul", { class: "colors" }, ...KINDS().map((c) => h("li", {},
-        h("button", { type: "button", "data-key": `kind-${c}`, "aria-pressed": String(filters.kinds.includes(c)), click: () => toggleKind(c) },
-          h("i", { class: "swatch", style: `--c:${COLORS[c]}` }), h("span", {}, h("b", {}, t.categories[c]), h("small", {}, t.kindAbout[c])), h("em", {}, waiting ? "" : String(countOf({ ...filters, kinds: [c] }))), h("span", { class: "box" }, icon(14, CHECK)))))),
+        h("button", { type: "button", "data-key": `kind-${c}`, "aria-pressed": String(filters.kinds.includes(c)), click: () => setFilters(toggleWhole(filters, c)) },
+          h("i", { class: "swatch", style: `--c:${COLORS[c]}` }), h("span", {}, h("b", {}, t.categories[c]), h("small", {}, t.kindAbout[c])), h("em", {}, waiting ? "" : String(countOf({ ...filters, kinds: [c], subs: [] }))), h("span", { class: "box" }, icon(14, CHECK)))))),
       show,
     ];
   }
@@ -512,7 +512,15 @@ function setFilters(f: Filters): void {
   clear();
   render();
 }
-const toggleKind = (c: Category) => setFilters({ ...filters, kinds: filters.kinds.includes(c) ? filters.kinds.filter((k) => k !== c) : [...filters.kinds, c] });
+/** The category whose field is open under the map: its kinds in place of the categories, each to choose, or all of them at once. */
+let openKind: Category | null = null;
+/** Into a category's field, or back to the categories; the button pressed gives its place to the one that leads back. */
+function openField(c: Category | null): void {
+  const from = openKind;
+  openKind = c;
+  render();
+  $("kinds-list").querySelector<HTMLElement>(`[data-kind="${c ? "back" : from}"]`)?.focus({ preventScroll: true });
+}
 // «For børn» asks the children's ages first
 for (const [id, key] of FLAGS) $(id).onclick = () => (key === "kids" ? openPop(pop === "kids" ? null : "kids") : setFilters(toggled(filters, key)));
 /** What the counts are of: a place's coming days, else the day's or the days' in the area and the time chosen. */
@@ -579,11 +587,29 @@ function renderOverview(): void {
     $(id).querySelector("small")!.textContent = waiting ? "" : String(countOf(withFlag(key)));
   }
   const focused = (document.activeElement as HTMLElement | null)?.dataset.kind;
-  $("kinds-list").replaceChildren(...KINDS().map((c) => {
-    const on = filters.kinds.includes(c);
-    const k = waiting ? "" : String(countOf({ ...filters, kinds: [c] }));
-    return h("button", { type: "button", class: "chip", "data-kind": c, "aria-pressed": String(on), "aria-label": `${t.categories[c]}${k && `, ${k}`}`, style: `--c:${COLORS[c]}`, click: () => toggleKind(c) }, dot(COLORS[c]), t.kindShort[c], h("small", {}, k));
-  }));
+  /** How many the other filters leave of a category or a kind alone. */
+  const only = (f: Partial<Filters>): string => (waiting ? "" : String(countOf({ ...filters, kinds: [], subs: [], ...f })));
+  const c = openKind;
+  if (c) {
+    const { whole } = kindChosen(filters, c);
+    $("kinds-list").replaceChildren(h("div", { class: "field", style: `--c:${COLORS[c]}` },
+      h("div", { class: "field-head" },
+        h("button", { type: "button", class: "back", "data-kind": "back", "aria-label": t.backToKinds, click: () => openField(null) }, icon(16, BACK), t.allKinds),
+        h("b", {}, t.kindShort[c]), h("small", {}, only({ kinds: [c] })),
+        h("button", { type: "button", class: "all", "data-kind": "all", "aria-pressed": String(whole), click: () => setFilters(toggleWhole(filters, c)) }, whole ? t.unpickAll : t.pickAll)),
+      h("div", { class: "subs" }, ...SUBS(c).map((s) => {
+        const on = whole || filters.subs.includes(subKey(c, s));
+        const k = only({ subs: [subKey(c, s)] });
+        const name = t.subcategories[c]![s]!;
+        return h("button", { type: "button", class: "chip", "data-kind": subKey(c, s), "aria-pressed": String(on), "aria-label": `${name}${k && `, ${k}`}`, click: () => setFilters(toggleSub(filters, c, s)) }, name, h("small", {}, k));
+      }))));
+  } else {
+    $("kinds-list").replaceChildren(...KINDS().map((c) => {
+      const { whole, some } = kindChosen(filters, c);
+      const k = some ? t.someOf(some, SUBS(c).length) : only({ kinds: [c] });
+      return h("button", { type: "button", class: "chip", "data-kind": c, "aria-pressed": whole ? "true" : some ? "mixed" : "false", "aria-label": `${t.categories[c]}${k && `, ${k}`}`, style: `--c:${COLORS[c]}`, click: () => openField(c) }, dot(COLORS[c]), t.kindShort[c], h("small", {}, k));
+    }));
+  }
   if (focused) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused}"]`)?.focus();
 }
 

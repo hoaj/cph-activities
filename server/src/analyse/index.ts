@@ -10,8 +10,29 @@ import type { Log } from "../log";
 import { placedDay, type PlacedDay } from "../places";
 import type { Store } from "../store";
 
-export const CATEGORIES = ["koncert", "klub", "scene", "comedy", "udstilling", "film", "foredrag", "marked", "mad", "workshop", "sport", "spil", "andet"] as const;
+export const CATEGORIES = ["koncert", "klub", "scene", "kunst", "film", "marked", "mad", "workshop", "sport", "spil", "andet"] as const;
 export type Category = (typeof CATEGORIES)[number];
+/** Each category's kinds, the chips inside it on the page; an event of none of them has none. */
+export const SUBCATEGORIES = {
+  koncert: ["rock-pop", "jazz", "klassisk", "faellessang", "hiphop", "folk"],
+  klub: ["klubnat", "fest", "dansefest"],
+  scene: ["teater", "comedy", "dans", "opera", "foredrag", "litteratur"],
+  kunst: ["udstilling", "museum", "rundvisning", "byvandring"],
+  film: ["biograf", "opera", "festival"],
+  marked: ["jul", "loppe", "design", "mad"],
+  mad: ["faellesspisning", "smagning", "middag", "kursus"],
+  workshop: ["tegning", "keramik", "tekstil", "reparation", "skrivning", "krea"],
+  sport: ["yoga", "dans", "meditation", "loeb", "traening", "tilskuer"],
+  spil: ["quiz", "bingo", "braetspil", "barspil"],
+  andet: ["snak", "dating", "legestue", "ceremoni"],
+} as const satisfies Record<Category, readonly string[]>;
+/** A category of the prompt before 9, and where it is now: answers under the prompt before are served until asked again. */
+const BEFORE: Record<string, [Category, string | null]> = { comedy: ["scene", "comedy"], foredrag: ["scene", "foredrag"], udstilling: ["kunst", null] };
+/** An answer under an older prompt in today's categories; today's as it is. */
+export function upgraded<A extends { category: string; subcategory?: string | null }>(a: A): A & { category: Category; subcategory: string | null } {
+  const [category, subcategory] = BEFORE[a.category] ?? [a.category as Category, a.subcategory ?? null];
+  return { ...a, category, subcategory };
+}
 export const LANGUAGES = ["da", "en", "none"] as const;
 export type Language = (typeof LANGUAGES)[number];
 /** Who may go: only "open" belongs on the website. */
@@ -20,6 +41,8 @@ export type Access = (typeof ACCESS)[number];
 
 export interface Analysis {
   category: Category;
+  /** One of its category's SUBCATEGORIES, or null when none fits. */
+  subcategory: string | null;
   /** Made for children or families. */
   forKids: boolean;
   /** The youngest age it is for, in whole years, when it says. */
@@ -53,26 +76,74 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 8;
+export const PROMPT_VERSION = 9;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
-{"category": string, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "reason": string, "access": "open"|"members"|"course"|"service"|"aid"|"advert", "startTime": string|null}
+{"category": string, "subcategory": string|null, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "reason": string, "access": "open"|"members"|"course"|"service"|"aid"|"advert", "startTime": string|null}
 
-category, exactly one of, each thing in one only:
-- "koncert": music to listen to: a concert, live music, a jazz night, a choir's concert
+category, exactly one of, each thing in one only; subcategory, exactly one of those listed under it, or null when none fits:
+- "koncert": music to listen to or to sing along: a concert, live music, a jazz night, a choir's concert, a sing-along
+  - "rock-pop": rock, pop, indie, punk, metal, singer-songwriter, a band at a music venue, a tribute band
+  - "jazz": jazz, blues, soul, funk, swing, a big band, a jam session
+  - "klassisk": classical music, an orchestra, chamber music, opera arias in concert, a choir's concert, organ and church music, a Christmas concert in a church
+  - "faellessang": singing together: a sing-along (fællessang), morning song (morgensang), højskolesang, a choir or song circle one joins to sing in
+  - "hiphop": hip hop, rap, electronic music played live
+  - "folk": folk, world music, a fiddler (spillemand), music of a country or a people
 - "klub": nightlife only: a club night, a DJ, a party, a dance night. A church's, seniors' or youth club is not klub
-- "scene": live on a stage: theatre, musical, opera, ballet, dance performance, a revue (revy), a drag show, circus. A comic play (komedie, farce, a funny play) is scene, and so is all children's and family theatre, even when it is funny or improvised. Stand-up, improv comedy and comedy clubs are comedy
-- "comedy": comedy to watch: stand-up, a comedy club night, a comedy open mic, improv (improv comedy), a comedian's comedy show or a roast, a live comedy podcast recording. Not a comic play or farce (scene), children's or family theatre (scene), a drag show (scene), drag bingo (spil), a revue or revy (scene), a comedy film (film)
-- "udstilling": a museum, an exhibition, an art installation, a guided tour, a city walk (byvandring), a tower climb, a mystery or history walk
+  - "klubnat": a club night with DJs: techno, house, electronic, a rave
+  - "fest": a party at a bar or a venue, a Christmas or New Year's party, a bar night with a DJ
+  - "dansefest": a dance night to dance in pairs or together: salsa, swing, tango, a ball (bal), reggaeton
+- "scene": live on a stage, to watch or to listen to: theatre, comedy, dance, opera, a talk, a reading
+  - "teater": theatre, a comic play (komedie, farce), children's and family theatre even when funny or improvised, a revue (revy), a drag show, circus, a performance
+  - "comedy": comedy to watch: stand-up, a comedy club night, a comedy open mic, improv comedy, a comedian's show or a roast, a live comedy podcast recording. Not a comic play (teater), not a drag show (teater), not drag bingo (spil)
+  - "dans": dance and ballet to watch
+  - "opera": opera, operetta and musical on a stage
+  - "foredrag": a talk, a debate, a lecture, a conversation on a stage, a book launch, an author meeting, a city guide's talk indoors
+  - "litteratur": reading together or aloud (fælleslæsning, højtlæsning), a book club, poetry, a poetry slam, story time
+- "kunst": art and the city's history to look at: a museum, an exhibition, an art installation, a guided tour, a city walk (byvandring), a tower climb, a mystery or history walk
+  - "udstilling": an exhibition, an opening (fernisering), a gallery, an art installation, an open studio
+  - "museum": a museum's own day, free entry, an evening at a museum (a LATE)
+  - "rundvisning": a guided tour of a building, a museum or an exhibition, a tower climb
+  - "byvandring": a walk with a guide through the city, a mystery, history or sound walk
 - "film": any screening in a cinema, an opera or ballet broadcast too
-- "foredrag": a talk, a debate, a reading, a book launch, an author meeting. A walk with a guide is not a talk (udstilling)
+  - "biograf": a film, a film club, a children's film
+  - "opera": an opera, ballet or theatre broadcast on the screen
+  - "festival": a film festival, a premiere, a screening with a talk after
 - "marked": a flea market, a Christmas market, a craft or design market, a food market
+  - "jul": a Christmas or winter market
+  - "loppe": a flea market (loppemarked), a swap market (byttemarked), vintage, second hand
+  - "design": a craft, art or design market
+  - "mad": a food market, street food
 - "mad": food or drink: a tasting, a dinner, a baking or cooking course (never workshop)
+  - "faellesspisning": eating together: fællesspisning, a folk kitchen (folkekøkken), a long table, a community dinner
+  - "smagning": a tasting of wine, beer, spirits or food
+  - "middag": a dinner, a brunch or a feast to book, a food experience
+  - "kursus": a cooking or baking course
 - "workshop": making an object yourself: crafts, painting, drawing, ceramics, sewing, knitting, a repair café. Not cooking (mad), not dance or yoga (sport)
-- "sport": sport and the body, done yourself: exercise, a run, a walk to move, yoga, pilates, a dance class, meditation, a sound bath, breathwork, a sauna ritual
+  - "tegning": drawing, painting, croquis, print making, collage, watercolour
+  - "keramik": ceramics, clay, pottery
+  - "tekstil": knitting, crochet, sewing, embroidery, weaving, a knitting café
+  - "reparation": a repair café, mending, upcycling, recycling
+  - "skrivning": a writing workshop
+  - "krea": an open workshop, crafts and decorations, paper flowers, beads, a krea café, a family workshop
+- "sport": sport and the body: exercise, a run, a walk to move, yoga, pilates, a dance class, meditation, a sound bath, breathwork, a sauna ritual, and a match to watch
+  - "yoga": yoga, pilates
+  - "dans": dancing yourself: a dance class, a dance workshop, free dance, conscious dance
+  - "meditation": meditation, mindfulness, a sound bath, breathwork, a retreat day, a silent walk
+  - "loeb": a run, a running club, a walk to move
+  - "traening": training and games played yourself: a gym, badminton, an open hall, a holiday sports camp, winter bathing
+  - "tilskuer": a match or a race to watch
 - "spil": games: board games, card and dice games, chess, darts, Magic, Warhammer, a quiz (a football quiz too), bingo, banko, drag bingo
-- "andet": anything else: a play room, a festival of mixed things, a choir one joins to sing in
+  - "quiz": a quiz
+  - "bingo": bingo, banko, drag bingo, music bingo
+  - "braetspil": board games, card and dice games, chess, role-playing and miniature games, a games night
+  - "barspil": darts, shuffleboard, pétanque, billiards
+- "andet": anything else: a play room, a festival of mixed things, a language café
+  - "snak": a language café, a talk club, church coffee, an IT café, meeting people
+  - "dating": speed dating, a dating event
+  - "legestue": a play room, a holiday camp, a children's afternoon at a library
+  - "ceremoni": a ceremony, a cacao ceremony, a spiritual session
 
 forKids: true when it is made for children or families, false when children may come but it is not for them.
 minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9). Made for the whole family or for all ages, with no age given ("for hele familien", "alle aldre", "for store og små", a family show, a family day): 0 and null.
@@ -143,12 +214,12 @@ export function parseAnalysis(text: string): Analysis | null {
     return null;
   }
   if (!v || typeof v !== "object") return null;
-  const { category, forKids, minAge, maxAge, adultsOnly, free, lowestPrice, language, outdoor, access, reason, startTime } = v;
+  const { category, subcategory, forKids, minAge, maxAge, adultsOnly, free, lowestPrice, language, outdoor, access, reason, startTime } = v;
   if (!(CATEGORIES as readonly unknown[]).includes(category) || !(LANGUAGES as readonly unknown[]).includes(language) || !(ACCESS as readonly unknown[]).includes(access)) return null;
   if (typeof forKids !== "boolean" || typeof adultsOnly !== "boolean") return null;
   if (!isNumberOrNull(minAge) || !isNumberOrNull(maxAge) || !isNumberOrNull(lowestPrice) || !isBoolOrNull(free) || !isBoolOrNull(outdoor)) return null;
   return {
-    category: category as Category, forKids, minAge: minAge === null ? null : Math.round(minAge), maxAge: maxAge === null ? null : Math.round(maxAge), adultsOnly, free,
+    category: category as Category, subcategory: (SUBCATEGORIES[category as Category] as readonly unknown[]).includes(subcategory) ? (subcategory as string) : null, forKids, minAge: minAge === null ? null : Math.round(minAge), maxAge: maxAge === null ? null : Math.round(maxAge), adultsOnly, free,
     lowestPrice, language: language as Language, outdoor, access: access as Access, belongs: access === "open", reason: typeof reason === "string" ? reason.slice(0, 200) : "",
     startTime: clockTime(startTime),
   };

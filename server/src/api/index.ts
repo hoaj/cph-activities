@@ -2,7 +2,7 @@
 import { addDays, days } from "../clock";
 import { today } from "../collect/schedule";
 import { SOURCES, type Source } from "../collect/types";
-import { keysOf, type Analysis } from "../analyse";
+import { keysOf, upgraded, type Analysis } from "../analyse";
 import type { Event as Built } from "../events";
 import { placedDay, type Place } from "../places";
 import { asset, type Asset } from "../assets";
@@ -17,7 +17,7 @@ export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" 
   analysis: ServedAnalysis | null;
 };
 /** What the page filters on and shows; lowestPrice only when no source gives a price. */
-export type ServedAnalysis = Pick<Analysis, "category" | "forKids" | "minAge" | "maxAge" | "adultsOnly" | "free" | "lowestPrice" | "language">;
+export type ServedAnalysis = Pick<Analysis, "category" | "subcategory" | "forKids" | "minAge" | "maxAge" | "adultsOnly" | "free" | "lowestPrice" | "language">;
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
@@ -45,8 +45,10 @@ function makeDay(store: Store, day: string): Day {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
-      const a = analyses.get(keys[i]!) ?? before.get(keyed[i]!.before);
-      const analysis: ServedAnalysis | null = a ? { category: a.category, forKids: a.forKids, minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
+      const found = analyses.get(keys[i]!) ?? before.get(keyed[i]!.before);
+      // one asked under an older prompt, in today's categories
+      const a = found && upgraded(found);
+      const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids, minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
       return [{ id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis }];

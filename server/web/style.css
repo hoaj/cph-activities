@@ -45,8 +45,19 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 .chip[aria-pressed="true"] { background: var(--c); color: #fff; }
 .chip[aria-pressed="true"] .dot { background: #fff !important; }
 .chip[aria-pressed="true"] small { color: rgb(255 255 255 / 0.85); }
+/* some of a category's kinds chosen: its colour light, and a ring */
+.chip[aria-pressed="mixed"] { background: color-mix(in srgb, var(--c) 14%, #fff); box-shadow: inset 0 0 0 2px var(--c); }
 /* with kinds chosen, the others are quieter */
-#kinds-list:has([aria-pressed="true"]) .chip[aria-pressed="false"] { color: var(--mute); }
+#kinds-list:has(.chip:is([aria-pressed="true"], [aria-pressed="mixed"])) .chip[aria-pressed="false"] { color: var(--mute); }
+/* a category's field: its kinds on its own light colour, a way back and all at once over them */
+.field { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; padding: 2px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--c) 11%, #fff); }
+.field-head { display: flex; align-items: center; gap: 6px; }
+.field-head b { font-size: 15px; }
+.field-head :is(.back, .all) { height: 40px; display: inline-flex; align-items: center; gap: 2px; padding: 0 6px 0 0; border: 0; background: none; color: var(--ink); font-size: 14px; font-weight: 600; }
+.field-head .all { margin-left: auto; padding: 0 0 0 6px; }
+.field .subs { display: flex; flex-wrap: wrap; gap: 6px; }
+.field .chip { background: #fff; }
+.field .chip[aria-pressed="true"] { background: var(--c); }
 .link { align-self: flex-start; padding: 2px 0; border: 0; background: none; color: var(--blue); font-size: 14px; font-weight: 600; }
 .link:hover { text-decoration: underline; }
 #count { margin: 0; padding: 10px 28px 6px; font-size: 14px; font-weight: 700; color: var(--mute); }
@@ -326,6 +337,11 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* the flags, then the kinds chosen, then the rest */
   #side[data-view="list"] #chips .flag { order: -2; }
   #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
+  /* a category's field is in the row too: the way back first, then its kinds */
+  #side[data-view="list"] :is(.field, .field-head, .subs) { display: contents; }
+  #side[data-view="list"] .field-head :is(b, small) { display: none; }
+  #side[data-view="list"] .field .back { order: -2; flex: none; }
+  #side[data-view="list"] .field .all { flex: none; margin: 0; }
   #side[data-view="list"] #colors { display: none; }
   #pages { margin: 16px 20px 32px; }
   /* small round buttons, so the pill and five of them fit side by side */
