@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fetchDay, type Round } from "../../src/collect/fetch-day";
+import { fetchDay, type Visit } from "../../src/collect/fetch-day";
 import * as N from "../../src/collect/normalise";
 import { SOURCES } from "../../src/collect/types";
 
@@ -85,23 +85,49 @@ describe("bartof", () => {
     ]);
   });
 
-  test("in one visit the programme is read once for every date (#299)", async () => {
+  // one visit of the collector: the programme, planted with the given events (`DD.MM.YYYY HH.MM` and title), and the URLs asked
+  const site = (events: [string, string][], fail = 0) => {
     const urls: string[] = [];
-    const event = (head: string, title: string) =>
-      `<div class="accordionButton odd"><h3>${head}</h3>${title}</div><div class="accordionContent"><div class="accordionInnerContent"><div class="accordionText"><p>A planted text.</p></div></div></div><div class='horz_spacer_down'></div>`;
+    const item = ([when, title]: [string, string]) =>
+      `<div class="accordionButton odd"><h3>${when} &#183; Gratis</h3>${title}</div><div class="accordionContent"><div class="accordionInnerContent"><div class="accordionText"><p>A planted text.</p></div></div></div><div class='horz_spacer_down'></div>`;
     const fake = (async (input: RequestInfo | URL) => {
       urls.push(String(input instanceof Request ? input.url : input));
-      return new Response(`<!doctype html><html><body><div class="accordionWrapper">${event("17.12.2030 &#183; 20.00 &#183; Gratis", "Planted Open Mic")}${event("19.12.2030 &#183; 21.00 &#183; Gratis", "Planted Duo")}</div></body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
+      if (urls.length <= fail) return new Response("down", { status: 503 });
+      return new Response(`<!doctype html><html><body><div class="accordionWrapper">${events.map(item).join("")}</div></body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
     }) as unknown as typeof fetch;
-    const round: Round = new Map();
-    const day = (date: string) => fetchDay("bartof", date, { deps: { fetch: fake, stateRoot, retryDelays: [] }, round });
-    const [first, later, none] = [await day(DATE), await day("2030-12-19"), await day("2030-12-18")];
+    return { urls, day: (date: string, visit: Visit) => fetchDay("bartof", date, { deps: { fetch: fake, stateRoot, retryDelays: [] }, visit }) };
+  };
+  const PLANTED: [string, string][] = [["17.12.2030 &#183; 20.00", "Planted Open Mic"], ["19.12.2030 &#183; 21.00", "Planted Duo"]];
+
+  test("one visit asks the programme once for all its dates, and each date keeps its own (#299)", async () => {
+    const { urls, day } = site(PLANTED);
+    const visit: Visit = { dates: [DATE, "2030-12-18", "2030-12-19"] };
+    const [first, none, later] = [await day(DATE, visit), await day("2030-12-18", visit), await day("2030-12-19", visit)];
     expect(urls).toHaveLength(1);
-    expect([first.calls, later.calls, none.calls]).toEqual([1, 0, 0]);
-    expect([first, later, none].map((r) => r.items.map((i) => i.title))).toEqual([["Planted Open Mic"], ["Planted Duo"], []]);
-    expect(round.get("bartof")).toMatchObject({ from: DATE, to: "2030-12-31" });
-    // a date past what was asked for is asked again
-    await day("2031-01-02");
+    expect([first.calls, none.calls, later.calls]).toEqual([1, 0, 0]);
+    expect([first, none, later].map((r) => [r.ok, r.items.map((i) => i.title)])).toEqual([[true, ["Planted Open Mic"]], [true, []], [true, ["Planted Duo"]]]);
+    expect(visit.answer).toMatchObject({ from: DATE, to: "2030-12-19" });
+    // a date the answer does not cover is asked on its own
+    await day("2031-01-02", visit);
+    expect(urls).toHaveLength(2);
+  });
+
+  test("when the visit's one call fails, the visit asks date by date (#299)", async () => {
+    const { urls, day } = site(PLANTED, 1);
+    const visit: Visit = { dates: [DATE, "2030-12-19"] };
+    const first = await day(DATE, visit);
+    expect([first.ok, first.calls, first.items.map((i) => i.title)]).toEqual([true, 2, ["Planted Open Mic"]]);
+    expect(visit.perDate).toBe(true);
+    expect((await day("2030-12-19", visit)).items.map((i) => i.title)).toEqual(["Planted Duo"]);
+    expect(urls).toHaveLength(3);
+  });
+
+  test("an answer that fills its --limit may lack the last dates: the visit asks date by date (#299)", async () => {
+    const many = Array.from({ length: 300 }, (_, i): [string, string] => [`17.12.2030 &#183; ${String(10 + Math.floor(i / 60)).padStart(2, "0")}.${String(i % 60).padStart(2, "0")}`, `Planted ${i}`]);
+    const { urls, day } = site(many);
+    const visit: Visit = { dates: [DATE, "2030-12-19"] };
+    expect((await day(DATE, visit)).items).toHaveLength(300);
+    expect(visit.perDate).toBe(true);
     expect(urls).toHaveLength(2);
   });
 });
