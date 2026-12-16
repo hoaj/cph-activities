@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "jernbanecafeen",
   repo: "hoaj/cph-activities",
-  version: "0.58.0",
+  version: "0.59.0",
   generatedWith: "0.35.2",
   origin: "https://www.jernbanecafeen.dk",
   graphqlPath: "/graphql",
