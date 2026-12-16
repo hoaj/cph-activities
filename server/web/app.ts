@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -843,11 +843,10 @@ const allDays = (p: Place | undefined) => !venue && p && h("button", { type: "bu
 function eventCard(e: Event, at: Event[]): HTMLElement {
   const p = placeOf(e);
   const d = detail(e, p, dayOf(e), clockOf(e));
-  const several = at.length > 1;
   const name = p?.name || t.place;
-  // from the list on a phone the way back is the list
-  const toPlace = several && !(PHONE.matches && opener?.event);
-  const back = toPlace ? `${name} (${at.length})` : PHONE.matches && view !== "map" ? (view === "search" ? t.toSearch : t.list) : null;
+  const way = cardBack({ phone: PHONE.matches, pinEvents: at.length, fromRow: !!opener?.event, view, venue: !!venue });
+  const toPlace = way === "place";
+  const back = toPlace ? `${name} (${at.length})` : way === "list" ? t.list : way === "search" ? t.toSearch : null;
   const fact = (paths: string, label: string, main: string | Node, more: string, cls = "") => h("div", { class: "fact" }, icon(20, paths, label), h("div", {}, h("b", {}, main), more ? h("small", cls ? { class: cls } : {}, more) : null));
   // the place opens on Google Maps, for the way there
   const place = d.maps ? h("a", { class: "maps", href: d.maps, target: "_blank", rel: "noopener", title: t.onMaps, "aria-label": `${d.place}, ${t.onMaps}` }, d.place, icon(14, OUT)) : d.place;

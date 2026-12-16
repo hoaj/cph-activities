@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
+import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -294,6 +294,18 @@ describe("a pressed event", () => {
     expect(detail(ev({ links: [] }), undefined, DAY, NOW)).toMatchObject({ place: "Sted ikke oplyst", address: "Ikke på kortet", link: null, from: "" });
     expect(detail(ev(), pl({ point: null }), DAY, NOW).address).toBe("Planted Gade 1, 2500 Valby · Valby · ikke på kortet");
     expect(detail(ev({ price: { kind: "free", min: 0, max: 0, text: null } }), pl(), DAY, NOW).price).toBe("Gratis");
+  });
+  test("its way back: to its pin's events, else on a phone to the list or search it came from, a place's every day too", () => {
+    const back = (o: Partial<Parameters<typeof cardBack>[0]>) => cardBack({ phone: true, pinEvents: 1, fromRow: false, view: "map", venue: false, ...o });
+    expect(back({ pinEvents: 3 })).toBe("place");
+    expect(back({ pinEvents: 3, phone: false, fromRow: true })).toBe("place");
+    expect(back({ pinEvents: 3, fromRow: true, view: "list" })).toBe("list");
+    expect(back({ fromRow: true, view: "search" })).toBe("search");
+    expect(back({})).toBeNull();
+    expect(back({ phone: false, view: "list" })).toBeNull();
+    // a place's every day, opened from the map: its list is in the sheet
+    expect(back({ fromRow: true, venue: true })).toBe("list");
+    expect(back({ fromRow: true, venue: true, phone: false })).toBeNull();
   });
   test("the area alone, when there is no address", () => expect(whereMore(pl({ address: null }))).toBe("Valby"));
   test("the place opens on Google Maps by its name and address, else by its pin", () => {

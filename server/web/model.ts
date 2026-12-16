@@ -339,6 +339,17 @@ interface Detail {
   from: string;
 }
 /** A pressed event. `day` is the day it is on, for one without a time. */
+/**
+ * Where an event card's back button goes: to its pin's events when it has several and was not pressed in the list on a phone;
+ * else, on a phone, to what the sheet showed: the search, or a list, which a place's every day is too; from the map alone, nowhere.
+ */
+export function cardBack(o: { phone: boolean; pinEvents: number; fromRow: boolean; view: "map" | "list" | "search"; venue: boolean }): "place" | "list" | "search" | null {
+  if (o.pinEvents > 1 && !(o.phone && o.fromRow)) return "place";
+  if (!o.phone) return null;
+  if (o.venue) return "list";
+  return o.view === "map" ? null : o.view;
+}
+
 export function detail(e: Event, p: Place | undefined, day: string, now: Time | null): Detail {
   const state = stateOf(e, now);
   // the organiser's own page before a source's
