@@ -17,6 +17,7 @@
     "./skills/billetten",
     "./skills/billetto",
     "./skills/brugbyen",
+    "./skills/citizen",
     "./skills/cph-activities",
     "./skills/cph-activities-feedback",
     "./skills/culturebox",

@@ -1,0 +1,79 @@
+{
+  "task": "event-list",
+  "startPath": "/:id",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "citizencph.dk",
+      "path": "/:id",
+      "file": "GET-id.shape.json",
+      "pages": [
+        "/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /api/v2/t",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "citizencph.dk",
+      "path": "/api/v2/t",
+      "file": "POST-api-v2-t.shape.json",
+      "pages": [
+        "/:id"
+      ],
+      "seen": 4,
+      "aborted": 4
+    },
+    {
+      "operation": "GET /__manifest",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "citizencph.dk",
+      "path": "/__manifest",
+      "file": "GET-__manifest.shape.json",
+      "pages": [
+        "/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /api/v2/beacon",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "citizencph.dk",
+      "path": "/api/v2/beacon",
+      "file": "POST-api-v2-beacon.shape.json",
+      "pages": [
+        "/:id"
+      ],
+      "seen": 1,
+      "aborted": 1
+    },
+    {
+      "operation": "GET /g/collect",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "citizencph.dk",
+      "path": "/g/collect",
+      "file": "GET-g-collect.shape.json",
+      "pages": [
+        "/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    }
+  ]
+}

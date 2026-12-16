@@ -316,6 +316,20 @@ export function bartof(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A showing at Citizen, the cocktail bar on Valkendorfsgade, from its upcoming-events page: mostly stand-up comedy nights in Danish and English, now and then a live podcast or a party. */
+export function citizen(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `citizen:${e.id}`, source: "citizen", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Citizen",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), free: typeof e.priceDKK === "number" ? e.priceDKK === 0 : null,
+        categories: /comedy|stand-?up/i.test(e.title) ? ["Comedy"] : /podcast/i.test(e.title) ? ["Podcast"] : [], indoor: true, url: e.url ?? null,
+        extra: { onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])

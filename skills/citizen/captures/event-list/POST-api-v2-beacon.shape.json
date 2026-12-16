@@ -1,0 +1,69 @@
+{
+  "operation": "POST /api/v2/beacon",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "ping",
+  "host": "citizencph.dk",
+  "method": "POST",
+  "path": "/api/v2/beacon",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "text/plain",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "t": {
+            "type": "string"
+          },
+          "r": {
+            "type": "string"
+          },
+          "q": {
+            "type": "string"
+          },
+          "p": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "sw": {
+            "type": "number"
+          },
+          "sh": {
+            "type": "number"
+          },
+          "pt": {
+            "type": "string"
+          },
+          "h": {
+            "type": "string"
+          },
+          "l": {
+            "type": "string"
+          },
+          "pty": {
+            "type": "string"
+          },
+          "c": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 1,
+  "aborted": 1
+}

@@ -1,0 +1,55 @@
+{
+  "operation": "GET /g/collect",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "citizencph.dk",
+  "method": "GET",
+  "path": "/g/collect",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "traceparent": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "record",
+      "values": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/plain",
+      "headers": {
+        "age": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "text/plain",
+        "date": null,
+        "expires": null,
+        "server": null,
+        "strict-transport-security": null,
+        "x-accel-buffering": null,
+        "x-content-type-options": null,
+        "x-vercel-cache": null,
+        "x-vercel-id": null
+      },
+      "setCookies": [
+        "_fbp"
+      ],
+      "body": {
+        "kind": "text"
+      }
+    }
+  ],
+  "seen": 2,
+  "aborted": 0
+}

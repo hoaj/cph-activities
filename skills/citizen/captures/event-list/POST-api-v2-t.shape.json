@@ -1,0 +1,84 @@
+{
+  "operation": "POST /api/v2/t",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "fetch",
+  "host": "citizencph.dk",
+  "method": "POST",
+  "path": "/api/v2/t",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "application/json",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "traceparent": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "event": {
+            "type": "string"
+          },
+          "properties": {
+            "type": "object",
+            "fields": {
+              "session_start": {
+                "type": "string"
+              },
+              "page_name": {
+                "type": "string"
+              },
+              "page_path_pattern": {
+                "type": "string"
+              },
+              "landing_arrival": {
+                "type": "string"
+              },
+              "arrival": {
+                "type": "string"
+              }
+            }
+          },
+          "event_id": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "context": {
+            "type": "object",
+            "fields": {
+              "time_zone": {
+                "type": "string"
+              },
+              "screen_width": {
+                "type": "number"
+              },
+              "screen_height": {
+                "type": "number"
+              },
+              "viewport_width": {
+                "type": "number"
+              },
+              "viewport_height": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 4,
+  "aborted": 4
+}
