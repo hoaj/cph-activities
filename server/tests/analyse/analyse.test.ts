@@ -26,6 +26,10 @@ describe("the answer", () => {
     expect(parseAnalysis(JSON.stringify(ANSWER))).toEqual(ANSWER);
     expect(parseAnalysis("```json\n" + JSON.stringify({ ...ANSWER, minAge: 3.4 }) + "\n```")).toEqual({ ...ANSWER, minAge: 3 });
   });
+  test("has one of the twelve categories, games and quizzes their own", () => {
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "spil" }))?.category).toBe("spil");
+    expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "quiz" }))).toBeNull();
+  });
   test("has the ages it is for in whole years, the oldest too", () => {
     const ages = (minAge: unknown, maxAge: unknown) => parseAnalysis(JSON.stringify({ ...ANSWER, forKids: true, minAge, maxAge }));
     expect([ages(3, 8), ages(0.4, 1.2), ages(5, null)].map((a) => [a?.minAge, a?.maxAge])).toEqual([[3, 8], [0, 1], [5, null]]);

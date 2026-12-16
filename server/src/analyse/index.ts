@@ -10,7 +10,7 @@ import type { Log } from "../log";
 import { placedDay, type PlacedDay } from "../places";
 import type { Store } from "../store";
 
-export const CATEGORIES = ["koncert", "klub", "scene", "udstilling", "film", "foredrag", "marked", "mad", "workshop", "sport", "andet"] as const;
+export const CATEGORIES = ["koncert", "klub", "scene", "udstilling", "film", "foredrag", "marked", "mad", "workshop", "sport", "spil", "andet"] as const;
 export type Category = (typeof CATEGORIES)[number];
 export const LANGUAGES = ["da", "en", "none"] as const;
 export type Language = (typeof LANGUAGES)[number];
@@ -33,7 +33,7 @@ export interface Analysis {
   language: Language;
   /** null when nothing says. */
   outdoor: boolean | null;
-  /** An event anyone may go to; false for a course over weeks, a class, a service, a closed meeting. Logged, not yet used. */
+  /** An event anyone may go to; false for a course over weeks, a class, a service, aid or counselling, a closed meeting. Logged, not yet used. */
   belongs: boolean;
   /** One short sentence, for `belongs` false. */
   reason: string;
@@ -48,24 +48,25 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 3;
+export const PROMPT_VERSION = 4;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
 {"category": string, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "belongs": boolean, "reason": string, "startTime": string|null}
 
-category, exactly one of:
-- "koncert": live music, a concert, a choir, a jazz night
-- "klub": a club night, a DJ, a party, a dance night
-- "scene": theatre, musical, opera, ballet, dance performance, stand-up, comedy, drag, circus
-- "udstilling": an exhibition, a museum, a guided tour of art or history, an art installation
-- "film": a film screening
-- "foredrag": a talk, a debate, a reading, a book launch, an author meeting
+category, exactly one of, each thing in one only:
+- "koncert": music to listen to: a concert, live music, a jazz night, a choir's concert
+- "klub": nightlife only: a club night, a DJ, a party, a dance night. A church's, seniors' or youth club is not klub
+- "scene": live on a stage: theatre, musical, opera, ballet, dance performance, stand-up, comedy, a drag show, circus
+- "udstilling": a museum, an exhibition, an art installation, a guided tour, a city walk (byvandring), a tower climb, a mystery or history walk
+- "film": any screening in a cinema, an opera or ballet broadcast too
+- "foredrag": a talk, a debate, a reading, a book launch, an author meeting. A walk with a guide is not a talk (udstilling)
 - "marked": a flea market, a Christmas market, a craft or design market, a food market
-- "mad": food or drink: a tasting, a dinner, a baking or cooking course
-- "workshop": making something yourself: crafts, painting, ceramics, a creative workshop
-- "sport": sport, exercise, dance you do yourself, yoga, a run, a walk to move
-- "andet": anything else: a quiz, a city walk, a play room, a festival of mixed things
+- "mad": food or drink: a tasting, a dinner, a baking or cooking course (never workshop)
+- "workshop": making an object yourself: crafts, painting, drawing, ceramics, sewing, knitting, a repair café. Not cooking (mad), not dance or yoga (sport)
+- "sport": sport and the body, done yourself: exercise, a run, a walk to move, yoga, pilates, a dance class, meditation, a sound bath, breathwork, a sauna ritual
+- "spil": games: board games, card and dice games, chess, darts, Magic, Warhammer, a quiz (a football quiz too), bingo, banko, drag bingo
+- "andet": anything else: a play room, a festival of mixed things, a choir one joins to sing in
 
 forKids: true when it is made for children or families, false when children may come but it is not for them.
 minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9).
@@ -74,7 +75,7 @@ free: true when going is free (free entry, "gratis", "fri entré"), false when i
 lowestPrice: the lowest full price for one adult in DKK as a number, when it says; null otherwise.
 language: "en" when it is held in English, "da" in Danish, "none" when language does not matter (music, a market, a dance floor, an exhibition without talks). A Danish text about a talk, a play or a tour means "da" unless it says English. A film: the language spoken in it, when known.
 outdoor: true when it is outside, false inside, null when nothing says.
-belongs: false only for what the public cannot simply go to: a course one signs up for over several times, a class or training for its members, a church service, an event closed to the public (members only, for a school or day care), an advert. What recurs still belongs when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class); what is open for a time (an exhibition, a market) belongs. Otherwise true.
+belongs: false only for what the public cannot simply go to as an event: a course one signs up for over several times (a title with "forløb", a course of 5 weeks), a class or training for its members, a church service, aid or counselling (legal aid, homework help, a food handout), an event closed to the public (members only, for a school or day care), an advert, a web page that is no event. What recurs still belongs when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class, an open workshop, a weekly club night or quiz); what is open for a time (an exhibition, a market) belongs. In a church only a service (a mass, a gudstjeneste) does not belong: a concert, carols, an open church, a morning song anyone may join, a Christmas tree party belong. One time that needs a sign-up or a ticket still belongs (a one-day course, a chess afternoon, a workshop). Otherwise true.
 reason: when belongs is false, one short sentence in Danish why; otherwise "".
 startTime: when the text plainly says when this event begins, that time as "HH:MM" in 24 hours: the music's or the show's start rather than the doors', the doors' when that is all it says, a programme's first item. null when it names no time, or only the time of something else (a table booked before it, a deadline, an arrival of others).`;
 
