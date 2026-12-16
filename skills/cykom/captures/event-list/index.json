@@ -1,0 +1,39 @@
+{
+  "task": "event-list",
+  "startPath": "/activities",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /activities",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "explore.cykom.com",
+      "path": "/activities",
+      "file": "GET-activities.shape.json",
+      "pages": [
+        "/activities"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /activities/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "explore.cykom.com",
+      "path": "/activities/:id",
+      "file": "GET-activities-id.shape.json",
+      "pages": [
+        "/activities/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
