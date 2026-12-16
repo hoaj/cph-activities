@@ -6,7 +6,6 @@
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { addDays, DAYS } from "../clock";
 import * as N from "./normalise";
 import { AUDIENCES } from "./types";
 import type { Audience, Item, Source } from "./types";
@@ -94,17 +93,26 @@ export interface FetchDayOptions {
   /** Give up on a call after this long (default 120 s). */
   timeoutMs?: number;
   deps?: FetchDayDeps;
-  /** One visit of a source (the collector's): a source of ROUND_SOURCES is asked once for all its dates, and each date after the first reads that answer. */
-  round?: Round;
+  /** One visit of a source (the collector's), shared by the fetches of its dates: see `Visit`. */
+  visit?: Visit;
 }
 
-/** What a source of ROUND_SOURCES answered for the dates from `from` to `to`, kept for one visit. */
-export type Round = Map<Source, { from: string; to: string; output: any }>;
 /**
- * Venues whose skill reads one list of their own and keeps each date's (no event pages read with it): asked once a
- * visit for every date, not once a date, so a venue's site is not asked for the same list 15 times a night (#299).
+ * The dates one visit of a source fetches (#299). A source asked with one call for a date (`--from D --to D`, every
+ * venue built by add-site) is asked once, from the visit's first date to its last, and each date keeps its own events of
+ * that answer, instead of the same list once a date. When that answer fails, or fills its `--limit` (so it may
+ * lack the last dates), the visit fetches each date on its own (`perDate`).
  */
-export const ROUND_SOURCES: readonly Source[] = ["hangaren", "parken", "salsaacademy", "thepond", "jernbanecafeen", "rallys", "bellacenter", "bartof", "citizen", "icc", "rort", "kglteater"];
+export interface Visit {
+  dates: string[];
+  answer?: { from: string; to: string; output: any };
+  perDate?: boolean;
+}
+/**
+ * Sources whose rows of a date may carry another date (an exhibition's first day), so one answer cannot be split by
+ * date. Every other source's normaliser keeps only the asked date's events (tests/collect/visit.test.ts).
+ */
+export const PER_DATE: readonly Source[] = ["kulturkbh", "billetto", "kultunaut", "brugbyen"];
 
 export type SourceErrorKind = "drift" | "network" | "input" | "session" | "bug" | "timeout";
 export interface SourceError {
@@ -158,9 +166,11 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
 
   const calls: Call[] = [];
   /** Calls that need the first calls' answers, run after them. */
-  let then = (): Call[] => [];
+  const noThen = (): Call[] => [];
+  let then = noThen;
   /** Runs after every call: for a source whose rows need two calls' answers. */
-  let finish = () => {};
+  const noFinish = () => {};
+  let finish = noFinish;
   const D = date;
   switch (source) {
     case "kulturkbh":
@@ -207,7 +217,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     }
     case "kglteater":
-      calls.push({ argv: ["show", "list", "--from", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "shows"); collected.push(...N.kglteater(o, D)); } });
+      calls.push({ argv: ["show", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "shows"); collected.push(...N.kglteater(o, D)); } });
       break;
     case "visitorservice":
       calls.push({ argv: ["market", "list", "--from", D, "--to", D, "--limit", "60"], into: (o) => { raw(o, "markets"); collected.push(...N.visitorservice(o, D)); } });
@@ -271,21 +281,26 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
   }
 
-  // a venue of a visit: the answer for every date, once
-  const shared = opts.round && ROUND_SOURCES.includes(source) ? calls[0] : undefined;
-  if (shared && opts.round) {
-    const kept = opts.round.get(source);
-    if (kept && kept.from <= D && D <= kept.to) {
-      if (kept.output?.complete === false) result.complete = false;
-      shared.into(kept.output);
-      result.items = N.dedupe(collected);
+  // one call for a date answers every date of the visit (Visit)
+  const visit = opts.visit;
+  const once = visit && !visit.perDate && !PER_DATE.includes(source) && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
+  const own = () => N.dedupe(collected.filter((i) => i.date === D));
+  let range: { from: string; to: string } | undefined;
+  if (once && visit) {
+    if (visit.answer && visit.answer.from <= D && D <= visit.answer.to) {
+      once.into(visit.answer.output);
+      if (visit.answer.output?.complete === false) result.complete = false;
+      result.items = own();
       return result;
     }
-    const to = addDays(D, DAYS);
-    const at = shared.argv.indexOf("--to");
-    if (at >= 0) shared.argv[at + 1] = to;
-    const into = shared.into;
-    shared.into = (o) => (opts.round!.set(source, { from: D, to, output: o }), into(o));
+    const to = visit.dates.reduce((a, b) => (b > a ? b : a), D);
+    if (to > D) {
+      range = { from: D, to };
+      const at = once.argv.indexOf("--to");
+      once.argv[at + 1] = to;
+      const into = once.into;
+      once.into = (o) => { visit.answer = { ...range!, output: o }; into(o); };
+    }
   }
 
   let app: SkillApp;
@@ -343,6 +358,19 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
   await Promise.all(then().map(runCall));
   finish();
 
+  if (range && visit) {
+    const at = calls[0]!.argv.indexOf("--limit");
+    const full = at >= 0 && result.rawCount >= Number(calls[0]!.argv[at + 1]);
+    if (result.errors.length || full) {
+      // this visit asks date by date
+      visit.answer = undefined;
+      visit.perDate = true;
+      const alone = await fetchDay(source, date, { ...opts, visit: undefined });
+      return { ...alone, calls: alone.calls + result.calls };
+    }
+    result.items = own();
+    return result;
+  }
   result.items = N.dedupe(collected);
   result.ok = result.errors.length === 0;
   return result;

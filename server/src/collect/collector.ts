@@ -10,7 +10,7 @@ import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
 import { join } from "node:path";
-import { EXTRA_SKILL, FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type Round, type SourceError } from "./fetch-day";
+import { EXTRA_SKILL, FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError, type Visit } from "./fetch-day";
 import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
 import { askHome, homeKey, homeOf, homePage, homeQuestion, homesDue, quotedYes, readHome, type HomePage } from "./homes";
@@ -130,11 +130,11 @@ export function createCollector(o: CollectorOptions) {
   }
 
   /** One date of a source; what failed, or nothing. */
-  async function collectDay(source: Source, date: string, warnings: SourceError[], asked: Set<string>, round: Round): Promise<SourceError[]> {
+  async function collectDay(source: Source, date: string, warnings: SourceError[], asked: Set<string>, visit: Visit): Promise<SourceError[]> {
     const c = counted();
     const started = now();
     const at = iso();
-    const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch), round });
+    const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch), visit });
     warnings.push(...r.warnings);
     r.asked.forEach((s) => asked.add(s));
     if (r.ok) {
@@ -333,12 +333,12 @@ export function createCollector(o: CollectorOptions) {
     const asked = new Set<string>();
     try {
       const todo = dueOf(source);
-      // a venue of ROUND_SOURCES answers every date of the visit at its first
-      const round: Round = new Map();
+      // a source asked from a date answers every date of the visit at its first (Visit)
+      const visit: Visit = { dates: todo.map((d) => d.date) };
       for (const [i, d] of todo.entries()) {
         if (i && CRAWL_DELAY_MS[source]) await sleep(CRAWL_DELAY_MS[source]!);
         if (abort.signal.aborted) return;
-        errors.push(...(await collectDay(source, d.date, warnings, asked, round)));
+        errors.push(...(await collectDay(source, d.date, warnings, asked, visit)));
       }
       if (todo.length) {
         log("source_done", { source, fetched: todo.length });
