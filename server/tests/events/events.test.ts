@@ -31,6 +31,17 @@ describe("scope", () => {
     ] as [Partial<Row>, boolean][])
       expect([o.title, inScope(row(o))]).toEqual([o.title, scope]);
   });
+  test("a run club that names itself so stays though it says træning; the analysis judges who may come", () => {
+    for (const [o, scope] of [
+      [{ source: "kulturkbh", title: "Absalon Løbeklub", extra: { description: "Intervaltræning med styrkeøvelser, ledet af klubbens 4-5 trænere." } }, true],
+      [{ title: "Planted Run Club", extra: { description: "Fælles træning hver torsdag." } }, true],
+      [{ title: "Fællesløb med Planted Social Runners", extra: { description: "Vores trænere sætter tempoet." } }, true],
+      [{ title: "Planted Løbetræning", extra: { description: "Træningen foregår på banen." } }, false],
+      [{ title: "Børneløbeklub", extra: { description: "Med vores træner." } }, false],
+      [{ source: "kultunaut", title: "Planted Løbeklub", categories: ["Løbetræning/Jogging"] }, false],
+    ] as [Partial<Row>, boolean][])
+      expect([o.title, inScope(row(o))]).toEqual([o.title, scope]);
+  });
   test.each([["Sunday service", false], ["Service", false], ["Christmas Eve service", false], ["Gudstjeneste", false], ["Mass", false], ["Kids and families", true], ["Concert", true], ["Community", true], ["Other", true]])("FFI's event type %s", (type, scope) => {
     expect(inScope(row({ source: "ffi", title: "Planted FFI Event", categories: [type] }))).toBe(scope);
   });
