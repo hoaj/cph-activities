@@ -233,6 +233,7 @@ const tiles = (): Slot[] => [...(isToday() && single() ? ["now" as const] : []),
 const slotOn = (s: Slot) => times.includes(s) || (!times.length && s === (isToday() && single() ? "now" : "all"));
 function pickSlot(s: Slot): void {
   times = toggleSlot(times, s);
+  toStart();
   clear();
   render();
 }
@@ -435,6 +436,7 @@ function setEveryDay(): void {
   everyDay = true;
   until = pending = null;
   times = times.filter((s) => s !== "now");
+  toStart();
   clear();
   render();
   void loadWeek();
@@ -443,6 +445,7 @@ function setEveryDay(): void {
 function choose(d: string | null): Promise<void> {
   chosen = d;
   times = times.filter((s) => s !== "now" || (isToday() && single()));
+  toStart();
   clear();
   if (data?.day === day()) render();
   if (multi()) void loadWeek();
@@ -562,8 +565,8 @@ function setView(v: View): void {
     void side.offsetHeight;
     side.classList.remove("dragged");
   }
-  scroller.scrollTop = 0;
-  atStart = v === "list";
+  if (v === "list") toStart();
+  else scroller.scrollTop = 0;
   render();
   if (multi()) void loadWeek();
   (v === "search" ? search : v === "list" ? list : from === "search" ? $("open-search") : $("to-list")).focus({ preventScroll: true });
@@ -699,8 +702,13 @@ function rowOf(e: Event): HTMLElement {
         marks.length > 0 && h("span", { class: "tags" }, ...marks.map((x) => h("span", { class: `tag ${x.kind}` }, x.text))))));
 }
 const part = (title: string | null, events: Event[], cls = "", count = "") => h("section", { class: `part ${cls}` }, title && h("h3", {}, title, count && h("small", {}, count)), h("ul", {}, ...events.map(rowOf)));
-/** The list was just opened, and is to begin at what begins once it is there. */
-let atStart = false;
+/** The list was just opened, or its day or time chosen anew (the page's first too), and is to begin at what begins once it is there. */
+let atStart = true;
+/** The list begins again at what begins in the time chosen; what goes on already is above it. */
+function toStart(): void {
+  scroller.scrollTop = 0;
+  atStart = true;
+}
 function renderList(): void {
   $("heading").textContent = venue ? `${t.venueKicker}: ${venue.place.name || t.unnamed}` : view === "search" ? t.search : !single() ? when() : heading(day(), now);
   renderNotes();
@@ -728,6 +736,10 @@ function renderList(): void {
     ];
   }
   list.replaceChildren(...parts.filter((x): x is HTMLElement => !!x));
+  // room under what begins, so that it can be at the top with what goes on already above it, also when little begins later
+  list.style.paddingBottom = "";
+  const later = list.querySelector<HTMLElement>(".part.going ~ .part.later");
+  if (later) list.style.paddingBottom = `${Math.max(0, innerHeight - (list.getBoundingClientRect().bottom - later.getBoundingClientRect().top))}px`;
   scroller.scrollTop = top;
   // opened, the list begins at what begins, under the answers; what goes on already is above it
   if (atStart && ready) {
