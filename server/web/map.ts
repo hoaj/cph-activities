@@ -115,7 +115,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   /** The place the map was moved to, and how far below it, until the map leaves it: «3D» turned on there flies to it. */
   let at: { place: Place; down: number } | null = null;
   /** Whether a pressed place is flown to in 3D, where the map can: the visitor's choice. Off, the map only moves to it, as ours does. */
-  let flyIn = true;
+  let flyIn = false;
   /** The place under the mouse, and what it shows of it. */
   let peeked: { id: string; popup: maplibregl.Popup } | null = null;
   const unpeek = () => (peeked?.popup.remove(), (peeked = null));
