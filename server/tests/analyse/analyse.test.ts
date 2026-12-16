@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { analyseDays, ask, keysOf, parseAnalysis, PROMPT_VERSION, TRIES, upgraded, type Analysis } from "../../src/analyse";
+import { analyseDays, ask, CATEGORIES, keysOf, parseAnalysis, PROMPT, PROMPT_VERSION, SUBCATEGORIES, TRIES, upgraded, type Analysis } from "../../src/analyse";
 import { placedDay } from "../../src/places";
 import { Store } from "../../src/store";
 import { DAY, row } from "../events/helpers";
@@ -34,6 +34,16 @@ describe("the answer", () => {
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "koncert" }))?.subcategory).toBeNull();
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "comedy" }))).toBeNull();
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "quiz" }))).toBeNull();
+  });
+  test("the prompt lists the categories and each one's kinds by the keys the page knows, in their order", () => {
+    const listed: Record<string, string[]> = {};
+    let at = "";
+    for (const line of PROMPT.slice(PROMPT.indexOf("\ncategory,"), PROMPT.indexOf("\nforKids:")).split("\n")) {
+      const c = /^- "([a-z-]+)":/.exec(line), k = /^  - "([a-z-]+)":/.exec(line);
+      if (c) listed[(at = c[1]!)] = [];
+      else if (k) listed[at]!.push(k[1]!);
+    }
+    expect(listed).toEqual(Object.fromEntries(CATEGORIES.map((c) => [c, [...SUBCATEGORIES[c]]])));
   });
   test("an answer under the prompt before is read in today's categories: stand-up and talks on the stage, exhibitions as art", () => {
     expect(upgraded({ category: "comedy", forKids: false })).toEqual({ category: "scene", subcategory: "comedy", forKids: false });

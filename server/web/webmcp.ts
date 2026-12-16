@@ -1,6 +1,6 @@
 /** The page's tools for the visitor's AI agent, over WebMCP (https://webmachinelearning.github.io/webmcp/): find events, and show one on the map. In English, as agents read them; what a source says stays in its own words. */
 import { days, weekendOf } from "../src/clock";
-import { AREAS, areaName, filtered, hm, inArea, inWindow, isFree, KINDS, MIN, minutes, NO_FILTERS, PARTS, price, slotSpans, startMinute, timeAt, todayOf, type Category, type Day, type Slot, type Time } from "./model";
+import { AREAS, areaName, filtered, hm, inArea, inWindow, isFree, KINDS, MIN, SUBS, subKey, minutes, NO_FILTERS, PARTS, price, slotSpans, startMinute, timeAt, todayOf, type Category, type Day, type Slot, type Time } from "./model";
 
 interface Tool {
   name: string;
@@ -21,6 +21,8 @@ export interface Search {
   when?: string;
   query?: string;
   categories?: string[];
+  /** Kinds inside a category, as "scene/comedy". */
+  subcategories?: string[];
   areas?: string[];
   timesOfDay?: string[];
   startFrom?: string;
@@ -35,7 +37,7 @@ const AREA_NAMES = AREAS.map((a) => a.name);
 /** The browser does not hold the input to the schema: one word is taken for a list of one. */
 export function read(input: any): Search {
   const list = (x: unknown) => [x ?? []].flat().map(String);
-  return { ...input, query: String(input.query ?? ""), categories: list(input.categories), areas: list(input.areas), timesOfDay: list(input.timesOfDay) };
+  return { ...input, query: String(input.query ?? ""), categories: list(input.categories), subcategories: list(input.subcategories), areas: list(input.areas), timesOfDay: list(input.timesOfDay) };
 }
 
 /** The minute of the day "20:00" is, before 05:00 the next morning's, as the day runs. */
@@ -54,11 +56,14 @@ export function datesOf(when: string, now: Time): string[] | null {
   return all.includes(when) ? [when] : null;
 }
 
+/** Every category's kinds, as "scene/comedy". */
+const ALL_SUBS = (): string[] => KINDS().flatMap((c) => SUBS(c).map((s) => subKey(c, s)));
+
 /** What is wrong with the input, in words the agent can try again from; null when nothing is. */
 export function wrong(s: Search, now: Time): string | null {
   const all = days(todayOf(now));
   if (!datesOf(s.when ?? "today", now)) return `"when" must be today, tomorrow, weekend, all, or a date from ${all[0]} to ${all.at(-1)}`;
-  for (const [key, allowed] of [["categories", KINDS()], ["areas", AREA_NAMES], ["timesOfDay", PARTS]] as const) {
+  for (const [key, allowed] of [["categories", KINDS()], ["subcategories", ALL_SUBS()], ["areas", AREA_NAMES], ["timesOfDay", PARTS]] as const) {
     const bad = s[key]?.filter((x) => !(allowed as string[]).includes(x));
     if (bad?.length) return `unknown ${key}: ${bad.join(", ")}. Use: ${allowed.join(", ")}`;
   }
@@ -70,7 +75,7 @@ export function wrong(s: Search, now: Time): string | null {
 /** The events of the days asked for that match, as the page's own questions would list them: today's from now on when no time of day, or time to start from, is asked for. An event is on the first of its days. */
 export function searchEvents(got: Day[], s: Search, now: Time, origin: string) {
   const areas = AREAS.filter((a) => s.areas?.includes(a.name)).map((a) => a.id);
-  const filters = { ...NO_FILTERS, q: s.query ?? "", kinds: (s.categories ?? []) as Category[], free: s.free ?? false, kids: s.forKids ?? false };
+  const filters = { ...NO_FILTERS, q: s.query ?? "", kinds: (s.categories ?? []) as Category[], subs: s.subcategories ?? [], free: s.free ?? false, kids: s.forKids ?? false };
   const today = todayOf(now);
   const spans = (day: string) => slotSpans((s.timesOfDay?.length ? s.timesOfDay : s.startFrom ? ["all"] : []) as Slot[], startMinute(now), day === today);
   const begins = (day: string, start: Time | null) =>
@@ -85,7 +90,7 @@ export function searchEvents(got: Day[], s: Search, now: Time, origin: string) {
         return {
           id: e.id, day, title: e.title, start: e.start, end: e.end,
           place: p?.name ?? null, address: p?.address ?? null, area: areaName(p?.area ?? null) || null,
-          category: e.analysis?.category ?? null, price: isFree(e) ? "free" : price(e), soldOut: e.soldOut, forKids: e.analysis?.forKids ?? null,
+          category: e.analysis?.category ?? null, subcategory: e.analysis?.subcategory ?? null, price: isFree(e) ? "free" : price(e), soldOut: e.soldOut, forKids: e.analysis?.forKids ?? null,
           description: e.description, organiserUrl: e.home ?? e.links[0]?.url ?? null, url: `${origin}/?d=${day}&e=${encodeURIComponent(e.id)}`,
         };
       });
@@ -107,6 +112,7 @@ export function registerTools(show: (day: string, id: string) => Promise<boolean
         when: { type: "string", description: "today (the default; from now on), tomorrow, weekend, all (the 14 days), or a date as YYYY-MM-DD" },
         query: { type: "string", description: "Words that must all be in the event's title, description, place or address. Danish words find the most" },
         categories: { type: "array", items: { type: "string", enum: KINDS() }, description: "Any of: koncert (concert, sing-along), klub (club, party), scene (theatre, stand-up and comedy, dance, opera, musical, talk, reading), kunst (exhibition, museum, guided tour, city walk), film (anything in a cinema), marked (market), mad (food, drink, cooking class), workshop (making a thing, crafts), sport (sport, yoga, dance class, meditation, sauna), spil (games, quiz, bingo), andet (other)" },
+        subcategories: { type: "array", items: { type: "string", enum: ALL_SUBS() }, description: "Any of these kinds inside a category, as category/kind, such as scene/comedy (stand-up), scene/foredrag (a talk), koncert/jazz, koncert/klassisk (classical, choir, church), koncert/faellessang (sing-along), marked/loppe (flea market), sport/yoga, spil/quiz. With categories too, an event of either is found" },
         areas: { type: "array", items: { type: "string", enum: AREA_NAMES }, description: "Any of these parts of the city; leave out for the whole city" },
         timesOfDay: { type: "array", items: { type: "string", enum: PARTS }, description: `Any of: ${PARTS.map((p) => `${p} (${slotSpans([p], 0, false)[0]!.map(hm).join("-")})`).join(", ")}. What goes on already when it begins is there too` },
         startFrom: { type: "string", description: "Only events that start at this time or later, HH:MM. For those that start at 20:00, give 20:00 as both startFrom and startTo" },
