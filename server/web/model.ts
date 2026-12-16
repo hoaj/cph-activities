@@ -14,7 +14,7 @@ export const areaName = (id: string | null): string => AREAS.find((a) => a.id ==
 
 export const SOURCE_NAMES: Record<Source, string> = {
   kulturkbh: "KulturKBH", billetto: "Billetto", kultunaut: "KultuNaut", brugbyen: "Brug Byen", teaterbilletter: "Teaterbilletter",
-  kglteater: "Det Kgl. Teater", absalon: "Absalon", visitorservice: "Visitor Service", culturebox: "Culture Box", hangaren: "Hangaren", vega: "VEGA", parken: "Parken", rort: "Rört", thepond: "The Pond", salsaacademy: "Copenhagen Salsa Academy", jernbanecafeen: "Jernbanecaféen", pylonen: "Pylonen", rallys: "Rallys", femoeren: "5-øren", ffi: "Folkekirken for Internationals", bellacenter: "Bella Center", bartof: "Bartof Café", loppemarkeder: "Loppemarkeder.dk", facebook: "Facebook", migogkbh: "MigogKBH", icc: "ICC Improv Comedy",
+  kglteater: "Det Kgl. Teater", absalon: "Absalon", visitorservice: "Visitor Service", culturebox: "Culture Box", hangaren: "Hangaren", vega: "VEGA", parken: "Parken", rort: "Rört", thepond: "The Pond", salsaacademy: "Copenhagen Salsa Academy", jernbanecafeen: "Jernbanecaféen", pylonen: "Pylonen", rallys: "Rallys", femoeren: "5-øren", ffi: "Folkekirken for Internationals", bellacenter: "Bella Center", bartof: "Bartof Café", citizen: "Citizen", loppemarkeder: "Loppemarkeder.dk", facebook: "Facebook", migogkbh: "MigogKBH", icc: "ICC Improv Comedy",
 };
 const and = (names: string[]): string => names.join(", ").replace(/, ([^,]*)$/, ` ${t.and} $1`);
 
