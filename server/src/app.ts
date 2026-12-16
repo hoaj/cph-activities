@@ -16,6 +16,8 @@ export type AppConfig = {
   days?: (day: string) => Asset | null;
   /** A past day for the weekly judge (server/judge), to a request with `Authorization: Bearer <token>`. Without it, 404. */
   archive?: { token: string; day: (day: string) => unknown };
+  /** The page for a shared event's address, ?d=<day>&e=<id>, with the event in its head for a link's preview (src/seo.ts); null when it is not there. */
+  shared?: (day: string, id: string) => Asset | null;
   /** The pages for search engines, robots.txt, sitemap.xml and llms.txt (src/seo.ts). */
   pages?: ReturnType<typeof createPages>;
 };
@@ -85,7 +87,9 @@ export function createApp(cfg: AppConfig): Handler {
     if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));
     // one visit makes many of these
     if (map) return sendMap(map);
-    if (file) return done(send(req, file, path === "/" ? cfg.site!.headers : {}));
+    const [d, e] = [url.searchParams.get("d"), url.searchParams.get("e")];
+    const shared = path === "/" && d && e ? cfg.shared?.(d, e) : null;
+    if (file) return done(send(req, shared ?? file, path === "/" ? cfg.site!.headers : {}));
     if (!cfg.days) return done(bare(503));
     const events = cfg.days(day!);
     return done(events ? send(req, events) : bare(404));
