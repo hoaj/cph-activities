@@ -12,8 +12,8 @@
   ],
   "skills": [
     "./skills/absalon",
-    "./skills/bellacenter",
     "./skills/bartof",
+    "./skills/bellacenter",
     "./skills/billetten",
     "./skills/billetto",
     "./skills/brugbyen",
@@ -21,6 +21,7 @@
     "./skills/cph-activities",
     "./skills/cph-activities-feedback",
     "./skills/culturebox",
+    "./skills/dyremark",
     "./skills/facebook",
     "./skills/femoeren",
     "./skills/ffi",
