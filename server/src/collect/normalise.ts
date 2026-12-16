@@ -299,6 +299,23 @@ export function ffi(raw: Raw, date: string): Item[] {
     );
 }
 
+const BARTOF_COMEDY = /(?<!\p{L})(?:stand[\s-]?up|open[\s-]?mic|comedy[\s-]?show)(?!\p{L})/iu;
+const BARTOF_MUSIC = /(?<!\p{L})(?:\p{L}*koncert\p{L}*|concerts?|\p{L}*jazz\p{L}*|blues|live|band|trio|duo|kvartet|quartet|kvintet|quintet|soul|funk|swing|americana|roots|folk|vokal|vocal|musik|music)(?!\p{L})/iu;
+
+/** An event at Bartof Café on Nordre Fasanvej, Frederiksberg, from its own programme: the weekly stand-up open mic and concerts. */
+export function bartof(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `bartof:${e.id}`, source: "bartof", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Bartof Café",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK), priceMax: num(e.priceMaxDKK), free: e.free ?? null,
+        categories: BARTOF_COMEDY.test(e.title) ? ["Comedy"] : BARTOF_MUSIC.test(`${e.title} ${e.description ?? ""}`) ? ["Koncert"] : [], indoor: true, url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
