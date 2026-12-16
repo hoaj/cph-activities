@@ -8,8 +8,8 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "teaterbilletter",
   repo: "hoaj/cph-activities",
-  version: "0.57.0",
-  generatedWith: "0.35.1",
+  version: "0.58.0",
+  generatedWith: "0.35.2",
   // The apex answers; www redirects every request to it, which the runtime reads as Drift.
   origin: "https://teaterbilletter.dk",
   graphqlPath: "/graphql",
