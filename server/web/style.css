@@ -368,6 +368,16 @@ a.tool { color: var(--ink); text-decoration: none; }
   #credit summary::-webkit-details-marker { display: none; }
   #credit[open] summary { display: none; }
 }
+/* the smallest phones, under 360 px: smaller round buttons and a tighter pill, so the pill's words still fit beside five of them */
+@media (max-width: 359px) {
+  .tools { gap: 4px; }
+  .pill button { padding: 0 6px 0 10px; }
+  .pill .pill-where { width: 32px; }
+  .tool { height: 28px; }
+  .tool.icon, .lang { width: 28px; }
+  .lang { font-size: 11px; }
+  .tool svg { width: 15px; height: 15px; }
+}
 @media (prefers-reduced-motion: reduce) { #side { transition: none !important; } #searchbar *, #searchbar ~ #results { animation: none !important; } }
 /* a short phone: smaller chips, so that the map has room above the overview */
 @media (max-width: 760px) and (max-height: 700px) {

@@ -467,14 +467,14 @@ reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 
 reportAny.title = t.reportAny;
 reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
-// «3D»: a pressed place is flown to, close and tilted among the buildings, or the map only moves to it; on until the visitor turns it off, and remembered.
+// «3D»: a pressed place is flown to, close and tilted among the buildings, or the map only moves to it; off until the visitor turns it on, and remembered.
 // Shown only while the map is at a pressed place: elsewhere it would change nothing that is seen.
 const TILT_KEY = "tilt";
 const tiltButton = $<HTMLButtonElement>("tilt");
 // the map at a pressed place, and a card or a place's coming days open: a card can go without the map leaving (a search, a filter)
 let atPlace = false;
 const showTilt = () => (tiltButton.hidden = !(map?.tilts && atPlace && isOpen()));
-let flyIn = stored(TILT_KEY) !== "off";
+let flyIn = stored(TILT_KEY) === "on";
 function setTilt(on: boolean): void {
   flyIn = on;
   tiltButton.setAttribute("aria-pressed", String(on));
