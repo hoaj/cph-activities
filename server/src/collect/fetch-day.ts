@@ -57,6 +57,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   femoeren: () => load(import("../../../skills/femoeren/cli/src/main"), import("../../../skills/femoeren/cli/src/site"), import("../../../skills/femoeren/cli/src/registry")),
   ffi: () => load(import("../../../skills/ffi/cli/src/main"), import("../../../skills/ffi/cli/src/site"), import("../../../skills/ffi/cli/src/registry")),
   bellacenter: () => load(import("../../../skills/bellacenter/cli/src/main"), import("../../../skills/bellacenter/cli/src/site"), import("../../../skills/bellacenter/cli/src/registry")),
+  bartof: () => load(import("../../../skills/bartof/cli/src/main"), import("../../../skills/bartof/cli/src/site"), import("../../../skills/bartof/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
   folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
@@ -231,6 +232,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "bellacenter":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.bellacenter(o, D)); } });
+      break;
+    case "bartof":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.bartof(o, D)); } });
       break;
     case "vega":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.vega(o, D)); } });
