@@ -703,9 +703,11 @@ function renderNone(): void {
     if (week?.state === "failed") help = [button(t.retry, () => void loadWeek(true))];
   } else if (view === "search") {
     const q = query.trim();
-    say = q ? t.searchNone(q) : t.searchStart;
-    more = q ? t.searchNoneMore : t.searchStartMore;
-    if (q) help = [button(t.backToList, () => setView(beforeSearch))];
+    // nothing typed yet: the field says enough
+    if (!q) return void list.replaceChildren();
+    say = t.searchNone(q);
+    more = t.searchNoneMore;
+    help = [button(t.backToList, () => setView(beforeSearch))];
   } else if (!multi() && !data) {
     const failed = !asked;
     say = failed ? t.failed : t.loading;
@@ -776,8 +778,10 @@ function select(): void {
   renderPins(at);
   syncUrl();
 }
-/** Nothing is pressed. */
+/** Nothing is pressed. A card closed in any way, by its button or by another day, time, filter or view, takes the map back from 3D to where it was;
+ * in a place's coming days the map stays at the place. */
 function clear(): void {
+  if ((eventId || placeId) && !venue) map?.level();
   eventId = placeId = opener = cardFrom = null;
 }
 function close(): void {
@@ -786,8 +790,6 @@ function close(): void {
   if (cardFrom) setSheet(cardFrom);
   clear();
   select();
-  // in a place's coming days the map stays at the place
-  if (!venue) map?.level();
   const el = back?.event ? rowEl(back.event) : back?.place ? pinElement(back.place) : null;
   el?.focus({ preventScroll: !PHONE.matches });
 }
@@ -916,13 +918,14 @@ function render(): void {
 
 // --- the sheet on a phone
 
-/** The bar is the overview's own height and its grip's, under the map; open is the height of a pressed event's card, which the list has too; high is the search's, above the keyboard. */
-type Sheet = "bar" | "low" | "open" | "high";
+/** Down is the grip alone, over the foot's edge: the whole map. The bar is the overview's own height and its grip's, under the map; open is the height of a pressed event's card, which the list has too; high is the search's, above the keyboard. */
+type Sheet = "down" | "bar" | "low" | "open" | "high";
 let sheet: Sheet = "bar";
 /** The overview under the map; the list, and the search above the keyboard, in the map's place under its buttons; a place's days at the card's height. */
 const listSheet = (): Sheet => (view === "search" ? "high" : venue ? "open" : view === "list" ? "high" : "bar");
 const side = $("side");
-const height = (s: Sheet): number => (s === "bar" ? $("grip").offsetHeight + $("overview").offsetHeight : { low: 76, open: innerHeight * 0.66, high: innerHeight - 68 }[s]);
+const height = (s: Sheet): number =>
+  s === "down" ? $("grip").offsetHeight + parseFloat(getComputedStyle($("overview")).paddingBottom) : s === "bar" ? $("grip").offsetHeight + $("overview").offsetHeight : { low: 76, open: innerHeight * 0.66, high: innerHeight - 68 }[s];
 const setPx = (px: number, name = "--sheet") => document.documentElement.style.setProperty(name, `${Math.round(px)}px`);
 const stage = $("stage");
 /**
@@ -932,12 +935,13 @@ const stage = $("stage");
  */
 function under(): void {
   const was = stage.offsetHeight;
-  stage.style.bottom = `${height("low") - 24}px`;
+  stage.style.bottom = `${height("down") - 24}px`;
   map?.resize(stage.offsetHeight - was);
 }
 /** The map is above the sheet, but no smaller than when an event is shown; what is on it stays where it was. */
 function setSheet(s: Sheet): void {
   sheet = s;
+  side.dataset.sheet = s;
   const was = stage.offsetHeight;
   stage.style.removeProperty("bottom");
   side.style.removeProperty("--sheet");
@@ -964,7 +968,7 @@ for (const handle of [$("grip")]) {
     drag.moved = true;
     side.classList.add("dragged");
     // on the sheet alone while it moves: on the root every element's style would be worked out again
-    const h = Math.round(Math.max(height("low"), Math.min(height("high"), drag.height + by)));
+    const h = Math.round(Math.max(height("down"), Math.min(height("high"), drag.height + by)));
     side.style.setProperty("--sheet", `${h}px`);
   });
   const end = () => {
@@ -973,7 +977,7 @@ for (const handle of [$("grip")]) {
       const at = side.offsetHeight;
       // a card, a place's days and the search keep the sheet's own heights; the overview and the list are one sheet, the bar under the map at its foot
       const own = !!(eventId || placeId || venue) || view === "search";
-      const to = ((own ? ["low", "open", "high"] : ["bar", "open", "high"]) as Sheet[]).toSorted((a, b) => Math.abs(height(a) - at) - Math.abs(height(b) - at))[0]!;
+      const to = ((own ? ["low", "open", "high"] : ["down", "bar", "open", "high"]) as Sheet[]).toSorted((a, b) => Math.abs(height(a) - at) - Math.abs(height(b) - at))[0]!;
       settle(to, own);
     }
     setTimeout(() => (drag = null));
@@ -981,10 +985,13 @@ for (const handle of [$("grip")]) {
   handle.addEventListener("pointerup", end);
   handle.addEventListener("pointercancel", end);
 }
-/** The sheet let go at a height: dragged up from the map's overview it is the list, down to the bar it is the map's overview again. */
+/** The sheet let go at a height: dragged up from the map's overview it is the list, down to the bar it is the map's overview again, further down the grip alone. */
 function settle(to: Sheet, own: boolean): void {
   if (own) return setSheet(to);
-  if (to === "bar") return view === "list" ? setView("map") : setSheet("bar");
+  if (to === "bar" || to === "down") {
+    if (view === "list") setView("map");
+    return setSheet(to);
+  }
   if (view === "map") setView("list");
   setSheet(to);
 }
@@ -992,7 +999,7 @@ $("grip").onclick = () => {
   if (drag?.moved) return;
   const own = !!(eventId || placeId || venue) || view === "search";
   if (own) setSheet(sheet === "low" ? "open" : sheet === "high" ? "low" : "high");
-  else settle(sheet === "bar" ? "open" : sheet === "open" ? "high" : "bar", false);
+  else settle(sheet === "down" ? "bar" : sheet === "bar" ? "open" : sheet === "open" ? "high" : "bar", false);
 };
 
 /** Inside the map's buttons at its top. */
