@@ -1,7 +1,8 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
-import { pickLang, setLang } from "../../web/i18n";
-import { AREAS, colorOf, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
+import { CATEGORIES } from "../../src/analyse";
+import { da, en, pickLang, setLang } from "../../web/i18n";
+import { AREAS, colorOf, COLORS, KINDS, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -222,6 +223,12 @@ describe("the filters", () => {
     expect(marks(talk)).toEqual(["english:Engelsk"]);
     expect(meta(puppets, pl())).toMatch(/^Scene/);
     expect([colorOf(jazz), colorOf(fresh)]).toEqual(["#e11d48", "#94a3b8"]);
+  });
+  test("each category has a colour of its own, not the grey of one not yet analysed, and a name in both languages", () => {
+    const colours = Object.values(COLORS);
+    expect(new Set([...colours, "#94a3b8"]).size).toBe(CATEGORIES.length + 1);
+    expect(KINDS()).toEqual([...CATEGORIES]);
+    for (const lang of [da, en]) for (const c of CATEGORIES) expect([lang.categories[c], lang.kindShort[c], lang.kindAbout[c]].every(Boolean)).toBe(true);
   });
 });
 

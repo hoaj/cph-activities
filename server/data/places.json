@@ -35,5 +35,6 @@
   { "key": "n:vanløse torv loppemarked", "name": "Vanløse Torv", "lat": 55.68766, "lng": 12.49405 },
   { "key": "n:falkoner alle 63", "name": "Falkoner Allé 63", "lat": 55.68581, "lng": 12.53895 },
   { "key": "a:christians brygge 31", "name": "Pylonen", "lat": 55.670778, "lng": 12.577389 },
-  { "key": "a:mozartsvej 9", "name": "Rallys", "lat": 55.648441, "lng": 12.53251 }
+  { "key": "a:mozartsvej 9", "name": "Rallys", "lat": 55.648441, "lng": 12.53251 },
+  { "key": "n:poolen", "source": "femoeren", "name": "Poolen, Refshalevej 189", "lat": 55.69105, "lng": 12.62233 }
 ]
