@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { addDays, DAYS } from "../clock";
 import * as N from "./normalise";
 import { AUDIENCES } from "./types";
 import type { Audience, Item, Source } from "./types";
@@ -93,7 +94,17 @@ export interface FetchDayOptions {
   /** Give up on a call after this long (default 120 s). */
   timeoutMs?: number;
   deps?: FetchDayDeps;
+  /** One visit of a source (the collector's): a source of ROUND_SOURCES is asked once for all its dates, and each date after the first reads that answer. */
+  round?: Round;
 }
+
+/** What a source of ROUND_SOURCES answered for the dates from `from` to `to`, kept for one visit. */
+export type Round = Map<Source, { from: string; to: string; output: any }>;
+/**
+ * Venues whose skill reads one list of their own and keeps each date's (no event pages read with it): asked once a
+ * visit for every date, not once a date, so a venue's site is not asked for the same list 15 times a night (#299).
+ */
+export const ROUND_SOURCES: readonly Source[] = ["hangaren", "parken", "salsaacademy", "thepond", "jernbanecafeen", "rallys", "bellacenter", "bartof", "citizen", "icc", "rort", "kglteater"];
 
 export type SourceErrorKind = "drift" | "network" | "input" | "session" | "bug" | "timeout";
 export interface SourceError {
@@ -258,6 +269,23 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     case "facebook":
       // read page by page by the collector, never by the day (./facebook.ts)
       break;
+  }
+
+  // a venue of a visit: the answer for every date, once
+  const shared = opts.round && ROUND_SOURCES.includes(source) ? calls[0] : undefined;
+  if (shared && opts.round) {
+    const kept = opts.round.get(source);
+    if (kept && kept.from <= D && D <= kept.to) {
+      if (kept.output?.complete === false) result.complete = false;
+      shared.into(kept.output);
+      result.items = N.dedupe(collected);
+      return result;
+    }
+    const to = addDays(D, DAYS);
+    const at = shared.argv.indexOf("--to");
+    if (at >= 0) shared.argv[at + 1] = to;
+    const into = shared.into;
+    shared.into = (o) => (opts.round!.set(source, { from: D, to, output: o }), into(o));
   }
 
   let app: SkillApp;
