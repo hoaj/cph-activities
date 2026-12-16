@@ -335,11 +335,12 @@ a.tool { color: var(--ink); text-decoration: none; }
   #side[data-view="list"] #chips .flag { order: -2; }
   #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
   /* a place's days: no categories, and the search and the three flags share the row, as over the map */
-  #side[data-venue] #chips { overflow-x: visible; }
-  #side[data-venue] #chips .flag { flex: 1 1 auto; }
+  #side[data-venue] #chips { flex-wrap: wrap; overflow-x: visible; }
+  #side[data-venue] #chips .flag:not(.find) { flex: 1 1 auto; }
   /* a category's field is in the row too: the way back first, then its kinds */
   /* the categories' height, so the sheet stays where it is; more kinds scroll */
-  .field { height: var(--kinds-h, auto); padding: 0 8px 8px; gap: 4px; }
+  /* no lower than its head and three rows of kinds: a wide phone has the categories in two rows */
+  .field { height: var(--kinds-h, auto); min-height: 152px; padding: 0 8px 8px; gap: 4px; }
   .field-head :is(.back, .all) { height: 32px; }
   /* in two columns, so a category's six kinds are three rows; only they scroll, the way back stays */
   .field .subs { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; align-content: start; }
