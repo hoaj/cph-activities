@@ -228,6 +228,7 @@ describe("the filters", () => {
     const colours = Object.values(COLORS);
     expect(new Set([...colours, "#94a3b8"]).size).toBe(CATEGORIES.length + 1);
     expect(KINDS()).toEqual([...CATEGORIES]);
+    expect(KINDS().indexOf("comedy")).toBe(KINDS().indexOf("scene") + 1);
     for (const lang of [da, en]) for (const c of CATEGORIES) expect([lang.categories[c], lang.kindShort[c], lang.kindAbout[c]].every(Boolean)).toBe(true);
   });
 });
