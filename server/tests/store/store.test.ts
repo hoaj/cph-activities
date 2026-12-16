@@ -44,7 +44,7 @@ describe("rows", () => {
     store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
     store.failDay("kultunaut", DAY, "network", "2026-12-01T07:00:00.000Z");
     expect(ids()).toEqual(["a"]);
-    expect(store.states(DAY, DAY)).toEqual([{ source: "kultunaut", date: DAY, okAt: AT, triedAt: "2026-12-01T07:00:00.000Z", error: "network" }]);
+    expect(store.states(DAY, DAY)).toEqual([{ source: "kultunaut", date: DAY, okAt: AT, triedAt: "2026-12-01T07:00:00.000Z", error: "network", changedAt: AT }]);
     store.saveDay("kultunaut", DAY, [], "2026-12-01T10:00:00.000Z");
     expect(store.states(DAY, DAY)[0]).toMatchObject({ okAt: "2026-12-01T10:00:00.000Z", error: null });
   });
@@ -69,7 +69,7 @@ describe("rows", () => {
   });
   test("a date that never succeeded has no age", () => {
     store.failDay("kultunaut", DAY, "drift", AT);
-    expect(store.states(DAY, NEXT)).toEqual([{ source: "kultunaut", date: DAY, okAt: null, triedAt: AT, error: "drift" }]);
+    expect(store.states(DAY, NEXT)).toEqual([{ source: "kultunaut", date: DAY, okAt: null, triedAt: AT, error: "drift", changedAt: null }]);
   });
   test("it is all there when the file is opened again", () => {
     store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
@@ -172,4 +172,37 @@ test("prune changes the version only when it removes something: it runs every mi
   expect(store.version).toBe(v + 1);
   store.prune(DAY);
   expect(store.version).toBe(v + 1);
+});
+
+describe("what changed, first seen and load (#299)", () => {
+  const LATER = "2026-12-01T06:00:00.000Z";
+  const changedAt = () => store.states(DAY, DAY).find((s) => s.source === "kultunaut")!.changedAt;
+  test("the same rows in another order are no change; other rows are", () => {
+    const [a, b] = [row({ id: "a" }), row({ id: "b" })];
+    store.saveDay("kultunaut", DAY, [a, b], AT);
+    expect(changedAt()).toBe(AT);
+    store.saveDay("kultunaut", DAY, [b, a], LATER);
+    expect(changedAt()).toBe(AT);
+    store.saveDay("kultunaut", DAY, [a, { ...b, time: "21:00" }], LATER);
+    expect(changedAt()).toBe(LATER);
+  });
+  test("a failure leaves it as it was", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.failDay("kultunaut", DAY, "network", LATER);
+    expect(changedAt()).toBe(AT);
+  });
+  test("an event is first seen once, at its first fetch", () => {
+    store.saveDay("kultunaut", DAY, [row({ id: "a" })], AT);
+    store.saveDay("kultunaut", DAY, [row({ id: "a" }), row({ id: "b" })], LATER);
+    expect(store.firstSeen("2026-11-01").map((x) => [x.day, x.events])).toEqual([["2026-12-01", 2]]);
+    const db = new Database(join(dir, "events.sqlite"));
+    expect(db.query("SELECT id, first_at FROM seen ORDER BY id").all()).toEqual([{ id: "a", first_at: AT }, { id: "b", first_at: LATER }]);
+    db.close();
+  });
+  test("load adds up a source's runs and requests by day", () => {
+    store.countLoad("pylonen", "2026-12-01", 2);
+    store.countLoad("pylonen", "2026-12-01", 3);
+    store.countLoad("pylonen", "2026-12-02", 1);
+    expect(store.loads("2026-12-01")).toEqual([{ source: "pylonen", day: "2026-12-01", runs: 2, requests: 5 }, { source: "pylonen", day: "2026-12-02", runs: 1, requests: 1 }]);
+  });
 });

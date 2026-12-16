@@ -20,6 +20,16 @@ export interface FetchState {
   triedAt: string;
   /** How the last try failed, or "incomplete"; null when it succeeded. */
   error: string | null;
+  /** When a fetch last gave other rows than the one before (ISO); null before it was kept. The longer ago, the less often it is asked again. */
+  changedAt: string | null;
+}
+
+/** A source's turns of one day in Copenhagen: how much it was asked. */
+export interface Load {
+  source: string;
+  day: string;
+  runs: number;
+  requests: number;
 }
 
 /** An event of a past day as the website showed it, with its place and its analysis (null when it had none). */
@@ -41,6 +51,15 @@ export class Store {
     this.db.run("PRAGMA busy_timeout = 5000");
     this.db.run(`CREATE TABLE IF NOT EXISTS fetches (
       source TEXT NOT NULL, date TEXT NOT NULL, ok_at TEXT, tried_at TEXT NOT NULL, error TEXT, PRIMARY KEY (source, date)
+    ) WITHOUT ROWID`);
+    // a store from before what changed was kept
+    if (!this.db.query("SELECT 1 FROM pragma_table_info('fetches') WHERE name = 'changed_at'").get()) this.db.run("ALTER TABLE fetches ADD COLUMN changed_at TEXT");
+    // when each event of a date was first fetched, and how much each source is asked a day: how often to ask it
+    this.db.run(`CREATE TABLE IF NOT EXISTS seen (
+      id TEXT NOT NULL, date TEXT NOT NULL, source TEXT NOT NULL, first_at TEXT NOT NULL, PRIMARY KEY (id, date)
+    ) WITHOUT ROWID`);
+    this.db.run(`CREATE TABLE IF NOT EXISTS load (
+      source TEXT NOT NULL, day TEXT NOT NULL, runs INTEGER NOT NULL, requests INTEGER NOT NULL, PRIMARY KEY (source, day)
     ) WITHOUT ROWID`);
     this.db.run(`CREATE TABLE IF NOT EXISTS rows (
       source TEXT NOT NULL, date TEXT NOT NULL, n INTEGER NOT NULL, id TEXT NOT NULL, item TEXT NOT NULL, PRIMARY KEY (source, date, n)
@@ -78,10 +97,17 @@ export class Store {
       const known = new Set(fetched.flatMap(same));
       const kept = whole ? [] : (this.db.query("SELECT item FROM rows WHERE source = ? AND date = ? ORDER BY n").all(source, date) as { item: string }[]).map((r) => JSON.parse(r.item) as Item).filter((i) => !same(i).some((k) => known.has(k)));
       const items = [...fetched, ...kept];
+      // changed: other rows than before, in any order, or the date's first fetch
+      const before = (this.db.query("SELECT item FROM rows WHERE source = ? AND date = ?").all(source, date) as { item: string }[]).map((r) => r.item).sort();
+      const after = items.map((i) => JSON.stringify(i)).sort();
+      const first = !this.db.query("SELECT 1 FROM fetches WHERE source = ? AND date = ? AND ok_at IS NOT NULL").get(source, date);
+      const changed = first || before.length !== after.length || before.some((x, i) => x !== after[i]);
+      const seen = this.db.query("INSERT OR IGNORE INTO seen (id, date, source, first_at) VALUES (?, ?, ?, ?)");
+      for (const i of fetched) seen.run(i.id, date, source, at);
       this.db.query("DELETE FROM rows WHERE source = ? AND date = ?").run(source, date);
       const insert = this.db.query("INSERT INTO rows (source, date, n, id, item) VALUES (?, ?, ?, ?, ?)");
       for (const [n, i] of items.entries()) insert.run(source, date, n, i.id, JSON.stringify(i));
-      this.db.query("INSERT INTO fetches (source, date, ok_at, tried_at, error) VALUES (?1, ?2, ?3, ?3, ?4) ON CONFLICT DO UPDATE SET ok_at = CASE WHEN ?4 IS NULL THEN ?3 ELSE COALESCE(ok_at, ?3) END, tried_at = ?3, error = ?4").run(source, date, at, complete ? null : "incomplete");
+      this.db.query("INSERT INTO fetches (source, date, ok_at, tried_at, error, changed_at) VALUES (?1, ?2, ?3, ?3, ?4, ?3) ON CONFLICT DO UPDATE SET ok_at = CASE WHEN ?4 IS NULL THEN ?3 ELSE COALESCE(ok_at, ?3) END, tried_at = ?3, error = ?4, changed_at = CASE WHEN ?5 OR changed_at IS NULL THEN ?3 ELSE changed_at END").run(source, date, at, complete ? null : "incomplete", changed ? 1 : 0);
     })();
   }
 
@@ -95,7 +121,29 @@ export class Store {
 
   /** From `from` to `to`, both included. */
   states(from: string, to: string): FetchState[] {
-    return this.db.query("SELECT source, date, ok_at AS okAt, tried_at AS triedAt, error FROM fetches WHERE date BETWEEN ? AND ? ORDER BY source, date").all(from, to) as FetchState[];
+    return this.db.query("SELECT source, date, ok_at AS okAt, tried_at AS triedAt, error, changed_at AS changedAt FROM fetches WHERE date BETWEEN ? AND ? ORDER BY source, date").all(from, to) as FetchState[];
+  }
+
+  /** One turn of a source, a day's fetch or its pages, and the requests it made, on `day` in Copenhagen. */
+  countLoad(source: string, day: string, requests: number): void {
+    this.db.query("INSERT INTO load (source, day, runs, requests) VALUES (?, ?, 1, ?) ON CONFLICT DO UPDATE SET runs = runs + 1, requests = requests + excluded.requests").run(source, day, requests);
+  }
+
+  /** Each source's load of each day from `from` on. */
+  loads(from: string): Load[] {
+    return this.db.query("SELECT source, day, runs, requests FROM load WHERE day >= ? ORDER BY source, day").all(from) as Load[];
+  }
+
+  /** How many events of each source were first fetched on each day in UTC from `from` on, and how far ahead of their date, in days, at the median. */
+  firstSeen(from: string): { source: string; day: string; events: number; aheadDays: number }[] {
+    const rows = this.db.query("SELECT source, substr(first_at, 1, 10) AS day, date FROM seen WHERE first_at >= ? ORDER BY source, day").all(from) as { source: string; day: string; date: string }[];
+    const by = new Map<string, number[]>();
+    for (const r of rows) (by.get(`${r.source} ${r.day}`) ?? by.set(`${r.source} ${r.day}`, []).get(`${r.source} ${r.day}`)!).push((Date.parse(r.date) - Date.parse(r.day)) / 86_400_000);
+    return [...by].map(([k, ahead]) => {
+      const [source, day] = k.split(" ") as [string, string];
+      ahead.sort((a, b) => a - b);
+      return { source, day, events: ahead.length, aheadDays: ahead[Math.floor(ahead.length / 2)]! };
+    });
   }
 
   /** What `toEvents` makes a day of: the rows of its date and of the next, whose early hours are the day's, with what their pages add. */
