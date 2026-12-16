@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fetchDay } from "../../src/collect/fetch-day";
+import { fetchDay, type Round } from "../../src/collect/fetch-day";
 import * as N from "../../src/collect/normalise";
 import { SOURCES } from "../../src/collect/types";
 
@@ -83,5 +83,25 @@ describe("bartof", () => {
       { id: `bartof:${DATE}-1500-planted-trio`, source: "bartof", title: "Planted Trio", time: "15:00", priceMin: 100, categories: ["Koncert"], url: BILLETTO, extra: { onSale: false } },
       { id: `bartof:${DATE}-2000-stand-up-comedy-open-mic`, source: "bartof", title: "Stand Up Comedy – Open Mic", time: "20:00", free: true, categories: ["Comedy"] },
     ]);
+  });
+
+  test("in one visit the programme is read once for every date (#299)", async () => {
+    const urls: string[] = [];
+    const event = (head: string, title: string) =>
+      `<div class="accordionButton odd"><h3>${head}</h3>${title}</div><div class="accordionContent"><div class="accordionInnerContent"><div class="accordionText"><p>A planted text.</p></div></div></div><div class='horz_spacer_down'></div>`;
+    const fake = (async (input: RequestInfo | URL) => {
+      urls.push(String(input instanceof Request ? input.url : input));
+      return new Response(`<!doctype html><html><body><div class="accordionWrapper">${event("17.12.2030 &#183; 20.00 &#183; Gratis", "Planted Open Mic")}${event("19.12.2030 &#183; 21.00 &#183; Gratis", "Planted Duo")}</div></body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
+    }) as unknown as typeof fetch;
+    const round: Round = new Map();
+    const day = (date: string) => fetchDay("bartof", date, { deps: { fetch: fake, stateRoot, retryDelays: [] }, round });
+    const [first, later, none] = [await day(DATE), await day("2030-12-19"), await day("2030-12-18")];
+    expect(urls).toHaveLength(1);
+    expect([first.calls, later.calls, none.calls]).toEqual([1, 0, 0]);
+    expect([first, later, none].map((r) => r.items.map((i) => i.title))).toEqual([["Planted Open Mic"], ["Planted Duo"], []]);
+    expect(round.get("bartof")).toMatchObject({ from: DATE, to: "2030-12-31" });
+    // a date past what was asked for is asked again
+    await day("2031-01-02");
+    expect(urls).toHaveLength(2);
   });
 });
