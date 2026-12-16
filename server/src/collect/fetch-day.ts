@@ -224,6 +224,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "femoeren":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.femoeren(o, D)); } });
+      break;
     case "ffi":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ffi(o, D)); } });
       break;
