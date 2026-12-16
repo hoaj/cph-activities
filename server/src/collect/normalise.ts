@@ -330,6 +330,19 @@ export function citizen(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A parkrun in Copenhagen, from the event's own roster on parkrun.dk: a free, timed 5 km run or walk outdoors, at the event's point from parkrun's own map. */
+export function parkrun(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `parkrun:${e.id}`, source: "parkrun", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null,
+        point: e.point ?? null, area: e.area ?? "cph", priceText: "Gratis", priceMin: 0, priceMax: 0, free: true, categories: ["Løb"], indoor: false, url: e.url ?? null,
+        extra: { ...describe(e.description), ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
