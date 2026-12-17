@@ -76,7 +76,7 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 9;
+export const PROMPT_VERSION = 10;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
@@ -155,7 +155,7 @@ outdoor: true when it is outside, false inside, null when nothing says.
 reason: first, one short sentence in Danish on what it is and who may go and how: anyone, anyone with a ticket, anyone who signs up for that one time, anyone of a group, or only the organiser's members or the invited.
 access, from the reason, exactly one of:
 - "open": anyone may go, by coming, with a ticket, or signed up for that one time (a one-day course, a workshop, a chess afternoon, a dinner, a retreat); also what is made for a group that anyone of it may join (women, FLINTA, queer people, singles of an age, children of an age, young adults, parents with babies, people with stress or grief), and when members pay less. What recurs is open when anyone may come that day (a weekly concert, a play room, a knitting café, a drop-in class, a run club, a club night, a quiz). What is open for a time is open (an exhibition, a market). In a church: a concert, carols, a sing-along, an open church, a morning song (morgensang), a morning prayer, babysalmesang, church coffee, a church cinema, a dinner anyone may come to
-- "members": only the organiser's members or its closed circle may go (a club's, an association's or a gym's members only, a congregation's own dinner, a housing association's residents, a school's, a day care's or a workplace's own event), by invitation only, a private party
+- "members": only the organiser's members or its closed circle may go (a club's, an association's or a gym's members only, a congregation's own dinner, a housing association's residents, a school's, a day care's or a workplace's own event), by invitation only, a private party. Who a text is written to decides it, whatever it says of signing up or paying: a text that greets the organiser's own people as a group it knows ("Dear all", "Kære alle", "Hi everyone" of a class), speaks of the school, the office or the house as theirs ("many of you will have noticed"), or is signed by a class, a year of students (BA29), the staff or a board, is "members", even when it is listed with tickets
 - "course": a course or class one signs up for over several times (a title with "forløb", a course of 5 weeks, a season's training, a weekly choir or team one joins)
 - "service": a church service itself only: a mass, a gudstjeneste, a højmesse. Never a morning song, a morning prayer, an open church, carols, babysalmesang or church coffee
 - "aid": aid or counselling, even when anyone may come (legal aid, homework help, a food handout, help for the homeless)
