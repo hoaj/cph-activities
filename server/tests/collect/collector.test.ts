@@ -62,6 +62,13 @@ describe("days", () => {
     expect([most, together]).toEqual([1, 2]);
     expect(store.rows("2026-12-14").map((r) => r.id).sort()).toEqual(["absalon-2026-12-14", "absalon-2026-12-15", "kultunaut-2026-12-14", "kultunaut-2026-12-15"]);
   });
+  test("one call answers the dates after today, not today, which is asked alone (#299)", async () => {
+    time = Date.parse("2026-12-02T02:10:00Z"); // 03:10
+    const visits: string[][] = [];
+    await collector({ fetchDay: async (s, d, o) => (visits.push(o!.visit!.dates), result(s, d, [])) }).round();
+    expect(visits[0]![0]).toBe("2026-12-03");
+    expect(visits).toHaveLength(visits[0]!.length + 1);
+  });
   test("a second round under way is the first one", async () => {
     let n = 0;
     const c = collector({ fetchDay: async (s, d) => (n++, result(s, d, [])) });
