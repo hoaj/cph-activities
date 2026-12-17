@@ -190,7 +190,7 @@ const dayOf = (e: Event) => venue?.dayOf.get(e.id) ?? (multi() ? week?.dayOf.get
 /** Null on another day than today: nothing has begun. */
 const clockOf = (e: Event) => (dayOf(e) === today() ? now : null);
 const eventOf = (id: string | null) => (id === null ? null : (data?.events.find((e) => e.id === id) ?? week?.events.find((e) => e.id === id) ?? venue?.events.find((e) => e.id === id) ?? null));
-const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? placeAs(e, placesNow().get(e.placeId) ?? byId.get(e.placeId)) : undefined);
+const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? (placesNow().get(e.placeId) ?? byId.get(e.placeId)) : undefined);
 const venuePlaces = () => new Map(venue ? [[venue.place.id, venue.place]] : []);
 const inAreaNow = (a = areas) => (data ? inArea(data.events, byId, a) : []);
 
@@ -688,7 +688,7 @@ function renderNotes(): void {
 }
 /** An event in the list: its time, its title, where (in a place's own list: what), and its marks. */
 function rowOf(e: Event): HTMLElement {
-  const p = placeOf(e);
+  const p = placeAs(e, placeOf(e));
   const second = venue ? meta(e, p) : where(p);
   const third = venue ? "" : meta(e, p);
   const marks = tags(e);
@@ -883,7 +883,9 @@ const allDays = (p: Place | undefined) => !venue && p && h("button", { type: "bu
 
 function eventCard(e: Event, at: Event[]): HTMLElement {
   const p = placeOf(e);
-  const d = detail(e, p, dayOf(e), clockOf(e));
+  // the event at its own place's name; its pin and its place's days at the place's
+  const own = placeAs(e, p);
+  const d = detail(e, own, dayOf(e), clockOf(e));
   const name = p?.name || t.place;
   const way = cardBack({ phone: PHONE.matches, pinEvents: at.length, fromRow: !!opener?.event, view, venue: !!venue });
   const toPlace = way === "place";
@@ -904,7 +906,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
         fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', t.price, d.price, d.soldOut ? t.soldOut : "", "sold-out")),
       d.link && h("a", { class: "more", href: d.link.url, click: keep }, d.link.label, icon(16, OUT)),
       d.text && h("p", { class: "text" }, d.text),
-      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, p, dayOf(e)), target: "_blank", rel: "noopener" }, t.report)),
+      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, own, dayOf(e)), target: "_blank", rel: "noopener" }, t.report)),
       allDays(p)));
 }
 function toEvents(): void {
