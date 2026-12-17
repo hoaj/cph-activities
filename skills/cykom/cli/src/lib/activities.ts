@@ -96,10 +96,16 @@ const PIN = /^\s*📍\uFE0F?\s*(.+)$/u;
 const LABELLED = /^\s*(?:meeting point|mødested|address|adresse)\s*:\s*(.+)$/iu;
 const LABEL = /^(?:start|meeting point|mødested|location|sted|address|adresse|where|hvor)\s*:\s*/iu;
 
+/** "We meet at Café Segalls and head out", "Join us at Mokkariet for …": the name after it, one to four words in capitals. */
+const MEET = /(?:\b[Mm]eet(?:ing)?(?: up)? at|\b[Jj]oin us at|(?<![\p{L}])[Mm]ødes (?:ved|på|foran))\s+([\p{Lu}][\p{L}\p{N}'’-]*(?:\s+(?:&|[\p{Lu}][\p{L}\p{N}'’-]*)){0,3})/u;
+/** The city, or a name that goes on in lower case ("Copenhagen's lakes"): no place's name. */
+const NO_NAME = /^(?:copenhagen|københavn|kbh)$|['’]s$/i;
+
 /**
  * The meeting point a description names on a line of its own ("📍 Mokkariet, Jagtvej 72", "Mødested: …"): the name
  * before the first comma is the venue when it holds no number, the rest the address. A line without a number is a
- * venue alone. Null when no line names one: the organisers' free text is not guessed at beyond that.
+ * venue alone. Else a name the text says it meets at ("We meet at Café Segalls", #308), as a venue. Null when it
+ * names none: the organisers' free text is not guessed at beyond that.
  */
 export function meetingPoint(description: string | null | undefined): { venue: string | null; address: string | null } | null {
   for (const line of (description ?? "").split(/\r?\n/)) {
@@ -110,7 +116,8 @@ export function meetingPoint(description: string | null | undefined): { venue: s
     const [first, ...rest] = text.split(",").map((p) => p.trim()).filter(Boolean);
     return !/\d/.test(first!) && rest.length ? { venue: first!, address: rest.join(", ") } : { venue: null, address: [first, ...rest].join(", ") };
   }
-  return null;
+  const met = MEET.exec(description ?? "")?.[1]!.replace(/\s+&$/, "");
+  return met && !NO_NAME.test(met) ? { venue: met, address: null } : null;
 }
 
 export interface Card {

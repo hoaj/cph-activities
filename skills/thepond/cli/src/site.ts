@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "thepond",
   repo: "hoaj/cph-activities",
-  version: "0.61.0",
+  version: "0.61.1",
   generatedWith: "0.35.2",
   origin: "https://www.thepondcph.com",
   graphqlPath: "/graphql",
