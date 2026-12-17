@@ -336,17 +336,21 @@ test("a report is GitHub's form for a new issue, filled in, with its label", () 
 
 describe("the sources", () => {
   const now = Date.parse("2026-12-05T12:12:00Z");
-  test("one that is old is named with when it was last fetched", () => {
-    expect(notes([{ source: "kultunaut", at: "2026-12-05T02:00:00Z" }, { source: "billetto", at: "2026-12-04T10:00:00Z" }, { source: "absalon", at: "2026-12-01T22:10:00Z" }], now)).toEqual([
-      { sources: "Billetto", text: " er sidst hentet i går kl. 11.00, så nye begivenheder derfra kan mangle." },
+  test("one whose last try failed and that is old is named with when it was last fetched", () => {
+    expect(notes([{ source: "kultunaut", at: "2026-12-05T02:00:00Z", ok: false }, { source: "billetto", at: "2026-12-04T05:00:00Z", ok: false }, { source: "absalon", at: "2026-12-01T22:10:00Z", ok: false }], now)).toEqual([
+      { sources: "Billetto", text: " er sidst hentet i går kl. 06.00, så nye begivenheder derfra kan mangle." },
       { sources: "Absalon", text: " er sidst hentet tirsdag 1. december kl. 23.10, så nye begivenheder derfra kan mangle." },
     ]);
   });
-  test("a night's fetch is not old before the next one is done", () => {
-    expect(notes([{ source: "kultunaut", at: "2026-12-04T11:00:00Z" }], now)).toEqual([]);
+  test("a today that is incomplete, as many venues' always is, is not old while it was whole the evening before", () => {
+    expect(notes([{ source: "vega", at: "2026-12-04T18:00:00Z", ok: false }], Date.parse("2026-12-05T22:59:00Z"))).toEqual([]);
+  });
+  test("one that only waits its turn, up to 3 days, is not old; past that the fetching has stopped", () => {
+    expect(notes([{ source: "rort", at: "2026-12-02T12:00:00Z", ok: true }], now)).toEqual([]);
+    expect(notes([{ source: "rort", at: "2026-12-02T08:00:00Z", ok: true }], now)).toHaveLength(1);
   });
   test("those that are missing share a note", () => {
-    expect(notes([{ source: "billetto", at: null }, { source: "brugbyen", at: null }, { source: "absalon", at: null }], now)).toEqual([{ sources: "Billetto, Brug Byen og Absalon", text: " kunne ikke hentes for denne dag." }]);
+    expect(notes([{ source: "billetto", at: null, ok: false }, { source: "brugbyen", at: null, ok: false }, { source: "absalon", at: null, ok: false }], now)).toEqual([{ sources: "Billetto, Brug Byen og Absalon", text: " kunne ikke hentes for denne dag." }]);
   });
   test("each has a name, and there are twelve areas", () => {
     for (const s of SOURCES) expect(SOURCE_NAMES[s]).toBeTruthy();
@@ -383,8 +387,8 @@ describe("in English", () => {
   });
   test("the sources", () => {
     const now = Date.parse("2026-12-05T12:12:00Z");
-    expect(notes([{ source: "billetto", at: "2026-12-04T10:00:00Z" }, { source: "absalon", at: null }, { source: "vega", at: null }], now)).toEqual([
-      { sources: "Billetto", text: " was last fetched yesterday at 11:00, so new events from there may be missing." },
+    expect(notes([{ source: "billetto", at: "2026-12-04T05:00:00Z", ok: false }, { source: "absalon", at: null, ok: false }, { source: "vega", at: null, ok: false }], now)).toEqual([
+      { sources: "Billetto", text: " was last fetched yesterday at 06:00, so new events from there may be missing." },
       { sources: "Absalon and VEGA", text: " could not be fetched for this day." },
     ]);
   });

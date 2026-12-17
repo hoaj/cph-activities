@@ -111,7 +111,8 @@ export interface FetchDayOptions {
 }
 
 /**
- * The dates one visit of a source fetches (#299). A source asked with one call for a date (`--from D --to D`, every
+ * The dates one visit of a source fetches with one call (#299): those after today, which is asked alone, since many
+ * skills call an answer that takes in today incomplete, and that would hold for every date of it. A source asked with one call for a date (`--from D --to D`, every
  * venue built by add-site) is asked once, from the visit's first date to its last, and each date keeps its own events of
  * that answer, instead of the same list once a date. When that answer fails, or fills its `--limit` (so it may
  * lack the last dates), the visit fetches each date on its own (`perDate`).
@@ -305,7 +306,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
 
   // one call for a date answers every date of the visit (Visit)
   const visit = opts.visit;
-  const once = visit && !visit.perDate && !PER_DATE.includes(source) && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
+  const once = visit?.dates.includes(D) && !visit.perDate && !PER_DATE.includes(source) && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
   const own = () => N.dedupe(collected.filter((i) => i.date === D));
   let range: { from: string; to: string } | undefined;
   if (once && visit) {

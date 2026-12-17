@@ -21,7 +21,8 @@ export type ServedAnalysis = Pick<Analysis, "category" | "subcategory" | "forKid
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
-  collectedAt: { source: Source; at: string | null }[];
+  /** `at`: the last whole fetch of the date. `ok`: the last try was one, so what is older is so by the schedule. */
+  collectedAt: { source: Source; at: string | null; ok: boolean }[];
   places: Place[];
   events: Event[];
 }
@@ -34,11 +35,11 @@ function makeDay(store: Store, day: string): Day {
   const analyses = store.analyses(keys);
   // after PROMPT_VERSION is raised, the answer under the prompt before until it is asked again: the page is not without categories meanwhile
   const before = store.analyses(keyed.filter((k) => !analyses.has(k.key)).map((k) => k.before));
-  const age = new Map(store.states(day, day).map((s) => [s.source, s.okAt]));
+  const age = new Map(store.states(day, day).map((s) => [s.source, { at: s.okAt, ok: s.error === null }]));
   const seen = new Map<string, number>();
   return {
     day,
-    collectedAt: SOURCES.map((source) => ({ source, at: age.get(source) ?? null })),
+    collectedAt: SOURCES.map((source) => ({ source, ...(age.get(source) ?? { at: null, ok: false }) })),
     places,
     // what the analysis says does not belong (a course over weeks, aid, a closed meeting) is not served; its id is counted all the same, so the others' stay
     events: events.flatMap(({ title, start, end, price, soldOut, description, home, links, rows }, i) => {
