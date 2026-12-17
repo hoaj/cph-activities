@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -688,7 +688,7 @@ function renderNotes(): void {
 }
 /** An event in the list: its time, its title, where (in a place's own list: what), and its marks. */
 function rowOf(e: Event): HTMLElement {
-  const p = placeOf(e);
+  const p = placeAs(e, placeOf(e));
   const second = venue ? meta(e, p) : where(p);
   const third = venue ? "" : meta(e, p);
   const marks = tags(e);
@@ -883,7 +883,9 @@ const allDays = (p: Place | undefined) => !venue && p && h("button", { type: "bu
 
 function eventCard(e: Event, at: Event[]): HTMLElement {
   const p = placeOf(e);
-  const d = detail(e, p, dayOf(e), clockOf(e));
+  // the event at its own place's name; its pin and its place's days at the place's
+  const own = placeAs(e, p);
+  const d = detail(e, own, dayOf(e), clockOf(e));
   const name = p?.name || t.place;
   const way = cardBack({ phone: PHONE.matches, pinEvents: at.length, fromRow: !!opener?.event, view, venue: !!venue });
   const toPlace = way === "place";
@@ -904,7 +906,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
         fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', t.price, d.price, d.soldOut ? t.soldOut : "", "sold-out")),
       d.link && h("a", { class: "more", href: d.link.url, click: keep }, d.link.label, icon(16, OUT)),
       d.text && h("p", { class: "text" }, d.text),
-      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, p, dayOf(e)), target: "_blank", rel: "noopener" }, t.report)),
+      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, own, dayOf(e)), target: "_blank", rel: "noopener" }, t.report)),
       allDays(p)));
 }
 function toEvents(): void {

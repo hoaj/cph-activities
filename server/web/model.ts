@@ -90,6 +90,9 @@ export function sections(events: Event[], from: Time): { going: Event[]; later: 
   return { going: events.filter((e) => e.start !== null && e.start < from), later: events.filter((e) => e.start !== null && e.start >= from), untimed: events.filter((e) => e.start === null) };
 }
 
+/** An event's place, under the event's own name where the place is named after another event there (#309). */
+export const placeAs = (e: Event, p: Place | undefined): Place | undefined => (p && e.venue ? { ...p, name: e.venue } : p);
+
 /** The events each pin stands for: those with a point. */
 export function pins(events: Event[], places: Map<string, Place>): Map<string, Event[]> {
   const by = new Map<string, Event[]>();
@@ -182,7 +185,7 @@ const words = (q: string): string[] => q.toLocaleLowerCase().split(/\s+/).filter
 /** Every word of the search is in the title, the text, the place's name or its address. */
 function found(e: Event, p: Place | undefined, w: string[]): boolean {
   if (!w.length) return true;
-  const text = [e.title, e.description, p?.name, p?.address].join(" ").toLocaleLowerCase();
+  const text = [e.title, e.description, p?.name, e.venue, p?.address].join(" ").toLocaleLowerCase();
   return w.every((x) => text.includes(x));
 }
 const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>

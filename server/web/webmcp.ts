@@ -1,6 +1,6 @@
 /** The page's tools for the visitor's AI agent, over WebMCP (https://webmachinelearning.github.io/webmcp/): find events, and show one on the map. In English, as agents read them; what a source says stays in its own words. */
 import { days, weekendOf } from "../src/clock";
-import { AREAS, areaName, filtered, hm, inArea, inWindow, isFree, KINDS, MIN, SUBS, subKey, minutes, NO_FILTERS, PARTS, price, slotSpans, startMinute, timeAt, todayOf, type Category, type Day, type Slot, type Time } from "./model";
+import { AREAS, areaName, filtered, hm, inArea, inWindow, isFree, KINDS, MIN, SUBS, subKey, minutes, NO_FILTERS, PARTS, placeAs, price, slotSpans, startMinute, timeAt, todayOf, type Category, type Day, type Slot, type Time } from "./model";
 
 interface Tool {
   name: string;
@@ -86,7 +86,7 @@ export function searchEvents(got: Day[], s: Search, now: Time, origin: string) {
     return inArea(filtered(events, byId, filters), byId, areas)
       .filter((e) => !seen.has(e.id) && begins(day, e.start) && spans(day).some(([a, b]) => inWindow(e, timeAt(day, a), timeAt(day, b))) && seen.add(e.id))
       .map((e) => {
-        const p = e.placeId ? byId.get(e.placeId) : undefined;
+        const p = e.placeId ? placeAs(e, byId.get(e.placeId)) : undefined;
         return {
           id: e.id, day, title: e.title, start: e.start, end: e.end,
           place: p?.name ?? null, address: p?.address ?? null, area: areaName(p?.area ?? null) || null,

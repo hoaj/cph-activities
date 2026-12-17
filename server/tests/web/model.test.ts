@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
-import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
+import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, placeAs, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -294,6 +294,15 @@ describe("a pressed event", () => {
     expect(detail(ev({ links: [] }), undefined, DAY, NOW)).toMatchObject({ place: "Sted ikke oplyst", address: "Ikke på kortet", link: null, from: "" });
     expect(detail(ev(), pl({ point: null }), DAY, NOW).address).toBe("Planted Gade 1, 2500 Valby · Valby · ikke på kortet");
     expect(detail(ev({ price: { kind: "free", min: 0, max: 0, text: null } }), pl(), DAY, NOW).price).toBe("Gratis");
+  });
+  test("is at its own place's name when its place is named after another event there, and is found by it (#309)", () => {
+    const e = ev({ venue: "Sydhavnens Bibliotek" });
+    const p = pl({ name: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV" });
+    expect(detail(e, placeAs(e, p), DAY, NOW)).toMatchObject({ place: "Sydhavnens Bibliotek", address: "Wagnersvej 19, 2450 København SV · Valby" });
+    expect(where(placeAs(e, p))).toBe("Sydhavnens Bibliotek, Wagnersvej 19");
+    expect(reportUrl(e, placeAs(e, p), DAY)).toContain(encodeURIComponent("Sydhavnens Bibliotek").replace(/%20/g, "+"));
+    expect(placeAs(ev(), p)).toBe(p);
+    expect(filtered([e], of(p), { ...NO_FILTERS, q: "sydhavnens" }).map((x) => x.id)).toEqual(["a"]);
   });
   test("its way back: to its pin's events, else on a phone to the list or search it came from, a place's every day too", () => {
     const back = (o: Partial<Parameters<typeof cardBack>[0]>) => cardBack({ phone: true, pinEvents: 1, fromRow: false, view: "map", venue: false, ...o });
