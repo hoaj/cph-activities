@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
-import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
+import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, placeAs, nextAge, pressAge, pressDay, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -295,6 +295,15 @@ describe("a pressed event", () => {
     expect(detail(ev(), pl({ point: null }), DAY, NOW).address).toBe("Planted Gade 1, 2500 Valby · Valby · ikke på kortet");
     expect(detail(ev({ price: { kind: "free", min: 0, max: 0, text: null } }), pl(), DAY, NOW).price).toBe("Gratis");
   });
+  test("is at its own place's name when its place is named after another event there, and is found by it (#309)", () => {
+    const e = ev({ venue: "Sydhavnens Bibliotek" });
+    const p = pl({ name: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV" });
+    expect(detail(e, placeAs(e, p), DAY, NOW)).toMatchObject({ place: "Sydhavnens Bibliotek", address: "Wagnersvej 19, 2450 København SV · Valby" });
+    expect(where(placeAs(e, p))).toBe("Sydhavnens Bibliotek, Wagnersvej 19");
+    expect(reportUrl(e, placeAs(e, p), DAY)).toContain(encodeURIComponent("Sydhavnens Bibliotek").replace(/%20/g, "+"));
+    expect(placeAs(ev(), p)).toBe(p);
+    expect(filtered([e], of(p), { ...NO_FILTERS, q: "sydhavnens" }).map((x) => x.id)).toEqual(["a"]);
+  });
   test("its way back: to its pin's events, else on a phone to the list or search it came from, a place's every day too", () => {
     const back = (o: Partial<Parameters<typeof cardBack>[0]>) => cardBack({ phone: true, pinEvents: 1, fromRow: false, view: "map", venue: false, ...o });
     expect(back({ pinEvents: 3 })).toBe("place");
@@ -336,17 +345,21 @@ test("a report is GitHub's form for a new issue, filled in, with its label", () 
 
 describe("the sources", () => {
   const now = Date.parse("2026-12-05T12:12:00Z");
-  test("one that is old is named with when it was last fetched", () => {
-    expect(notes([{ source: "kultunaut", at: "2026-12-05T02:00:00Z" }, { source: "billetto", at: "2026-12-04T10:00:00Z" }, { source: "absalon", at: "2026-12-01T22:10:00Z" }], now)).toEqual([
-      { sources: "Billetto", text: " er sidst hentet i går kl. 11.00, så nye begivenheder derfra kan mangle." },
+  test("one whose last try failed and that is old is named with when it was last fetched", () => {
+    expect(notes([{ source: "kultunaut", at: "2026-12-05T02:00:00Z", ok: false }, { source: "billetto", at: "2026-12-04T05:00:00Z", ok: false }, { source: "absalon", at: "2026-12-01T22:10:00Z", ok: false }], now)).toEqual([
+      { sources: "Billetto", text: " er sidst hentet i går kl. 06.00, så nye begivenheder derfra kan mangle." },
       { sources: "Absalon", text: " er sidst hentet tirsdag 1. december kl. 23.10, så nye begivenheder derfra kan mangle." },
     ]);
   });
-  test("a night's fetch is not old before the next one is done", () => {
-    expect(notes([{ source: "kultunaut", at: "2026-12-04T11:00:00Z" }], now)).toEqual([]);
+  test("a today that is incomplete, as many venues' always is, is not old while it was whole the evening before", () => {
+    expect(notes([{ source: "vega", at: "2026-12-04T18:00:00Z", ok: false }], Date.parse("2026-12-05T22:59:00Z"))).toEqual([]);
+  });
+  test("one that only waits its turn, up to 3 days, is not old; past that the fetching has stopped", () => {
+    expect(notes([{ source: "rort", at: "2026-12-02T12:00:00Z", ok: true }], now)).toEqual([]);
+    expect(notes([{ source: "rort", at: "2026-12-02T08:00:00Z", ok: true }], now)).toHaveLength(1);
   });
   test("those that are missing share a note", () => {
-    expect(notes([{ source: "billetto", at: null }, { source: "brugbyen", at: null }, { source: "absalon", at: null }], now)).toEqual([{ sources: "Billetto, Brug Byen og Absalon", text: " kunne ikke hentes for denne dag." }]);
+    expect(notes([{ source: "billetto", at: null, ok: false }, { source: "brugbyen", at: null, ok: false }, { source: "absalon", at: null, ok: false }], now)).toEqual([{ sources: "Billetto, Brug Byen og Absalon", text: " kunne ikke hentes for denne dag." }]);
   });
   test("each has a name, and there are twelve areas", () => {
     for (const s of SOURCES) expect(SOURCE_NAMES[s]).toBeTruthy();
@@ -383,8 +396,8 @@ describe("in English", () => {
   });
   test("the sources", () => {
     const now = Date.parse("2026-12-05T12:12:00Z");
-    expect(notes([{ source: "billetto", at: "2026-12-04T10:00:00Z" }, { source: "absalon", at: null }, { source: "vega", at: null }], now)).toEqual([
-      { sources: "Billetto", text: " was last fetched yesterday at 11:00, so new events from there may be missing." },
+    expect(notes([{ source: "billetto", at: "2026-12-04T05:00:00Z", ok: false }, { source: "absalon", at: null, ok: false }, { source: "vega", at: null, ok: false }], now)).toEqual([
+      { sources: "Billetto", text: " was last fetched yesterday at 06:00, so new events from there may be missing." },
       { sources: "Absalon and VEGA", text: " could not be fetched for this day." },
     ]);
   });

@@ -107,7 +107,7 @@ describe("bartof", () => {
     expect([first.calls, none.calls, later.calls]).toEqual([1, 0, 0]);
     expect([first, none, later].map((r) => [r.ok, r.items.map((i) => i.title)])).toEqual([[true, ["Planted Open Mic"]], [true, []], [true, ["Planted Duo"]]]);
     expect(visit.answer).toMatchObject({ from: DATE, to: "2030-12-19" });
-    // a date the answer does not cover is asked on its own
+    // a date that is not the visit's to share (today) is asked on its own
     await day("2031-01-02", visit);
     expect(urls).toHaveLength(2);
   });

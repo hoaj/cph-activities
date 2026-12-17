@@ -90,6 +90,9 @@ export function sections(events: Event[], from: Time): { going: Event[]; later: 
   return { going: events.filter((e) => e.start !== null && e.start < from), later: events.filter((e) => e.start !== null && e.start >= from), untimed: events.filter((e) => e.start === null) };
 }
 
+/** An event's place, under the event's own name where the place is named after another event there (#309). */
+export const placeAs = (e: Event, p: Place | undefined): Place | undefined => (p && e.venue ? { ...p, name: e.venue } : p);
+
 /** The events each pin stands for: those with a point. */
 export function pins(events: Event[], places: Map<string, Place>): Map<string, Event[]> {
   const by = new Map<string, Event[]>();
@@ -182,7 +185,7 @@ const words = (q: string): string[] => q.toLocaleLowerCase().split(/\s+/).filter
 /** Every word of the search is in the title, the text, the place's name or its address. */
 function found(e: Event, p: Place | undefined, w: string[]): boolean {
   if (!w.length) return true;
-  const text = [e.title, e.description, p?.name, p?.address].join(" ").toLocaleLowerCase();
+  const text = [e.title, e.description, p?.name, e.venue, p?.address].join(" ").toLocaleLowerCase();
   return w.every((x) => text.includes(x));
 }
 const passes = (e: Event, p: Place | undefined, f: Filters, w: string[]): boolean =>
@@ -371,14 +374,18 @@ export function detail(e: Event, p: Place | undefined, day: string, now: Time | 
   };
 }
 
-/** Every date is fetched at least once a day, at 3; that takes less than two hours. */
-const OLD_MS = 26 * 3600_000;
+/**
+ * How old a date's last whole fetch may be before the page says so. When the last try failed or was incomplete, 30
+ * hours: many venues' today is always incomplete, and was last whole the evening before. When it succeeded, the date is
+ * only waiting its turn, at most 3 days (WAIT_MAX in src/collect/schedule.ts): older than that, nothing is fetched.
+ */
+const OLD_MS = { failed: 30 * 3600_000, ok: 76 * 3600_000 };
 /** What the page says of sources whose events are old or missing: the source's names, and the rest of the sentence. */
 export function notes(collectedAt: Day["collectedAt"], nowMs: number): { sources: string; text: string }[] {
   const missing = collectedAt.filter((c) => !c.at).map((c) => SOURCE_NAMES[c.source]);
   const today = copenhagen(nowMs).slice(0, 10);
-  const old = collectedAt.flatMap(({ source, at }) => {
-    if (!at || nowMs - Date.parse(at) <= OLD_MS) return [];
+  const old = collectedAt.flatMap(({ source, at, ok }) => {
+    if (!at || nowMs - Date.parse(at) <= (ok ? OLD_MS.ok : OLD_MS.failed)) return [];
     const [date, time] = copenhagen(at).split("T") as [string, string];
     const on = date === addDays(today, -1) ? t.yesterday : named(date, "long");
     return [{ sources: SOURCE_NAMES[source], text: t.old(on, time) }];

@@ -109,6 +109,8 @@ export function isoCopenhagen(local: string): string {
 }
 
 /** Where an event opens on the map. */
+/** An event's place under the event's own name, as the page shows it (#309). */
+const placeAs = (e: Event, p: Place | undefined): Place | undefined => (p && e.venue ? { ...p, name: e.venue } : p);
 const eventPath = (day: string, e: Event) => `/?d=${day}&e=${encodeURIComponent(e.id)}`;
 
 function eventLd(day: string, e: Event, place: Place | undefined): unknown | null {
@@ -251,7 +253,7 @@ export function landingHtml(id: LandingId, days: Day[], lang: Lang, from = ""): 
     const places = new Map(d.places.map((p) => [p.id, p]));
     // by start; what has no time last
     const events = d.events.filter(keep(id)).sort((a, b) => (!a.start ? 1 : !b.start ? -1 : a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
-    return { day: d.day, shown: events.map((event): Shown => ({ day: d.day, event, place: event.placeId ? places.get(event.placeId) : undefined })) };
+    return { day: d.day, shown: events.map((event): Shown => ({ day: d.day, event, place: event.placeId ? placeAs(event, places.get(event.placeId)) : undefined })) };
   });
   const shown = shownByDay.flatMap((d) => d.shown);
   const when = id === "i-dag" ? `${w.whenToday}, ${dateText(days[0]?.day ?? "", lang)}` : id === "i-morgen" ? `${w.whenTomorrow}, ${dateText(days[0]?.day ?? "", lang)}` : w.whenWeekend;
@@ -339,7 +341,7 @@ export function llmsTxt(): string {
 export function sharedHtml(html: string, day: Day, id: string): string | null {
   const e = day.events.find((x) => x.id === id);
   if (!e) return null;
-  const place = day.places.find((p) => p.id === e.placeId)?.name;
+  const place = e.venue ?? day.places.find((p) => p.id === e.placeId)?.name;
   const when = dateText(day.day, "da").replace(/^./, (c) => c.toUpperCase()) + (e.start ? ` kl. ${time(e.start)}` : "");
   const [title, description, url] = [e.title, [when, place].filter(Boolean).join(" · "), ORIGIN + eventPath(day.day, e)].map(escapeHtml);
   return html

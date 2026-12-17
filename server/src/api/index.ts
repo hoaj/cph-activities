@@ -5,6 +5,7 @@ import { SOURCES, type Source } from "../collect/types";
 import { keysOf, upgraded, type Analysis } from "../analyse";
 import type { Event as Built } from "../events";
 import { placedDay, type Place } from "../places";
+import { nameQuery } from "../places/query";
 import { asset, type Asset } from "../assets";
 import type { Store } from "../store";
 
@@ -13,6 +14,8 @@ export type { Place, Source };
 export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" | "description" | "home" | "links"> & {
   id: string;
   placeId: string | null;
+  /** Its own place's name, where its place is named after another event there: a library and a children's farm at one address (#309). */
+  venue?: string;
   /** What the LLM read out of it (#144); null until it has been asked. */
   analysis: ServedAnalysis | null;
 };
@@ -21,7 +24,8 @@ export type ServedAnalysis = Pick<Analysis, "category" | "subcategory" | "forKid
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
-  collectedAt: { source: Source; at: string | null }[];
+  /** `at`: the last whole fetch of the date. `ok`: the last try was one, so what is older is so by the schedule. */
+  collectedAt: { source: Source; at: string | null; ok: boolean }[];
   places: Place[];
   events: Event[];
 }
@@ -34,14 +38,15 @@ function makeDay(store: Store, day: string): Day {
   const analyses = store.analyses(keys);
   // after PROMPT_VERSION is raised, the answer under the prompt before until it is asked again: the page is not without categories meanwhile
   const before = store.analyses(keyed.filter((k) => !analyses.has(k.key)).map((k) => k.before));
-  const age = new Map(store.states(day, day).map((s) => [s.source, s.okAt]));
+  const age = new Map(store.states(day, day).map((s) => [s.source, { at: s.okAt, ok: s.error === null }]));
   const seen = new Map<string, number>();
+  const placeById = new Map(places.map((p) => [p.id, p]));
   return {
     day,
-    collectedAt: SOURCES.map((source) => ({ source, at: age.get(source) ?? null })),
+    collectedAt: SOURCES.map((source) => ({ source, ...(age.get(source) ?? { at: null, ok: false }) })),
     places,
     // what the analysis says does not belong (a course over weeks, aid, a closed meeting) is not served; its id is counted all the same, so the others' stay
-    events: events.flatMap(({ title, start, end, price, soldOut, description, home, links, rows }, i) => {
+    events: events.flatMap(({ title, start, end, price, soldOut, description, home, links, rows, venue }, i) => {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
@@ -52,7 +57,10 @@ function makeDay(store: Store, day: string): Day {
       const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids, minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
-      return [{ id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, price, soldOut, description, home, links, analysis }];
+      const own = venue ? nameQuery(venue) : null;
+      const place = placeById.get(placeIds[i] ?? "");
+      const named = own && place && own.key !== nameQuery(place.name)?.key ? { venue: own.text } : {};
+      return [{ id: n > 1 ? `${id}#${n}` : id, title, start: start ?? told, end, placeId: placeIds[i]!, ...named, price, soldOut, description, home, links, analysis }];
     }),
   };
 }
