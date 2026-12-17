@@ -147,6 +147,7 @@ describe("placed", () => {
       row({ source: "kulturkbh", venue: "Meat City Music Club / MCMC" }),
     ], new Map());
     expect(segalls!.point).toEqual({ lat: 55.678475, lng: 12.582957 });
+    expect(placed([row({ source: "cykom", venue: "Cafe Segalls" })], new Map())[0]!.point).toEqual({ lat: 55.678475, lng: 12.582957 });
     expect(mcmc!.point).toEqual({ lat: 55.669066, lng: 12.560602 });
     expect(other!.point ?? null).toBeNull();
   });

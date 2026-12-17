@@ -43,6 +43,7 @@
   { "key": "a:nordre fasanvej 46", "name": "Bartof Café", "lat": 55.683763, "lng": 12.524565 },
   { "key": "a:valkendorfsgade 22", "name": "Citizen", "lat": 55.679405, "lng": 12.576294 },
   { "key": "n:café segalls", "name": "Café Segalls, Vingårdstræde 17, a CYKOM run club's meeting point", "lat": 55.678475, "lng": 12.582957 },
+  { "key": "n:cafe segalls", "name": "Café Segalls written without its accent", "lat": 55.678475, "lng": 12.582957 },
   { "key": "n:meat city music club mcmc", "source": "facebook", "name": "Meat City Music Club, Slagtehusgade 5A", "lat": 55.669066, "lng": 12.560602 },
   { "key": "n:zoku rooftop", "name": "Zoku Copenhagen's rooftop, Amagerfælledvej 108", "lat": 55.656613, "lng": 12.59188 },
   { "key": "n:broens skøjtebane", "name": "Broens Skøjtebane, Strandgade 95", "lat": 55.677858, "lng": 12.596816 }
