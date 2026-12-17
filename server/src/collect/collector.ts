@@ -333,8 +333,9 @@ export function createCollector(o: CollectorOptions) {
     const asked = new Set<string>();
     try {
       const todo = dueOf(source);
-      // a source asked from a date answers every date of the visit at its first (Visit)
-      const visit: Visit = { dates: todo.map((d) => d.date) };
+      // the dates one call answers (Visit); today alone, since a venue's list drops what has begun and calls itself incomplete for it
+      const calendar = copenhagen(now()).slice(0, 10);
+      const visit: Visit = { dates: todo.map((d) => d.date).filter((d) => d > calendar) };
       for (const [i, d] of todo.entries()) {
         if (i && CRAWL_DELAY_MS[source]) await sleep(CRAWL_DELAY_MS[source]!);
         if (abort.signal.aborted) return;
