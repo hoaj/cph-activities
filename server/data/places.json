@@ -46,5 +46,8 @@
   { "key": "n:cafe segalls", "name": "Café Segalls written without its accent", "lat": 55.678475, "lng": 12.582957 },
   { "key": "n:meat city music club mcmc", "source": "facebook", "name": "Meat City Music Club, Slagtehusgade 5A", "lat": 55.669066, "lng": 12.560602 },
   { "key": "n:zoku rooftop", "name": "Zoku Copenhagen's rooftop, Amagerfælledvej 108", "lat": 55.656613, "lng": 12.59188 },
-  { "key": "n:broens skøjtebane", "name": "Broens Skøjtebane, Strandgade 95", "lat": 55.677858, "lng": 12.596816 }
+  { "key": "n:broens skøjtebane", "name": "Broens Skøjtebane, Strandgade 95", "lat": 55.677858, "lng": 12.596816 },
+  { "key": "a:borgbjergsvej 52", "name": "Sydhavnens Vinbar", "lat": 55.649652, "lng": 12.534844 },
+  { "key": "a:borgbjergsvej 54", "name": "Minibaren", "lat": 55.649563, "lng": 12.534738 },
+  { "key": "a:badstuestræde 4", "name": "Cellar4", "lat": 55.678396, "lng": 12.574737 }
 ]
