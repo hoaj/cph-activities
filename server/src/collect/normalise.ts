@@ -357,6 +357,20 @@ export function cykom(raw: Raw, date: string): Item[] {
     );
 }
 
+/** An event of Sydhavnens Vinbar, at the wine bar or its Minibaren or Cellar4: a wine quiz, a seating of a tasting, the knitting club. A price is per person. */
+export function sydhavnensvinbar(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `sydhavnensvinbar:${e.id}`, source: "sydhavnensvinbar", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Sydhavnens Vinbar",
+        address: e.address ?? null, area: e.area ?? "cph", priceMin: num(e.priceDKK), free: typeof e.priceDKK === "number" ? e.priceDKK === 0 : null,
+        categories: /quiz/i.test(e.title) ? ["Quiz"] : /smagning/i.test(e.title) ? ["Wine tasting"] : [], indoor: true, url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])

@@ -1,0 +1,301 @@
+{
+  "operation": "GET /collections/:id",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "sydhavnensvinbar.dk",
+  "method": "GET",
+  "path": "/collections/:id",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json+oembed",
+      "headers": {
+        "access-control-allow-origin": null,
+        "alt-svc": null,
+        "cdn-cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-language": null,
+        "content-length": null,
+        "content-security-policy": null,
+        "content-type": "application/json+oembed",
+        "date": null,
+        "etag": null,
+        "link": null,
+        "nel": null,
+        "powered-by": null,
+        "priority": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "shopify-complexity-score": null,
+        "shopify-complexity-score-v2": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-dc": null,
+        "x-download-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "cart_currency",
+        "localization"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "product_id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "brand": {
+                    "type": "string"
+                  },
+                  "offers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "offer_id": {
+                          "type": "number"
+                        },
+                        "sku": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "currency_code": {
+                          "type": "string"
+                        },
+                        "in_stock": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "thumbnail_url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "thumbnail_url": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string",
+              "format": "numeric"
+            },
+            "type": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "description",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "products[].description",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true,
+                  "many": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href"
+                  ],
+                  "text": true
+                }
+              ]
+            },
+            {
+              "tag": "ul",
+              "many": true,
+              "children": [
+                {
+                  "tag": "li",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "text": true,
+                      "many": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "children": [
+                {
+                  "tag": "div",
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "p",
+                      "text": true,
+                      "many": true,
+                      "children": [
+                        {
+                          "tag": "strong",
+                          "text": true
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "ol",
+                      "children": [
+                        {
+                          "tag": "li",
+                          "text": true,
+                          "many": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "p",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "img",
+                      "attrs": [
+                        "alt",
+                        "height",
+                        "src",
+                        "width"
+                      ]
+                    },
+                    {
+                      "tag": "em",
+                      "text": true
+                    },
+                    {
+                      "tag": "span",
+                      "text": true,
+                      "many": true
+                    },
+                    {
+                      "tag": "strong",
+                      "text": true,
+                      "many": true
+                    },
+                    {
+                      "tag": "br",
+                      "many": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "h2",
+                  "text": true,
+                  "many": true
+                },
+                {
+                  "tag": "ul",
+                  "children": [
+                    {
+                      "tag": "li",
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "strong",
+                          "text": true
+                        }
+                      ],
+                      "many": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "h2",
+              "text": true
+            },
+            {
+              "tag": "h3",
+              "text": true,
+              "many": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

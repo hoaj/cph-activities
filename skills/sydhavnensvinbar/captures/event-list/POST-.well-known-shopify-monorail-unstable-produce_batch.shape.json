@@ -1,0 +1,101 @@
+{
+  "operation": "POST /.well-known/shopify/monorail/unstable/produce_batch",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "ping",
+  "host": "sydhavnensvinbar.dk",
+  "method": "POST",
+  "path": "/.well-known/shopify/monorail/unstable/produce_batch",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "text/plain",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "metadata": {
+            "type": "object",
+            "fields": {
+              "event_sent_at_ms": {
+                "type": "number"
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "fields": {
+                "schema_id": {
+                  "type": "string"
+                },
+                "payload": {
+                  "type": "object",
+                  "fields": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "bundle_target": {
+                      "type": "string"
+                    },
+                    "page_url": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "surface": {
+                      "type": "string"
+                    },
+                    "shop_id": {
+                      "type": "number"
+                    },
+                    "navigation_type": {
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "error_msg": {
+                      "type": "string"
+                    },
+                    "failure_reason": {
+                      "type": "string"
+                    }
+                  },
+                  "optional": [
+                    "error_msg",
+                    "failure_reason",
+                    "navigation_type",
+                    "request_id"
+                  ]
+                },
+                "metadata": {
+                  "type": "object",
+                  "fields": {
+                    "event_created_at_ms": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 3,
+  "aborted": 3
+}
