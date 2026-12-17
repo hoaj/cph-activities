@@ -117,7 +117,11 @@ describe("parsing", () => {
     expect(meetingPoint("Praktisk:\nMødested: Analog Sauna, Færgehavnsvej 35")).toEqual({ venue: "Analog Sauna", address: "Færgehavnsvej 35" });
     expect(meetingPoint("📍 TBA")).toBeNull();
     expect(meetingPoint("📍 , Jagtvej 72")).toEqual({ venue: null, address: "Jagtvej 72" });
-    expect(meetingPoint("We meet at Café Segalls and head out.")).toBeNull();
+    expect(meetingPoint("Join us every Thursday. We meet at Café Segalls and head out for a 6 km run.")).toEqual({ venue: "Café Segalls", address: null });
+    expect(meetingPoint("Join us at Mokkariet for a social 5K through Nørrebro")).toEqual({ venue: "Mokkariet", address: null });
+    expect(meetingPoint("Vi mødes foran Mad & Kaffe kl. 7")).toEqual({ venue: "Mad & Kaffe", address: null });
+    expect(meetingPoint("📍 Mokkariet, Jagtvej 72\nWe meet at Café Segalls")).toEqual({ venue: "Mokkariet", address: "Jagtvej 72" });
+    for (const vague of ["We'll meet at 8:00 at the lakes", "meet at the café", "Join us at Copenhagen's lakes", "We meet at Copenhagen"]) expect([vague, meetingPoint(vague)]).toEqual([vague, null]);
     expect(meetingPoint(null)).toBeNull();
   });
   test("times: UTC start read in Copenhagen time, winter and summer; the end from the duration on the same day", () => {

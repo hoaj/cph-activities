@@ -1,3 +1,4 @@
+import { meetingPoint } from "../../../skills/cykom/cli/src/lib/activities";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { toEvents } from "../../src/events";
 import { findPlaces, placed, placedDay, placesOf } from "../../src/places";
@@ -138,6 +139,17 @@ describe("placed", () => {
   test("a table entry that is one source's is no other's", () => {
     const [own, other] = placed([row({ source: "kglteater", venue: "Operaen" }), row({ source: "kulturkbh", venue: "Operaen, Christiania" })], new Map());
     expect([!!own!.point, !!other!.point]).toEqual([true, false]);
+  });
+  test("a run club that meets at a café no geocoder knows, and a Facebook page that names its club, have their table's point (#308)", () => {
+    const [segalls, mcmc, other] = placed([
+      row({ source: "cykom", venue: meetingPoint("Join us every Thursday morning. We meet at Café Segalls and head out for a 6 km social run.")!.venue }),
+      row({ source: "facebook", venue: "Meat City Music Club / MCMC" }),
+      row({ source: "kulturkbh", venue: "Meat City Music Club / MCMC" }),
+    ], new Map());
+    expect(segalls!.point).toEqual({ lat: 55.678475, lng: 12.582957 });
+    expect(placed([row({ source: "cykom", venue: "Cafe Segalls" })], new Map())[0]!.point).toEqual({ lat: 55.678475, lng: 12.582957 });
+    expect(mcmc!.point).toEqual({ lat: 55.669066, lng: 12.560602 });
+    expect(other!.point ?? null).toBeNull();
   });
   test("the hand-made table comes before what was found", () => {
     expect(placed([row({ address: "Sønder Boulevard 73, 1720 København V" })], new Map([["a:sønder boulevard 73", VALBY]]))[0]!.point).not.toEqual(VALBY);
