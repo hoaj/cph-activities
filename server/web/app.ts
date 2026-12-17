@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -190,7 +190,7 @@ const dayOf = (e: Event) => venue?.dayOf.get(e.id) ?? (multi() ? week?.dayOf.get
 /** Null on another day than today: nothing has begun. */
 const clockOf = (e: Event) => (dayOf(e) === today() ? now : null);
 const eventOf = (id: string | null) => (id === null ? null : (data?.events.find((e) => e.id === id) ?? week?.events.find((e) => e.id === id) ?? venue?.events.find((e) => e.id === id) ?? null));
-const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? (placesNow().get(e.placeId) ?? byId.get(e.placeId)) : undefined);
+const placeOf = (e: Event | null): Place | undefined => (e?.placeId ? placeAs(e, placesNow().get(e.placeId) ?? byId.get(e.placeId)) : undefined);
 const venuePlaces = () => new Map(venue ? [[venue.place.id, venue.place]] : []);
 const inAreaNow = (a = areas) => (data ? inArea(data.events, byId, a) : []);
 
