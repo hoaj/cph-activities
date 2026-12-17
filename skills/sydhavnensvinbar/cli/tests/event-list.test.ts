@@ -66,10 +66,26 @@ describe("event list", () => {
     });
   });
 
-  test("a title without a day takes the first one its text names; a later one is not the event's", async () => {
-    const text = "<p><strong>22. januar 2031 kl. 18.30</strong></p><p>Tilmelding senest 10. januar 2031 kl. 12</p>";
-    const { out } = await run(shop([product({ title: "Årets planted quiz!", text })]));
+  test("a title without a day takes the one its text names", async () => {
+    const text = "<p><strong>22. januar 2031 kl. 18.30</strong></p><p>Vi ses den 22. januar 2031!</p>";
+    const { out } = await run(shop([product({ title: "Årets planted quiz!", text })]), JANUARY);
     expect(out.events).toMatchObject([{ date: "2031-01-22", time: "18:30", title: "Årets planted quiz!" }]);
+  });
+
+  test("a text that names several days (a deadline, another evening) is unreadable, never a guess", async () => {
+    const text = "<p>Tilmelding senest 20. januar 2031</p><p>22. januar 2031 kl. 18</p>";
+    expect((await run(shop([product({ title: "Årets planted quiz!", text })]))).out).toMatchObject({ total: 0, unreadable: 1, complete: false });
+  });
+
+  test("an event whose title mentions a gift card is still an event", async () => {
+    const { out } = await run(shop([product({ title: "Planted quiz 22. januar 2031 – giv det som gavekort" })]));
+    expect(out).toMatchObject({ total: 1, complete: true });
+  });
+
+  test("a title may say which of the house's places: «hos Cellar4», but not «+ 1 Cellar4»", async () => {
+    const at = async (title: string) => (await run(shop([product({ title })]))).out.events[0].venue;
+    expect(await at("Planted quiz hos Cellar4 – 22. januar 2031")).toBe("Cellar4");
+    expect(await at("Planted strik 22. januar 2031 + 1 Cellar4!")).toBe("Sydhavnens Vinbar");
   });
 
   test("a seating per option is a row per option, soonest first, each with its own seats left", async () => {
@@ -143,12 +159,25 @@ describe("dateOf", () => {
   test("a day just gone is this year's, not next year's", () => {
     expect(dateOf("29/12 kl.13:00", "2027-01-10")).toBe("2026-12-29");
   });
+  test("a weekday finds its year: an option long gone is past, one far ahead is next year's", () => {
+    expect(dateOf("Onsdag 27.jan.", "2027-06-01")).toBe("2027-01-27");
+    expect(dateOf("Onsdag 22.sep", TODAY)).toBe("2027-09-22");
+    expect(dateOf("Onsdag 17.nov", "2027-01-10")).toBe("2027-11-17");
+  });
+  test("a day with dots, and a clock glued to the day, which is no year", () => {
+    expect(dateOf("29.12.2026", TODAY)).toBe("2026-12-29");
+    expect(dateOf("29.12 kl.13", TODAY)).toBe("2026-12-29");
+    expect(dateOf("29/12-13:00", TODAY)).toBe("2026-12-29");
+    expect(dateOf("kl. 18.30", TODAY)).toBeUndefined();
+  });
   test("a weekday that does not fit, no such day, or several days cannot be read", () => {
     expect(dateOf("Onsdag 28.jan", TODAY)).toBeNull();
     expect(dateOf("31. februar 2027", TODAY)).toBeNull();
     expect(dateOf("29-30/12", TODAY)).toBeNull();
     expect(dateOf("29. & 30. december", TODAY)).toBeNull();
     expect(dateOf("29/12 og 30/12", TODAY)).toBeNull();
+    for (const t of ["29. til 30. december", "27. eller 28. januar", "29., 30. december", "29. – 30. december"]) expect(dateOf(t, TODAY)).toBeNull();
+    expect(dateOf("VinQuiz 2 – 26. januar 2027", TODAY)).toBe("2027-01-26");
   });
   test("other numbers are no day", () => {
     for (const t of ["200 kr", "2 personer", "Hold på 2, 4 eller 6 personer", "3. marked", "Default Title", "Kl. 18-21"]) expect(dateOf(t, TODAY)).toBeUndefined();
@@ -167,6 +196,12 @@ describe("timeOf and plainTitle", () => {
     const p = { product_id: "x", title: "X", description: null, offers: [{ offer_id: 1, title: "29/12 13:00", price: 1, in_stock: true }] };
     expect(rowsOf(p, TODAY).rows).toMatchObject([{ date: "2026-12-29", time: "13:00" }]);
   });
+  test("an option's start glued to its day, or after a dash", () => {
+    for (const title of ["29/12-13:00", "29/12 - 13:00", "29.12 kl.13"]) {
+      const p = { product_id: "x", title: "X", description: null, offers: [{ offer_id: 1, title, price: 1, in_stock: true }] };
+      expect(rowsOf(p, TODAY).rows).toMatchObject([{ date: "2026-12-29", time: "13:00" }]);
+    }
+  });
   test("the lines of a text in HTML", () => {
     expect(linesOf('<div style="a">\n<p><em>Vin</em> &amp;\n viden</p><ul>\n<li>Æble&#33;</li></ul>2450<br/>København</div>')).toEqual(["Vin & viden", "Æble!", "2450", "København"]);
   });
@@ -176,5 +211,6 @@ describe("timeOf and plainTitle", () => {
     expect(plainTitle("Minibarens Strikkeklub -Nye datoer onsdag & torsdag 2027 + 1 Cellar4!")).toBe("Minibarens Strikkeklub");
     expect(plainTitle("Årets VinQuiz!  Seriøst Too Good to Pass Up")).toBe("Årets VinQuiz! Seriøst Too Good to Pass Up");
     expect(plainTitle("26. januar")).toBe("26. januar");
+    for (const t of ["Planted quiz den 17. december kl. 18", "Planted quiz d. 26. januar 2027", "Planted quiz 26. januar kl. 18-21", "Planted quiz (26. januar)", "Planted quiz fra kl. 13", "Planted quiz torsdag d. 17. december kl. 18.00 - 21.00"]) expect(plainTitle(t)).toBe("Planted quiz");
   });
 });

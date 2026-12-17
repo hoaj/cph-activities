@@ -52,7 +52,7 @@ export default defineCommand({
     const rows: Row[] = [];
     let unreadable = 0;
     for (const p of products) {
-      if (isGiftCard(p)) continue;
+      if (isGiftCard(p, now)) continue;
       const read = rowsOf(p, now);
       unreadable += read.unreadable;
       rows.push(...read.rows.filter((r) => r.date >= from && r.date <= to && (args.includeCancelled || !r.cancelled)));

@@ -28,9 +28,6 @@ export function linesOf(html: string | null): string[] {
     .filter(Boolean);
 }
 
-/** The collection also sells gift cards: they have no day. */
-export const isGiftCard = (p: Product): boolean => /gavekort/i.test(`${p.title} ${p.product_id}`);
-
 export function isRealDate(s: string): boolean {
   const d = new Date(`${s}T12:00:00Z`);
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
@@ -39,19 +36,21 @@ export function isRealDate(s: string): boolean {
 const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const MONTH = "jan(?:uar)?|feb(?:ruar)?|mar(?:ts)?|apr(?:il)?|maj|juni?|juli?|aug(?:ust)?|sep(?:t(?:ember)?)?|okt(?:ober)?|nov(?:ember)?|dec(?:ember)?";
 const NAMED = `(?<![\\d.,/])(\\d{1,2})\\.?\\s*(${MONTH})(?!\\p{L})\\.?(?:\\s*(\\d{4})(?!\\d))?`;
-const SLASHED = `(?<![\\d/])(\\d{1,2})/(\\d{1,2})(?:[-/](\\d{4}|\\d{2}))?(?![\\d/])`;
+const SLASHED = `(?<![\\d/])(\\d{1,2})/(\\d{1,2})(?:[-/](\\d{4}|\\d{2})(?![.:]?\\d))?(?![\\d/])`;
+/** «29.12.2026», and «29.12» only before «kl»: alone it may be a clock. */
+const DOTTED = "(?<![\\d.:/])(\\d{1,2})\\.(\\d{1,2})(?:\\.(\\d{4}|\\d{2})(?!\\d)|\\.?(?=\\s*kl(?!\\p{L})))";
 /** «29.» of «29. & 30. december», «29» of «29-30/12»: a day before the one that carries the month. */
-const LEAD = "(?<!\\d)\\d{1,2}(?:\\.?[-–]|\\.\\s*[-–]\\s*|\\.?\\s*(?:&|\\+|og)\\s*)";
+const LEAD = "(?<!\\d)\\d{1,2}(?:\\.?[-–]|\\.\\s*[-–,]\\s*|\\.?\\s*(?:&|\\+|og|til|eller)\\s*)";
 const WEEKDAYS = ["søn", "man", "tir", "ons", "tor", "fre", "lør"];
 const WEEKDAY = "(søn|man|tirs?|ons|tors?|fre|lør)(?:dag)?";
 const CLOCK = "(?<!\\p{L})kl\\.?\\s*(\\d{1,2})(?:[.:](\\d{2}))?(?!\\d)";
 
 type Day = { day: number; month: number; year: number | null; weekday: number | null; several: boolean };
 
-/** The days a text names. `several`: it names a day before this one without a month («29-30/12»), which is not in the list. */
-function daysIn(text: string, slashed: boolean): Day[] {
+/** The days a text names; `numbers`: also those without a month's name («29/12»). `several`: it names a day before this one without a month («29-30/12»), which is not in the list. */
+function daysIn(text: string, numbers: boolean): Day[] {
   const days: Day[] = [];
-  for (const [re, named] of [[NAMED, true], ...(slashed ? [[SLASHED, false] as const] : [])] as const) {
+  for (const [re, named] of [[NAMED, true], ...(numbers ? ([[SLASHED, false], [DOTTED, false]] as const) : [])] as const) {
     for (const m of text.matchAll(new RegExp(re, "giu"))) {
       const before = text.slice(0, m.index);
       const w = new RegExp(`(?<!\\p{L})${WEEKDAY}\\.?\\s*(?:d\\.|den)?\\s*$`, "iu").exec(before)?.[1];
@@ -67,28 +66,39 @@ function daysIn(text: string, slashed: boolean): Day[] {
   return days;
 }
 
+const DAY_MS = 86_400_000;
 /**
- * The day as YYYY-MM-DD. Without a year it is the one from three months back to nine months ahead,
- * so a day just gone is not read as next year's. Null when there is no such day, or when it falls on
- * another weekday than the text says: that text is an earlier year's, or wrong.
+ * The day as YYYY-MM-DD. Without a year, a weekday tells it: the one year from seven months back to a
+ * year ahead where the day falls on it. With neither, the day is from three months back to nine months
+ * ahead, so a day just gone is not read as next year's. Null when there is no such day.
  */
 function resolve(d: Day, today: string): string | null {
-  const from = new Date(Date.parse(`${today}T12:00:00Z`) - 90 * 86_400_000).toISOString().slice(0, 10);
-  const md = `${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`;
-  const year = d.year ?? Number(from.slice(0, 4)) + (md < from.slice(5) ? 1 : 0);
-  const iso = `${year}-${md}`;
-  if (!isRealDate(iso)) return null;
-  return d.weekday !== null && new Date(`${iso}T12:00:00Z`).getUTCDay() !== d.weekday ? null : iso;
+  const now = Date.parse(`${today}T12:00:00Z`);
+  const near = (from: number, to: number) => (iso: string) => {
+    const days = (Date.parse(`${iso}T12:00:00Z`) - now) / DAY_MS;
+    return days >= from && days <= to;
+  };
+  const year = Number(today.slice(0, 4));
+  const isos = (d.year ? [d.year] : [year - 1, year, year + 1])
+    .map((y) => `${y}-${String(d.month).padStart(2, "0")}-${String(d.day).padStart(2, "0")}`)
+    .filter(isRealDate)
+    .filter((iso) => d.weekday === null || new Date(`${iso}T12:00:00Z`).getUTCDay() === d.weekday);
+  if (d.year) return isos[0] ?? null;
+  return isos.find(d.weekday === null ? near(-90, 275) : near(-210, 365)) ?? null;
 }
 
 /** The one day a text names; undefined when it names none, null when it names several or one that cannot be read. */
-export function dateOf(text: string, today: string, slashed = true): string | null | undefined {
-  const days = daysIn(text, slashed);
+export function dateOf(text: string, today: string, numbers = true): string | null | undefined {
+  const days = daysIn(text, numbers);
   if (!days.length) return undefined;
   if (days.some((d) => d.several)) return null;
   const isos = new Set(days.map((d) => resolve(d, today)));
   return isos.size === 1 ? [...isos][0]! : null;
 }
+
+/** The collection also sells gift cards: they name no day. */
+export const isGiftCard = (p: Product, today: string): boolean =>
+  /gavekort/i.test(`${p.title} ${p.product_id}`) && [p.title, ...p.offers.map((o) => o.title)].every((t) => dateOf(t, today) === undefined);
 
 const clock = (h: string, m = "00"): string | null => (Number(h) < 24 && Number(m) < 60 ? `${h.padStart(2, "0")}:${m}` : null);
 
@@ -101,18 +111,19 @@ export function timeOf(text: string): string | null {
 
 /** An option's start may stand without «kl.»: «29/12 13:00». */
 function optionTime(text: string): string | null {
-  const m = /(?<![\d.:/])(\d{1,2})[.:](\d{2})(?!\d)/.exec(text.replace(new RegExp(SLASHED, "giu"), " "));
+  const m = /(?<![\d.:/])(\d{1,2})[.:](\d{2})(?!\d)/.exec(text.replace(new RegExp(`${SLASHED}|${DOTTED}`, "giu"), " "));
   return timeOf(text) ?? (m ? clock(m[1]!, m[2]) : null);
 }
 
 /** The title without emoji, and without the day, the clock and «Vælg seating», which the row gives on its own. */
 export function plainTitle(title: string): string {
-  const day = new RegExp(`(?:(?<!\\p{L})${WEEKDAY}\\.?\\s+(?:d\\.\\s*|den\\s+)?)?(?:${LEAD})?(?:${NAMED}|${SLASHED})`, "giu");
+  const day = new RegExp(`(?:(?<!\\p{L})${WEEKDAY}\\.?\\s+)?(?:(?<!\\p{L})(?:d\\.|den)\\s*)?(?:${LEAD})?(?:${NAMED}|${SLASHED}|${DOTTED})`, "giu");
+  const hours = new RegExp(`(?:(?<!\\p{L})fra\\s+)?${CLOCK}(?:[-–]\\d{1,2}(?:[.:]\\d{2})?)?`, "giu");
   const parts = title
     .replace(/[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, " ")
     .split(/\s+[-–—]\s*|[–—]\s+/u)
     .filter((part) => !/^\s*(?:vælg|nye? dato)/iu.test(part))
-    .map((part) => part.replace(day, " ").replace(new RegExp(CLOCK, "giu"), " ").replace(/\s+/g, " ").replace(/^[\s,;:&+]+|[\s,;:&+]+$/g, ""))
+    .map((part) => part.replace(day, " ").replace(hours, " ").replace(/\(\s*\)/g, " ").replace(/\s+/g, " ").replace(/^[\s,;:&+]+|[\s,;:&+]+$/g, ""))
     .filter((part) => /\p{L}/u.test(part));
   return parts.join(" – ") || title.trim();
 }
@@ -133,15 +144,7 @@ export type Row = {
   ticketUrl: string;
 };
 
-/** The first of these texts that names a day, or a clock, decides: what comes later is a deadline or another evening. */
-const firstDay = (lines: readonly string[], today: string) => {
-  // A text may hold fractions («1/2 flaske»), so a day there must name its month.
-  for (const line of lines) {
-    const day = dateOf(line, today, false);
-    if (day !== undefined) return day;
-  }
-  return null;
-};
+/** The start in the first line that gives a clock. */
 const firstTime = (lines: readonly string[]): string | null => {
   const line = lines.find((l) => new RegExp(CLOCK, "iu").test(l));
   return line === undefined ? null : timeOf(line);
@@ -152,10 +155,13 @@ export function rowsOf(p: Product, today: string): { rows: Row[]; unreadable: nu
   const lines = linesOf(p.description);
   const text = lines.join("\n");
   const titleDay = dateOf(p.title, today);
-  const ownDay = titleDay === undefined ? firstDay(lines, today) : titleDay;
-  // The address that comes first in the text, the wine bar's own when it gives none.
+  // The text may hold fractions («1/2 flaske»), so a day there must name its month. One that names several
+  // days (a deadline, another evening) does not say which is the event's.
+  const ownDay = titleDay === undefined ? dateOf(text, today, false) : titleDay;
+  // The place the title names («hos Cellar4»), else the address that comes first in the text, the wine bar's own when it gives none.
   const at = (re: RegExp) => text.search(re) + 1 || Infinity;
-  const ownPlace = PLACES.reduce<(typeof PLACES)[number]>((a, b) => (at(b.street) < at(a.street) ? b : a), PLACES[0]);
+  const titlePlace = PLACES.find((pl) => new RegExp(`(?<!\\p{L})(?:hos|i|på)\\s+(?:${pl.name.source})`, "iu").test(p.title));
+  const ownPlace = titlePlace ?? PLACES.reduce<(typeof PLACES)[number]>((a, b) => (at(b.street) < at(a.street) ? b : a), PLACES[0]);
 
   let unreadable = 0;
   // Options that share a day, a start and a place are one showing: «2 personer» and «4 personer».
