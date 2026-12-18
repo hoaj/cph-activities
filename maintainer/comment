@@ -1,0 +1,11 @@
+#!/bin/bash
+# How the maintainer routine says something on an issue or a pull request without ending it (what it found, a plan):
+# maintainer/comment <number> "<text>". The comment carries the routine's mark, so it neither starts the routine again
+# nor counts as the maintainer's answer.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+n="${1:-}"; text="${2:-}"
+issue_number "$n" && [ -n "$text" ] || { echo "usage: maintainer/comment <number> \"<text>\"" >&2; exit 2; }
+comment "$n" "$text" || { echo "could not comment on #$n" >&2; exit 3; }

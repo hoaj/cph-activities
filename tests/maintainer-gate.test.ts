@@ -1,0 +1,109 @@
+// maintainer/gate decides what the maintainer routine may merge by itself, and what it asks the maintainer about.
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+const GATE = join(import.meta.dir, "../maintainer/gate");
+const TYPES = "server/src/collect/types.ts";
+let repo: string;
+
+const git = (...a: string[]) => {
+  const p = Bun.spawnSync(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null", "-c", "core.autocrlf=false", ...a], { cwd: repo });
+  if (!p.success) throw new Error(`git ${a.join(" ")}: ${p.stderr}`);
+  return p.stdout.toString().trim();
+};
+const put = (path: string, text: string) => {
+  mkdirSync(dirname(join(repo, path)), { recursive: true });
+  writeFileSync(join(repo, path), text);
+};
+const swap = (path: string, a: string, b: string) => {
+  const t = readFileSync(join(repo, path), "utf8");
+  if (!t.includes(a)) throw new Error(`${path} has no ${a}`);
+  put(path, t.replace(a, b));
+};
+
+beforeAll(() => {
+  repo = mkdtempSync(join(tmpdir(), "maintainer-gate-"));
+  git("init", "-q", "-b", "main");
+  for (const s of ["vega", "shop"]) {
+    put(`skills/${s}/SKILL.md`, "---\n---\n");
+    put(`skills/${s}/cli/src/commands/x.ts`, "1\n");
+    put(`skills/${s}/cli/src/runtime/check.ts`, "1\n");
+  }
+  put(TYPES, 'export const SOURCES = [\n  "vega",\n  "shop",\n] as const;\n');
+  put("server/src/app.ts", "1\n");
+  put("server/src/analyse/index.ts", "export const PROMPT = `x`;\n");
+  put("server/src/events/scope.ts", "1\n");
+  put("README.md", "x\n");
+  git("add", "-A");
+  git("commit", "-qm", "base");
+});
+afterAll(() => rmSync(repo, { recursive: true, force: true }));
+
+function gate(change: () => void, onMain?: () => void): string {
+  git("checkout", "-q", "-f", "-B", "base", "main");
+  git("checkout", "-q", "-f", "-B", "work", "main");
+  git("clean", "-ffdq");
+  change();
+  git("add", "-A");
+  git("commit", "-q", "--allow-empty", "-m", "change");
+  if (onMain) {
+    // main moved on after the branch left it: what main changed is not the branch's
+    git("checkout", "-q", "-f", "base");
+    onMain();
+    git("add", "-A");
+    git("commit", "-q", "--allow-empty", "-m", "main");
+  }
+  const p = Bun.spawnSync(["python3", "-I", GATE, repo, "base", "work"]);
+  if (!p.success) throw new Error(`${p.stderr}`);
+  return p.stdout.toString().trim();
+}
+
+describe("merged by the routine", () => {
+  const cases: [string, () => void][] = [
+    ["a fix of the server, with a test", () => { put("server/src/app.ts", "2\n"); put("server/tests/app.test.ts", "1\n"); }],
+    ["a skill's commands, and its SKILL.md", () => { put("skills/vega/cli/src/commands/x.ts", "2\n"); put("skills/vega/SKILL.md", "---\n---\nMore.\n"); }],
+    ["a source added", () => { swap(TYPES, '"shop",', '"shop",\n  "new",'); }],
+    ["a new skill with its generated files, and its source", () => {
+      for (const f of ["cli/src/runtime/check.ts", "cli/src/main.ts", "cli/build.ts", "install.sh", "Dockerfile", "cli/src/commands/x.ts", "SKILL.md"]) put(`skills/new/${f}`, "1\n");
+      swap(TYPES, '"shop",', '"shop",\n  "new",');
+    }],
+    ["the README", () => put("README.md", "y\n")],
+    ["a file removed from a skill that stays", () => git("rm", "-q", "skills/vega/SKILL.md")],
+  ];
+  for (const [name, change] of cases) test(name, () => expect(gate(change)).toBe(""));
+  test("what main changed since the branch left it is not the branch's", () =>
+    expect(gate(() => put("server/src/app.ts", "2\n"), () => { put(".github/workflows/ci.yml", "x\n"); git("rm", "-qr", "skills/shop"); })).toBe(""));
+});
+
+describe("asks the maintainer", () => {
+  const cases: [string, () => void, string][] = [
+    ["a workflow", () => put(".github/workflows/ci.yml", "x\n"), "what the routine is told, checked or started by"],
+    ["its own scripts", () => put("maintainer/merge", "x\n"), "what the routine is told, checked or started by"],
+    ["the drift fixer", () => put("fixer/gate", "x\n"), "what the routine is told, checked or started by"],
+    ["the crash fixer's playbook", () => put("server/crash-fixer/prompt.md", "x\n"), "what the routine is told, checked or started by"],
+    ["the judge", () => put("server/judge/prompt.md", "x\n"), "what the routine is told, checked or started by"],
+    ["a name that ends in a line break", () => put("maintainer/x\n", "x\n"), "what the routine is told, checked or started by"],
+    ["CLAUDE.md, which the next session reads", () => put("CLAUDE.md", "x\n"), "what the routine is told, checked or started by"],
+    ["an AGENTS.md anywhere", () => put("server/AGENTS.md", "x\n"), "what the routine is told, checked or started by"],
+    ["Claude Code's settings", () => put(".claude/settings.json", "{}\n"), "what the routine is told, checked or started by"],
+    [".mcp.json", () => put(".mcp.json", "{}\n"), "what the routine is told, checked or started by"],
+    ["the root package.json, whose scripts are CI's test", () => put("package.json", "{}\n"), "what the routine is told, checked or started by"],
+    ["a bunfig.toml", () => put("server/bunfig.toml", "x\n"), "what the routine is told, checked or started by"],
+    ["a skill's runtime", () => put("skills/vega/cli/src/runtime/check.ts", "2\n"), "generated by site-cli-creator"],
+    ["a skill's main.ts", () => put("skills/vega/cli/src/main.ts", "2\n"), "generated by site-cli-creator"],
+    ["install.sh", () => put("skills/vega/install.sh", "2\n"), "generated by site-cli-creator"],
+    ["scripts/", () => put("scripts/versions.ts", "2\n"), "generated by site-cli-creator"],
+    ["the analysis's prompt", () => swap("server/src/analyse/index.ts", "`x`", "`y`"), "decides which events belong on the map"],
+    ["the rules of scope", () => put("server/src/events/scope.ts", "2\n"), "decides which events belong on the map"],
+    ["a skill removed", () => git("rm", "-qr", "skills/shop"), "skills/shop: a skill removed"],
+    ["a source removed from SOURCES", () => swap(TYPES, '  "shop",\n', ""), "the source shop removed"],
+    ["a source commented out of SOURCES", () => swap(TYPES, '  "shop",\n', '  // "shop",\n'), "the source shop removed"],
+    ["SOURCES unreadable", () => swap(TYPES, "export const SOURCES", "export let SOURCES"), "SOURCES can no longer be read"],
+    ["a symlink", () => symlinkSync("/etc/passwd", join(repo, "server/src/x.ts")), "a link or a submodule"],
+  ];
+  for (const [name, change, why] of cases) test(name, () => expect(gate(change)).toContain(why));
+  test("only the existing skill's generated file, not the new skill's", () =>
+    expect(gate(() => { put("skills/new/cli/src/main.ts", "1\n"); put("skills/vega/cli/src/main.ts", "2\n"); })).toBe("skills/vega/cli/src/main.ts: generated by site-cli-creator"));
+});

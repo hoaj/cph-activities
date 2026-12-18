@@ -2,7 +2,7 @@
 name: cykom
 description: Use when the user asks for run clubs, social runs, group rides or other free drop-in sports activities in Copenhagen or Frederiksberg on a day, a weekend or in a period, as CYKOM lists them (explore.cykom.com). Reads CYKOM's public activity pages: start and end, meeting point when the text names one, organiser, capacity, cancelled state and the activity's page. Read only.
 ---
-<!-- version: 0.64.0 -->
+<!-- version: 0.63.1 -->
 
 # cykom
 

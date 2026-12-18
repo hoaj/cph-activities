@@ -3,11 +3,13 @@
 # the fixer may take, checks that it happens on main here too, and marks it fixer-working. It prints either NONE, or
 # FIX <issue> and what Claude needs to fix it, or MERGE <issue> for a pull request of the fixer an earlier run left open. An issue it ends on the way is told so (`end`), and not taken again in
 # this session. Run in the cph-activities checkout of the routine (prompt.md). Prints no site data.
+#   fixer/next <issue>   only that issue (the maintainer routine hands it out: maintainer/next)
 #   NO_CLAIM=1 stops before the label (a test run).
 set -uo pipefail
 exec </dev/null
 cd "$(dirname "$0")/.." || exit 1
 . fixer/lib.sh
+only="${1:-}"
 STATE="$HOME/.drift-fixer"
 say() { echo "next: $*" >&2; }
 # end <kind> <why>: what only changes labels, report does here; what tells the maintainer goes through relay, since
@@ -43,7 +45,8 @@ prs="$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
 # A pull request of the fixer that an earlier run left open (fixer/merge had not finished): merged first, once a session.
 while read -r ref pr; do
   [[ "$ref" =~ ^$BRANCH_PREFIX([0-9]{1,6})- ]] || continue
-  n="${BASH_REMATCH[1]}"; ! grep -qxF "$n" "$STATE/seen" || continue
+  n="${BASH_REMATCH[1]}"; [ -z "$only" ] || [ "$n" = "$only" ] || continue
+  ! grep -qxF "$n" "$STATE/seen" || continue
   echo "$n" >>"$STATE/seen"
   # One that fixer/merge stopped (needs-you), or whose issue is closed, waits for the maintainer.
   state="$(gh api "repos/$REPO/issues/$n" --jq '[.state, .labels[].name] | join(" ")')" || continue
@@ -53,6 +56,7 @@ while read -r ref pr; do
 done <<<"$prs"
 
 for n in $issues; do
+  [ -z "$only" ] || [ "$n" = "$only" ] || continue
   # Once a session: an issue it ended or handed out here is not taken again, whatever happened to it since.
   ! grep -qxF "$n" "$STATE/seen" || continue
   issue="$(gh api "repos/$REPO/issues/$n")" || { say "#$n: could not read it"; continue; }

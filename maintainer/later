@@ -1,0 +1,20 @@
+#!/bin/bash
+# How the maintainer routine leaves an issue until a date: maintainer/later <issue> <YYYY-MM-DD> "<why>". A comment with
+# the date, which maintainer/next reads, and the label waiting; next hands the issue out again from that date (UTC, after today), or
+# once the maintainer comments. Ends the issue for now.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+n="${1:-}"; d="${2:-}"; why="${3:-}"
+issue_number "$n" && [[ "$d" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && [ -n "$why" ] ||
+  { echo "usage: maintainer/later <issue> <YYYY-MM-DD> \"<why>\"" >&2; exit 2; }
+[ "$(jq -nr --arg d "$d" '$d + "T00:00:00Z" | fromdate | strftime("%Y-%m-%d")' 2>/dev/null)" = "$d" ] || { echo "$d is not a date" >&2; exit 2; }
+[[ "$d" > "$(date -u +%F)" ]] || { echo "$d is not after today (UTC)" >&2; exit 2; }
+comment "$n" "$why
+
+I look at this again on $d.
+<!-- maintainer waiting $d -->" || { echo "could not comment on #$n" >&2; exit 3; }
+label "$n" waiting || { echo "commented on #$n, but GitHub did not take the label waiting" >&2; exit 3; }
+release "$n"
+echo "#$n waits until $d"
