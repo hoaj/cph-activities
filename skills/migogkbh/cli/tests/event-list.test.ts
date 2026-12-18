@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
-import { isDistrict, momentOf, priceOf, slugOf, toRow, type Detail, type Item } from "../src/lib/events";
+import getEventPage from "../src/operations/getEventPage";
+import { isDistrict, momentOf, priceOf, slugOf, startsIn, toRow, type Detail, type Item, type Page } from "../src/lib/events";
 import site from "../src/site";
-import { fakeFetch, json, makeDeps, tempHome, type Recorded } from "./helpers";
+import { failure, fakeFetch, html, json, makeDeps, tempHome, type Recorded } from "./helpers";
 
 let home: ReturnType<typeof tempHome>;
 beforeEach(() => (home = tempHome()));
@@ -11,12 +12,15 @@ afterEach(() => home.cleanup());
 
 const PAGE = "https://migogkbh.dk/kalender/begivenhed";
 
-type Ev = { slug: string; title?: string; places?: string[]; categories?: string[]; detail?: Partial<Detail> | null };
+/** What an event's page states: its schema.org Event, its title bar's time line and its ticket button's label. */
+/** `event` adds to or overrides the schema.org Event's fields; a `time` of null leaves the title bar out. */
+type PageOf = { start?: string | null; end?: string | null; price?: string | null; ticketUrl?: string | null; time?: string | null; label?: string | null; event?: Record<string, unknown> };
+type Ev = { slug: string; title?: string; starts?: string; places?: string[]; categories?: string[]; detail?: Partial<Detail> | null; page?: PageOf | null };
 
 /** One <li> as the calendar's list writes it. */
 const li = (e: Ev) => `
   <li><a href="${PAGE}/${e.slug}/"><picture></picture></a>
-  <div class="calendar-details"><time>10<br>dec</time>
+  <div class="calendar-details"><time>${(e.starts ?? "10 dec").replace(" ", "<br>")}</time>
     <span>${(e.places ?? ["Broens Skøjtebane"]).map((p) => `<a href="https://migogkbh.dk/kalender/sted/x/" rel="category tag">${p}</a>`).join(" / ")}<br>Kl. 16:00 - 18:00</span></div>
   <h3>${(e.categories ?? ["Events"]).length ? `<span>${(e.categories ?? ["Events"]).map((c) => `<a href="https://migogkbh.dk/kalender/kategori/x/" rel="category tag">${c}</a>`).join(" / ")}</span><br>` : ""}
     <a href="${PAGE}/${e.slug}/">${e.title ?? "Akvarel &amp; Cider"}</a></h3></li>`;
@@ -26,17 +30,42 @@ const detail = (e: Ev): Detail => ({
   link: `${PAGE}/${e.slug}/`,
   title: { rendered: e.title ?? "Akvarel &amp; Cider" },
   content: { rendered: "<p>Mal med <strong>akvarel</strong>&nbsp;og nyd en cider.</p>" },
-  several_days: "",
-  only_show_start_time: "0",
-  start_time: "2030-12-10 16:00:00",
-  end_time: "2030-12-10 18:00:00",
-  tickets_0_price: "120",
-  tickets_0_link: "https://tickets.example/1",
-  tickets_0_hide_free_label_from_ticket_link: "0",
   ...e.detail,
 });
 
-/** The site: the list (all events on one page unless `pages` splits them) and the details of each slug asked for. */
+const pageOf = (e: Ev): Required<PageOf> => ({
+  start: "2030-12-10 16:00:00",
+  end: "2030-12-10 18:00:00",
+  price: "120",
+  ticketUrl: "https://tickets.example/1?a=1&amp;b=2",
+  time: "Kl. 16:00 - 18:00",
+  label: "(120 DKK)",
+  event: {},
+  ...e.page,
+});
+
+/** The event's page as Command reads it: what the Contract picks from the HTML below. */
+const page = (e: Ev): Page => {
+  const p = pageOf(e);
+  return {
+    ld: { "@graph": [{ "@type": "Event", startDate: p.start!, endDate: p.end, offers: { price: p.price, url: p.ticketUrl } }, { "@type": "Organization" }] },
+    when: ["10. december 2030", p.time!],
+    ticketLabel: p.label,
+  };
+};
+
+/** The event's page as the site writes it: schema.org data in one @graph, a title bar, a ticket button. */
+const pageHtml = (e: Ev) => {
+  const p = pageOf(e);
+  const ld = { "@context": "https://schema.org", "@graph": [{ "@type": "Event", name: "x", ...(p.start !== null && { startDate: p.start }), endDate: p.end, offers: { "@type": "Offer", ...(p.price !== null && { price: p.price }), url: p.ticketUrl }, ...p.event }, { "@type": "Organization", name: "MigogKBH" }] };
+  return `<html><head><script type="application/ld+json" class="rank-math-schema-pro">${JSON.stringify(ld)}</script></head><body>
+    <div class="single container single-event"><div class="articles"><article><h1 class="large-article-headline">x</h1>
+    ${p.time === null ? "" : `<div class="title-bar">10. december 2030 <br>${p.time}</div>`}
+    <div class="buttons"><a href="${p.ticketUrl}" class="white red" id="ticket-button-1">Billet${p.label === null ? "" : ` <span class="dimming">${p.label}</span>`}</a></div>
+    <section class="data"><div class="title-bar">Sted</div></section></article></div></div></body></html>`;
+};
+
+/** The site: the list (all events on one page unless `pages` splits them), the details of each slug asked for, and each event's page. */
 function siteOf(events: Ev[], pages = 1) {
   return (req: Recorded) => {
     const u = new URL(req.url);
@@ -50,6 +79,9 @@ function siteOf(events: Ev[], pages = 1) {
       const asked = u.searchParams.getAll("slug[]");
       return json(events.filter((e) => asked.includes(e.slug) && e.detail !== null).map(detail));
     }
+    const slug = /^\/kalender\/begivenhed\/([^/]+)\/$/.exec(u.pathname)?.[1];
+    const e = events.find((x) => x.slug === slug);
+    if (e && e.page !== null) return html(pageHtml(e));
     return json({}, 404);
   };
 }
@@ -79,6 +111,15 @@ describe("reading", () => {
     expect(momentOf("")).toBeNull();
     expect(momentOf(null)).toBeNull();
   });
+  test("an item starts in the period when the list's first day (no year) is one of its days; an unreadable day may", () => {
+    expect(startsIn("18 dec", "2026-12-18", "2026-12-18")).toBe(true);
+    expect(startsIn("4 mar", "2026-12-18", "2026-12-20")).toBe(false);
+    expect(startsIn("1 jan", "2026-12-28", "2027-01-03")).toBe(true);
+    expect(startsIn("8 maj", "2027-05-01", "2027-05-31")).toBe(true);
+    expect(startsIn("8 maj", "2027-06-01", "2027-06-30")).toBe(false);
+    expect(startsIn(null, "2026-12-18", "2026-12-18")).toBe(true);
+    expect(startsIn("I dag", "2026-12-18", "2026-12-18")).toBe(true);
+  });
   test("a price is a plain amount", () => {
     expect(priceOf("296")).toBe(296);
     expect(priceOf("99,50")).toBe(99.5);
@@ -89,11 +130,11 @@ describe("reading", () => {
 });
 
 describe("rows", () => {
-  const item = (e: Ev): Item => ({ href: `${PAGE}/${e.slug}/`, title: e.title ?? "Akvarel & Cider", places: e.places ?? ["Broens Skøjtebane"], categories: e.categories ?? ["Events"] });
+  const item = (e: Ev): Item => ({ href: `${PAGE}/${e.slug}/`, title: e.title ?? "Akvarel & Cider", starts: e.starts ?? "10 dec", places: e.places ?? ["Broens Skøjtebane"], categories: e.categories ?? ["Events"] });
 
-  test("an item and its details are a row with time, place, price, both links and the text", () => {
+  test("an item, its details and its page are a row with time, place, price, both links and the text", () => {
     const e = { slug: "akvarel-cider" };
-    expect(toRow(item(e), detail(e))).toEqual({
+    expect(toRow(item(e), detail(e), page(e))).toEqual({
       row: {
         id: "akvarel-cider",
         title: "Akvarel & Cider",
@@ -110,57 +151,66 @@ describe("rows", () => {
         soldOut: null,
         cancelled: false,
         url: `${PAGE}/akvarel-cider/`,
-        ticketUrl: "https://tickets.example/1",
+        ticketUrl: "https://tickets.example/1?a=1&b=2",
         description: "Mal med akvarel og nyd en cider.",
       },
     });
   });
   test("the house is the first place that is no district; a district alone leaves the venue empty", () => {
     const both = { slug: "a", places: ["Islands Brygge", "Kulturhuset"] };
-    expect(toRow(item(both), detail(both))).toMatchObject({ row: { venue: "Kulturhuset", district: "Islands Brygge" } });
+    expect(toRow(item(both), detail(both), page(both))).toMatchObject({ row: { venue: "Kulturhuset", district: "Islands Brygge" } });
     const only = { slug: "b", places: ["København S"] };
-    expect(toRow(item(only), detail(only))).toMatchObject({ row: { venue: null, district: "København S" } });
+    expect(toRow(item(only), detail(only), page(only))).toMatchObject({ row: { venue: null, district: "København S" } });
   });
-  test("a multi-day run is skipped; an item without details or a start is unreadable", () => {
-    const multi = { slug: "m", detail: { several_days: "1" } };
-    expect(toRow(item(multi), detail(multi))).toEqual({ skip: "severalDays" });
-    expect(toRow(item({ slug: "x" }), undefined)).toEqual({ skip: "unreadable" });
-    const noStart = { slug: "y", detail: { start_time: null } };
-    expect(toRow(item(noStart), detail(noStart))).toEqual({ skip: "unreadable" });
+  test("an item without details, a page or a readable start is unreadable", () => {
+    const e = { slug: "x" };
+    expect(toRow(item(e), undefined, page(e))).toEqual({ skip: "unreadable" });
+    expect(toRow(item(e), detail(e), undefined)).toEqual({ skip: "unreadable" });
+    const noEvent: Page = { ...page(e), ld: { "@graph": [{ "@type": "Organization" }] } };
+    expect(toRow(item(e), detail(e), noEvent)).toEqual({ skip: "unreadable" });
+    const soon = { slug: "y", page: { start: "soon" } };
+    expect(toRow(item(soon), detail(soon), page(soon))).toEqual({ skip: "unreadable" });
   });
   test("only a start shown, or an end at the start, is no end", () => {
-    const start = { slug: "s", detail: { only_show_start_time: "1" } };
-    expect(toRow(item(start), detail(start))).toMatchObject({ row: { time: "16:00", endTime: null } });
-    const same = { slug: "t", detail: { end_time: "2030-12-10 16:00:00" } };
-    expect(toRow(item(same), detail(same))).toMatchObject({ row: { endTime: null } });
-    const night = { slug: "u", detail: { start_time: "2030-12-10 22:00:00", end_time: "2030-12-11 02:00:00" } };
-    expect(toRow(item(night), detail(night))).toMatchObject({ row: { date: "2030-12-10", endTime: "02:00" } });
+    // the title bar says "Kl. 12:45" alone, though the schema.org data has an end
+    const start = { slug: "s", page: { time: "Kl. 16:00" } };
+    expect(toRow(item(start), detail(start), page(start))).toMatchObject({ row: { time: "16:00", endTime: null } });
+    const same = { slug: "t", page: { end: "2030-12-10 16:00:00" } };
+    expect(toRow(item(same), detail(same), page(same))).toMatchObject({ row: { endTime: null } });
+    // "Kl. 17:30 - Hele dagen": the data's end is midnight before the start
+    const allDay = { slug: "a", page: { end: "2030-12-10 00:00:00", time: "Kl. 16:00 - Hele dagen" } };
+    expect(toRow(item(allDay), detail(allDay), page(allDay))).toMatchObject({ row: { endTime: null } });
+    const night = { slug: "u", page: { start: "2030-12-10 22:00:00", end: "2030-12-11 02:00:00", time: "Kl. 22:00 - ons Kl. 02:00" } };
+    expect(toRow(item(night), detail(night), page(night))).toMatchObject({ row: { date: "2030-12-10", endTime: "02:00" } });
   });
-  test("a run over more than a day is multi-day even when the site does not mark it so", () => {
-    // a weekend market: Saturday 11:00 to Sunday 16:00, with several_days left empty
-    const weekend = { slug: "w", detail: { start_time: "2030-12-14 11:00:00", end_time: "2030-12-15 16:00:00" } };
-    expect(toRow(item(weekend), detail(weekend))).toEqual({ skip: "severalDays" });
-    const fullDay = { slug: "d", detail: { start_time: "2030-12-14 20:00:00", end_time: "2030-12-15 20:00:00" } };
-    expect(toRow(item(fullDay), detail(fullDay))).toMatchObject({ row: { endTime: "20:00" } });
+  test("a run over more than a day is multi-day, also when the page shows only its start", () => {
+    // a weekend market: Saturday 11:00 to Sunday 16:00
+    const weekend = { slug: "w", page: { start: "2030-12-14 11:00:00", end: "2030-12-15 16:00:00" } };
+    expect(toRow(item(weekend), detail(weekend), page(weekend))).toEqual({ skip: "severalDays" });
+    // an exhibition until the end of the year, its title bar "Kl. 10:00"
+    const show = { slug: "x", page: { start: "2030-03-04 10:00:00", end: "2030-12-31 18:00:00", time: "Kl. 10:00" } };
+    expect(toRow(item(show), detail(show), page(show))).toEqual({ skip: "severalDays" });
+    const fullDay = { slug: "d", page: { start: "2030-12-14 20:00:00", end: "2030-12-15 20:00:00" } };
+    expect(toRow(item(fullDay), detail(fullDay), page(fullDay))).toMatchObject({ row: { endTime: "20:00" } });
   });
-  test("0 kr. is free when the site shows its free label, else no stated price", () => {
-    const free = { slug: "f", detail: { tickets_0_price: "0" } };
-    expect(toRow(item(free), detail(free))).toMatchObject({ row: { priceDKK: 0, free: true } });
-    const hidden = { slug: "h", detail: { tickets_0_price: "0", tickets_0_hide_free_label_from_ticket_link: "1" } };
-    expect(toRow(item(hidden), detail(hidden))).toMatchObject({ row: { priceDKK: null, free: null } });
-    const none = { slug: "n", detail: { tickets_0_price: null, tickets_0_link: null } };
-    expect(toRow(item(none), detail(none))).toMatchObject({ row: { priceDKK: null, free: null, ticketUrl: null } });
+  test("0 kr. is free when the ticket button says Gratis, else no stated price", () => {
+    const free = { slug: "f", page: { price: "0", label: "(Gratis)" } };
+    expect(toRow(item(free), detail(free), page(free))).toMatchObject({ row: { priceDKK: 0, free: true } });
+    const hidden = { slug: "h", page: { price: "0", label: null } };
+    expect(toRow(item(hidden), detail(hidden), page(hidden))).toMatchObject({ row: { priceDKK: null, free: null } });
+    const none = { slug: "n", page: { price: null, ticketUrl: null, label: "(Gratis)" } };
+    expect(toRow(item(none), detail(none), page(none))).toMatchObject({ row: { priceDKK: null, free: null, ticketUrl: null } });
   });
   test("a title that says the event is cancelled marks it so", () => {
     const off = { slug: "o", title: "AFLYST: Julekoncert" };
-    expect(toRow(item(off), detail(off))).toMatchObject({ row: { cancelled: true } });
+    expect(toRow(item(off), detail(off), page(off))).toMatchObject({ row: { cancelled: true } });
   });
 });
 
 describe("event list", () => {
-  test("asks the calendar's list for the period, then the details of its events by slug", async () => {
+  test("asks the calendar's list for the period, then the details of its events by slug, then each one's page", async () => {
     const { calls } = await run(siteOf([{ slug: "a" }, { slug: "b" }]));
-    expect(calls.map((c) => c.method)).toEqual(["GET", "GET"]);
+    expect(calls.map((c) => c.method)).toEqual(["GET", "GET", "GET", "GET"]);
     const list = new URL(calls[0]!.url);
     expect(list.origin + list.pathname).toBe("https://migogkbh.dk/wp-json/mbm/v2/events");
     expect(list.searchParams.get("query[date][from]")).toBe("2030-12-01");
@@ -171,6 +221,15 @@ describe("event list", () => {
     expect(details.pathname).toBe("/wp-json/wp/v2/events");
     expect(details.searchParams.getAll("slug[]")).toEqual(["a", "b"]);
     expect(details.searchParams.get("per_page")).toBe("100");
+    expect(calls.slice(2).map((c) => c.url)).toEqual([`${PAGE}/a/`, `${PAGE}/b/`]);
+  });
+  test("reads only the pages of events that start in the period; the others run over several days", async () => {
+    const { out, calls } = await run(siteOf([{ slug: "a" }, { slug: "show", starts: "4 mar" }]), { from: "2030-12-10", to: "2030-12-10" });
+    expect(calls.filter((c) => c.url.startsWith(PAGE)).map((c) => c.url)).toEqual([`${PAGE}/a/`]);
+    expect(new URL(calls[1]!.url).searchParams.getAll("slug[]")).toEqual(["a"]);
+    expect(out.events.map((e: { id: string }) => e.id)).toEqual(["a"]);
+    expect(out.skipped).toEqual({ severalDays: 1, unreadable: 0 });
+    expect(out.complete).toBe(true);
   });
   test("follows the list's pages until the last one", async () => {
     const { out, calls } = await run(siteOf([{ slug: "a" }, { slug: "b" }, { slug: "c" }], 3));
@@ -186,10 +245,10 @@ describe("event list", () => {
   });
   test("keeps the period, leaves cancelled events out unless asked, and sorts by start", async () => {
     const events: Ev[] = [
-      { slug: "late", detail: { start_time: "2030-12-20 19:00:00", end_time: null } },
+      { slug: "late", starts: "20 dec", page: { start: "2030-12-20 19:00:00", end: null } },
       { slug: "off", title: "Aflyst: Banko" },
-      { slug: "outside", detail: { start_time: "2031-01-02 19:00:00", end_time: null } },
-      { slug: "early", detail: { start_time: "2030-12-02 10:00:00", end_time: null } },
+      { slug: "outside", starts: "2 dec", page: { start: "2031-01-02 19:00:00", end: null } },
+      { slug: "early", starts: "2 dec", page: { start: "2030-12-02 10:00:00", end: null } },
     ];
     const { out } = await run(siteOf(events));
     expect(out.events.map((e: { id: string }) => e.id)).toEqual(["early", "late"]);
@@ -197,7 +256,7 @@ describe("event list", () => {
     expect(all.out.events.map((e: { id: string }) => e.id)).toEqual(["early", "off", "late"]);
   });
   test("counts multi-day runs instead of listing them, and stays complete", async () => {
-    const { out } = await run(siteOf([{ slug: "a" }, { slug: "run", detail: { several_days: "1" } }]));
+    const { out } = await run(siteOf([{ slug: "a" }, { slug: "run", page: { end: "2030-12-24 18:00:00" } }]));
     expect(out.events.map((e: { id: string }) => e.id)).toEqual(["a"]);
     expect(out.skipped).toEqual({ severalDays: 1, unreadable: 0 });
     expect(out.complete).toBe(true);
@@ -211,17 +270,55 @@ describe("event list", () => {
     const endless = await run((req) => {
       const u = new URL(req.url);
       if (u.pathname === "/wp-json/mbm/v2/events") return json({ success: true, data: { markup: li({ slug: `p${u.searchParams.get("page")}` }), status: "notEnd", total: 999 } });
-      return json(u.searchParams.getAll("slug[]").map((slug) => detail({ slug })));
+      if (u.pathname === "/wp-json/wp/v2/events") return json(u.searchParams.getAll("slug[]").map((slug) => detail({ slug })));
+      return html(pageHtml({ slug: "p" }));
     });
     expect(endless.calls.filter((c) => c.url.includes("/mbm/v2/events"))).toHaveLength(10);
     expect(endless.out.complete).toBe(false);
-    const unreadable = await run(siteOf([{ slug: "a" }, { slug: "gone", detail: null }, { slug: "bad", detail: { start_time: "soon" } }]));
+    const unreadable = await run(siteOf([{ slug: "a" }, { slug: "gone", detail: null }, { slug: "bad", page: { start: "soon" } }]));
     expect(unreadable.out.skipped.unreadable).toBe(2);
     expect(unreadable.out.events).toHaveLength(1);
     expect(unreadable.out.complete).toBe(false);
     const over = await run(siteOf([{ slug: "a" }, { slug: "b" }]), { from: "2030-12-01", to: "2030-12-31", limit: 1 });
     expect(over.out.events).toHaveLength(1);
     expect(over.out.complete).toBe(false);
+  });
+  test("every event of the period unreadable is Drift, not an empty list (hoaj/cph-activities#316)", async () => {
+    // WordPress's JSON leaves out what the skill read: no event has details any more
+    const noDetails = await failure(run(siteOf([{ slug: "a", detail: null }, { slug: "b", detail: null }, { slug: "c", detail: null }])));
+    expect(noDetails.kind).toBe("drift");
+    expect(noDetails.fingerprint).toBe("cph-activities:migogkbh:event list:output:events:all_unreadable");
+    // the pages answer, but no start in them can be read
+    const noStart = await failure(run(siteOf([{ slug: "a", page: { start: "soon" } }, { slug: "b", page: { start: "soon" } }])));
+    expect(noStart.fingerprint).toBe("cph-activities:migogkbh:event list:output:events:all_unreadable");
+    // no page has its schema.org Event: the page's own Drift
+    const noEvent = await failure(run(siteOf([{ slug: "a", page: { start: null } }, { slug: "b", page: { start: null } }])));
+    expect(noEvent.kind).toBe("drift");
+    expect(noEvent.fingerprint).toStartWith("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:");
+    // an Event of another shape is the page's Drift too, never an entry the Contract strips down to its @type
+    const otherShape = await failure(run(siteOf([{ slug: "a", page: { event: { offers: [{ "@type": "Offer", price: "10" }] } } }, { slug: "b", page: { event: { startDate: 123 } } }])));
+    expect(otherShape.kind).toBe("drift");
+    expect(otherShape.fingerprint).toStartWith("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:zod:ld.@graph");
+    // no title bar: the page's Drift, never the schema.org end the site may not show
+    const noTitleBar = await failure(run(siteOf([{ slug: "a", page: { time: null } }, { slug: "b", page: { time: null } }])));
+    expect(noTitleBar.kind).toBe("drift");
+    expect(noTitleBar.fingerprint).toBe("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:zod:when:invalid_type");
+  });
+  test("an Event of another shape is never read as one with no start (review of #322)", () => {
+    const parse = (ev: Record<string, unknown>) => getEventPage.response.safeParse({ ld: { "@graph": [{ "@type": "Event", startDate: "2030-12-10 16:00:00", ...ev }, { "@type": "Organization" }] }, when: [], ticketLabel: null });
+    expect(parse({}).success).toBe(true);
+    for (const ev of [{ offers: [{ price: "10" }] }, { startDate: 123 }, { endDate: 5 }, { startDate: undefined }]) expect(parse(ev).success).toBe(false);
+  });
+  test("one odd event, or one event alone, is counted unreadable, and a site that stops answering is no Drift", async () => {
+    const odd = await run(siteOf([{ slug: "a" }, { slug: "b", page: { start: null } }]));
+    expect(odd.out).toMatchObject({ total: 1, complete: false, skipped: { unreadable: 1 } });
+    const oddShape = await run(siteOf([{ slug: "a" }, { slug: "b", page: { event: { offers: [{ price: "10" }] } } }]));
+    expect(oddShape.out).toMatchObject({ total: 1, complete: false, skipped: { unreadable: 1 }, events: [{ id: "a" }] });
+    const alone = await run(siteOf([{ slug: "a", page: { start: "soon" } }]));
+    expect(alone.out).toMatchObject({ total: 0, complete: false, skipped: { unreadable: 1 } });
+    const down = await run((req) => (req.url.startsWith(PAGE) ? new Response("", { status: 503 }) : siteOf([{ slug: "a" }, { slug: "b" }])(req)));
+    expect(down.out).toMatchObject({ total: 0, complete: false, skipped: { unreadable: 2 } });
+    expect(down.calls.filter((c) => c.url.startsWith(PAGE)).map((c) => c.url).filter((u, i, all) => all.indexOf(u) === i)).toEqual([`${PAGE}/a/`]);
   });
   test("an empty period is an empty, complete list", async () => {
     const { out } = await run(siteOf([]));
@@ -231,7 +328,7 @@ describe("event list", () => {
     await expect(run(siteOf([]), { from: "2030-12-10", to: "2030-12-01" })).rejects.toThrow(/--to is before --from/);
   });
   test("the output fits the command's own output schema", async () => {
-    const { out } = await run(siteOf([{ slug: "a" }, { slug: "b", places: ["København S"], categories: [], detail: { tickets_0_price: "0", content: null } }]));
+    const { out } = await run(siteOf([{ slug: "a" }, { slug: "b", places: ["København S"], categories: [], detail: { content: null }, page: { price: "0", label: "(Gratis)" } }]));
     expect(eventList.output!.safeParse(out).success).toBe(true);
   });
 });
