@@ -156,6 +156,8 @@ export interface DayFetch {
   asked: string[];
   /** Rows before dedupe, summed over the calls. */
   rawCount: number;
+  /** The rows the source's answer says it could not read (its `unreadable`, migogkbh's `skipped.unreadable`), the most of its calls; 0 when it does not count them. */
+  unreadable: number;
   /** How many `run()` calls this fetch made. */
   calls: number;
 }
@@ -173,10 +175,13 @@ interface Call {
 
 export async function fetchDay(source: Source, date: string, opts: FetchDayOptions = {}): Promise<DayFetch> {
   const deps = opts.deps ?? {};
-  const result: DayFetch = { source, date, ok: true, complete: true, items: [], errors: [], warnings: [], asked: [], rawCount: 0, calls: 0 };
+  const result: DayFetch = { source, date, ok: true, complete: true, items: [], errors: [], warnings: [], asked: [], rawCount: 0, unreadable: 0, calls: 0 };
   const collected: Item[] = [];
   const raw = (output: any, ...lists: string[]) => {
     result.rawCount += lists.reduce((n, k) => n + (Array.isArray(output?.[k]) ? output[k].length : 0), 0);
+  };
+  const unreadable = (output: any) => {
+    result.unreadable = Math.max(result.unreadable, Number(output?.unreadable ?? output?.skipped?.unreadable ?? 0) || 0);
   };
 
   const calls: Call[] = [];
@@ -317,6 +322,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     if (visit.answer && visit.answer.from <= D && D <= visit.answer.to) {
       once.into(visit.answer.output);
       if (visit.answer.output?.complete === false) result.complete = false;
+      unreadable(visit.answer.output);
       result.items = own();
       return result;
     }
@@ -376,6 +382,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
         errors.push({ kind: ERROR_KINDS[r.code] ?? "bug", code: r.code, command, message: String(e.message ?? "no message"), ...(e.fingerprint ? { fingerprint: String(e.fingerprint) } : {}) });
       } else {
         if (r.output?.complete === false && !c.skill) result.complete = false;
+        if (!c.skill) unreadable(r.output);
         c.into(r.output);
       }
     } catch (e) {

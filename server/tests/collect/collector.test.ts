@@ -27,7 +27,7 @@ beforeEach(() => {
 });
 afterEach(() => store.close());
 
-const result = (source: Source, date: string, items: Item[], errors: SourceError[] = [], warnings: SourceError[] = [], asked: string[] = EXTRA_SKILL[source] ?? []): DayFetch => ({ source, date, ok: !errors.length, complete: true, items, errors, warnings, asked, rawCount: items.length, calls: 1 });
+const result = (source: Source, date: string, items: Item[], errors: SourceError[] = [], warnings: SourceError[] = [], asked: string[] = EXTRA_SKILL[source] ?? []): DayFetch => ({ source, date, ok: !errors.length, complete: true, items, errors, warnings, asked, rawCount: items.length, unreadable: 0, calls: 1 });
 const drift = (fingerprint = FP): SourceError => ({ kind: "drift", code: 3, message: "no longer matches", command: "event list", fingerprint });
 const network: SourceError = { kind: "network", code: 5, message: "no answer", command: "event list" };
 const unread = () => store.unread("kultunaut", "2026-12-01", "2026-01-01");
@@ -315,6 +315,111 @@ describe("issues", () => {
     throwing = false;
     await visit(c, "16");
     expect(resolved).toContain("places");
+  });
+});
+
+describe("a visit that gives nothing (#319)", () => {
+  const at = (when: string) => (time = Date.parse(when));
+  const three = (s: Source, d: string) => [1, 2, 3].map((k) => row({ id: `${s}:${d}-${k}`, source: s, date: d }));
+  /** The dates after today, fetched before 12:00 and unchanged for a day: not due again before the evening. */
+  const fetchedBefore = (s: Source, items: (d: string) => Item[]) => {
+    for (const d of Array.from({ length: DAYS }, (_, i) => `2026-12-${String(i + 2).padStart(2, "0")}`)) {
+      const same = items(d);
+      store.saveDay(s, d, same, "2026-11-30T10:00:00.000Z");
+      store.saveDay(s, d, same, "2026-12-01T10:30:00.000Z");
+    }
+  };
+  test("migogkbh's: no row and every one unreadable, twice in a row, files `empty`, and closes nothing that is open", async () => {
+    // one event before, tomorrow: too few to count by, so it is the unreadable rows that count
+    store.saveDay("migogkbh", "2026-12-02", [row({ id: "migogkbh:1", source: "migogkbh", date: "2026-12-02" })], "2026-11-30T10:00:00.000Z");
+    const c = collector({ sources: ["migogkbh"], fetchDay: async (s, d) => ({ ...result(s, d, []), complete: false, unreadable: 38 }) });
+    await c.round();
+    expect(filed).toEqual([]);
+    at("2026-12-01T19:00:00+01:00"); // tomorrow again, after its wait
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind, r.fingerprint])).toEqual([["migogkbh", "empty", undefined]]);
+    expect(filed[0]!.skillVersion).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(resolved).not.toContain("migogkbh");
+    expect(logs.find(([e, f]) => e === "source_done" && f.empty)?.[1]).toMatchObject({ source: "migogkbh", empty: true, unreadable: 38 });
+  });
+  test("a source that gave rows and then gives none, with nothing unreadable, twice in a row, files `empty`", async () => {
+    let rows = true;
+    const c = collector({ sources: ["vega"], fetchDay: async (s, d) => result(s, d, rows ? three(s, d) : []) });
+    await c.round();
+    rows = false;
+    at("2026-12-01T13:00:00+01:00");
+    await c.round();
+    expect(filed).toEqual([]);
+    // the first visit's answer replaced the rows with none: what the source has given before still counts
+    at("2026-12-01T16:00:00+01:00");
+    await c.round();
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["vega", "empty"]]);
+  });
+  test("a venue whose today alone is asked and has nothing left, incomplete, files nothing", async () => {
+    fetchedBefore("vega", (d) => three("vega", d));
+    const asked: string[] = [];
+    const c = collector({ sources: ["vega"], fetchDay: async (s, d) => (asked.push(d), { ...result(s, d, []), complete: false }) });
+    for (const hour of ["12", "13"]) {
+      at(`2026-12-01T${hour}:00:00+01:00`);
+      await c.round();
+    }
+    expect(asked).toEqual(["2026-12-01", "2026-12-01"]);
+    expect(filed).toEqual([]);
+  });
+  test("a small source that had one event and now has none files nothing, and works", async () => {
+    store.saveDay("bartof", "2026-12-05", [row({ id: "bartof:1", source: "bartof", date: "2026-12-05" })], "2026-11-30T10:00:00.000Z");
+    const c = collector({ sources: ["bartof"], fetchDay: async (s, d) => result(s, d, []) });
+    await c.round();
+    // what may be open from before is closed: the visit worked
+    expect(resolved).toContain("bartof");
+    for (const when of ["2026-12-01T13:00:00+01:00", "2026-12-02T03:10:00+01:00", "2026-12-02T10:00:00+01:00", "2026-12-03T03:10:00+01:00"]) {
+      at(when);
+      await c.round();
+    }
+    expect(filed).toEqual([]);
+  });
+  test("a visit with nothing of a source that gives events for its coming days is no turn; one with rows closes the issue", async () => {
+    let rows = true;
+    // never an event on the 3rd
+    const c = collector({ sources: ["vega"], fetchDay: async (s, d) => result(s, d, rows && d !== "2026-12-03" ? three(s, d) : []) });
+    const round = async (when: string) => (at(when), await c.round());
+    await round("2026-12-01T12:00:00+01:00");
+    rows = false;
+    resolved = [];
+    await round("2026-12-02T03:10:00+01:00"); // every date: empty
+    await round("2026-12-02T10:00:00+01:00"); // today and tomorrow, the 3rd, which never had an event: no turn
+    expect(logs.filter(([e]) => e === "day_collected").slice(-2).map(([, f]) => f.date)).toEqual(["2026-12-02", "2026-12-03"]);
+    expect([filed, resolved.filter((s) => s === "vega")]).toEqual([[], []]);
+    await round("2026-12-03T03:10:00+01:00"); // every date again: the second empty one in a row
+    expect(filed.map((r) => [r.source, r.kind])).toEqual([["vega", "empty"]]);
+    rows = true;
+    await round("2026-12-03T10:00:00+01:00");
+    expect(resolved).toContain("vega");
+  });
+  /** Every turn of the schedule's hours, from one date to another. */
+  const hours = async (c: ReturnType<typeof collector>, from: number, to: number, each?: () => void) => {
+    for (let d = from; d <= to; d++) for (const h of ["03", "07", "10", "13", "16", "19", "22"]) {
+      at(`2026-12-${String(d).padStart(2, "0")}T${h}:10:00+01:00`);
+      await c.round();
+      each?.();
+    }
+  };
+  test("an empty source stays open after the dates it had events for have passed (review)", async () => {
+    let rows = true;
+    const c = collector({ sources: ["vega"], fetchDay: async (s, d) => result(s, d, rows ? three(s, d) : []) });
+    await c.round();
+    rows = false;
+    resolved = [];
+    await hours(c, 2, 20);
+    expect([...new Set(filed.map((r) => `${r.source}: ${r.kind}`))]).toEqual(["vega: empty"]);
+    expect(resolved).not.toContain("vega");
+  });
+  test("a venue with two unreadable cards on its list and events on some days only files nothing (review)", async () => {
+    // events on the 5th, 6th, 12th and 13th; the two cards it cannot read are on every answer, whatever its dates
+    const on = (d: string) => ["05", "06", "12", "13"].includes(d.slice(8));
+    const c = collector({ sources: ["citizen"], fetchDay: async (s, d) => ({ ...result(s, d, on(d) ? [row({ id: `citizen:${d}`, source: s, date: d })] : []), unreadable: 2, complete: false }) });
+    await hours(c, 1, 14);
+    expect(filed).toEqual([]);
   });
 });
 

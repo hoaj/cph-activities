@@ -75,4 +75,19 @@ describe("migogkbh", () => {
     expect(urls).toEqual(["/wp-json/mbm/v2/events", "/wp-json/wp/v2/events", "/kalender/begivenhed/planted-house/", "/kalender/begivenhed/planted-boat/"]);
     expect(r.items).toMatchObject([{ id: "migogkbh:planted-house", source: "migogkbh", title: "Planted House", time: "16:00", venue: "Den Sorte Diamant", free: true }]);
   });
+
+  test("fetchDay passes on the events it could not read (skipped.unreadable), to each date of a visit (#319)", async () => {
+    const li = `<li><a href="https://migogkbh.dk/kalender/begivenhed/planted-house/"></a><div class="calendar-details"><time>10<br>dec</time><span>Kl. 16:00</span></div>` +
+      `<h3><a href="https://migogkbh.dk/kalender/begivenhed/planted-house/">Planted House</a></h3></li>`;
+    const fake = (async (input: RequestInfo | URL) => {
+      const u = new URL(String(input instanceof Request ? input.url : input));
+      if (u.pathname.startsWith("/kalender/begivenhed/")) return new Response("<html><body></body></html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+      const body = u.pathname === "/wp-json/mbm/v2/events" ? { success: true, data: { markup: li, status: "end", total: 1 } } : [{ slug: "planted-house", link: "https://migogkbh.dk/kalender/begivenhed/planted-house/", title: { rendered: "Planted House" }, content: { rendered: "<p>Planted.</p>" } }];
+      return new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
+    }) as unknown as typeof fetch;
+    const visit = { dates: [DATE, "2030-12-11"] };
+    const first = await fetchDay("migogkbh", DATE, { deps: { fetch: fake, stateRoot, retryDelays: [] }, visit });
+    const second = await fetchDay("migogkbh", "2030-12-11", { deps: { fetch: fake, stateRoot, retryDelays: [] }, visit });
+    expect([first.errors, first.items, first.unreadable, second.calls, second.unreadable]).toEqual([[], [], 1, 0, 1]);
+  });
 });

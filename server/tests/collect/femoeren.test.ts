@@ -63,4 +63,12 @@ describe("femoeren", () => {
       { id: "femoeren:9879", source: "femoeren", title: "Planted Band (US)", time: "20:00", venue: "Kulturhuset Islands Brygge", priceMin: 305, priceMax: 305, indoor: true, extra: { description: "A planted concert.", onSale: null } },
     ]);
   });
+
+  test("fetchDay passes on how many rows the answer could not read, for the collector (#319)", async () => {
+    const untitled = { id: 1, title: "", url: "https://5oeren.dk/event/x/", all_day: false, start_date: `${DATE} 20:00:00`, end_date: `${DATE} 20:00:00`, hide_from_listings: false, venue: null, description: "" };
+    const fake = (async () => new Response(JSON.stringify({ events: [untitled, { ...untitled, id: 2 }], total: 2, total_pages: 1 }), { headers: { "content-type": "application/json" } })) as unknown as typeof fetch;
+    const r = await fetchDay("femoeren", DATE, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
+    expect(r.errors).toEqual([]);
+    expect([r.items.length, r.complete, r.unreadable]).toEqual([0, false, 2]);
+  });
 });
