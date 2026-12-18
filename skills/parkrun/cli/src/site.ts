@@ -14,7 +14,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "parkrun",
   repo: "hoaj/cph-activities",
-  version: "0.62.1",
+  version: "0.62.2",
   generatedWith: "0.35.2",
   origin: "https://www.parkrun.dk",
   graphqlPath: "/graphql",
