@@ -182,7 +182,7 @@ const CSS = `@font-face { font-family: Inter; font-weight: 100 900; font-display
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url("/fonts/space-grotesk.woff2") format("woff2"); }
 * { box-sizing: border-box; }
 body { margin: 0; background: #fff; color: #334155; font: 16px/1.5 Inter, system-ui, sans-serif; }
-a { color: #1d4ed8; }
+a { color: #16142b; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #e3e6ee; }
 header a.home { display: inline-flex; align-items: center; gap: 10px; color: #0f172a; font: 700 20px/1 "Space Grotesk", sans-serif; text-decoration: none; }
 header a.lang { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 99px; background: #f3f5f8; color: #0f172a; font-weight: 600; text-decoration: none; }
@@ -192,7 +192,7 @@ h2 { margin: 32px 0 8px; color: #0f172a; font: 700 22px/1.2 "Space Grotesk", san
 p.lead { margin: 0 0 16px; color: #5b6779; }
 nav ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
 nav a { display: inline-block; padding: 8px 14px; border-radius: 99px; background: #f3f5f8; color: #0f172a; text-decoration: none; font-weight: 600; font-size: 15px; }
-nav a[aria-current] { background: #1d4ed8; color: #fff; }
+nav a[aria-current] { background: #16142b; color: #fff; }
 ol { margin: 0; padding: 0; list-style: none; }
 li.event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid #e3e6ee; }
 li.event time { grid-row: span 3; color: #0f172a; font-weight: 700; }
@@ -225,17 +225,20 @@ function document(p: { title: string; description: string; path: string; lang: L
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${escapeHtml(p.title)}">
 <meta property="og:description" content="${escapeHtml(p.description)}">
-<meta property="og:image" content="${ORIGIN}/icon.png?v=gables">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${ORIGIN}/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="hva’skerder">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="/favicon.ico?v=gables" sizes="64x64">
-<link rel="icon" href="/icon.svg?v=gables" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/icon-192.png?v=gables">
+<link rel="icon" href="/favicon.ico?v=pin" sizes="64x64">
+<link rel="icon" href="/icon.svg?v=pin" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon-192.png?v=pin">
 <style>${CSS}</style>
 <script type="application/ld+json">${ld}</script>
 </head>
 <body>
-<header><a class="home" href="/"><img src="/icon.svg?v=gables" width="32" height="32" alt="">hvaskerder</a><a class="lang" href="${withLang(p.path, other)}" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a></header>
+<header><a class="home" href="/"><img src="/icon.svg?v=pin" width="32" height="32" alt="">hvaskerder</a><a class="lang" href="${withLang(p.path, other)}" hreflang="${other}" lang="${other}">${other.toUpperCase()}</a></header>
 <main>
 ${p.main}
 </main>
