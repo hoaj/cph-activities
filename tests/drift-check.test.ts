@@ -29,6 +29,13 @@ test("discover finds the CLI skills in skills/*, reading plugin, skill, version 
   expect(discover(join(tmp, "nothing-here"))).toEqual([]);
 });
 
+test("the sites that refuse GitHub's runners are off the daily check, the others on", () => {
+  // absalon: Cloudflare (#60). parkrun: AWS WAF answers every request from the runner with a captcha page as HTTP 405,
+  // which check reads as Drift (#311, #312).
+  const off = discover(join(import.meta.dir, "..")).filter((s) => !s.dailyCheck).map((s) => s.skill);
+  expect(off).toEqual(["absalon", "parkrun"]);
+});
+
 test("secretName and sessionText", () => {
   expect(secretName({ plugin: "my-shop", skill: "my-shop" })).toBe("SESSION_MY_SHOP_MY_SHOP");
   expect(sessionText('{"headers":{}}')).toBe('{"headers":{}}');
