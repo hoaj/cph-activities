@@ -1,22 +1,19 @@
-// Pure helpers that turn the calendar's list items and their WordPress details into the command's rows.
+// Pure helpers that turn the calendar's list items, their WordPress details and their pages into the command's rows.
 
 const ORIGIN = "https://migogkbh.dk";
 
-export type Item = { href: string | null; title: string | null; places: string[]; categories: string[] };
+export type Item = { href: string | null; title: string | null; starts: string | null; places: string[]; categories: string[] };
 
-export type Detail = {
-  slug: string;
-  link: string;
-  title: { rendered: string };
-  content?: { rendered: string } | null;
-  several_days?: string | null;
-  only_show_start_time?: string | null;
-  start_time?: string | null;
-  end_time?: string | null;
-  tickets_0_price?: string | number | null;
-  tickets_0_link?: string | null;
-  tickets_0_hide_free_label_from_ticket_link?: string | null;
+export type Detail = { slug: string; link: string; title: { rendered: string }; content?: { rendered: string } | null };
+
+type EventLd = {
+  "@type": "Event";
+  startDate: string;
+  endDate?: string | null;
+  offers?: { price?: string | number | null; url?: string | null } | null;
 };
+/** What an event's own page says of it: its schema.org data, the title bar under its heading, its ticket button's label. */
+export type Page = { ld: { "@graph": (EventLd | { "@type"?: unknown })[] }; when: string[] | null; ticketLabel: string | null };
 
 export type Row = {
   id: string;
@@ -77,6 +74,25 @@ export function slugOf(href: string | null): string | null {
   }
 }
 
+const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+
+/**
+ * Whether the list's first day of an item ("18 dec", no year) is a day of the period. The list holds every event that
+ * runs in the period, so one that starts on another day runs over several days: its page need not be read. A day
+ * that cannot be read is taken to be in it, so its page is read and decides.
+ */
+export function startsIn(starts: string | null, from: string, to: string): boolean {
+  const m = /^(\d{1,2})\s+([a-zæø]{3})/i.exec((starts ?? "").trim());
+  const month = m ? MONTHS.indexOf(m[2]!.toLowerCase()) + 1 : 0;
+  if (!m || !month) return true;
+  const md = `${String(month).padStart(2, "0")}-${m[1]!.padStart(2, "0")}`;
+  for (let y = Number(from.slice(0, 4)); y <= Number(to.slice(0, 4)); y++) {
+    const d = `${y}-${md}`;
+    if (d >= from && d <= to) return true;
+  }
+  return false;
+}
+
 /** "2026-12-06 16:00:00" (Copenhagen time, as the site stores it) as a date and a clock; null for anything else. */
 export function momentOf(s: string | null | undefined): { date: string; time: string } | null {
   const m = /^(\d{4}-\d{2}-\d{2})[ T]([01]\d|2[0-3]):([0-5]\d)(?::\d{2})?$/.exec((s ?? "").trim());
@@ -130,21 +146,23 @@ const CANCELLED = /^\s*(?:aflyst|cancell?ed)\b/i;
 
 export type Outcome = { row: Row } | { skip: "severalDays" | "unreadable" };
 
-/** One list item and its details as a row; a multi-day event is skipped, an item that cannot be read is unreadable. */
-export function toRow(item: Item, detail: Detail | undefined): Outcome {
+/** One list item, its details and its page as a row; a multi-day event is skipped, an item that cannot be read is unreadable. */
+export function toRow(item: Item, detail: Detail | undefined, page: Page | undefined): Outcome {
   const slug = slugOf(item.href);
-  if (!slug || !detail) return { skip: "unreadable" };
-  if (detail.several_days === "1") return { skip: "severalDays" };
-  const start = momentOf(detail.start_time);
+  const ld = page?.ld["@graph"].find((t): t is EventLd => t["@type"] === "Event");
+  if (!slug || !detail || !ld) return { skip: "unreadable" };
+  const start = momentOf(ld.startDate);
   const title = item.title?.trim() || plain(detail.title.rendered);
   if (!start || !title) return { skip: "unreadable" };
-  const end = detail.only_show_start_time === "1" ? null : momentOf(detail.end_time);
-  // a run over more than a day that the site did not mark as one (a weekend market): no single day to show it on
+  const end = momentOf(ld.endDate);
+  // a run over more than a day (an exhibition, a weekend market): no single day to show it on
   if (end && hoursBetween(start, end) > 24) return { skip: "severalDays" };
+  // the page's title bar shows "Kl. 12:45" alone when the site shows no end: the end its data has then is none it states
+  const endShown = !page!.when || page!.when.some((l) => /\s[-–]\s/.test(l));
   const places = item.places.map((p) => p.trim()).filter(Boolean);
-  const stated = priceOf(detail.tickets_0_price);
-  // a 0 the site does not show as "Gratis" is a ticket field left empty
-  const price = stated === 0 && detail.tickets_0_hide_free_label_from_ticket_link === "1" ? null : stated;
+  const stated = priceOf(ld.offers?.price);
+  // a 0 the ticket button does not call "Gratis" is a ticket field left empty
+  const price = stated === 0 && !/gratis/i.test(page!.ticketLabel ?? "") ? null : stated;
   return {
     row: {
       id: slug,
@@ -152,7 +170,7 @@ export function toRow(item: Item, detail: Detail | undefined): Outcome {
       date: start.date,
       time: start.time,
       // an end before or at the start is no end
-      endTime: end && `${end.date} ${end.time}` > `${start.date} ${start.time}` ? end.time : null,
+      endTime: endShown && end && `${end.date} ${end.time}` > `${start.date} ${start.time}` ? end.time : null,
       venue: places.find((p) => !isDistrict(p)) ?? null,
       district: places.find(isDistrict) ?? null,
       address: null,
@@ -163,7 +181,8 @@ export function toRow(item: Item, detail: Detail | undefined): Outcome {
       soldOut: null,
       cancelled: CANCELLED.test(title),
       url: httpUrl(detail.link) ?? `${ORIGIN}/kalender/begivenhed/${slug}/`,
-      ticketUrl: httpUrl(detail.tickets_0_link),
+      // the schema.org data writes a link's & as &amp;
+      ticketUrl: httpUrl(decode(ld.offers?.url ?? "")),
       description: describe(detail.content?.rendered),
     },
   };
@@ -172,7 +191,7 @@ export function toRow(item: Item, detail: Detail | undefined): Outcome {
 export type Selection = { today: string; from: string; to: string; includeCancelled: boolean; limit: number; stoppedEarly: boolean };
 
 /** The rows of the period, soonest first, and whether they are all the calendar has for it. */
-export function selectEvents(items: readonly Item[], details: ReadonlyMap<string, Detail>, sel: Selection) {
+export function selectEvents(items: readonly Item[], details: ReadonlyMap<string, Detail>, pages: ReadonlyMap<string, Page>, sel: Selection) {
   const seen = new Set<string>();
   const rows: Row[] = [];
   const skipped = { severalDays: 0, unreadable: 0 };
@@ -180,7 +199,7 @@ export function selectEvents(items: readonly Item[], details: ReadonlyMap<string
     const slug = slugOf(item.href);
     if (slug && seen.has(slug)) continue;
     if (slug) seen.add(slug);
-    const out = toRow(item, slug ? details.get(slug) : undefined);
+    const out = slug && !startsIn(item.starts, sel.from, sel.to) ? { skip: "severalDays" as const } : toRow(item, slug ? details.get(slug) : undefined, slug ? pages.get(slug) : undefined);
     if ("skip" in out) {
       skipped[out.skip]++;
       continue;

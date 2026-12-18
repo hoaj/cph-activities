@@ -1,14 +1,12 @@
 // From captures/event-list/GET-wp-json-wp-v2-events.shape.json: the calendar's events in WordPress's own JSON,
-// asked for by slug. It holds what the list leaves out: the exact start and end, the ticket and the text.
+// asked for by slug. It holds the text and the page's link; the start, end and ticket are on the event's own page
+// (GET /kalender/begivenhed/:id/), since this answer stopped carrying the event form's fields in December 2026.
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 import { slugOf } from "../lib/events";
 
 /** The fields asked for: WordPress leaves the rest out of its answer. */
-export const FIELDS = "slug,link,title,content,several_days,only_show_start_time,start_time,end_time,tickets_0_price,tickets_0_link,tickets_0_hide_free_label_from_ticket_link";
-
-// The custom fields are the event form's: another event may leave any of them empty or out.
-const text = z.string().nullable().optional();
+export const FIELDS = "slug,link,title,content";
 
 export default defineOperation({
   name: "GET /wp-json/wp/v2/events",
@@ -25,15 +23,6 @@ export default defineOperation({
       link: z.string().min(1),
       title: z.object({ rendered: z.string() }),
       content: z.object({ rendered: z.string() }).nullable().optional(),
-      several_days: text,
-      only_show_start_time: text,
-      // "2026-12-06 16:00:00", in Copenhagen time
-      start_time: text,
-      end_time: text,
-      tickets_0_price: z.union([z.string(), z.number()]).nullable().optional(),
-      tickets_0_link: text,
-      // "1": the site hides its "Gratis" label, so a price of 0 is no stated price
-      tickets_0_hide_free_label_from_ticket_link: text,
     }),
   ),
   needs: {
