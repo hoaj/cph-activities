@@ -3,15 +3,21 @@
 // command reads no other page.
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
-import { toRow } from "../lib/events";
+import { cardsOf, toRow } from "../lib/events";
 
 // Each field may be missing on one odd card: such a card is counted as unreadable, never a failed list.
-const card = z.object({
-  toggleId: z.string().nullable(),
+const entry = z.object({
+  // "cA-m" on a month heading, "cA-r …" on a card
+  kind: z.string().nullable(),
+  // a month heading's text ("december 2026"); on a card its whole text, which is not read
+  text: z.string().nullable(),
+  day: z.string().nullable(),
+  month: z.string().nullable(),
   title: z.string().nullable(),
   when: z.string().nullable(),
-  // null: the card has no description
+  // null: the card has no text
   lines: z.array(z.string()).nullable(),
+  notes: z.array(z.string()),
   ticketHref: z.string().nullable(),
 });
 
@@ -21,24 +27,31 @@ export default defineOperation({
   rest: { method: "GET", path: "/events-kalender/" },
   html: {
     fields: {
-      cards: {
-        each: ".csa-ev-card",
-        in: ".csa-events",
+      // Month headings and cards in page order: a card shows its day and month, the year only the heading above it.
+      entries: {
+        each: ".cA-m, .cA-r",
+        in: ".csa-cal",
         fields: {
-          toggleId: { css: "input.csa-ev-toggle", attr: "id" },
-          title: "h3.csa-ev-title",
-          when: ".csa-ev-date",
-          lines: { css: ".csa-ev-desc", lines: true },
-          ticketHref: { css: "a.csa-ev-btn", attr: "href" },
+          kind: { css: ":scope", attr: "class" },
+          text: ":scope",
+          day: ".cA-d b",
+          month: ".cA-d span",
+          title: ".cA-t h3",
+          when: ".cA-t p",
+          lines: { css: ".cA-ii", lines: true },
+          // A programme line's note ("Letøvet niveau · solo") is a span the line's text runs into.
+          notes: { css: ".cA-px span", all: true },
+          ticketHref: { css: "a.cA-b", attr: "href" },
         },
       },
     },
   },
   variables: z.object({}),
-  response: z.object({ cards: z.array(card) }).superRefine((page, ctx) => {
+  response: z.object({ entries: z.array(entry) }).superRefine((page, ctx) => {
     // Cards none of which can be read are a changed layout; no card at all is a calendar with nothing coming.
-    if (page.cards.length > 0 && !page.cards.some((c) => toRow(c) !== null)) {
-      ctx.addIssue({ code: "custom", path: ["cards"], message: "no card on the calendar page has an id, a title and a date" });
+    const cards = cardsOf(page.entries);
+    if (cards.length > 0 && !cards.some((c) => toRow(c) !== null)) {
+      ctx.addIssue({ code: "custom", path: ["entries"], message: "no card on the calendar page has a title and a date under a month heading" });
     }
   }),
 });

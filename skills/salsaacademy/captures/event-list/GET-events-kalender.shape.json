@@ -24,6 +24,7 @@
       "headers": {
         "alt-svc": null,
         "content-encoding": null,
+        "content-length": null,
         "content-type": "text/html",
         "date": null,
         "etag": null,
@@ -771,131 +772,272 @@
                                           {
                                             "tag": "div",
                                             "classes": [
-                                              "csa-events"
+                                              "csa-cal"
                                             ],
                                             "children": [
                                               {
                                                 "tag": "div",
                                                 "classes": [
-                                                  "csa-ev-card"
+                                                  "cA-m"
+                                                ],
+                                                "text": true,
+                                                "many": true
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "cA-r"
                                                 ],
                                                 "children": [
                                                   {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "cA-d"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "b",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
                                                     "tag": "img",
                                                     "classes": [
-                                                      "csa-ev-img"
+                                                      "cA-img"
                                                     ],
                                                     "attrs": [
                                                       "alt",
                                                       "decoding",
+                                                      "loading",
                                                       "src"
                                                     ]
                                                   },
                                                   {
                                                     "tag": "div",
                                                     "classes": [
-                                                      "csa-ev-body"
+                                                      "cA-t"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "h3",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "p",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "button",
+                                                        "classes": [
+                                                          "cA-mo"
+                                                        ],
+                                                        "attrs": [
+                                                          "onclick",
+                                                          "type"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "a",
+                                                    "classes": [
+                                                      "cA-b"
+                                                    ],
+                                                    "attrs": [
+                                                      "href"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "cA-i"
                                                     ],
                                                     "children": [
                                                       {
                                                         "tag": "div",
                                                         "classes": [
-                                                          "csa-ev-date"
-                                                        ],
-                                                        "text": true
-                                                      },
-                                                      {
-                                                        "tag": "h3",
-                                                        "classes": [
-                                                          "csa-ev-title"
-                                                        ],
-                                                        "text": true
-                                                      },
-                                                      {
-                                                        "tag": "input",
-                                                        "id": ":id",
-                                                        "classes": [
-                                                          "csa-ev-toggle"
-                                                        ],
-                                                        "attrs": [
-                                                          "type"
-                                                        ],
-                                                        "type": "checkbox"
-                                                      },
-                                                      {
-                                                        "tag": "div",
-                                                        "classes": [
-                                                          "csa-ev-desc"
+                                                          "cA-ii"
                                                         ],
                                                         "children": [
                                                           {
                                                             "tag": "p",
-                                                            "many": true
+                                                            "classes": [
+                                                              "cA-in"
+                                                            ],
+                                                            "text": true
                                                           },
                                                           {
-                                                            "tag": "p",
+                                                            "tag": "div",
                                                             "classes": [
-                                                              "wp-block-paragraph"
+                                                              "cA-p"
                                                             ],
-                                                            "text": true,
-                                                            "many": true,
                                                             "children": [
                                                               {
-                                                                "tag": "strong",
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cA-pt"
+                                                                ],
                                                                 "text": true,
-                                                                "children": [
-                                                                  {
-                                                                    "tag": "a",
-                                                                    "attrs": [
-                                                                      "href"
-                                                                    ],
-                                                                    "text": true
-                                                                  }
-                                                                ]
-                                                              },
-                                                              {
-                                                                "tag": "br",
                                                                 "many": true
                                                               },
                                                               {
-                                                                "tag": "a",
-                                                                "attrs": [
-                                                                  "href"
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cA-px"
                                                                 ],
-                                                                "text": true
+                                                                "text": true,
+                                                                "many": true,
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "text": true
+                                                                  }
+                                                                ]
                                                               }
                                                             ]
                                                           }
                                                         ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "classes": [
+                                                      "cA-b",
+                                                      "cA-soon"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ],
+                                                "many": true
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "cA-kids",
+                                                  "cA-r"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "cA-d"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "b",
+                                                        "text": true
                                                       },
                                                       {
-                                                        "tag": "label",
+                                                        "tag": "span",
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "img",
+                                                    "classes": [
+                                                      "cA-img"
+                                                    ],
+                                                    "attrs": [
+                                                      "alt",
+                                                      "decoding",
+                                                      "loading",
+                                                      "src"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "cA-t"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "h3",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "p",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "button",
                                                         "classes": [
-                                                          "csa-ev-more"
+                                                          "cA-mo"
                                                         ],
                                                         "attrs": [
-                                                          "for"
-                                                        ]
-                                                      },
-                                                      {
-                                                        "tag": "br"
-                                                      },
-                                                      {
-                                                        "tag": "a",
-                                                        "classes": [
-                                                          "csa-ev-btn"
-                                                        ],
-                                                        "attrs": [
-                                                          "href",
-                                                          "rel",
-                                                          "target"
+                                                          "onclick",
+                                                          "type"
                                                         ],
                                                         "text": true
                                                       }
                                                     ]
+                                                  },
+                                                  {
+                                                    "tag": "a",
+                                                    "classes": [
+                                                      "cA-b"
+                                                    ],
+                                                    "attrs": [
+                                                      "href"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "cA-i"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "cA-ii"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "p",
+                                                            "classes": [
+                                                              "cA-in"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "cA-p"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cA-pt"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cA-px"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
                                                   }
-                                                ],
-                                                "many": true
+                                                ]
                                               }
                                             ]
                                           }
@@ -1685,94 +1827,6 @@
                       "aria-haspopup"
                     ],
                     "text": true
-                  }
-                ]
-              },
-              {
-                "tag": "div",
-                "classes": [
-                  "evo_elms"
-                ],
-                "children": [
-                  {
-                    "tag": "em",
-                    "classes": [
-                      "evo_tooltip_box"
-                    ]
-                  }
-                ]
-              },
-              {
-                "tag": "div",
-                "id": "evo_global_data",
-                "attrs": [
-                  "data-d"
-                ]
-              },
-              {
-                "tag": "div",
-                "id": "evo_lightboxes",
-                "classes": [
-                  "evo_lightboxes"
-                ],
-                "children": [
-                  {
-                    "tag": "div",
-                    "classes": [
-                      "eventcard",
-                      "eventon_events_list",
-                      "evo_lightbox"
-                    ],
-                    "children": [
-                      {
-                        "tag": "div",
-                        "classes": [
-                          "evo_content_in"
-                        ],
-                        "children": [
-                          {
-                            "tag": "div",
-                            "classes": [
-                              "evo_content_inin"
-                            ],
-                            "children": [
-                              {
-                                "tag": "div",
-                                "classes": [
-                                  "evo_lightbox_content"
-                                ],
-                                "children": [
-                                  {
-                                    "tag": "div",
-                                    "classes": [
-                                      "evo_lb_closer"
-                                    ],
-                                    "children": [
-                                      {
-                                        "tag": "span",
-                                        "classes": [
-                                          "evolbclose"
-                                        ],
-                                        "text": true
-                                      }
-                                    ]
-                                  },
-                                  {
-                                    "tag": "div",
-                                    "classes": [
-                                      "evcal_eventcard",
-                                      "eventon_list_event",
-                                      "evo_lightbox_body",
-                                      "evo_pop_body"
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
                   }
                 ]
               },
