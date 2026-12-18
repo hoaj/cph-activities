@@ -16,7 +16,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `judge` | The weekly judge of the analysis: a routine on claude.ai, its prompt and settings. |
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
-| `public` | The logo. |
+| `public` | The logo, and `og.png`, the picture of a shared link (the wordmark hva’skerder, its apostrophe the logo's pin); `bun server/scripts/make-icons.ts` makes them from `icon.svg`. |
 | `data` | The twelve areas, the S-train and Metro stations and lines, the hand-made table of places, the Facebook pages to follow (`facebook-pages.json`), and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources since removed from the plugin (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
