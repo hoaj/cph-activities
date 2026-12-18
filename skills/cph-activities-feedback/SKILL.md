@@ -2,7 +2,7 @@
 name: cph-activities-feedback
 description: Files a problem with the cph-activities plugin as a GitHub issue on hoaj/cph-activities, after the user approves the text. Use when a cph-activities CLI exits 3 (drift) or 1 (bug), when the plugin keeps being refused as automated traffic (exit 5 with `blocked`; a bug) or cannot do a Task the user needs (a feature request), or when the user says "report this" about it. Not for exit 2 (input), 4 (session) or other exit 5 (network).
 ---
-<!-- version: 0.62.3 -->
+<!-- version: 0.63.0 -->
 
 # cph-activities feedback
 
@@ -55,12 +55,12 @@ Several matches are normal (a closed issue and the issue filed when it came back
 |---|---|---|
 | open issue (if several, the lowest number) | +1 comment: `+1 on <version>, <os>` | no |
 | closed, `fixed-in` newer than `version` | tell the user to update the plugin and rerun | no |
-| closed, no `fixed-in` label | tell the user a fix is merged and on its way; +1 comment so a stuck release shows | no |
-| closed, `fixed-in` at or below `version` | create an issue that links the closed one (it came back) | yes |
+| closed, no `fixed-in` label (Drift: only when closed in the last 24 hours) | tell the user a fix is merged and on its way; +1 comment so a stuck release shows | no |
+| closed, `fixed-in` at or below `version`, or Drift closed over 24 hours ago with no `fixed-in` label (closed without a fix: a release follows a fix within minutes) | create an issue that links the closed one (it came back) | yes |
 | feature request that looks like the same Task | ask the user whether to +1 it instead | only if they say it differs |
 | none | create an issue | yes |
 
-With no open match and several closed ones, judge the closed rows by the most recently closed match (`closedAt`), and compare `version` with the highest `fixed-in` label among all of them.
+Drift means a match titled with a Fingerprint; a `bug:` title is a bug or block, whatever its labels. With no open match and several closed ones, judge the closed rows by the most recently closed match (`closedAt`): whether it has a `fixed-in` label and when it was closed are its own, and when it has one, compare `version` with the highest `fixed-in` label among all of them. The +1 or the link goes to that match.
 
 ### 3. Draft
 

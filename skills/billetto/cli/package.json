@@ -1,6 +1,6 @@
 {
   "name": "cph-activities-billetto-cli",
-  "version": "0.62.3",
+  "version": "0.63.0",
   "private": true,
   "type": "module",
   "scripts": {
