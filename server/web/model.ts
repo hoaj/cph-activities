@@ -52,12 +52,29 @@ export function dayChoice(day: string, n: number, now: Time): { main: string; su
 /** On the day button: the chosen day, `n` days from today. After midnight "i morgen" may be either day, so it is named. */
 export const dayLabel = (day: string, n: number, now: Time): string => (n === 1 && !isNight(now) ? t.tomorrow : capital(named(day, "short")));
 
-type State = "later" | "going" | "over" | "untimed";
-/** `now` is null on another day than today: nothing has begun. One with no end is over when it has begun. */
+type State = "later" | "going" | "started" | "over" | "untimed";
+/** How long one with no end is taken to go on after it begins: a concert, a quiz, a talk. */
+export const OPEN_MINUTES = 180;
+/** Minutes from one time to a later one. */
+const between = (a: Time, b: Time): number => (Date.parse(`${b}Z`) - Date.parse(`${a}Z`)) / 60_000;
+/** `now` is null on another day than today: nothing has begun. One with no end has «started» for OPEN_MINUTES, then it is over. */
 export function stateOf(e: Event, now: Time | null): State {
   if (e.start === null) return "untimed";
   if (now === null || e.start > now) return "later";
-  return e.end !== null && e.end > now ? "going" : "over";
+  if (e.end !== null) return e.end > now ? "going" : "over";
+  return between(e.start, now) < OPEN_MINUTES ? "started" : "over";
+}
+/** "40 min", "1 t 10 min", "2 t". */
+export function duration(m: number): string {
+  const [h, min] = [Math.floor(m / 60), Math.floor(m % 60)];
+  return [h && `${h} ${t.hours}`, (min || !h) && `${min} min`].filter(Boolean).join(" ");
+}
+/** Beside the time of what has begun: «I gang» when its end is ahead, «Startet» when it gave none; null for the rest. */
+export function status(e: Event, now: Time | null, long = false): Tag | null {
+  const s = stateOf(e, now);
+  if (s === "going") return { text: long ? t.goingNow : t.goingTag, kind: "going" };
+  if (s === "started") return { text: long ? t.startedAt(clock(e.start!)) : t.startedTag, kind: "started" };
+  return null;
 }
 /** The time chosen, in minutes after the day's midnight: from 05:00 to 05:00 the next morning, as the day runs. */
 export const MIN = 300;
@@ -84,7 +101,8 @@ export function toggleSlot(times: Slot[], s: Slot): Slot[] {
   return times.includes(s) ? times.filter((x) => x !== s) : PARTS.filter((p) => p === s || times.includes(p));
 }
 /** In the time chosen: it begins in it, or goes on at its start. One with no time always is. */
-export const inWindow = (e: Event, from: Time, to: Time): boolean => e.start === null || (e.start < to && (e.start >= from || (e.end !== null && e.end > from)));
+export const inWindow = (e: Event, from: Time, to: Time, live = false): boolean =>
+  e.start === null || (e.start < to && (e.start >= from || (e.end !== null && e.end > from) || (live && stateOf(e, from) === "started")));
 /** The parts of the list: what goes on at the start of the time chosen, what begins later, what has no time. */
 export function sections(events: Event[], from: Time): { going: Event[]; later: Event[]; untimed: Event[] } {
   return { going: events.filter((e) => e.start !== null && e.start < from), later: events.filter((e) => e.start !== null && e.start >= from), untimed: events.filter((e) => e.start === null) };
@@ -241,7 +259,7 @@ function kidsTag(a: { minAge: number | null; maxAge: number | null }): string {
   if (hi !== null) return t.kidsAges(agesLabel([a.minAge ?? 0, hi]));
   return a.minAge ? t.kidsFrom(a.minAge) : t.kidsAll;
 }
-export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };
+export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" | "going" | "started" };
 /** The small marks under an event in the list and on its card, each with its own colour. */
 export function tags(e: Event): Tag[] {
   const a = e.analysis;
@@ -289,9 +307,10 @@ export const whereMore = (p: Place | undefined): string => (p ? [addressOf(p), a
 /** The name of an event's kind inside its category, "Stand-up og comedy"; "" when it has none. */
 export const subName = (a: Event["analysis"]): string => (a?.subcategory && t.subcategories[a.category]?.[a.subcategory]) || "";
 /** In grey under an event in the list, after its category's dot: its kind, else its category; sold out is one of its marks. */
-export function meta(e: Event, p: Place | undefined): string {
+export function meta(e: Event, p: Place | undefined, now: Time | null = null): string {
   const cost = price(e);
-  return [e.analysis && (subName(e.analysis) || t.categories[e.analysis.category]), e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), !p?.point && t.notOnMap].filter(Boolean).join(" · ");
+  const begun = stateOf(e, now) === "started" && t.startedAgo(duration(between(e.start!, now!)));
+  return [e.analysis && (subName(e.analysis) || t.categories[e.analysis.category]), e.end && t.until(clock(e.end)), begun, cost && cleanText(cost, 60), !p?.point && t.notOnMap].filter(Boolean).join(" · ");
 }
 
 /** "10:00–17:00", or "10:00" when it has no end. */
@@ -358,7 +377,10 @@ export function detail(e: Event, p: Place | undefined, day: string, now: Time | 
   // the organiser's own page before a source's
   const first = e.home ? { url: e.home } : e.links[0];
   const host = first && new URL(first.url).hostname.replace(/^www\./, "");
-  const going = state === "going" ? t.going : state === "over" && e.end ? t.over : "";
+  const going =
+    state === "going" ? `, ${t.endsIn(duration(between(now!, e.end!)))}` :
+    state === "started" ? `, ${t.startedAgo(duration(between(e.start!, now!)))} · ${t.noEnd}` :
+    state === "over" && e.end ? t.over : "";
   return {
     title: e.title,
     time: e.start === null ? t.seePage : e.end ? span(e) : t.at(span(e)),

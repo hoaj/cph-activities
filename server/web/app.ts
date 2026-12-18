@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, status, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -203,7 +203,8 @@ const spans = () => slotSpans(times, startNow(), isToday() && single());
 const fromNow = () => single() && isToday() && (!times.length || times.includes("now"));
 const from = () => timeAt(day(), spans()[0]![0]);
 /** Whether an event is in the times chosen on its day `d`: the spans, worked out once for a pass over many. */
-const inSpans = (s = spans()) => (e: Event, d: string) => s.some(([a, b]) => inWindow(e, timeAt(d, a), timeAt(d, b)));
+// «Resten af dagen» also has what began without an end not long ago
+const inSpans = (s = spans()) => (e: Event, d: string) => s.some(([a, b]) => inWindow(e, timeAt(d, a), timeAt(d, b), fromNow() && a === startNow()));
 function inTime(a = areas): Event[] {
   const at = inSpans();
   return inAreaNow(a).filter((e) => at(e, day()));
@@ -689,12 +690,13 @@ function renderNotes(): void {
 /** An event in the list: its time, its title, where (in a place's own list: what), and its marks. */
 function rowOf(e: Event): HTMLElement {
   const p = placeAs(e, placeOf(e));
-  const second = venue ? meta(e, p) : where(p);
-  const third = venue ? "" : meta(e, p);
+  const second = venue ? meta(e, p, clockOf(e)) : where(p);
+  const third = venue ? "" : meta(e, p, clockOf(e));
   const marks = tags(e);
-  return h("li", e.soldOut ? { class: "sold" } : {},
+  const begun = status(e, clockOf(e));
+  return h("li", { class: [e.soldOut && "sold", begun?.kind].filter(Boolean).join(" ") },
     h("button", { type: "button", "data-event": e.id, "aria-pressed": String(e.id === eventId) },
-      h("span", { class: "at" }, startClock(e)),
+      h("span", { class: "at" }, startClock(e), begun && h("span", { class: `tag ${begun.kind}` }, begun.text)),
       h("span", { class: "what" },
         h("span", { class: "title" }, e.title),
         second && h("span", { class: "where" }, dot(colorOf(e)), h("span", {}, second)),
@@ -894,7 +896,9 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   // the place opens on Google Maps, for the way there
   const place = d.maps ? h("a", { class: "maps", href: d.maps, target: "_blank", rel: "noopener", title: t.onMaps, "aria-label": `${d.place}, ${t.onMaps}` }, d.place, icon(14, OUT)) : d.place;
   // sold out is said by the price
-  const marks = tags(e).filter((x) => x.kind !== "sold");
+  // what has begun says so first
+  const begun = status(e, clockOf(e), true);
+  const marks = [...(begun ? [begun] : []), ...tags(e).filter((x) => x.kind !== "sold")];
   return h("div", { class: "card", role: "dialog", tabindex: "-1", "aria-label": t.chosenEvent },
     bar(back ? backButton(back, () => (toPlace ? toEvents() : close())) : null, shareButton(e)),
     h("div", { class: "body" },
@@ -973,9 +977,9 @@ function renderCard(pinMap: Map<string, Event[]>): void {
 /** Each pin in the colour of its first event's category, with a ring when one goes on now. */
 function renderPins(pinMap: Map<string, Event[]>): void {
   const on = placeOf(eventOf(eventId))?.id ?? placeId;
-  const going = (at: Event[]) => !multi() && !venue && isToday() && at.some((e) => stateOf(e, now) === "going");
+  const live = (at: Event[], s: string) => !multi() && !venue && isToday() && at.some((e) => stateOf(e, now) === s);
   const places = placesNow();
-  map?.pins([...pinMap].map(([id, at]) => ({ place: places.get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) })));
+  map?.pins([...pinMap].map(([id, at]) => ({ place: places.get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: live(at, "going"), open: !live(at, "going") && live(at, "started") })));
 }
 function render(): void {
   marks();
