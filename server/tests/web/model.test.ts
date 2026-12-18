@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
-import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, placeAs, nextAge, pressAge, pressDay, status, duration, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
+import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, placeAs, nextAge, pressAge, pressDay, begun, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -43,12 +43,8 @@ describe("the time now", () => {
     const at = (start: string | null, end: string | null = null) => stateOf(ev({ start, end }), NOW);
     expect([at(`${DAY}T13:13`), at(`${DAY}T13:12`), at(`${DAY}T10:13`), at(`${DAY}T10:12`), at(`${DAY}T10:00`, `${DAY}T13:13`), at(`${DAY}T10:00`, `${DAY}T13:12`), at("2026-12-06T01:00"), at(null)]).toEqual(["later", "started", "started", "over", "going", "over", "later", "untimed"]);
   });
-  test("what has begun is marked: «I gang» while its end is ahead, «Startet» when it gave none", () => {
-    expect([status(ev({ start: `${DAY}T12:00`, end: `${DAY}T14:00` }), NOW), status(ev({ start: `${DAY}T12:00`, end: `${DAY}T14:00` }), NOW, true)]).toEqual([{ text: "I gang", kind: "going" }, { text: "I gang nu", kind: "going" }]);
-    expect([status(ev({ start: `${DAY}T12:00` }), NOW), status(ev({ start: `${DAY}T12:00` }), NOW, true)]).toEqual([{ text: "Startet", kind: "started" }, { text: "Startet kl. 12:00", kind: "started" }]);
-    expect([status(ev(), NOW), status(ev({ start: `${DAY}T09:00` }), NOW), status(ev({ start: `${DAY}T12:00` }), null)]).toEqual([null, null, null]);
-    expect(meta(ev({ start: `${DAY}T12:00`, analysis: null }), pl(), NOW)).toBe("startede for 1 t 12 min siden");
-    expect([duration(40), duration(60), duration(72)]).toEqual(["40 min", "1 t", "1 t 12 min"]);
+  test("what has begun, and goes on or may, says «startet» beside its time", () => {
+    expect([begun(ev({ start: `${DAY}T12:00`, end: `${DAY}T14:00` }), NOW), begun(ev({ start: `${DAY}T12:00` }), NOW), begun(ev(), NOW), begun(ev({ start: `${DAY}T09:00` }), NOW), begun(ev({ start: `${DAY}T12:00` }), null)]).toEqual([true, true, false, false, false]);
   });
   test("on another day nothing has begun", () => {
     expect(stateOf(ev({ start: `${DAY}T05:00` }), null)).toBe("later");
@@ -285,7 +281,7 @@ describe("the pins", () => {
 describe("a pressed event", () => {
   test("has it all", () => {
     expect(detail(ev({ start: `${DAY}T10:00`, end: `${DAY}T15:00`, description: "Planted text.", soldOut: true, links: [{ source: "billetto", url: "https://www.example.test/1" }, { source: "kultunaut", url: "https://other.test/" }, { source: "kultunaut", url: "https://other.test/2" }] }), pl(), DAY, NOW)).toEqual({
-      title: "Planted", time: "10:00–15:00", timeNote: "Lørdag 5. december, slutter om 1 t 48 min", place: "Planted Hus", address: "Planted Gade 1, 2500 Valby · Valby",
+      title: "Planted", time: "10:00–15:00", timeNote: "Lørdag 5. december, i gang nu", place: "Planted Hus", address: "Planted Gade 1, 2500 Valby · Valby",
       maps: "https://www.google.com/maps/search/?api=1&query=Planted+Hus%2C+Planted+Gade+1%2C+2500+Valby", price: "Pris ikke oplyst", soldOut: true,
       text: "Planted text.", link: { url: "https://www.example.test/1", label: "Læs mere på example.test" }, from: "Fundet hos Billetto og KultuNaut",
     });
@@ -295,8 +291,8 @@ describe("a pressed event", () => {
     expect(time({})).toEqual(["Kl. 19:00", "Lørdag 5. december"]);
     expect(time({ start: null })).toEqual(["Tid: se siden", "Lørdag 5. december"]);
     expect(time({ start: `${DAY}T10:00`, end: `${DAY}T11:00` })).toEqual(["10:00–11:00", "Lørdag 5. december, er slut"]);
-    expect(time({ start: `${DAY}T12:00`, end: `${DAY}T14:30` })).toEqual(["12:00–14:30", "Lørdag 5. december, slutter om 1 t 18 min"]);
-    expect(time({ start: `${DAY}T12:30` })).toEqual(["Kl. 12:30", "Lørdag 5. december, startede for 42 min siden · sluttid ikke oplyst"]);
+    expect(time({ start: `${DAY}T12:00`, end: `${DAY}T14:30` })).toEqual(["12:00–14:30", "Lørdag 5. december, i gang nu"]);
+    expect(time({ start: `${DAY}T12:30` })).toEqual(["Kl. 12:30 · startet", "Lørdag 5. december"]);
     expect(time({ start: `${DAY}T09:00` })).toEqual(["Kl. 09:00", "Lørdag 5. december"]);
     expect(time({ start: `${DAY}T10:00`, end: `${DAY}T11:00` }, null)).toEqual(["10:00–11:00", "Lørdag 5. december"]);
     // after midnight it is the next date
@@ -405,7 +401,7 @@ describe("in English", () => {
     expect(meta(ev({ end: `${DAY}T21:00`, price: { kind: "free", min: 0, max: 0, text: null }, soldOut: true }), pl({ point: null }))).toBe("until 21:00 · free · not on the map");
     expect(where(undefined)).toBe("Place not given");
     expect(detail(ev({ start: `${DAY}T10:00`, end: `${DAY}T15:00`, links: [{ source: "billetto", url: "https://www.example.test/1" }, { source: "kultunaut", url: "https://other.test/" }] }), pl(), DAY, NOW)).toMatchObject({
-      time: "10:00–15:00", timeNote: "Saturday 5 December, ends in 1 h 48 min", price: "Price not given", link: { label: "Read more on example.test" }, from: "Found on Billetto and KultuNaut",
+      time: "10:00–15:00", timeNote: "Saturday 5 December, on now", price: "Price not given", link: { label: "Read more on example.test" }, from: "Found on Billetto and KultuNaut",
     });
     expect(detail(ev(), undefined, DAY, NOW)).toMatchObject({ time: "At 19:00", place: "Place not given", address: "Not on the map" });
   });

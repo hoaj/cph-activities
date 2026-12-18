@@ -64,18 +64,8 @@ export function stateOf(e: Event, now: Time | null): State {
   if (e.end !== null) return e.end > now ? "going" : "over";
   return between(e.start, now) < OPEN_MINUTES ? "started" : "over";
 }
-/** "40 min", "1 t 10 min", "2 t". */
-export function duration(m: number): string {
-  const [h, min] = [Math.floor(m / 60), Math.floor(m % 60)];
-  return [h && `${h} ${t.hours}`, (min || !h) && `${min} min`].filter(Boolean).join(" ");
-}
-/** Beside the time of what has begun: «I gang» when its end is ahead, «Startet» when it gave none; null for the rest. */
-export function status(e: Event, now: Time | null, long = false): Tag | null {
-  const s = stateOf(e, now);
-  if (s === "going") return { text: long ? t.goingNow : t.goingTag, kind: "going" };
-  if (s === "started") return { text: long ? t.startedAt(clock(e.start!)) : t.startedTag, kind: "started" };
-  return null;
-}
+/** Whether it has begun and goes on, or may: «startet» beside its time. */
+export const begun = (e: Event, now: Time | null): boolean => ["going", "started"].includes(stateOf(e, now));
 /** The time chosen, in minutes after the day's midnight: from 05:00 to 05:00 the next morning, as the day runs. */
 export const MIN = 300;
 export const MAX = 1740;
@@ -259,7 +249,7 @@ function kidsTag(a: { minAge: number | null; maxAge: number | null }): string {
   if (hi !== null) return t.kidsAges(agesLabel([a.minAge ?? 0, hi]));
   return a.minAge ? t.kidsFrom(a.minAge) : t.kidsAll;
 }
-export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" | "going" | "started" };
+export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };
 /** The small marks under an event in the list and on its card, each with its own colour. */
 export function tags(e: Event): Tag[] {
   const a = e.analysis;
@@ -307,10 +297,9 @@ export const whereMore = (p: Place | undefined): string => (p ? [addressOf(p), a
 /** The name of an event's kind inside its category, "Stand-up og comedy"; "" when it has none. */
 export const subName = (a: Event["analysis"]): string => (a?.subcategory && t.subcategories[a.category]?.[a.subcategory]) || "";
 /** In grey under an event in the list, after its category's dot: its kind, else its category; sold out is one of its marks. */
-export function meta(e: Event, p: Place | undefined, now: Time | null = null): string {
+export function meta(e: Event, p: Place | undefined): string {
   const cost = price(e);
-  const begun = stateOf(e, now) === "started" && t.startedAgo(duration(between(e.start!, now!)));
-  return [e.analysis && (subName(e.analysis) || t.categories[e.analysis.category]), e.end && t.until(clock(e.end)), begun, cost && cleanText(cost, 60), !p?.point && t.notOnMap].filter(Boolean).join(" · ");
+  return [e.analysis && (subName(e.analysis) || t.categories[e.analysis.category]), e.end && t.until(clock(e.end)), cost && cleanText(cost, 60), !p?.point && t.notOnMap].filter(Boolean).join(" · ");
 }
 
 /** "10:00–17:00", or "10:00" when it has no end. */
@@ -377,13 +366,10 @@ export function detail(e: Event, p: Place | undefined, day: string, now: Time | 
   // the organiser's own page before a source's
   const first = e.home ? { url: e.home } : e.links[0];
   const host = first && new URL(first.url).hostname.replace(/^www\./, "");
-  const going =
-    state === "going" ? `, ${t.endsIn(duration(between(now!, e.end!)))}` :
-    state === "started" ? `, ${t.startedAgo(duration(between(e.start!, now!)))} · ${t.noEnd}` :
-    state === "over" && e.end ? t.over : "";
+  const going = state === "going" ? t.going : state === "over" && e.end ? t.over : "";
   return {
     title: e.title,
-    time: e.start === null ? t.seePage : e.end ? span(e) : t.at(span(e)),
+    time: e.start === null ? t.seePage : e.end ? span(e) : t.at(span(e)) + (state === "started" ? ` · ${t.started}` : ""),
     timeNote: capital(named(e.start?.slice(0, 10) ?? day, "long")) + going,
     place: p?.name || p?.address || t.noPlace,
     address: [whereMore(p), !p?.point && (whereMore(p) ? t.notOnMap : capital(t.notOnMap))].filter(Boolean).join(" · "),
