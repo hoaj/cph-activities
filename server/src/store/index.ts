@@ -58,6 +58,7 @@ export class Store {
     this.db.run(`CREATE TABLE IF NOT EXISTS seen (
       id TEXT NOT NULL, date TEXT NOT NULL, source TEXT NOT NULL, first_at TEXT NOT NULL, PRIMARY KEY (id, date)
     ) WITHOUT ROWID`);
+    this.db.run("CREATE INDEX IF NOT EXISTS seen_source ON seen (source, date)");
     this.db.run(`CREATE TABLE IF NOT EXISTS load (
       source TEXT NOT NULL, day TEXT NOT NULL, runs INTEGER NOT NULL, requests INTEGER NOT NULL, PRIMARY KEY (source, day)
     ) WITHOUT ROWID`);
@@ -134,8 +135,9 @@ export class Store {
     return this.db.query("SELECT source, day, runs, requests FROM load WHERE day >= ? ORDER BY source, day").all(from) as Load[];
   }
 
-  /** How many events a source has ever given for these dates (`seen`), whether or not they are still there. */
-  seenOn(source: Source, dates: readonly string[]): number {
+  /** How many events a source has ever given for these dates (`seen`), whether or not they are still there; without dates, for any date. */
+  seenOn(source: Source, dates?: readonly string[]): number {
+    if (!dates) return (this.db.query("SELECT COUNT(*) AS n FROM seen WHERE source = ?").get(source) as { n: number }).n;
     return (this.db.query("SELECT COUNT(*) AS n FROM seen WHERE source = ? AND date IN (SELECT value FROM json_each(?))").get(source, JSON.stringify(dates)) as { n: number }).n;
   }
 

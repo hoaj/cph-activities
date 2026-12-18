@@ -349,16 +349,19 @@ export function createCollector(o: CollectorOptions) {
       }
       if (todo.length) {
         // a site that changed may still answer, with nothing (#319): a visit that gives no row is failing (empty) when
-        // its answer could not read more than one row, or when the source has given at least EMPTY_AFTER events for
-        // the dates after today that it asked. Not for today alone, whose events many sources drop once they have begun.
-        const empty = !errors.length && !rows && (unreadable > 1 || store.seenOn(source, visit.dates) >= EMPTY_AFTER);
+        // the source has given at least EMPTY_AFTER events for the dates after today that it asked, or some and its
+        // answer could not read more than one row (most skills count those over their whole list, not the asked dates).
+        // Not for today alone, whose events many sources drop once they have begun.
+        const before = !errors.length && !rows ? store.seenOn(source, visit.dates) : 0;
+        const empty = before >= EMPTY_AFTER || (before > 0 && unreadable > 1);
         log("source_done", { source, fetched: todo.length, ...(empty && { empty: true, unreadable }) });
         // a visit counts as one turn: failed when any date failed, or when it was empty. One that gave no row is no
-        // turn at all when the source has given events for its coming days, so it closes no issue of a source that
-        // gives nothing: today and tomorrow alone may legitimately have nothing
+        // turn at all of a source that has ever given EMPTY_AFTER events, so it closes no issue of a source that gives
+        // nothing: today and tomorrow alone may legitimately have nothing, and an empty source stays open once the
+        // dates it had events for have passed
         if (errors.length) turnFailed(source, source, errors);
         else if (empty) turnFailed(source, source, [{ kind: "empty" }]);
-        else if (rows || store.seenOn(source, days(addDays(calendar, 1), DAYS)) < EMPTY_AFTER) turnWorked(source);
+        else if (rows || store.seenOn(source) < EMPTY_AFTER) turnWorked(source);
         // each extra skill is a subject of its own, so its issue names it, and a failing source does not hide it;
         // one that no date of the visit asked (no Folketeatret show that day) has not worked either
         for (const extra of EXTRA_SKILL[source] ?? []) {

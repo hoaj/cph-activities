@@ -330,10 +330,12 @@ describe("a visit that gives nothing (#319)", () => {
     }
   };
   test("migogkbh's: no row and every one unreadable, twice in a row, files `empty`, and closes nothing that is open", async () => {
+    // one event before, tomorrow: too few to count by, so it is the unreadable rows that count
+    store.saveDay("migogkbh", "2026-12-02", [row({ id: "migogkbh:1", source: "migogkbh", date: "2026-12-02" })], "2026-11-30T10:00:00.000Z");
     const c = collector({ sources: ["migogkbh"], fetchDay: async (s, d) => ({ ...result(s, d, []), complete: false, unreadable: 38 }) });
     await c.round();
     expect(filed).toEqual([]);
-    at("2026-12-01T13:00:00+01:00");
+    at("2026-12-01T19:00:00+01:00"); // tomorrow again, after its wait
     await c.round();
     expect(filed.map((r) => [r.source, r.kind, r.fingerprint])).toEqual([["migogkbh", "empty", undefined]]);
     expect(filed[0]!.skillVersion).toMatch(/^\d+\.\d+\.\d+$/);
@@ -393,6 +395,31 @@ describe("a visit that gives nothing (#319)", () => {
     rows = true;
     await round("2026-12-03T10:00:00+01:00");
     expect(resolved).toContain("vega");
+  });
+  /** Every turn of the schedule's hours, from one date to another. */
+  const hours = async (c: ReturnType<typeof collector>, from: number, to: number, each?: () => void) => {
+    for (let d = from; d <= to; d++) for (const h of ["03", "07", "10", "13", "16", "19", "22"]) {
+      at(`2026-12-${String(d).padStart(2, "0")}T${h}:10:00+01:00`);
+      await c.round();
+      each?.();
+    }
+  };
+  test("an empty source stays open after the dates it had events for have passed (review)", async () => {
+    let rows = true;
+    const c = collector({ sources: ["vega"], fetchDay: async (s, d) => result(s, d, rows ? three(s, d) : []) });
+    await c.round();
+    rows = false;
+    resolved = [];
+    await hours(c, 2, 20);
+    expect([...new Set(filed.map((r) => `${r.source}: ${r.kind}`))]).toEqual(["vega: empty"]);
+    expect(resolved).not.toContain("vega");
+  });
+  test("a venue with two unreadable cards on its list and events on some days only files nothing (review)", async () => {
+    // events on the 5th, 6th, 12th and 13th; the two cards it cannot read are on every answer, whatever its dates
+    const on = (d: string) => ["05", "06", "12", "13"].includes(d.slice(8));
+    const c = collector({ sources: ["citizen"], fetchDay: async (s, d) => ({ ...result(s, d, on(d) ? [row({ id: `citizen:${d}`, source: s, date: d })] : []), unreadable: 2, complete: false }) });
+    await hours(c, 1, 14);
+    expect(filed).toEqual([]);
   });
 });
 
