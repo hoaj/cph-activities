@@ -110,6 +110,14 @@ describe("next", () => {
     const r = run(["next"]);
     expect(r.out).toStartWith("MERGE 7\n");
   });
+  test("given an issue (the maintainer routine's), only that one", () => {
+    pulls({ number: 12, head: { ref: "claude/drift-fixer-7-20261206T120000", repo: { full_name: "owner/repo" } } },
+      { number: 13, head: { ref: "claude/drift-fixer-8-20261206T120000", repo: { full_name: "owner/repo" } } });
+    issues();
+    issue(7); issue(8);
+    expect(run(["next", "8"]).out).toStartWith("MERGE 8\n");
+    expect(run(["next", "9"]).out).toBe("NONE\n");
+  });
   test("one whose issue is closed waits, and blocks every other issue without a word", () => {
     pulls({ number: 12, head: { ref: "claude/drift-fixer-7-20261206T120000", repo: { full_name: "owner/repo" } } });
     issue(7, ["drift"], { state: "closed" });

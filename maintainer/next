@@ -1,0 +1,136 @@
+#!/bin/bash
+# The maintainer's routine runs this first, and again after each issue (prompt.md): the next issue it may take, by the
+# rules of #319, marked maintainer-working. It prints one of
+#   NONE           nothing to do
+#   BUSY           another run holds the lock: an open issue it labelled maintainer-working less than 3 hours ago
+#   <n> <kind>     the issue, and whose steps it takes: drift (the drift fixer's), crash (the crash fixer's) or general;
+#                  then a line for each thing to know: the maintainer answered, its pull request is open, a run left it
+# Calling it again ends the issue handed out before (its lock goes), and hands out none twice in a session.
+#   --peek   for maintainer.yml: reads only, prints the same, and exits 0 when it found an issue, 1 when not
+#   JITTER=<s>, CLAIM_WAIT=<s>   the pauses that keep two runs started together apart (tests set them to 0)
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+peek=; [ "${1:-}" != --peek ] || peek=1
+log() { echo "next: $*" >&2; }
+# finish <line> <exit code with --peek>
+finish() { echo "$1"; [ -n "$peek" ] && exit "$2"; exit 0; }
+# since <issue> <label>: when it last got the label, or nothing. Asked anew each time: the lock is about now.
+since() { gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$2\") | .created_at" | tail -1; }
+
+prev=
+if [ -z "$peek" ]; then
+  mkdir -p "$STATE" && touch "$STATE/seen" || { log "could not write $STATE"; finish NONE 1; }
+  if [ ! -e "$STATE/ready" ]; then
+    have="$(gh api --paginate "repos/$REPO/labels?per_page=100" --jq '.[].name')" || have=
+    for l in "$WORKING ededed The maintainer routine is working on this issue" "waiting ededed The maintainer routine looks at this again on the date it gave" \
+      "needs-you fbca04 The maintainer routine asks the maintainer something"; do
+      set -- $l
+      grep -qxF "$1" <<<"$have" || try api -X POST "repos/$REPO/labels" -f name="$1" -f color="$2" -f description="${l#* * }" >/dev/null || log "could not make the label $1"
+    done
+    touch "$STATE/ready"
+    # Two runs started together: the later one then sees the first one's lock.
+    sleep $(( RANDOM % (${JITTER:-60} + 1) ))
+  fi
+  # The issue handed out before has ended, or was left: its lock goes.
+  prev="$(cat "$STATE/claimed" 2>/dev/null)"
+  [ -z "$prev" ] || release "$prev"
+fi
+
+all="$(gh api --paginate "repos/$REPO/issues?state=open&per_page=100" \
+  --jq '.[] | select(.pull_request | not) | {number, title, user: .user.login, labels: [.labels[].name]}' | jq -sc .)" ||
+  { log "could not list the issues"; finish NONE 1; }
+stale="$(when -10800)"; today="$(date -u +%F)"
+
+# The lock: an issue another run labelled less than 3 hours ago. An older label is a run that died.
+for n in $(jq -r --arg w "$WORKING" '.[] | select(.labels | index($w)) | .number' <<<"$all"); do
+  [ "$n" != "$prev" ] || continue
+  t="$(since "$n" "$WORKING")" || { log "could not read #$n's events"; finish BUSY 1; }
+  [[ "$t" < "$stale" ]] || { log "#$n is being worked on"; finish BUSY 1; }
+done
+
+# check <issue as JSON>: whether it may be taken now. Sets n, title, user, labels, and drop (the labels it loses when
+# taken) and answered (the labels the maintainer answered).
+check() {
+  local c='' last='' d l
+  n="$(jq -r .number <<<"$1")"; title="$(jq -r .title <<<"$1")"; user="$(jq -r .user <<<"$1")"; labels="$(jq -r '.labels[]' <<<"$1")"
+  drop=; answered=
+  has() { grep -qxF "$1" <<<"$labels"; }
+  # since the label, a comment of the maintainer's own
+  after() { local t; [ -n "$last" ] && t="$(since "$n" "$1")" && [[ "$last" > "$t" ]]; }
+  has analysis-judge && return 1 # the weekly judge's report
+  [ -n "$peek" ] || ! grep -qxF "$n" "$STATE/seen" || return 1
+  local theirs=; [ "$user" = "$MAINTAINER" ] || [ "$user" = "github-actions[bot]" ] || theirs=1
+  if [ -n "$theirs" ] || has needs-you || has fixer-stopped || has waiting || has fixer-working || has crash-fixer-working; then
+    c="$(gh api --paginate "repos/$REPO/issues/$n/comments?per_page=100" | jq -cs 'add // []')" || return 1
+    last="$(jq -r "[.[] | select($(human)) | .created_at] | max // \"\"" <<<"$c")"
+  fi
+  # Anyone else's issue: only once the maintainer adopted it with a comment.
+  [ -z "$theirs" ] || [ -n "$last" ] || return 1
+  # A question or a stop: only once the maintainer answered it.
+  for l in needs-you fixer-stopped; do
+    has "$l" || continue
+    after "$l" || return 1
+    drop+=" $l"; answered+=" $l"
+  done
+  if has waiting; then
+    # the date of maintainer/later's last comment; a label put on by hand has none, and waits for the maintainer
+    d="$(jq -r --arg m "$MAINTAINER" '[.[] | select(.user.login == $m) | (.body // "") | capture("<!-- maintainer waiting (?<d>[0-9]{4}-[0-9]{2}-[0-9]{2}) -->").d] | last // ""' <<<"$c")"
+    if after waiting; then answered+=" waiting"
+    elif [ -z "$d" ] || [[ "$d" > "$today" ]]; then return 1; fi
+    drop+=" waiting"
+  fi
+  # A fixer's own lock, younger than 3 hours: another routine is on it (the drift fixer, or the crash fixer until it is
+  # switched off).
+  for l in fixer-working crash-fixer-working; do
+    has "$l" || continue
+    if [[ "$(since "$n" "$l")" > "$stale" ]] && ! after "$l"; then return 1; fi
+  done
+  return 0
+}
+
+# kind: whose steps the issue takes.
+kind_for() {
+  if grep -qxF website <<<"$labels"; then kind=crash
+  elif grep -qxF collector <<<"$labels" && [[ "$title" =~ ^collector:\ .+:\ (bug|crash|timeout|input|failed)$ ]]; then kind=crash
+  elif [ "$user" = "github-actions[bot]" ] && (. fixer/lib.sh && kind_of "$title" "$labels"); then kind=drift
+  else kind=general; fi
+}
+
+# The order: a website that is down, then the collector's and the daily check's issues, then the rest; oldest first.
+order="$(jq -c 'map([(if (.labels | index("website")) then 0
+    elif (.labels | index("collector") or index("drift")) or (.title | startswith("cph-activities:") or startswith("check: cph-activities:")) then 1
+    else 2 end), .number, .]) | sort_by(.[0], .[1]) | .[] | .[2]' <<<"$all")"
+found=
+while IFS= read -r i; do
+  [ -n "$i" ] || continue
+  if check "$i"; then found=1; break; fi
+done <<<"$order"
+[ -n "$found" ] || finish NONE 1
+kind_for
+[ -z "$peek" ] || finish "$n $kind" 0
+
+# Take it. A label left by a run that died goes first, so that the lock's time is now.
+left=; ! grep -qxF "$WORKING" <<<"$labels" || { left=1; unlabel "$n" "$WORKING"; }
+label "$n" "$WORKING" || { log "could not mark #$n"; finish NONE 1; }
+echo "$n" >"$STATE/claimed"; echo "$n" >>"$STATE/seen"
+# Two runs that took an issue at once: the one that labelled first goes on, the other leaves it.
+sleep "${CLAIM_WAIT:-20}"
+mine="$(since "$n" "$WORKING")"
+for m in $(gh api --paginate "repos/$REPO/issues?state=open&labels=$WORKING&per_page=100" --jq '.[].number'); do
+  [ "$m" != "$n" ] || continue
+  t="$(since "$m" "$WORKING")"
+  if [[ "$t" > "$stale" ]] && { [[ "$t" < "$mine" ]] || { [ "$t" = "$mine" ] && [ "$m" -lt "$n" ]; }; }; then
+    release "$n"; log "#$m was taken by another run first"; finish BUSY 1
+  fi
+done
+for l in $drop; do unlabel "$n" "$l"; done
+
+echo "$n $kind"
+[ -z "$answered" ] || echo "answered: the maintainer commented since it was labelled${answered}: their comments say how to go on"
+[ -z "$left" ] || echo "left: a run took this issue and did not end it"
+gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
+  --jq ".[] | select(.head.repo.full_name == \"$REPO\" and (.head.ref | startswith(\"$BRANCH_PREFIX$n-\"))) | \"pull request: #\(.number) is open: end it with maintainer/merge \(.number)\"" ||
+  log "could not list the pull requests"
+exit 0
