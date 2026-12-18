@@ -9,7 +9,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "folketeatret",
   repo: "hoaj/cph-activities",
-  version: "0.63.1",
+  version: "0.64.0",
   generatedWith: "0.35.3",
   origin: "https://billet.folketeatret.dk",
   graphqlPath: "/graphql",

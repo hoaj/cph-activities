@@ -63,6 +63,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   parkrun: () => load(import("../../../skills/parkrun/cli/src/main"), import("../../../skills/parkrun/cli/src/site"), import("../../../skills/parkrun/cli/src/registry")),
   cykom: () => load(import("../../../skills/cykom/cli/src/main"), import("../../../skills/cykom/cli/src/site"), import("../../../skills/cykom/cli/src/registry")),
   sydhavnensvinbar: () => load(import("../../../skills/sydhavnensvinbar/cli/src/main"), import("../../../skills/sydhavnensvinbar/cli/src/site"), import("../../../skills/sydhavnensvinbar/cli/src/registry")),
+  forelsketienfart: () => load(import("../../../skills/forelsketienfart/cli/src/main"), import("../../../skills/forelsketienfart/cli/src/site"), import("../../../skills/forelsketienfart/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
   folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
@@ -280,6 +281,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "sydhavnensvinbar":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.sydhavnensvinbar(o, D)); } });
+      break;
+    case "forelsketienfart":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.forelsketienfart(o, D)); } });
       break;
     case "ffi":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ffi(o, D)); } });

@@ -1,0 +1,147 @@
+{
+  "operation": "POST /.well-known/shopify/monorail/unstable/produce_batch",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "ping",
+  "host": "forelsketienfart.dk",
+  "method": "POST",
+  "path": "/.well-known/shopify/monorail/unstable/produce_batch",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "text/plain",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "metadata": {
+            "type": "object",
+            "fields": {
+              "event_sent_at_ms": {
+                "type": "number"
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "fields": {
+                "schema_id": {
+                  "type": "string"
+                },
+                "payload": {
+                  "type": "object",
+                  "fields": {
+                    "version": {
+                      "type": "string"
+                    },
+                    "bundle_target": {
+                      "type": "string"
+                    },
+                    "page_url": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "surface": {
+                      "type": "string"
+                    },
+                    "shop_id": {
+                      "type": "number"
+                    },
+                    "navigation_type": {
+                      "type": "string"
+                    },
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "trekkie_state": {
+                      "type": "string"
+                    },
+                    "user_can_be_tracked": {
+                      "type": "string"
+                    },
+                    "pixel_id": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "pixel_app_id": {
+                      "type": "string",
+                      "format": "numeric"
+                    },
+                    "pixel_source": {
+                      "type": "string"
+                    },
+                    "pixel_runtime_context": {
+                      "type": "string"
+                    },
+                    "pixel_script_version": {
+                      "type": "string"
+                    },
+                    "pixel_configuration": {
+                      "type": "string"
+                    },
+                    "pixel_event_schema_version": {
+                      "type": "string"
+                    },
+                    "duration": {
+                      "type": "number"
+                    },
+                    "start_time": {
+                      "type": "number"
+                    },
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "pixel_name": {
+                      "type": "string"
+                    }
+                  },
+                  "optional": [
+                    "duration",
+                    "navigation_type",
+                    "pixel_app_id",
+                    "pixel_configuration",
+                    "pixel_event_schema_version",
+                    "pixel_id",
+                    "pixel_name",
+                    "pixel_runtime_context",
+                    "pixel_script_version",
+                    "pixel_source",
+                    "request_id",
+                    "session_id",
+                    "start_time",
+                    "trekkie_state",
+                    "user_can_be_tracked"
+                  ]
+                },
+                "metadata": {
+                  "type": "object",
+                  "fields": {
+                    "event_created_at_ms": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 16,
+  "aborted": 16
+}

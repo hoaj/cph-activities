@@ -1,0 +1,381 @@
+{
+  "operation": "GET /collections/:id",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "forelsketienfart.dk",
+  "method": "GET",
+  "path": "/collections/:id",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json+oembed",
+      "headers": {
+        "access-control-allow-origin": null,
+        "alt-svc": null,
+        "cdn-cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-language": null,
+        "content-length": null,
+        "content-security-policy": null,
+        "content-type": "application/json+oembed",
+        "date": null,
+        "etag": null,
+        "link": null,
+        "nel": null,
+        "powered-by": null,
+        "priority": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "shopify-complexity-score": null,
+        "shopify-complexity-score-v2": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-dc": null,
+        "x-download-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "cart_currency",
+        "localization"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "title": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "products": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "product_id": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "brand": {
+                    "type": "string"
+                  },
+                  "offers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "offer_id": {
+                          "type": "number"
+                        },
+                        "sku": {
+                          "type": "null"
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "currency_code": {
+                          "type": "string"
+                        },
+                        "in_stock": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "thumbnail_url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "thumbnail_url": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string",
+              "format": "numeric"
+            },
+            "type": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "products[].description",
+          "outline": [
+            {
+              "tag": "div",
+              "classes": [
+                "x_elementToProof"
+              ],
+              "text": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                },
+                {
+                  "tag": "em",
+                  "text": true
+                },
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "span",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "a",
+                      "attrs": [
+                        "href"
+                      ],
+                      "text": true
+                    },
+                    {
+                      "tag": "br",
+                      "many": true
+                    },
+                    {
+                      "tag": "i",
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "br",
+                          "many": true
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "b",
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "br"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "id": ":id",
+                  "classes": [
+                    "x_OWAAutoLink"
+                  ],
+                  "attrs": [
+                    "data-auth",
+                    "data-linkindex",
+                    "href",
+                    "title"
+                  ]
+                },
+                {
+                  "tag": "b",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "br"
+                    }
+                  ]
+                },
+                {
+                  "tag": "i",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "br"
+                    }
+                  ]
+                },
+                {
+                  "tag": "p",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "span",
+                      "text": true,
+                      "many": true
+                    },
+                    {
+                      "tag": "i",
+                      "text": true,
+                      "children": [
+                        {
+                          "tag": "br"
+                        }
+                      ],
+                      "many": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "div",
+                  "classes": [
+                    "product__description",
+                    "quick-add-hidden",
+                    "rte"
+                  ],
+                  "children": [
+                    {
+                      "tag": "p",
+                      "children": [
+                        {
+                          "tag": "strong",
+                          "text": true
+                        },
+                        {
+                          "tag": "br"
+                        },
+                        {
+                          "tag": "em",
+                          "text": true,
+                          "children": [
+                            {
+                              "tag": "a",
+                              "attrs": [
+                                "href"
+                              ],
+                              "text": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "p",
+                  "classes": [
+                    "inline-richtext",
+                    "product__text"
+                  ],
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "text": true
+                    }
+                  ]
+                }
+              ],
+              "many": true
+            },
+            {
+              "tag": "ul",
+              "children": [
+                {
+                  "tag": "li",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "br"
+                    }
+                  ],
+                  "many": true
+                },
+                {
+                  "tag": "li",
+                  "classes": [
+                    "x_elementToProof"
+                  ],
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "br",
+                      "many": true
+                    }
+                  ],
+                  "many": true
+                }
+              ],
+              "many": true
+            },
+            {
+              "tag": "p",
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "br"
+                    }
+                  ]
+                },
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "span",
+                  "text": true,
+                  "many": true
+                },
+                {
+                  "tag": "em",
+                  "text": true,
+                  "children": [
+                    {
+                      "tag": "a",
+                      "attrs": [
+                        "href"
+                      ],
+                      "text": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
