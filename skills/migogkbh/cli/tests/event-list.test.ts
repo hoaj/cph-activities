@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
+import getEventPage from "../src/operations/getEventPage";
 import { isDistrict, momentOf, priceOf, slugOf, startsIn, toRow, type Detail, type Item, type Page } from "../src/lib/events";
 import site from "../src/site";
 import { failure, fakeFetch, html, json, makeDeps, tempHome, type Recorded } from "./helpers";
@@ -12,7 +13,8 @@ afterEach(() => home.cleanup());
 const PAGE = "https://migogkbh.dk/kalender/begivenhed";
 
 /** What an event's page states: its schema.org Event, its title bar's time line and its ticket button's label. */
-type PageOf = { start?: string | null; end?: string | null; price?: string | null; ticketUrl?: string | null; time?: string; label?: string | null };
+/** `event` adds to or overrides the schema.org Event's fields; a `time` of null leaves the title bar out. */
+type PageOf = { start?: string | null; end?: string | null; price?: string | null; ticketUrl?: string | null; time?: string | null; label?: string | null; event?: Record<string, unknown> };
 type Ev = { slug: string; title?: string; starts?: string; places?: string[]; categories?: string[]; detail?: Partial<Detail> | null; page?: PageOf | null };
 
 /** One <li> as the calendar's list writes it. */
@@ -38,6 +40,7 @@ const pageOf = (e: Ev): Required<PageOf> => ({
   ticketUrl: "https://tickets.example/1?a=1&amp;b=2",
   time: "Kl. 16:00 - 18:00",
   label: "(120 DKK)",
+  event: {},
   ...e.page,
 });
 
@@ -46,7 +49,7 @@ const page = (e: Ev): Page => {
   const p = pageOf(e);
   return {
     ld: { "@graph": [{ "@type": "Event", startDate: p.start!, endDate: p.end, offers: { price: p.price, url: p.ticketUrl } }, { "@type": "Organization" }] },
-    when: ["10. december 2030", p.time],
+    when: ["10. december 2030", p.time!],
     ticketLabel: p.label,
   };
 };
@@ -54,10 +57,10 @@ const page = (e: Ev): Page => {
 /** The event's page as the site writes it: schema.org data in one @graph, a title bar, a ticket button. */
 const pageHtml = (e: Ev) => {
   const p = pageOf(e);
-  const ld = { "@context": "https://schema.org", "@graph": [{ "@type": "Event", name: "x", ...(p.start !== null && { startDate: p.start }), endDate: p.end, offers: { "@type": "Offer", ...(p.price !== null && { price: p.price }), url: p.ticketUrl } }, { "@type": "Organization", name: "MigogKBH" }] };
+  const ld = { "@context": "https://schema.org", "@graph": [{ "@type": "Event", name: "x", ...(p.start !== null && { startDate: p.start }), endDate: p.end, offers: { "@type": "Offer", ...(p.price !== null && { price: p.price }), url: p.ticketUrl }, ...p.event }, { "@type": "Organization", name: "MigogKBH" }] };
   return `<html><head><script type="application/ld+json" class="rank-math-schema-pro">${JSON.stringify(ld)}</script></head><body>
     <div class="single container single-event"><div class="articles"><article><h1 class="large-article-headline">x</h1>
-    <div class="title-bar">10. december 2030 <br>${p.time}</div>
+    ${p.time === null ? "" : `<div class="title-bar">10. december 2030 <br>${p.time}</div>`}
     <div class="buttons"><a href="${p.ticketUrl}" class="white red" id="ticket-button-1">Billet${p.label === null ? "" : ` <span class="dimming">${p.label}</span>`}</a></div>
     <section class="data"><div class="title-bar">Sted</div></section></article></div></div></body></html>`;
 };
@@ -292,10 +295,25 @@ describe("event list", () => {
     const noEvent = await failure(run(siteOf([{ slug: "a", page: { start: null } }, { slug: "b", page: { start: null } }])));
     expect(noEvent.kind).toBe("drift");
     expect(noEvent.fingerprint).toStartWith("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:");
+    // an Event of another shape is the page's Drift too, never an entry the Contract strips down to its @type
+    const otherShape = await failure(run(siteOf([{ slug: "a", page: { event: { offers: [{ "@type": "Offer", price: "10" }] } } }, { slug: "b", page: { event: { startDate: 123 } } }])));
+    expect(otherShape.kind).toBe("drift");
+    expect(otherShape.fingerprint).toStartWith("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:zod:ld.@graph");
+    // no title bar: the page's Drift, never the schema.org end the site may not show
+    const noTitleBar = await failure(run(siteOf([{ slug: "a", page: { time: null } }, { slug: "b", page: { time: null } }])));
+    expect(noTitleBar.kind).toBe("drift");
+    expect(noTitleBar.fingerprint).toBe("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:zod:when:invalid_type");
+  });
+  test("an Event of another shape is never read as one with no start (review of #322)", () => {
+    const parse = (ev: Record<string, unknown>) => getEventPage.response.safeParse({ ld: { "@graph": [{ "@type": "Event", startDate: "2030-12-10 16:00:00", ...ev }, { "@type": "Organization" }] }, when: [], ticketLabel: null });
+    expect(parse({}).success).toBe(true);
+    for (const ev of [{ offers: [{ price: "10" }] }, { startDate: 123 }, { endDate: 5 }, { startDate: undefined }]) expect(parse(ev).success).toBe(false);
   });
   test("one odd event, or one event alone, is counted unreadable, and a site that stops answering is no Drift", async () => {
     const odd = await run(siteOf([{ slug: "a" }, { slug: "b", page: { start: null } }]));
     expect(odd.out).toMatchObject({ total: 1, complete: false, skipped: { unreadable: 1 } });
+    const oddShape = await run(siteOf([{ slug: "a" }, { slug: "b", page: { event: { offers: [{ price: "10" }] } } }]));
+    expect(oddShape.out).toMatchObject({ total: 1, complete: false, skipped: { unreadable: 1 }, events: [{ id: "a" }] });
     const alone = await run(siteOf([{ slug: "a", page: { start: "soon" } }]));
     expect(alone.out).toMatchObject({ total: 0, complete: false, skipped: { unreadable: 1 } });
     const down = await run((req) => (req.url.startsWith(PAGE) ? new Response("", { status: 503 }) : siteOf([{ slug: "a" }, { slug: "b" }])(req)));

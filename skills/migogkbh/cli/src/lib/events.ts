@@ -13,7 +13,7 @@ type EventLd = {
   offers?: { price?: string | number | null; url?: string | null } | null;
 };
 /** What an event's own page says of it: its schema.org data, the title bar under its heading, its ticket button's label. */
-export type Page = { ld: { "@graph": (EventLd | { "@type"?: unknown })[] }; when: string[] | null; ticketLabel: string | null };
+export type Page = { ld: { "@graph": (EventLd | { "@type"?: unknown })[] }; when: string[]; ticketLabel: string | null };
 
 export type Row = {
   id: string;
@@ -158,7 +158,7 @@ export function toRow(item: Item, detail: Detail | undefined, page: Page | undef
   // a run over more than a day (an exhibition, a weekend market): no single day to show it on
   if (end && hoursBetween(start, end) > 24) return { skip: "severalDays" };
   // the page's title bar shows "Kl. 12:45" alone when the site shows no end: the end its data has then is none it states
-  const endShown = !page!.when || page!.when.some((l) => /\s[-–]\s/.test(l));
+  const endShown = page!.when.some((l) => /\s[-–]\s/.test(l));
   const places = item.places.map((p) => p.trim()).filter(Boolean);
   const stated = priceOf(ld.offers?.price);
   // a 0 the ticket button does not call "Gratis" is a ticket field left empty

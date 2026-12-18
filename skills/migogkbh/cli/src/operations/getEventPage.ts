@@ -32,10 +32,13 @@ export default defineOperation({
   response: z.object({
     ld: z.object({
       "@graph": z
-        .array(z.union([event, z.object({ "@type": z.unknown() })]))
+        // the other entries (the site, its organisation) are not read; an Event that is not the shape above is Drift,
+        // never one of them, so it is not stripped down to its @type and silently counted unreadable
+        .array(z.union([event, z.object({ "@type": z.unknown() }).refine((t) => t["@type"] !== "Event", "an Event that is not the shape above")]))
         .refine((g) => g.some((t) => t["@type"] === "Event"), "the page's schema.org data holds no Event"),
     }),
-    when: z.array(z.string()).nullable(),
+    // required: without it the command could not tell an end the site shows from one it does not
+    when: z.array(z.string()),
     ticketLabel: z.string().nullable(),
   }),
   needs: {
