@@ -134,6 +134,11 @@ export class Store {
     return this.db.query("SELECT source, day, runs, requests FROM load WHERE day >= ? ORDER BY source, day").all(from) as Load[];
   }
 
+  /** How many events a source has ever given for these dates (`seen`), whether or not they are still there. */
+  seenOn(source: Source, dates: readonly string[]): number {
+    return (this.db.query("SELECT COUNT(*) AS n FROM seen WHERE source = ? AND date IN (SELECT value FROM json_each(?))").get(source, JSON.stringify(dates)) as { n: number }).n;
+  }
+
   /** How many events of each source were first fetched on each day in UTC from `from` on, and how far ahead of their date, in days, at the median. */
   firstSeen(from: string): { source: string; day: string; events: number; aheadDays: number }[] {
     const rows = this.db.query("SELECT source, substr(first_at, 1, 10) AS day, date FROM seen WHERE first_at >= ? ORDER BY source, day").all(from) as { source: string; day: string; date: string }[];

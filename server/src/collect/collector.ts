@@ -57,6 +57,8 @@ const DAY = 24 * HOUR;
 /** So many pages in a row that could not be read end the source's reading for an hour. */
 const PAGE_FAILURES = 3;
 const DAY_TIMEOUT_MS = 300_000;
+/** A visit with no row is failing (`empty`) when the source has given at least so many events for its dates before: one or two may go legitimately. */
+const EMPTY_AFTER = 3;
 /** Sources whose robots.txt asks for a pause between requests (Crawl-delay), and how long: kept between two of their days. */
 const CRAWL_DELAY_MS: Partial<Record<Source, number>> = { femoeren: 3_000 };
 /** Skills that send every request from their own Chrome (transport "browser"): a fetch handed to them would replace it. */
@@ -129,8 +131,8 @@ export function createCollector(o: CollectorOptions) {
     maybeOpen.delete(subject);
   }
 
-  /** One date of a source; what failed, or nothing. */
-  async function collectDay(source: Source, date: string, warnings: SourceError[], asked: Set<string>, visit: Visit): Promise<SourceError[]> {
+  /** One date of a source. */
+  async function collectDay(source: Source, date: string, warnings: SourceError[], asked: Set<string>, visit: Visit): Promise<DayFetch> {
     const c = counted();
     const started = now();
     const at = iso();
@@ -149,7 +151,7 @@ export function createCollector(o: CollectorOptions) {
       ...(!r.ok && { errors: r.errors.map((e) => ({ kind: e.kind, command: e.command, message: e.message.slice(0, 200) })) }),
       ...(r.warnings.length > 0 && { warnings: r.warnings.map((e) => ({ kind: e.kind, command: e.command, message: e.message.slice(0, 200) })) }),
     });
-    return r.ok ? [] : r.errors;
+    return r;
   }
 
   const dueOf = (source: Source) => {
@@ -333,19 +335,30 @@ export function createCollector(o: CollectorOptions) {
     const asked = new Set<string>();
     try {
       const todo = dueOf(source);
+      let rows = 0, unreadable = 0;
       // the dates one call answers (Visit); today alone, since a venue's list drops what has begun and calls itself incomplete for it
       const calendar = copenhagen(now()).slice(0, 10);
       const visit: Visit = { dates: todo.map((d) => d.date).filter((d) => d > calendar) };
       for (const [i, d] of todo.entries()) {
         if (i && CRAWL_DELAY_MS[source]) await sleep(CRAWL_DELAY_MS[source]!);
         if (abort.signal.aborted) return;
-        errors.push(...(await collectDay(source, d.date, warnings, asked, visit)));
+        const r = await collectDay(source, d.date, warnings, asked, visit);
+        if (!r.ok) errors.push(...r.errors);
+        rows += r.items.length;
+        unreadable = Math.max(unreadable, r.unreadable);
       }
       if (todo.length) {
-        log("source_done", { source, fetched: todo.length });
-        // a visit counts as one turn: failed when any date failed
+        // a site that changed may still answer, with nothing (#319): a visit that gives no row is failing (empty) when
+        // its answer could not read more than one row, or when the source has given at least EMPTY_AFTER events for
+        // the dates after today that it asked. Not for today alone, whose events many sources drop once they have begun.
+        const empty = !errors.length && !rows && (unreadable > 1 || store.seenOn(source, visit.dates) >= EMPTY_AFTER);
+        log("source_done", { source, fetched: todo.length, ...(empty && { empty: true, unreadable }) });
+        // a visit counts as one turn: failed when any date failed, or when it was empty. One that gave no row is no
+        // turn at all when the source has given events for its coming days, so it closes no issue of a source that
+        // gives nothing: today and tomorrow alone may legitimately have nothing
         if (errors.length) turnFailed(source, source, errors);
-        else turnWorked(source);
+        else if (empty) turnFailed(source, source, [{ kind: "empty" }]);
+        else if (rows || store.seenOn(source, days(addDays(calendar, 1), DAYS)) < EMPTY_AFTER) turnWorked(source);
         // each extra skill is a subject of its own, so its issue names it, and a failing source does not hide it;
         // one that no date of the visit asked (no Folketeatret show that day) has not worked either
         for (const extra of EXTRA_SKILL[source] ?? []) {
