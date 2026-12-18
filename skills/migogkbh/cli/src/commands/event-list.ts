@@ -1,16 +1,36 @@
 import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
+import { Failure } from "../runtime/envelope";
+import { driftFingerprint } from "../runtime/fingerprint";
+import getEventPage from "../operations/getEventPage";
 import getEvents from "../operations/getEvents";
 import listEvents from "../operations/listEvents";
-import { isRealDate, selectEvents, slugOf, type Detail, type Item } from "../lib/events";
+import site from "../site";
+import { isRealDate, selectEvents, slugOf, startsIn, type Detail, type Item, type Page } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
+/** The command's own Drift: its result is no longer what the site holds. */
+const drift = (path: string, code: string, message: string) =>
+  new Failure("drift", `event list: ${message}`, { fingerprint: driftFingerprint(site, "event list", "output", path, code), diff: [{ path, code }] });
+
 /** The list's pages asked for at most: 100 events each. */
 const MAX_PAGES = 10;
 const PER_PAGE = 100;
+
+/** One event's page, or why not: Drift on this page, or a network failure. A block by the site always ends the run. */
+async function readPage(read: () => Promise<Page>): Promise<{ page?: Page; drift?: Failure }> {
+  try {
+    return { page: await read() };
+  } catch (e) {
+    if (!(e instanceof Failure)) throw e;
+    if (e.kind === "drift") return { drift: e };
+    if (e.kind === "network" && !e.details.blocked) return {};
+    throw e;
+  }
+}
 
 const row = z.object({
   id: z.string().min(1),
@@ -42,7 +62,7 @@ export default defineCommand({
     includeCancelled: z.boolean().default(false).describe("also events whose title says they are cancelled"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
   }),
-  uses: [listEvents, getEvents],
+  uses: [listEvents, getEvents, getEventPage],
   output: z.object({
     source: z.string().min(1),
     total: z.number().int().min(0),
@@ -65,11 +85,31 @@ export default defineCommand({
         break;
       }
     }
-    const slugs = [...new Set(items.map((i) => slugOf(i.href)).filter((s): s is string => s !== null))];
+    // only the events that start in the period have a row in it: the others are counted, their pages not read
+    const slugs = [...new Set(items.filter((i) => startsIn(i.starts, from, to)).map((i) => slugOf(i.href)).filter((s): s is string => s !== null))];
     const details = new Map<string, Detail>();
     for (let i = 0; i < slugs.length; i += PER_PAGE) {
       for (const d of await call(getEvents, { slugs: slugs.slice(i, i + PER_PAGE) })) details.set(d.slug, d);
     }
-    return selectEvents(items, details, { today: now, from, to, includeCancelled: args.includeCancelled, limit: args.limit, stoppedEarly });
+    const pages = new Map<string, Page>();
+    let firstDrift: Failure | null = null;
+    let struggling = false;
+    for (const slug of slugs) {
+      const outcome = await readPage(() => call(getEventPage, { id: slug }));
+      if (outcome.page) pages.set(slug, outcome.page);
+      else if (outcome.drift) firstDrift ??= outcome.drift;
+      else {
+        struggling = true; // the site is not answering: send it nothing more
+        break;
+      }
+    }
+    const out = selectEvents(items, details, pages, { today: now, from, to, includeCancelled: args.includeCancelled, limit: args.limit, stoppedEarly });
+    // No event of the period readable means the site's answers changed, not one odd event: Drift, so it is filed, never
+    // an empty list (hoaj/cph-activities#316). One event alone may be odd, and a site that stopped answering is no Drift.
+    const noSlug = items.filter((i) => !slugOf(i.href)).length;
+    if (slugs.length > 1 && !struggling && out.skipped.unreadable - noSlug === slugs.length) {
+      throw firstDrift ?? drift("events", "all_unreadable", `none of the period's ${slugs.length} events has a readable start: their details or pages changed.`);
+    }
+    return out;
   },
 });

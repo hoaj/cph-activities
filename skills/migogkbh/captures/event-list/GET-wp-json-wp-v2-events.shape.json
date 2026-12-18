@@ -49,9 +49,6 @@
           "items": {
             "type": "object",
             "fields": {
-              "id": {
-                "type": "number"
-              },
               "slug": {
                 "type": "string"
               },
@@ -76,43 +73,6 @@
                     "type": "boolean"
                   }
                 }
-              },
-              "several_days": {
-                "type": "string"
-              },
-              "only_show_start_time": {
-                "type": "string",
-                "format": "numeric"
-              },
-              "start_time": {
-                "type": "string",
-                "format": "datetime"
-              },
-              "end_time": {
-                "type": "string",
-                "format": "datetime"
-              },
-              "tickets_0_price": {
-                "type": "union",
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
-              },
-              "tickets_0_link": {
-                "type": "union",
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ]
               }
             }
           }
@@ -133,12 +93,7 @@
                 {
                   "tag": "strong",
                   "text": true,
-                  "many": true,
-                  "children": [
-                    {
-                      "tag": "br"
-                    }
-                  ]
+                  "many": true
                 },
                 {
                   "tag": "br",
@@ -147,36 +102,9 @@
                 {
                   "tag": "a",
                   "attrs": [
-                    "href",
-                    "rel",
-                    "target"
+                    "href"
                   ],
                   "text": true
-                },
-                {
-                  "tag": "em",
-                  "text": true,
-                  "many": true
-                }
-              ]
-            },
-            {
-              "tag": "h5",
-              "classes": [
-                "wp-block-heading"
-              ],
-              "text": true
-            },
-            {
-              "tag": "h2",
-              "classes": [
-                "wp-block-heading"
-              ],
-              "text": true,
-              "many": true,
-              "children": [
-                {
-                  "tag": "br"
                 }
               ]
             }

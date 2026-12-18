@@ -47,6 +47,36 @@
       ],
       "seen": 1,
       "aborted": 0
+    },
+    {
+      "operation": "GET /kalender/begivenhed/:id/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "migogkbh.dk",
+      "path": "/kalender/begivenhed/:id/",
+      "file": "GET-kalender-begivenhed-id.shape.json",
+      "pages": [
+        "/kalender/begivenhed/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /wp-json/mbm/v2/adunits",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "migogkbh.dk",
+      "path": "/wp-json/mbm/v2/adunits",
+      "file": "GET-wp-json-mbm-v2-adunits.shape.json",
+      "pages": [
+        "/kalender/begivenhed/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
     }
   ]
 }

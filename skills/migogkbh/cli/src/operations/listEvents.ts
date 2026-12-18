@@ -1,6 +1,6 @@
 // From captures/event-list/GET-wp-json-mbm-v2-events.shape.json: the calendar's own list (migogkbh.dk/kalender),
-// one <li> per event as HTML inside JSON. It names each event's page, its places and its categories; the
-// dates, prices and texts come from GET /wp-json/wp/v2/events.
+// one <li> per event as HTML inside JSON. It names each event's page, its first day (no year), its places and its
+// categories; the exact start and end and the price come from the event's page, the text from GET /wp-json/wp/v2/events.
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 
@@ -11,6 +11,7 @@ const answer = z.object({ data: z.object({ markup: z.string(), status: z.string(
 const item = z.object({
   href: z.string().nullable(),
   title: z.string().nullable(),
+  starts: z.string().nullable(),
   places: z.array(z.string()),
   categories: z.array(z.string()),
 });
@@ -39,6 +40,8 @@ export default defineOperation({
         fields: {
           href: { css: "h3 > a", attr: "href" },
           title: "h3 > a",
+          // "18 dec": the first day; a run also shows its last
+          starts: ".calendar-details time",
           places: { css: ".calendar-details a", all: true },
           categories: { css: "h3 > span a", all: true },
         },

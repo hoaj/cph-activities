@@ -6,7 +6,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "brugbyen",
   repo: "hoaj/cph-activities",
-  version: "0.62.1",
+  version: "0.62.2",
   generatedWith: "0.35.2",
   origin: "https://brugbyen.kk.dk",
   graphqlPath: "/graphql",
