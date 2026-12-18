@@ -1,0 +1,246 @@
+{
+  "operation": "bannerQuery",
+  "kind": "graphql",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "forelsketienfart.dk",
+  "method": "POST",
+  "path": "/api/unstable/graphql.json",
+  "graphql": {
+    "operationName": "bannerQuery",
+    "operationType": "query",
+    "query": "query bannerQuery ($isPreviewMode: Boolean = false) @inContext(language: DA, country: DK) {\n          consentManagement {\n            banner {\n               enabled\n              position\n              policyLinkText\n              policyLinkUrl\n              title\n              text\n              buttonPrefsOpenText\n              buttonAcceptText\n              buttonDeclineText\n              regionVisibility @include(if: $isPreviewMode)\n              theme {\n                theme\n                fontColor\n                backgroundColor\n                buttonFontColor\n                buttonBackgroundColor\n              }\n              preferences {\n                title\n                introTitle\n                introText\n                buttonAcceptText\n                buttonDeclineText\n                buttonSaveText\n                buttonCloseText\n                bulletPoints {\n                  enabled\n                  title\n                  firstText\n                  secondText\n                  thirdText\n                }\n                purposes {\n                  essentialName\n                  essentialDesc\n                  performanceName\n                  performanceDesc\n                  preferencesName\n                  preferencesDesc\n                  marketingName\n                  marketingDesc\n                }\n              }\n            }\n          }\n        }",
+    "persisted": false
+  },
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "application/json",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-shopify-storefront-access-token": null
+    },
+    "variables": {
+      "type": "object",
+      "fields": {
+        "isPreviewMode": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "access-control-allow-origin": null,
+        "alt-svc": null,
+        "cdn-cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-language": null,
+        "content-security-policy": null,
+        "content-type": "application/json",
+        "date": null,
+        "nel": null,
+        "powered-by": null,
+        "priority": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "shopify-complexity-score": null,
+        "shopify-complexity-score-v2": null,
+        "timing-allow-origin": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-dc": null,
+        "x-download-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-shopify-api-version": null,
+        "x-stats-apiclientid": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "data": {
+              "type": "object",
+              "fields": {
+                "consentManagement": {
+                  "type": "object",
+                  "fields": {
+                    "banner": {
+                      "type": "object",
+                      "fields": {
+                        "enabled": {
+                          "type": "boolean"
+                        },
+                        "position": {
+                          "type": "string"
+                        },
+                        "policyLinkText": {
+                          "type": "string"
+                        },
+                        "policyLinkUrl": {
+                          "type": "string"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "text": {
+                          "type": "string"
+                        },
+                        "buttonPrefsOpenText": {
+                          "type": "string"
+                        },
+                        "buttonAcceptText": {
+                          "type": "string"
+                        },
+                        "buttonDeclineText": {
+                          "type": "string"
+                        },
+                        "theme": {
+                          "type": "object",
+                          "fields": {
+                            "theme": {
+                              "type": "string"
+                            },
+                            "fontColor": {
+                              "type": "string"
+                            },
+                            "backgroundColor": {
+                              "type": "string"
+                            },
+                            "buttonFontColor": {
+                              "type": "string"
+                            },
+                            "buttonBackgroundColor": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "preferences": {
+                          "type": "object",
+                          "fields": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "introTitle": {
+                              "type": "string"
+                            },
+                            "introText": {
+                              "type": "string"
+                            },
+                            "buttonAcceptText": {
+                              "type": "string"
+                            },
+                            "buttonDeclineText": {
+                              "type": "string"
+                            },
+                            "buttonSaveText": {
+                              "type": "string"
+                            },
+                            "buttonCloseText": {
+                              "type": "string"
+                            },
+                            "bulletPoints": {
+                              "type": "object",
+                              "fields": {
+                                "enabled": {
+                                  "type": "boolean"
+                                },
+                                "title": {
+                                  "type": "string"
+                                },
+                                "firstText": {
+                                  "type": "string"
+                                },
+                                "secondText": {
+                                  "type": "string"
+                                },
+                                "thirdText": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "purposes": {
+                              "type": "object",
+                              "fields": {
+                                "essentialName": {
+                                  "type": "string"
+                                },
+                                "essentialDesc": {
+                                  "type": "string"
+                                },
+                                "performanceName": {
+                                  "type": "string"
+                                },
+                                "performanceDesc": {
+                                  "type": "string"
+                                },
+                                "preferencesName": {
+                                  "type": "string"
+                                },
+                                "preferencesDesc": {
+                                  "type": "string"
+                                },
+                                "marketingName": {
+                                  "type": "string"
+                                },
+                                "marketingDesc": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "extensions": {
+              "type": "object",
+              "fields": {
+                "context": {
+                  "type": "object",
+                  "fields": {
+                    "country": {
+                      "type": "string"
+                    },
+                    "language": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "cost": {
+                  "type": "object",
+                  "fields": {
+                    "requestedQueryCost": {
+                      "type": "number"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 2,
+  "aborted": 0
+}

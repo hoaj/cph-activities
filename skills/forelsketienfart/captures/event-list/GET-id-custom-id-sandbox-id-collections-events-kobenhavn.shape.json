@@ -1,0 +1,84 @@
+{
+  "operation": "GET /:id/custom/:id/sandbox/:id/collections/events-kobenhavn",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "forelsketienfart.dk",
+  "method": "GET",
+  "path": "/:id/custom/:id/sandbox/:id/collections/events-kobenhavn",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "age": null,
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "text/html",
+        "date": null,
+        "last-modified": null,
+        "nel": null,
+        "priority": null,
+        "report-to": null,
+        "reporting-endpoints": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-dc": null,
+        "x-download-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-robots-tag": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "script",
+            "attrs": [
+              "type"
+            ],
+            "type": "text/javascript",
+            "jsVars": {
+              "googleAnalyticsProducts": {
+                "type": "array"
+              },
+              "finalProductArray": {
+                "type": "array"
+              },
+              "orderCoupon": {
+                "type": "array"
+              }
+            },
+            "jsVarsRepeated": [
+              "googleAnalyticsProducts"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

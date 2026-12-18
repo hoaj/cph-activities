@@ -1,0 +1,145 @@
+{
+  "task": "event-list",
+  "startPath": "/collections/events-kobenhavn",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /collections/events-kobenhavn",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "forelsketienfart.dk",
+      "path": "/collections/events-kobenhavn",
+      "file": "GET-collections-events-kobenhavn.shape.json",
+      "pages": [
+        "/collections/events-kobenhavn"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /.well-known/shopify/monorail/unstable/produce_batch",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "forelsketienfart.dk",
+      "path": "/.well-known/shopify/monorail/unstable/produce_batch",
+      "file": "POST-.well-known-shopify-monorail-unstable-produce_batch.shape.json",
+      "pages": [
+        "/collections/events-kobenhavn",
+        "/products/:id"
+      ],
+      "seen": 16,
+      "aborted": 16
+    },
+    {
+      "operation": "bannerQuery",
+      "kind": "graphql",
+      "effect": "read",
+      "method": "POST",
+      "host": "forelsketienfart.dk",
+      "path": "/api/unstable/graphql.json",
+      "file": "bannerQuery.shape.json",
+      "pages": [
+        "/collections/events-kobenhavn",
+        "/products/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /:id/custom/:id/sandbox/:id/collections/events-kobenhavn",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "forelsketienfart.dk",
+      "path": "/:id/custom/:id/sandbox/:id/collections/events-kobenhavn",
+      "file": "GET-id-custom-id-sandbox-id-collections-events-kobenhavn.shape.json",
+      "pages": [
+        "/collections/events-kobenhavn"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /api/collect",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "forelsketienfart.dk",
+      "path": "/api/collect",
+      "file": "POST-api-collect.shape.json",
+      "pages": [
+        "/collections/events-kobenhavn",
+        "/products/:id"
+      ],
+      "seen": 6,
+      "aborted": 6
+    },
+    {
+      "operation": "GET /services/login_with_shop/authorize",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "forelsketienfart.dk",
+      "path": "/services/login_with_shop/authorize",
+      "file": "GET-services-login_with_shop-authorize.shape.json",
+      "pages": [
+        "/collections/events-kobenhavn",
+        "/products/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /collections/:id",
+      "kind": "rest",
+      "effect": "read",
+      "html": true,
+      "method": "GET",
+      "host": "forelsketienfart.dk",
+      "path": "/collections/:id",
+      "file": "GET-collections-id.shape.json",
+      "pages": [
+        "/collections/events-kobenhavn"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /products/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "forelsketienfart.dk",
+      "path": "/products/:id",
+      "file": "GET-products-id.shape.json",
+      "pages": [
+        "/products/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /:id/custom/:id/sandbox/:id/products/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "forelsketienfart.dk",
+      "path": "/:id/custom/:id/sandbox/:id/products/:id",
+      "file": "GET-id-custom-id-sandbox-id-products-id.shape.json",
+      "pages": [
+        "/products/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

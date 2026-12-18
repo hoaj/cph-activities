@@ -371,6 +371,20 @@ export function sydhavnensvinbar(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A singles event of Forelsket i en fart (speed dating by age group, a mingle evening, a party), from its shop. Its place is only on its page, which the shop refuses to plain fetch: no venue. A price is per ticket. */
+export function forelsketienfart(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `forelsketienfart:${e.id}`, source: "forelsketienfart", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", priceMin: num(e.priceDKK), free: typeof e.priceDKK === "number" ? e.priceDKK === 0 : null,
+        audience: ["voksne"], categories: ["Dating"], indoor: true, url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
