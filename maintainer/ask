@@ -1,0 +1,19 @@
+#!/bin/bash
+# How the maintainer routine asks the maintainer something: maintainer/ask <issue> "<one plain question>". The question
+# as a comment, the label needs-you, and the maintainer assigned (maintainer.yml assigns them again as github-actions,
+# since GitHub tells nobody of their own acts). Ends the issue: maintainer/next skips it until the maintainer comments.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+n="${1:-}"; q="${2:-}"
+issue_number "$n" && [ -n "$q" ] || { echo "usage: maintainer/ask <issue> \"<one plain question>\"" >&2; exit 2; }
+comment "$n" "$q
+
+<!-- maintainer asks -->" || { echo "could not ask on #$n" >&2; exit 3; }
+bad=0
+label "$n" needs-you || bad=1
+try api -X POST "repos/$REPO/issues/$n/assignees" -f "assignees[]=$MAINTAINER" >/dev/null || bad=1
+release "$n"
+[ $bad = 0 ] || { echo "asked on #$n, but GitHub did not take the label or the assignment" >&2; exit 3; }
+echo "asked on #$n"

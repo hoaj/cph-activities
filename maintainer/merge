@@ -1,0 +1,88 @@
+#!/bin/bash
+# How the maintainer routine merges its pull request: maintainer/merge <pull request>, from claude/maintainer-<issue>-…
+# It merges only the commit that maintainer/gate passed and on which every check ran green; a branch that main moved
+# past is brought up to date first (update-branch), and checked again. Then a squash merge with a message of its own,
+# which closes the issue ("Fixes #n"); a collector's or the website's issue closes itself once the subject works again
+# (server/README.md, Issues), so it is left `waiting` a day instead ("Refs #n"). The merge deploys the server.
+# Waits at most MERGE_WAIT minutes (9, under the 10 minutes a command may take in the routine), then exits 10: run it
+# again. Exits 0 when merged; 3 when it stopped and asked the maintainer on the issue (maintainer/ask); 4 when CI failed:
+# fix it on the branch and run it again, or ask. A revert (its title `Revert "…`) is merged also when its issue is closed.
+# It runs main's copy of itself and of the gate, never the branch's. The issue's lock stays until maintainer/next is run
+# again, so that no other run starts while the deploy is checked.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+export KEEP_LOCK=1
+pr="${1:-}"; issue_number "$pr" || { echo "usage: maintainer/merge <pull request>" >&2; exit 2; }
+if [ -z "${MAINTAINER_MAIN:-}" ]; then
+  w="$STATE/main"
+  { git fetch -q origin +refs/heads/main:refs/remotes/origin/main && mkdir -p "$STATE" && rm -rf "$w" && git worktree prune &&
+    git worktree add -q --detach "$w" origin/main; } >&2 || { echo "could not check out main" >&2; exit 10; }
+  MAINTAINER_MAIN=1 exec "$w/maintainer/merge" "$@"
+fi
+deadline=$(( $(date +%s) + ${MERGE_WAIT:-9} * 60 ))
+log() { echo "merge #$pr: $*" >&2; }
+stop() { maintainer/ask "$n" "$1" >/dev/null || log "could not ask on #$n"; log "$1"; exit 3; }
+pause() {
+  [ "$(when -21600)" \< "$start" ] || stop "Pull request #$pr is not merged six hours after it was opened or last taken up: it waits for $1. Merge or close it, or tell me what to do."
+  [ "$(date +%s)" -lt "$deadline" ] || { log "not done yet, run it again: $1"; exit 10; }
+  sleep "${PAUSE:-30}"
+}
+
+p="$(gh api "repos/$REPO/pulls/$pr")" || { log "GitHub did not answer"; exit 10; }
+ref="$(jq -r .head.ref <<<"$p")"
+[ "$(jq -r .head.repo.full_name <<<"$p")" = "$REPO" ] && [ "$(jq -r .base.ref <<<"$p")" = main ] && [[ "$ref" =~ ^${BRANCH_PREFIX}([0-9]{1,6})-[0-9A-Za-z]+$ ]] ||
+  { echo "#$pr is not from a branch $BRANCH_PREFIX<issue>-<time> of this repo" >&2; exit 2; }
+n="${BASH_REMATCH[1]}"; revert=; [[ "$(jq -r .title <<<"$p")" != 'Revert "'* ]] || revert=1
+# six hours from when it was opened, or from when a run last took the issue up (after the maintainer's answer)
+start="$(jq -r .created_at <<<"$p")"
+taken="$(gh api --paginate "repos/$REPO/issues/$n/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$WORKING\") | .created_at" | tail -1)"
+[[ ! "$taken" > "$start" ]] || start="$taken"
+
+while :; do
+  p="$(gh api "repos/$REPO/pulls/$pr")" || { pause "GitHub did not answer"; continue; }
+  [ "$(jq -r .merged <<<"$p")" != true ] || break
+  [ "$(jq -r .state <<<"$p")" = open ] || { log "#$pr is closed"; exit 3; }
+  [ -n "$revert" ] || [ "$(gh api "repos/$REPO/issues/$n" --jq .state)" != closed ] || { log "#$n is closed: nothing to merge it for"; exit 3; }
+  head="$(jq -r .head.sha <<<"$p")"
+  # The gate, on the very commit that is merged.
+  git fetch -q origin +refs/heads/main:refs/remotes/origin/main "+refs/heads/$ref:refs/remotes/origin/$ref" || { pause "fetching the branch"; continue; }
+  [ "$(git rev-parse "origin/$ref")" = "$head" ] || { pause "the branch to settle"; continue; }
+  verdict="$(python3 -I maintainer/gate . origin/main "$head")" || verdict="the change could not be read"
+  [ -z "$verdict" ] || stop "Pull request #$pr changes what I may not merge myself:
+$(sed 's/^/- /' <<<"$verdict")
+
+Merge it yourself if it is right, or tell me what to change."
+  checks="$(gh api "repos/$REPO/commits/$head/check-runs?per_page=100" --jq '.check_runs
+    | if any(.[]; .status != "completed") then "pending"
+      elif any(.[]; .conclusion as $c | ["success", "skipped", "neutral"] | index($c) | not)
+        then "failed: " + ([.[] | select(.conclusion as $c | ["success", "skipped", "neutral"] | index($c) | not) | .name] | join(", "))
+      elif any(.[]; .name == "test") then "green" else "pending" end')" || checks=pending
+  case "$checks" in
+    green) ;;
+    failed:*) log "CI failed on $head (${checks#failed: }): fix it on $ref and run maintainer/merge $pr again, or ask"; exit 4;;
+    *) pause "CI"; continue;;
+  esac
+  case "$(jq -r .mergeable_state <<<"$p")" in
+    clean|unstable|has_hooks) ;;
+    behind) # main moved: merge it in, then the gate and CI again on the new head
+      if gh api -X PUT "repos/$REPO/pulls/$pr/update-branch" -f expected_head_sha="$head" >/dev/null; then log "brought #$pr up to date with main"; fi
+      pause "CI on the branch brought up to date with main"; continue;;
+    dirty) stop "Pull request #$pr no longer merges into main. Shall I make it again from main?";;
+    *) pause "GitHub working out whether #$pr merges"; continue;;
+  esac
+  word=Fixes; [ -z "$revert" ] || word=Refs; gh api "repos/$REPO/issues/$n" --jq '.labels[].name' | grep -qxE 'collector|website' && word=Refs
+  gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$head" \
+    -f commit_title="$(jq -r .title <<<"$p") (#$pr)" -f commit_message="$word #$n" >/dev/null ||
+    { pause "GitHub refused the merge of #$pr"; continue; }
+  log "merged #$pr"
+done
+
+# Run again after the merge: left waiting once.
+state="$(gh api "repos/$REPO/issues/$n" --jq '[.state, .labels[].name] | join(" ")')" || state=
+if [[ " $state " == " open "* && " $state " =~ \ (collector|website)\  && " $state " != *" waiting "* ]]; then
+  maintainer/later "$n" "$(jq -nr 'now + 86400 | strftime("%Y-%m-%d")')" "Merged #$pr. The issue closes itself once the subject works again; if it is still open then, I look again." >/dev/null ||
+    log "could not leave #$n waiting"
+fi
+exit 0

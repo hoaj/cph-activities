@@ -40,7 +40,7 @@ run="${RUN_URL:-}"; [ -n "$run" ] || [ -z "${GITHUB_RUN_ID:-}" ] || run="${GITHU
 # finish <label or nothing> <text> [<how to go on>]: a comment, the maintainer assigned (anew, or GitHub says nothing), and
 # the labels, also when something before them failed: an issue gets one try. The red run then tells the maintainer.
 finish() {
-  try api -X POST "repos/$R/issues/$n/comments" -f body="$(printf '%s\n\n%s' "$2" "${3:-Remove the label $STOPPED to let the fixer try again.}")${run:+$(printf '\n\nRun: %s' "$run")}" >/dev/null || failed
+  try api -X POST "repos/$R/issues/$n/comments" -f body="$(printf '%s\n\n%s' "$2" "${3:-Comment here to have the maintainer routine try again.}")${run:+$(printf '\n\nRun: %s' "$run")}" >/dev/null || failed
   try api -X DELETE "repos/$R/issues/$n/assignees" -f "assignees[]=$OWNER" >/dev/null || failed
   try api -X POST "repos/$R/issues/$n/assignees" -f "assignees[]=$OWNER" >/dev/null || failed
   relabel "$STOPPED${1:+,$1}" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING | grep -vxF "${1:--}" | paste -sd, -)"
@@ -55,7 +55,7 @@ case "$kind" in
   merged) red=0; note "" "The drift fixer merged $why.";;
   skipped) red=0; relabel "" "$YOU,$GENERATOR,$R1,$R2,$WORKING";;
   blocked) red=0; finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no change of the Contract fixes." "If Chrome gets through, try \`transport: \"browser\"\` in its \`site.ts\` (with \`browserWindow: true\` when the site also refuses headless Chrome). Otherwise leave the skill out of the daily check with \`dailyCheck: false\` there, or leave this issue open. The fixer does not try it.";;
-  needs-you) finish $YOU "The drift fixer needs you: $why." "It cannot read an answer here: fix it yourself, or with an agent you work with. Remove the label $STOPPED only when the fixer would now end differently.";;
+  needs-you) finish $YOU "The drift fixer needs you: $why." "Answer with a comment here: the maintainer routine then takes it again, and reads it. Or fix it yourself.";;
   generator) finish $GENERATOR "The drift fixer stopped: $why.";;
   gave-up) finish "" "The drift fixer stopped: $why.";;
   *) # an outage: tried again by the fixer's next run, three times in a row at most

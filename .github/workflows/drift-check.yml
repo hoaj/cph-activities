@@ -13,8 +13,8 @@ on:
     # Twice a day: GitHub starts these hours late and may drop one, and each start checks.
     - cron: "17 5 * * *"
     - cron: "17 17 * * *"
-    # Every hour, only the website job: a server that is down is then found within the hour, and its issue starts
-    # the crash fixer (server/crash-fixer/README.md). The skills' check stays at twice a day.
+    # Every hour, only the website job: a server that is down is then found within the hour, and the maintainer routine
+    # takes its issue at its next hourly start (maintainer/README.md). The skills' check stays at twice a day.
     - cron: "41 * * * *"
   workflow_dispatch:
 

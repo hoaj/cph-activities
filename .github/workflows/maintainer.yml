@@ -1,0 +1,83 @@
+# Starts the maintainer routine (maintainer/README.md), a Claude Code routine that takes the repo's issues one at a time,
+# through its API trigger: on an issue the maintainer or the repo's automation opens, on the maintainer's own comment,
+# and every hour when an issue waits (an issue that github.token files starts no workflow). Nobody else's issue or
+# comment starts it; the maintainer adopts one by commenting on it. The routines write as the maintainer too, through
+# Claude's GitHub app, and the collector with their token: a comment made through an app, or with the routine's mark
+# (`<!-- maintainer`), the collector's or the drift fixer's relay's, is not the maintainer's.
+name: maintainer
+
+on:
+  issues:
+    types: [opened, reopened]
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  start:
+    if: >-
+      github.ref == 'refs/heads/main' && (
+        (github.event_name == 'issues' && (github.event.issue.user.login == 'hoaj' || github.event.issue.user.login == 'github-actions[bot]'))
+        || (github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.comment.user.login == 'hoaj'
+          && !github.event.comment.performed_via_github_app && !contains(github.event.comment.body, '<!-- maintainer') && !startsWith(github.event.comment.body, '<!-- cph-drift -->')
+          && !startsWith(github.event.comment.body, 'drift-fixer: '))
+        || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: drift-fixer
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    # Starts a few minutes apart become one: a newer start replaces one still waiting.
+    concurrency:
+      group: maintainer-start
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Wait for starts close behind
+        if: ${{ github.event_name != 'workflow_dispatch' }}
+        run: sleep 180
+      - name: Start the routine when an issue waits and no run is on one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ROUTINE: ${{ vars.DRIFT_FIXER_ROUTINE }}
+          ROUTINE_TOKEN: ${{ secrets.DRIFT_FIXER_ROUTINE_TOKEN }}
+        run: |
+          if ! work="$(maintainer/next --peek)"; then echo "Not started: ${work:-the issues could not be read}" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          # No text: the routine reads the issues itself (maintainer/next).
+          answer="$(curl -sS --max-time 60 -w '\n%{http_code}' -X POST \
+            "https://api.anthropic.com/v1/claude_code/routines/$ROUTINE/fire" \
+            -H "Authorization: Bearer $ROUTINE_TOKEN" -H "anthropic-version: 2023-06-01" \
+            -H "anthropic-beta: experimental-cc-routine-2026-04-01" -H "content-type: application/json" -d '{}' 2>&1)" || true
+          code="$(tail -1 <<<"$answer")"
+          if [ "$code" = 200 ]; then
+            echo "Started for #$work: $(head -n -1 <<<"$answer" | jq -r .claude_code_session_url)" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::The maintainer routine could not be started (HTTP ${code:-none})"; exit 1
+          fi
+
+  # The routine asks with maintainer/ask as the maintainer, and GitHub tells nobody of their own acts: github-actions
+  # assigns them again, which GitHub does tell them of.
+  tell:
+    if: >-
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.comment.user.login == 'hoaj'
+      && contains(github.event.comment.body, '<!-- maintainer asks -->')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          gh api -X DELETE "repos/$GH_REPO/issues/$N/assignees" -f "assignees[]=hoaj" >/dev/null
+          gh api -X POST "repos/$GH_REPO/issues/$N/assignees" -f "assignees[]=hoaj" >/dev/null
