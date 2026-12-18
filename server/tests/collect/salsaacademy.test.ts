@@ -48,9 +48,9 @@ describe("salsaacademy", () => {
     const urls: string[] = [];
     const fake = (async (input: RequestInfo | URL) => {
       urls.push(String(input instanceof Request ? input.url : input));
-      const card = (id: string, title: string, when: string) =>
-        `<div class="csa-ev-card"><div class="csa-ev-body"><div class="csa-ev-date">${when}</div><h3 class="csa-ev-title">${title}</h3><input type="checkbox" class="csa-ev-toggle" id="csaev${id}"><div class="csa-ev-desc"><p>ℹ︎Price:<br />50,- kr. online<br />70,- kr. drop in</p><p>ℹ︎Address: Kastanie Alle 20, 1st 2720 Vanløse, Copenhagen</p></div><a class="csa-ev-btn" href="https://copenhagensalsaacademy.dk/product/salsa-matinee/">Billetter</a></div></div>`;
-      const body = `<!doctype html><html><body><div class="csa-events">${card("2323", "Salsa Matinée Saturdays", "14. december 2030 · kl. 12:15")}${card("3506", "New Year Social", "2. januar 2031 · kl. 19:30")}</div></body></html>`;
+      const card = (day: string, mon: string, title: string, when: string) =>
+        `<div class="cA-r"><div class="cA-d"><b>${day}</b><span>${mon}</span></div><div class="cA-t"><h3>${title}</h3><p>${when}</p></div><a class="cA-b" href="https://copenhagensalsaacademy.dk/product/salsa-matinee/">Billetter</a><div class="cA-i"><div class="cA-ii"><p class="cA-in">Entrance 50,- kr. online, 70,- kr. drop in.</p><div class="cA-p"><div class="cA-pt">12:00</div><div class="cA-px">Doors open</div></div></div></div></div>`;
+      const body = `<!doctype html><html><body><div class="csa-cal"><div class="cA-m">december 2030</div>${card("14", "dec", "Salsa Matinée Saturdays", "Lørdag · kl. 12:15–14:15")}<div class="cA-m">januar 2031</div>${card("2", "jan", "New Year Social", "Lørdag · kl. 19:30–00:30")}</div></body></html>`;
       return new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } });
     }) as unknown as typeof fetch;
     const r = await fetchDay("salsaacademy", DATE, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
@@ -59,7 +59,7 @@ describe("salsaacademy", () => {
     expect(r.complete).toBe(true);
     expect(new URL(urls[0]!).pathname).toBe("/events-kalender/");
     expect(r.items).toMatchObject([
-      { id: "salsaacademy:2323", source: "salsaacademy", title: "Salsa Matinée Saturdays", time: "12:15", venue: "Copenhagen Salsa Academy", priceMin: 50, priceMax: 70, address: "Kastanie Alle 20, 1st 2720 Vanløse, Copenhagen" },
+      { id: "salsaacademy:2030-12-14-1215-salsa-matinee-saturdays", source: "salsaacademy", title: "Salsa Matinée Saturdays", time: "12:15", venue: "Copenhagen Salsa Academy", priceMin: 50, priceMax: 70, address: "Kastanie Allé 20, 1. sal, 2720 Vanløse" },
     ]);
   });
 });

@@ -10,18 +10,25 @@ let home: ReturnType<typeof tempHome>;
 beforeEach(() => (home = tempHome()));
 afterEach(() => home.cleanup());
 
-type C = { id?: string | null; title?: string; when?: string; body?: string | null };
-const article = (c: C) => {
-  const id = c.id === undefined ? "2326" : c.id;
-  return `<div class="csa-ev-card"><img class="csa-ev-img" src="x.jpg" alt=""><div class="csa-ev-body">
-  <div class="csa-ev-date">${c.when ?? "12. december 2030 · kl. 19:15"}</div>
-  <h3 class="csa-ev-title">${c.title ?? "🎄 CHRISTMAS CSA Latin Social: Workshop &#038; Party 🎄"}</h3>
-  ${id === null ? "" : `<input type="checkbox" class="csa-ev-toggle" id="csaev${id}">`}
-  ${c.body === null ? "" : `<div class="csa-ev-desc">${c.body ?? `<p></p><p class="wp-block-paragraph">ℹ︎ ENTRANCE<br />★ PARTY ENTRANCE from 20:30: 70,- kr<br />195,- kr ONLINE<br />225,- kr DROP IN at the entrance<br />★ REGISTRATION: <a href="https://copenhagensalsaacademy.dk/product/x/">here</a></p><p class="wp-block-paragraph">ℹ︎ Address: Kastanie Alle 20 (1. floor), 2720 Vanløse.</p>`}</div>`}
-  <label class="csa-ev-more" for="csaev${id}"></label><br><a class="csa-ev-btn" href="https://copenhagensalsaacademy.dk/product/x/" target="_blank">Billetter</a>
-</div></div>`;
+type C = { month?: string | null; day?: string; mon?: string; title?: string; when?: string; body?: string | null; ticket?: boolean };
+const card = (c: C) =>
+  `<div class="cA-r" style="--acc:#123"><div class="cA-d"><b>${c.day ?? "12"}</b><span>${c.mon ?? "dec"}</span></div><img decoding="async" class="cA-img" src="x.webp" alt="">
+  <div class="cA-t"><h3>${c.title ?? "🎄 CHRISTMAS CSA Latin Social: Workshop &amp; Party 🎄"}</h3><p>${c.when ?? "Lørdag · kl. 19:15–00:30"}</p><button type="button" class="cA-mo">Læs mere</button></div>
+  ${c.ticket === false ? `<span class="cA-b cA-soon">Billetter kommer snart</span>` : `<a class="cA-b" href="https://copenhagensalsaacademy.dk/product/x/">Billetter</a>`}
+  ${c.body === null ? "" : `<div class="cA-i"><div class="cA-ii">${c.body ?? `<p class="cA-in">Workshop and party. Entrance 195,- kr online, 225,- kr at the door.</p><div class="cA-p"><div class="cA-pt">19:15</div><div class="cA-px">Doors open</div><div class="cA-pt">19:30–20:30</div><div class="cA-px">Workshop with a teacher<span>Beginner level · no partner needed</span></div></div>`}</div></div>`}
+</div>`;
+/** Cards under month headings: a card's `month` starts a new heading ("december 2030"); null leaves the heading out. */
+const page = (cards: C[]) => {
+  let body = "";
+  let heading: string | null | undefined;
+  for (const c of cards) {
+    const next = c.month === undefined ? (heading === undefined ? "december 2030" : heading) : c.month;
+    if (next !== heading && next !== null) body += `<div class="cA-m">${next}</div>`;
+    heading = next;
+    body += card(c);
+  }
+  return `<!doctype html><html><body><main><div class="elementor-shortcode"><div class="csa-cal">${body}</div></div></main></body></html>`;
 };
-const page = (cards: C[]) => `<!doctype html><html><body><main><div class="elementor-shortcode"><div class="csa-events">${cards.map(article).join("")}</div></div></main></body></html>`;
 const html = (body: string, status = 200) => new Response(body, { status, headers: { "content-type": "text/html; charset=UTF-8" } });
 
 const run = async (handler: (req: Recorded) => Response, args: Record<string, unknown> = { from: "2030-12-01", to: "2030-12-31" }) => {
@@ -50,20 +57,30 @@ describe("event list", () => {
     expect(u.search).toBe(""); // robots.txt disallows ?add-to-cart= on every path
     expect(out.complete).toBe(true);
     expect(out.events[0]).toMatchObject({
-      id: "2326",
+      id: "2030-12-12-1915-christmas-csa-latin-social-workshop-party",
       title: "🎄 CHRISTMAS CSA Latin Social: Workshop & Party 🎄",
       date: "2030-12-12",
       time: "19:15",
-      address: "Kastanie Alle 20, 2720 Vanløse",
-      priceMinDKK: 70,
+      address: "Kastanie Allé 20, 1. sal, 2720 Vanløse",
+      priceMinDKK: 195,
       priceMaxDKK: 225,
       ticketUrl: "https://copenhagensalsaacademy.dk/product/x/",
     });
-    expect(out.events[0].description).toContain("PARTY ENTRANCE");
+    expect(out.events[0].description).toContain("Workshop with a teacher (Beginner level · no partner needed)");
+  });
+
+  test("a card's year is the month heading's above it", async () => {
+    const { out } = await run(() => html(page([{ day: "30", mon: "dec" }, { month: "januar 2031", day: "2", mon: "jan" }])), { from: "2030-12-01", to: "2031-01-31" });
+    expect(out.events.map((e: any) => e.date)).toEqual(["2030-12-30", "2031-01-02"]);
+  });
+
+  test("a card whose tickets are not on sale yet has no ticket link", async () => {
+    const { out } = await run(() => html(page([{ ticket: false }])));
+    expect(out.events[0]).toMatchObject({ date: "2030-12-12", ticketUrl: null });
   });
 
   test("never follows a ticket link: every request stays on the site", async () => {
-    const { calls } = await run(() => html(page([{}, { id: "2323" }])));
+    const { calls } = await run(() => html(page([{}, { day: "13" }])));
     expect(calls.every((r) => new URL(r.url).hostname === "copenhagensalsaacademy.dk")).toBe(true);
   });
 
@@ -73,7 +90,7 @@ describe("event list", () => {
   });
 
   test("one odd card is counted and the others still come back", async () => {
-    const { out } = await run(() => html(page([{}, { id: null }, { id: "7", when: "snart" }])));
+    const { out } = await run(() => html(page([{}, { day: "13", mon: "jan" }, { day: "soon" }])));
     expect(out.total).toBe(1);
     expect(out.unreadable).toBe(2);
     expect(out.complete).toBe(false);
@@ -89,8 +106,14 @@ describe("event list", () => {
     expect(e.kind).toBe("drift");
   });
 
+  test("the layout before 2026-12-16 (csa-ev-card in csa-events) is Drift, not an empty list", async () => {
+    const old = `<!doctype html><html><body><div class="csa-events"><div class="csa-ev-card"><div class="csa-ev-date">12. december 2030 · kl. 19:15</div><h3 class="csa-ev-title">Social</h3></div></div></body></html>`;
+    const e = await failure(run(() => html(old)));
+    expect(e.kind).toBe("drift");
+  });
+
   test("cards none of which can be read are Drift", async () => {
-    const e = await failure(run(() => html(page([{ id: null }, { id: "8", when: "snart" }]))));
+    const e = await failure(run(() => html(page([{ month: null }, { day: "soon" }]))));
     expect(e.kind).toBe("drift");
   });
 

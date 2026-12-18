@@ -6,16 +6,49 @@ export const VENUE = "Copenhagen Salsa Academy";
 export const ADDRESS = "Kastanie Allé 20, 1. sal, 2720 Vanløse";
 const ORIGIN = "https://copenhagensalsaacademy.dk";
 export const CALENDAR_URL = `${ORIGIN}/events-kalender/`;
-/** How many coming events the calendar page shows at most: 10 cards while the site held 12 coming events (2026-12-11). */
+/**
+ * A calendar page with this many cards may be cut: it showed 10 cards while the site held 12 coming events (2026-12-11).
+ * The page built anew on 2026-12-16 showed 16 cards over four months, with no cap to be seen, so 10 is kept as the bound.
+ */
 export const PAGE_CAP = 10;
 
-export type Card = {
-  toggleId: string | null;
+/** One month heading or card on the calendar page, in page order (the Contract's `entries`). */
+export type Entry = {
+  kind: string | null;
+  text: string | null;
+  day: string | null;
+  month: string | null;
   title: string | null;
   when: string | null;
   lines: string[] | null;
+  notes: string[];
   ticketHref: string | null;
 };
+
+/** A card with the month heading above it ("december 2026"), null when none is. */
+export type Card = {
+  heading: string | null;
+  day: string | null;
+  month: string | null;
+  title: string | null;
+  when: string | null;
+  lines: string[] | null;
+  notes: string[];
+  ticketHref: string | null;
+};
+
+const isHeading = (e: Entry) => /(?:^|\s)cA-m(?:\s|$)/.test(e.kind ?? "");
+
+/** The cards, each with the month heading it sits under. */
+export function cardsOf(entries: readonly Entry[]): Card[] {
+  const cards: Card[] = [];
+  let heading: string | null = null;
+  for (const e of entries) {
+    if (isHeading(e)) heading = e.text;
+    else cards.push({ heading, day: e.day, month: e.month, title: e.title, when: e.when, lines: e.lines, notes: e.notes, ticketHref: e.ticketHref });
+  }
+  return cards;
+}
 
 export type Row = {
   id: string;
@@ -45,18 +78,37 @@ export function isRealDate(s: string): boolean {
 
 const MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
 
-/** "12. december 2026 · kl. 19:15" as a date and a Copenhagen clock time; null when it is no real date. */
-export function whenOf(text: string | null): { date: string; time: string | null } | null {
-  const m = /^(\d{1,2})\.?\s+(\p{L}+)\s+(\d{4})(?:\s*·?\s*(?:kl\.?\s*)?(\d{1,2})[:.](\d{2}))?/iu.exec((text ?? "").replace(/\s+/g, " ").trim());
-  if (!m) return null;
-  const month = MONTHS.indexOf(m[2]!.toLowerCase());
-  if (month === -1) return null;
-  const date = `${m[3]}-${pad(month + 1)}-${pad(Number(m[1]))}`;
-  if (!isRealDate(date)) return null;
-  if (m[4] === undefined) return { date, time: null };
-  const hour = Number(m[4]);
-  const minute = Number(m[5]);
-  return { date, time: hour > 23 || minute > 59 ? null : `${pad(hour)}:${pad(minute)}` };
+/**
+ * The card's date from its day ("19"), its month ("dec") and the heading above it ("december 2026"); null when it is
+ * no real date, or the card's month is not the heading's.
+ */
+export function dateOf(heading: string | null, day: string | null, month: string | null): string | null {
+  const h = /^(\p{L}+)\s+(\d{4})$/u.exec((heading ?? "").trim());
+  const d = /^\d{1,2}$/.exec((day ?? "").trim());
+  const abbr = (month ?? "").trim().toLowerCase().replace(/\.$/, "");
+  if (!h || !d || abbr.length < 3) return null;
+  const index = MONTHS.indexOf(h[1]!.toLowerCase());
+  if (index === -1 || !MONTHS[index]!.startsWith(abbr)) return null;
+  const date = `${h[2]}-${pad(index + 1)}-${pad(Number(d[0]))}`;
+  return isRealDate(date) ? date : null;
+}
+
+/** The start in "Lørdag · kl. 19:30–00:30": the first clock, as 19:30; null without one. */
+export function timeOf(text: string | null): string | null {
+  const m = /(?<![\d.:])(\d{1,2})[:.](\d{2})(?!\d)/.exec(text ?? "");
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  return `${pad(Number(m[1]))}:${m[2]}`;
+}
+
+/** The card's lines with each programme note set off from the line it runs into: "…Camila Viancos (Letøvet niveau)". */
+export function linesOf(lines: readonly string[], notes: readonly string[]): string[] {
+  const left = [...notes];
+  return lines.map((line) => {
+    const note = left[0];
+    if (!note || !line.endsWith(note)) return line;
+    left.shift();
+    return line === note ? line : `${line.slice(0, -note.length).trim()} (${note})`;
+  });
 }
 
 // An amount in kroner: "70,- kr", "195,- kr.", "50 DKK". A clock (`20:30`) or a bare number is no amount.
@@ -121,8 +173,12 @@ export const isCancelled = (title: string): boolean => CANCELLED.test(letters(ti
 export const soldOutOf = (title: string, lines: readonly string[]): true | null =>
   SOLD_OUT.test(letters(title)) || lines.some((l) => SOLD_OUT_LINE.test(bullet(l))) ? true : null;
 
-/** The card's id: the WordPress post id in its "read more" toggle (`csaev2326`); null without it. */
-export const idOf = (toggleId: string | null): string | null => /^csaev(\d+)$/.exec(toggleId ?? "")?.[1] ?? null;
+const slug = (s: string) =>
+  s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** The card's id, from what identifies it: the page shows no id of its own, and its ticket link is shared by every matinée. */
+export const idOf = (date: string, time: string | null, title: string): string =>
+  `${date}-${(time ?? "").replace(":", "")}-${slug(title)}`.replace(/--+/g, "-");
 
 /** The ticket link as an absolute URL. This CLI never opens it. */
 export function ticketUrlOf(href: string | null): string | null {
@@ -135,18 +191,18 @@ export function ticketUrlOf(href: string | null): string | null {
   }
 }
 
-/** One card as a row; null for a card with no id, title or date, which the command counts as unreadable. */
+/** One card as a row; null for a card with no title or date, which the command counts as unreadable. */
 export function toRow(card: Card): Row | null {
-  const id = idOf(card.toggleId);
   const title = card.title?.trim();
-  const when = whenOf(card.when);
-  if (!id || !title || !when) return null;
-  const lines = card.lines ?? [];
+  const date = dateOf(card.heading, card.day, card.month);
+  if (!title || !date) return null;
+  const time = timeOf(card.when);
+  const lines = linesOf(card.lines ?? [], card.notes);
   return {
-    id,
+    id: idOf(date, time, title),
     title,
-    date: when.date,
-    time: when.time,
+    date,
+    time,
     venue: VENUE,
     address: addressOf(lines),
     area: "cph",

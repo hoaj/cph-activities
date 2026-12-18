@@ -1,10 +1,29 @@
 import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listEvents from "../operations/listEvents";
-import { isRealDate, selectEvents } from "../lib/events";
+import { cardsOf, isRealDate, selectEvents } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
+
+const row = z.object({
+  id: z.string().min(1),
+  title: z.string().min(1),
+  date: z.string().min(1),
+  time: z.string().nullable(),
+  venue: z.string().min(1),
+  address: z.string().min(1),
+  area: z.string().min(1),
+  priceMinDKK: z.number().nullable(),
+  priceMaxDKK: z.number().nullable(),
+  free: z.boolean().nullable(),
+  priceText: z.string().nullable(),
+  soldOut: z.literal(true).nullable(),
+  cancelled: z.boolean(),
+  url: z.string().min(1),
+  ticketUrl: z.string().nullable(),
+  description: z.string().nullable(),
+});
 
 export default defineCommand({
   name: "event list",
@@ -18,12 +37,13 @@ export default defineCommand({
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
   }),
   uses: [listEvents],
+  output: z.object({ events: z.array(row), complete: z.boolean(), unreadable: z.number() }),
   run: async (args, { call }) => {
     const now = today();
     const from = args.from ?? now;
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
-    const { cards } = await call(listEvents, {});
-    return selectEvents(cards, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit });
+    const { entries } = await call(listEvents, {});
+    return selectEvents(cardsOf(entries), { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit });
   },
 });
