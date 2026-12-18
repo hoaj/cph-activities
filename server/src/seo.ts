@@ -225,8 +225,11 @@ function document(p: { title: string; description: string; path: string; lang: L
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${escapeHtml(p.title)}">
 <meta property="og:description" content="${escapeHtml(p.description)}">
-<meta property="og:image" content="${ORIGIN}/icon.png?v=pin">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="${ORIGIN}/og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="hva’skerder">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="/favicon.ico?v=pin" sizes="64x64">
 <link rel="icon" href="/icon.svg?v=pin" type="image/svg+xml">

@@ -49,6 +49,7 @@ describe("icons", () => {
     ["/icon-192.png", "image/png", [0x89, 0x50, 0x4e, 0x47]],
     ["/favicon.ico", "image/x-icon", [0, 0, 1, 0]],
     ["/icon.svg", "image/svg+xml", "<svg"],
+    ["/og.png", "image/png", [0x89, 0x50, 0x4e, 0x47]],
   ];
 
   test("serve the right bytes, type and cache header", async () => {
@@ -62,9 +63,11 @@ describe("icons", () => {
     }
   });
 
-  test("the 512 png is 512x512 and the ico holds a png", async () => {
+  test("the 512 png is 512x512, the picture of a shared link 1200x630, and the ico holds a png", async () => {
     const png = new DataView(await (await fetch(`${base}/icon.png`)).arrayBuffer());
     expect([png.getUint32(16), png.getUint32(20)]).toEqual([512, 512]);
+    const og = new DataView(await (await fetch(`${base}/og.png`)).arrayBuffer());
+    expect([og.getUint32(16), og.getUint32(20)]).toEqual([1200, 630]);
     const ico = new Uint8Array(await (await fetch(`${base}/favicon.ico`)).arrayBuffer());
     expect(Array.from(ico.slice(22, 26))).toEqual([0x89, 0x50, 0x4e, 0x47]);
   });
