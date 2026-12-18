@@ -18,6 +18,8 @@ log() { echo "next: $*" >&2; }
 finish() { echo "$1"; [ -n "$peek" ] && exit "$2"; exit 0; }
 # since <issue> <label>: when it last got the label, or nothing. Asked anew each time: the lock is about now.
 since() { gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$2\") | .created_at" | tail -1; }
+# The issues that hold the lock's label, closed ones too: an issue a run merged or closed is still its until it ends.
+locked() { gh api --paginate "repos/$REPO/issues?state=all&labels=$WORKING&per_page=100" --jq '.[].number'; }
 
 prev=
 if [ -z "$peek" ]; then
@@ -42,9 +44,12 @@ all="$(gh api --paginate "repos/$REPO/issues?state=open&per_page=100" \
   --jq '.[] | select(.pull_request | not) | {number, title, user: .user.login, labels: [.labels[].name]}' | jq -sc .)" ||
   { log "could not list the issues"; finish NONE 1; }
 stale="$(when -10800)"; today="$(date -u +%F)"
+prs="$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq ".[] | select(.head.repo.full_name == \"$REPO\") | \"\(.head.ref) \(.number)\"")" ||
+  { log "could not list the pull requests"; finish NONE 1; }
 
 # The lock: an issue another run labelled less than 3 hours ago. An older label is a run that died.
-for n in $(jq -r --arg w "$WORKING" '.[] | select(.labels | index($w)) | .number' <<<"$all"); do
+held="$(locked)" || { log "could not read the lock"; finish BUSY 1; }
+for n in $held; do
   [ "$n" != "$prev" ] || continue
   t="$(since "$n" "$WORKING")" || { log "could not read #$n's events"; finish BUSY 1; }
   [[ "$t" < "$stale" ]] || { log "#$n is being worked on"; finish BUSY 1; }
@@ -68,9 +73,11 @@ check() {
   fi
   # Anyone else's issue: only once the maintainer adopted it with a comment.
   [ -z "$theirs" ] || [ -n "$last" ] || return 1
-  # A question or a stop: only once the maintainer answered it.
+  # A question or a stop: only once the maintainer answered it. But a drift fixer's pull request that a run left open
+  # (fixer-stopped, since report says it opened one) is merged: fixer/next <n> prints MERGE.
   for l in needs-you fixer-stopped; do
     has "$l" || continue
+    if [ "$l" = fixer-stopped ] && ! has needs-you && grep -q "^claude/drift-fixer-$n-" <<<"$prs"; then continue; fi
     after "$l" || return 1
     drop+=" $l"; answered+=" $l"
   done
@@ -85,7 +92,8 @@ check() {
   # switched off).
   for l in fixer-working crash-fixer-working; do
     has "$l" || continue
-    if [[ "$(since "$n" "$l")" > "$stale" ]] && ! after "$l"; then return 1; fi
+    d="$(since "$n" "$l")" || return 1
+    if [[ "$d" > "$stale" ]] && ! after "$l"; then return 1; fi
   done
   return 0
 }
@@ -118,7 +126,8 @@ echo "$n" >"$STATE/claimed"; echo "$n" >>"$STATE/seen"
 # Two runs that took an issue at once: the one that labelled first goes on, the other leaves it.
 sleep "${CLAIM_WAIT:-20}"
 mine="$(since "$n" "$WORKING")"
-for m in $(gh api --paginate "repos/$REPO/issues?state=open&labels=$WORKING&per_page=100" --jq '.[].number'); do
+held="$(locked)" || { release "$n"; log "could not read the lock"; finish BUSY 1; }
+for m in $held; do
   [ "$m" != "$n" ] || continue
   t="$(since "$m" "$WORKING")"
   if [[ "$t" > "$stale" ]] && { [[ "$t" < "$mine" ]] || { [ "$t" = "$mine" ] && [ "$m" -lt "$n" ]; }; }; then
@@ -130,7 +139,5 @@ for l in $drop; do unlabel "$n" "$l"; done
 echo "$n $kind"
 [ -z "$answered" ] || echo "answered: the maintainer commented since it was labelled${answered}: their comments say how to go on"
 [ -z "$left" ] || echo "left: a run took this issue and did not end it"
-gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" \
-  --jq ".[] | select(.head.repo.full_name == \"$REPO\" and (.head.ref | startswith(\"$BRANCH_PREFIX$n-\"))) | \"pull request: #\(.number) is open: end it with maintainer/merge \(.number)\"" ||
-  log "could not list the pull requests"
+grep "^$BRANCH_PREFIX$n-" <<<"$prs" | while read -r _ pr; do echo "pull request: #$pr is open: end it with maintainer/merge $pr"; done
 exit 0

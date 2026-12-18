@@ -12,7 +12,7 @@ beforeAll(() => {
   dir = mkdtempSync(join(tmpdir(), "maintainer-next-"));
   home = join(dir, "home");
   // A GET answers from the file named after its path (every other character an underscore), through --jq; any other
-  // call is written to `calls`.
+  // call is written to `calls`, and then runs `gh-hook` when there is one.
   writeFileSync(join(dir, "gh"), `#!/bin/bash
 cd "${dir}"
 [ "$1" = api ] || exit 9; shift
@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-if [ "$m" != GET ]; then printf '%s %s %s\\n' "$m" "$p" "\${f[*]}" >> calls; exit 0; fi
+if [ "$m" != GET ]; then printf '%s %s %s\\n' "$m" "$p" "\${f[*]}" >> calls; [ ! -f gh-hook ] || . ./gh-hook; exit 0; fi
 k="$(printf '%s' "$p" | tr -c 'A-Za-z0-9' _)"
 [ -f "$k" ] || exit 1
 if [ -n "$j" ]; then jq -r "$j" "$k"; else cat "$k"; fi
@@ -41,7 +41,9 @@ beforeEach(() => {
   // the once-a-session setup done
   for (const f of ["ready", "seen"]) writeFileSync(join(home, ".maintainer", f), "");
   for (const f of new Bun.Glob("repos_*").scanSync(dir)) rmSync(join(dir, f));
+  rmSync(join(dir, "gh-hook"), { force: true });
   writeFileSync(join(dir, "calls"), "");
+  locks(); answer("pulls?state=open&per_page=100", []);
 });
 
 const key = (p: string) => join(dir, `repos/owner/repo/${p}`.replace(/[^A-Za-z0-9]/g, "_"));
@@ -52,9 +54,12 @@ const day = (d: number) => new Date(Date.now() + d * 86400e3).toISOString().slic
 const issue = (number: number, over: { user?: string; labels?: string[]; title?: string } = {}) => ({
   number, title: over.title ?? `Issue ${number}`, user: { login: over.user ?? "hoaj" }, labels: (over.labels ?? []).map((name) => ({ name })),
 });
+/** The issues that hold the lock's label, in any state. */
+const locks = (...list: number[]) => answer("issues?state=all&labels=maintainer-working&per_page=100", list.map((n) => issue(n)));
 const open = (...list: ReturnType<typeof issue>[]) => answer("issues?state=open&per_page=100", list);
-const comments = (n: number, ...list: { user?: string; body?: string; at: string }[]) =>
-  answer(`issues/${n}/comments?per_page=100`, list.map((c) => ({ user: { login: c.user ?? "hoaj" }, body: c.body ?? "An answer.", created_at: c.at })));
+const comments = (n: number, ...list: { user?: string; body?: string; at: string; app?: string }[]) =>
+  answer(`issues/${n}/comments?per_page=100`, list.map((c) => ({ user: { login: c.user ?? "hoaj" }, body: c.body ?? "An answer.", created_at: c.at,
+    performed_via_github_app: c.app ? { slug: c.app } : null })));
 const labelled = (n: number, ...list: [string, string][]) =>
   answer(`issues/${n}/events?per_page=100`, list.map(([name, at]) => ({ event: "labeled", label: { name }, created_at: at })));
 const run = (script: string, args: string[] = [], env: Record<string, string> = {}) => {
@@ -95,6 +100,15 @@ describe("next", () => {
       { body: "drift-fixer: RESULT gave-up x", at: ago(1) });
     expect(next().out).toBe("NONE\n");
   });
+  test("a comment made through an app (a routine, as the maintainer) is not the maintainer's", () => {
+    open(issue(5, { user: "someone" }));
+    comments(5, { body: "Found it.", at: ago(1), app: "claude" });
+    expect(next().out).toBe("NONE\n");
+    open(issue(6, { labels: ["needs-you"] }));
+    labelled(6, ["needs-you", ago(2)]);
+    comments(6, { body: "Looked at it.", at: ago(1), app: "claude" });
+    expect(next().out).toBe("NONE\n");
+  });
   test("the weekly judge's report is skipped", () => {
     open(issue(5, { labels: ["analysis-judge"] }));
     expect(next().out).toBe("NONE\n");
@@ -119,6 +133,19 @@ describe("next", () => {
     expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/needs-you");
     expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/fixer-stopped");
   });
+  test("a drift fixer's pull request a run left open is taken despite fixer-stopped, but not with needs-you", () => {
+    const title = "cph-activities:vega:listEvents:zod:x:invalid_type";
+    answer("pulls?state=open&per_page=100", [{ number: 30, head: { ref: "claude/drift-fixer-5-20261218T120000", repo: { full_name: "owner/repo" } } }]);
+    open(issue(5, { labels: ["drift", "fixer-stopped"], user: "github-actions[bot]", title }));
+    labelled(5, ["fixer-stopped", ago(2)]);
+    comments(5);
+    expect(next().out).toBe("5 drift\n");
+    expect(calls()).not.toContain("DELETE repos/owner/repo/issues/5/labels/fixer-stopped");
+    rmSync(join(home, ".maintainer", "seen")); writeFileSync(join(home, ".maintainer", "seen"), "");
+    open(issue(5, { labels: ["drift", "fixer-stopped", "needs-you"], user: "github-actions[bot]", title }));
+    labelled(5, ["fixer-stopped", ago(2)], ["needs-you", ago(2)]);
+    expect(next().out).toBe("NONE\n");
+  });
   test("waiting: skipped until its date, then taken and the label gone", () => {
     open(issue(5, { labels: ["waiting"] }));
     labelled(5, ["waiting", ago(30)]);
@@ -142,7 +169,8 @@ describe("next", () => {
     expect(next().out).toStartWith("5 general\nanswered:");
   });
   test("another run's lock: BUSY; a lock older than 3 hours is a run that died", () => {
-    open(issue(5), issue(6, { labels: ["maintainer-working"] }));
+    open(issue(5));
+    locks(6);
     labelled(6, ["maintainer-working", ago(1)]);
     expect(next().out).toBe("BUSY\n");
     expect(calls()).toBe("");
@@ -151,15 +179,21 @@ describe("next", () => {
   });
   test("an issue a dead run left is taken anew, the lock's time now", () => {
     open(issue(5, { labels: ["maintainer-working"] }));
+    locks(5);
     labelled(5, ["maintainer-working", ago(4)]);
     expect(next().out).toBe("5 general\nleft: a run took this issue and did not end it\n");
     expect(calls()).toBe("DELETE repos/owner/repo/issues/5/labels/maintainer-working \nPOST repos/owner/repo/issues/5/labels labels[]=maintainer-working\n");
   });
   test("two runs at once: the one that labelled later leaves its issue", () => {
     open(issue(5));
-    answer("issues?state=open&labels=maintainer-working&per_page=100", [issue(5), issue(3)]);
-    labelled(5, ["maintainer-working", ago(0)]);
-    labelled(3, ["maintainer-working", ago(0.01)]);
+    locks(3);
+    labelled(3, ["maintainer-working", ago(4)]); // first only a dead run's lock: not BUSY
+    // while this run labels #5 and waits, another run labels #3, a moment earlier
+    const later = (p: string, v: unknown) => writeFileSync(`${key(p)}.later`, JSON.stringify(v));
+    later("issues?state=all&labels=maintainer-working&per_page=100", [issue(5), issue(3)]);
+    later("issues/5/events?per_page=100", [{ event: "labeled", label: { name: "maintainer-working" }, created_at: ago(0) }]);
+    later("issues/3/events?per_page=100", [{ event: "labeled", label: { name: "maintainer-working" }, created_at: ago(0.01) }]);
+    writeFileSync(join(dir, "gh-hook"), 'for f in *.later; do cp "$f" "${f%.later}"; done');
     expect(next().out).toBe("BUSY\n");
     expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/maintainer-working");
   });
@@ -210,7 +244,7 @@ describe("next", () => {
     expect(next("--peek")).toMatchObject({ code: 0, out: "5 general\n" });
     open();
     expect(next("--peek")).toMatchObject({ code: 1, out: "NONE\n" });
-    open(issue(6, { labels: ["maintainer-working"] }));
+    locks(6);
     labelled(6, ["maintainer-working", ago(1)]);
     expect(next("--peek")).toMatchObject({ code: 1, out: "BUSY\n" });
     expect(calls()).toBe("");
@@ -231,7 +265,7 @@ describe("the ends", () => {
     expect(run("later", ["5", day(2), "A check after the weekend."]).code).toBe(0);
     expect(calls()).toContain(`<!-- maintainer waiting ${day(2)} -->`);
     expect(calls()).toContain("POST repos/owner/repo/issues/5/labels labels[]=waiting");
-    for (const d of [day(-1), "2026-02-30", "soon"]) expect(run("later", ["5", d, "x"]).code).toBe(2);
+    for (const d of [day(-1), day(0), "2026-02-30", "soon"]) expect(run("later", ["5", d, "x"]).code).toBe(2);
   });
   test("close: the reason, then closed; never a collector's or the website's issue, but a TEST: one", () => {
     answer("issues/5", issue(5));

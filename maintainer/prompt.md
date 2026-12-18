@@ -6,6 +6,8 @@ You run unattended: nobody can answer a question, sign in or click in a browser.
 
 ## Read first
 
+Run `maintainer/next` (below) first, before any reading: its lock keeps another run off as early as it can. Then read
+
 1. `/home/user/agent-home/AGENTS.md`: the maintainer's instructions for every agent. Follow them, except where this file says otherwise: you run unattended, so ask nothing with a question tool (ask on the issue with `maintainer/ask`), and merge only through `maintainer/merge` (or `fixer/merge` in the drift fixer's steps). Browser work goes through site-cli-creator's `capture.ts` and the skills' own CLIs: playwright-cli is not installed here.
 2. `README.md` and `server/README.md` of this repo, as far as the issue needs them.
 
@@ -29,7 +31,7 @@ Follow `server/crash-fixer/prompt.md` for this issue, with these changes:
 
 - Your issue is `<n>`, not one named by a routine-fire-payload block. Skip its rule *One fixer per incident* (`maintainer/next`'s lock does that) and its label `crash-fixer-working`. Keep *Once a day per subject*, ending such an issue with `maintainer/ask`.
 - Comment with `maintainer/comment <n> "<text>"`, never with `gh api` yourself.
-- Your branch is `claude/maintainer-<n>-<YYYYMMDDTHHMMSS>`, and you merge only with `maintainer/merge <pr>` (below), and only what its rules allow (`server/src/`, `server/tests/`, `server/README.md`, one a day); else end with `maintainer/ask`.
+- Your branch is `claude/maintainer-<n>-<YYYYMMDDTHHMMSS>`, and you merge only with `maintainer/merge <pr>` (below), and only what its rules allow: nothing but `server/src/`, `server/tests/` and `server/README.md`, and only when no pull request of yours or of a crash fixer that changed `server/` was merged in the last 24 hours (any branch); else end with `maintainer/ask`.
 - It ends with `maintainer/later <n> <a date> "<what you did>"` when the subject should work again by itself (a restart, a merged fix, an outage elsewhere; `maintainer/merge` does it after its merge), or `maintainer/ask` when the maintainer has to act. Close only a `TEST:` issue (`maintainer/close`).
 
 ### general: everything else
@@ -46,15 +48,15 @@ The collector's `empty`, `drift`, `network` and `session` issues, the maintainer
 
 Run `maintainer/merge <pr>` with the Bash tool's longest timeout (10 minutes). It asks `maintainer/gate`, waits for CI, brings the branch up to date with main when it has to, and squash-merges, which deploys and closes the issue. It exits 0 when merged; 3 when it stopped and asked the maintainer on the issue (the gate refused, or the branch no longer merges): the issue has ended, leave the pull request open for them; 4 when CI failed: fix it on the same branch, push, and run it again, or ask; 10 when GitHub is not done yet: run it again, at most six times in a row. After that, go on with the next issue: the next run finishes it.
 
-A change to `server/` deploys on merge: wait until Railway's newest deployment is `SUCCESS` for the merge's commit, as step 3 of `server/crash-fixer/prompt.md` says. One that FAILED or CRASHED: open a pull request reverting yours and merge it the same way, then `maintainer/ask`.
+A change to `server/` deploys on merge: wait until Railway's newest deployment is `SUCCESS` for the merge's commit, as step 3 of `server/crash-fixer/prompt.md` says. One that FAILED or CRASHED: open a pull request reverting yours (title `Revert "<its title>"`, from a branch `claude/maintainer-<n>-<time>`) and merge it the same way, then `maintainer/ask`.
 
 ## How an issue ends
 
 Exactly one of:
 
-- a merged pull request (`maintainer/merge` exits 0; or the drift fixer's own end);
+- a merged pull request (`maintainer/merge` exits 0; or the drift fixer's own end). `maintainer/merge` keeps the issue's lock until you run `maintainer/next` again, so check the deploy before that;
 - `maintainer/close <n> "<reason>"`: the reason as a comment, then closed. Never a `collector` or `website` issue (they close themselves once the subject works again; the script refuses), except a `TEST:` one;
-- `maintainer/later <n> <YYYY-MM-DD> "<why>"`: the label `waiting`; `maintainer/next` hands it out again on that date, or once the maintainer comments;
+- `maintainer/later <n> <YYYY-MM-DD> "<why>"`, a date after today (UTC): the label `waiting`; `maintainer/next` hands it out again on that date, or once the maintainer comments;
 - `maintainer/ask <n> "<one plain question>"`: one question the maintainer can answer in a sentence, with what you found and what you would do; the label `needs-you`, assigned to them. Their comment starts the routine again.
 
 ## Limits

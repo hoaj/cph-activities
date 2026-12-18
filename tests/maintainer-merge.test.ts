@@ -68,8 +68,8 @@ if [ -n "$j" ]; then jq -r "$j" "$k"; else cat "$k"; fi
   fix = git(repo, "rev-parse", "HEAD");
   git(repo, "push", "-q", "origin", FIX);
   git(repo, "checkout", "-q", "-b", GATED, "main");
-  put("maintainer/merge", "exit 0\n");
-  git(repo, "commit", "-qam", "loosen the merge");
+  put("maintainer/gate", 'print("")\n');
+  git(repo, "commit", "-qam", "loosen the gate");
   gated = git(repo, "rev-parse", "HEAD");
   git(repo, "push", "-q", "origin", GATED);
   git(repo, "checkout", "-q", "main");
@@ -80,7 +80,7 @@ const key = (p: string) => join(dir, `repos/owner/repo/${p}`.replace(/[^A-Za-z0-
 const answer = (p: string, v: unknown) => writeFileSync(key(p), JSON.stringify(v));
 const pr = (over: Record<string, unknown> = {}, ref = FIX, sha = fix) => ({
   number: 12, state: "open", merged: false, title: "Fix the server", created_at: new Date().toISOString(),
-  mergeable_state: "clean", head: { sha, ref, repo: { full_name: "owner/repo" } }, ...over,
+  mergeable_state: "clean", head: { sha, ref, repo: { full_name: "owner/repo" } }, base: { ref: "main" }, ...over,
 });
 const checks = (sha: string, test = "success", status = "completed") =>
   answer(`commits/${sha}/check-runs?per_page=100`, { check_runs: [
@@ -93,6 +93,7 @@ const setUp = (p = pr()) => {
   answer("pulls/12", p);
   writeFileSync(join(dir, "merged"), JSON.stringify({ ...p, state: "closed", merged: true }));
   issue();
+  answer("issues/7/events?per_page=100", []);
   checks(fix); checks(gated);
 };
 beforeEach(() => setUp());
@@ -105,8 +106,8 @@ const calls = () => readFileSync(join(dir, "calls"), "utf8");
 describe("merge", () => {
   test("merges the gated, green commit: squash with its own message, which closes the issue", () => {
     expect(merge()).toBe(0);
-    expect(calls()).toBe(`PUT repos/owner/repo/pulls/12/merge merge_method=squash sha=${fix} commit_title=Fix the server (#12) commit_message=Fixes #7\n`
-      + "DELETE repos/owner/repo/issues/7/labels/maintainer-working \n");
+    // the issue's lock stays for the deploy's check, until maintainer/next runs again
+    expect(calls()).toBe(`PUT repos/owner/repo/pulls/12/merge merge_method=squash sha=${fix} commit_title=Fix the server (#12) commit_message=Fixes #7\n`);
   });
   test("a collector's issue closes itself: Refs, and it waits a day", () => {
     issue(["collector"]);
@@ -119,8 +120,30 @@ describe("merge", () => {
     setUp(pr({}, GATED, gated));
     expect(merge()).toBe(3);
     expect(calls()).not.toContain("/merge ");
-    expect(calls()).toContain("maintainer/merge: the routine's own files or a workflow");
+    expect(calls()).toContain("maintainer/gate: what the routine is told, checked or started by");
     expect(calls()).toContain("POST repos/owner/repo/issues/7/labels labels[]=needs-you");
+  });
+  test("main's gate judges, even with the branch that loosens it checked out", () => {
+    setUp(pr({}, GATED, gated));
+    git(repo, "checkout", "-q", GATED);
+    try {
+      expect(merge()).toBe(3);
+    } finally {
+      git(repo, "checkout", "-q", "main");
+    }
+    expect(calls()).not.toContain("/merge ");
+  });
+  test("a revert is merged also when its issue is closed, and closes nothing", () => {
+    setUp(pr({ title: 'Revert "Fix the server (#11)"' }));
+    issue([], "closed");
+    expect(merge()).toBe(0);
+    expect(calls()).toContain("commit_message=Refs #7\n");
+  });
+  test("six hours count from when a run last took the issue up", () => {
+    setUp(pr({ created_at: new Date(Date.now() - 7 * 3600e3).toISOString(), mergeable_state: "unknown" }));
+    answer("issues/7/events?per_page=100", [{ event: "labeled", label: { name: "maintainer-working" }, created_at: new Date(Date.now() - 3600e3).toISOString() }]);
+    expect(merge()).toBe(10);
+    expect(calls()).toBe("");
   });
   test("a head GitHub names that is not the branch's: waits, merges nothing", () => {
     setUp(pr({}, FIX, "0".repeat(40)));
@@ -163,6 +186,8 @@ describe("merge", () => {
     setUp(pr({}, "claude/drift-fixer-7-20261218T120000"));
     expect(merge()).toBe(2);
     setUp(pr({ head: { sha: fix, ref: FIX, repo: { full_name: "someone/repo" } } }));
+    expect(merge()).toBe(2);
+    setUp(pr({ base: { ref: "other" } }));
     expect(merge()).toBe(2);
     expect(merge("x")).toBe(2);
     expect(calls()).toBe("");
