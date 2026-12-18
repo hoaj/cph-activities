@@ -197,6 +197,26 @@ describe("next", () => {
     expect(next().out).toBe("BUSY\n");
     expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/maintainer-working");
   });
+  test("taken twice without an end: not a third time, but the maintainer asked", () => {
+    open(issue(5), issue(6));
+    labelled(5, ["maintainer-working", ago(8)], ["maintainer-working", ago(4)]);
+    comments(5, { body: "Found something.\n\n<!-- maintainer -->", at: ago(3), app: "claude" }); // a comment that ends nothing
+    expect(next().out).toBe("6 general\n");
+    expect(calls()).toContain("POST repos/owner/repo/issues/5/comments body=I took this issue up 3 times without finishing it. How should I go on?");
+    expect(calls()).toContain("POST repos/owner/repo/issues/5/labels labels[]=needs-you");
+  });
+  test("the count starts anew after an end or a comment of the maintainer's", () => {
+    open(issue(5));
+    labelled(5, ["maintainer-working", ago(8)], ["maintainer-working", ago(4)]);
+    for (const c of [{ at: ago(1) }, { body: `x\n<!-- maintainer waiting ${day(0)} -->`, at: ago(1), app: "claude" },
+      { body: "Which one?\n\n<!-- maintainer asks -->", at: ago(5), app: "claude" }]) {
+      rmSync(join(home, ".maintainer", "seen")); writeFileSync(join(home, ".maintainer", "seen"), "");
+      writeFileSync(join(dir, "calls"), "");
+      comments(5, c);
+      expect(next().out).toBe("5 general\n");
+      expect(calls()).not.toContain("needs-you");
+    }
+  });
   test("a fixer's fresh lock is skipped, unless the maintainer commented since", () => {
     open(issue(5, { labels: ["crash-fixer-working"] }));
     labelled(5, ["crash-fixer-working", ago(1)]);

@@ -5,7 +5,9 @@
 #   BUSY           another run holds the lock: an open issue it labelled maintainer-working less than 3 hours ago
 #   <n> <kind>     the issue, and whose steps it takes: drift (the drift fixer's), crash (the crash fixer's) or general;
 #                  then a line for each thing to know: the maintainer answered, its pull request is open, a run left it
-# Calling it again ends the issue handed out before (its lock goes), and hands out none twice in a session.
+# Calling it again ends the issue handed out before (its lock goes), and hands out none twice in a session. An issue
+# taken twice without an end (ask, later, close, a merge) or a comment of the maintainer's is not taken a third time:
+# next asks the maintainer on it instead (maintainer/ask), and goes on.
 #   --peek   for maintainer.yml: reads only, prints the same, and exits 0 when it found an issue, 1 when not
 #   JITTER=<s>, CLAIM_WAIT=<s>   the pauses that keep two runs started together apart (tests set them to 0)
 set -uo pipefail
@@ -98,6 +100,16 @@ check() {
   return 0
 }
 
+# taken <issue>: how often a run has taken it since it last ended (maintainer/ask's or later's comment; a close or a
+# merge closes it) or the maintainer commented: its maintainer-working labels since then.
+taken() {
+  local c from
+  c="$(gh api --paginate "repos/$REPO/issues/$1/comments?per_page=100" | jq -cs 'add // []')" || return 1
+  from="$(jq -r --arg m "$MAINTAINER" "[.[] | select(($(human)) or (.user.login == \$m and ((.body // \"\") | test(\"<!-- maintainer (asks|waiting) \")))) | .created_at] | max // \"\"" <<<"$c")"
+  gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$WORKING\") | .created_at" |
+    awk -v from="$from" '$0 > from' | wc -l | tr -d ' '
+}
+
 # kind: whose steps the issue takes.
 kind_for() {
   if grep -qxF website <<<"$labels"; then kind=crash
@@ -113,7 +125,16 @@ order="$(jq -c 'map([(if (.labels | index("website")) then 0
 found=
 while IFS= read -r i; do
   [ -n "$i" ] || continue
-  if check "$i"; then found=1; break; fi
+  check "$i" || continue
+  # Taken twice already without an end: not a third time, but the maintainer asked.
+  if [ -z "$peek" ] && t="$(taken "$n")" && [ "$t" -ge 2 ]; then
+    echo "$n" >>"$STATE/seen"
+    why=; ! grep -qxF "$WORKING" <<<"$labels" || why=" The last run stopped without a word."
+    if maintainer/ask "$n" "I took this issue up 3 times without finishing it.${why} How should I go on?" >/dev/null; then log "#$n: asked after three tries"
+    else log "#$n: could not ask after three tries"; fi
+    continue
+  fi
+  found=1; break
 done <<<"$order"
 [ -n "$found" ] || finish NONE 1
 kind_for
