@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "citizen",
   repo: "hoaj/cph-activities",
-  version: "0.62.4",
+  version: "0.63.0",
   generatedWith: "0.35.3",
   origin: "https://citizencph.dk",
   graphqlPath: "/graphql",
