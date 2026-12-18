@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { ADDRESS, addressOf, amountsIn, cardsOf, dateOf, idOf, isCancelled, linesOf, PAGE_CAP, priceOf, selectEvents, soldOutOf, ticketUrlOf, timeOf, toRow, type Card, type Entry } from "../src/lib/events";
+import { ADDRESS, addressOf, amountsIn, placeOf, cardsOf, dateOf, idOf, isCancelled, linesOf, PAGE_CAP, priceOf, selectEvents, soldOutOf, ticketUrlOf, timeOf, toRow, type Card, type Entry } from "../src/lib/events";
 
 const card = (over: Partial<Card> = {}): Card => ({
   heading: "december 2030",
@@ -81,6 +81,13 @@ describe("price", () => {
   test("no stated amount leaves the price unknown; a free entry says so", () => {
     expect(priceOf(["Bring your friends"])).toEqual({ priceMinDKK: null, priceMaxDKK: null, free: null, priceText: null });
     expect(priceOf(["★ Free entry"])).toMatchObject({ priceMinDKK: 0, free: true });
+    expect(priceOf(["Entré: gratis"])).toMatchObject({ priceMinDKK: 0, free: true });
+    expect(priceOf(["Gratis!"])).toMatchObject({ priceMinDKK: 0, free: true });
+  });
+  test("a free part of the evening is no free entry", () => {
+    const none = { priceMinDKK: null, priceMaxDKK: null, free: null, priceText: null };
+    expect(priceOf(["20:30–21:00", "Introtime i salsa for begyndere – gratis"])).toEqual(none);
+    expect(priceOf(["Start aftenen med vores gratis introtime for begyndere"])).toEqual(none);
   });
 });
 
@@ -91,6 +98,13 @@ describe("address", () => {
   });
   test("without one, the school's", () => {
     expect(addressOf(["Music: 100% Salsa"])).toBe(ADDRESS);
+  });
+  test("an evening the title puts after @ is at that place, with no address unless the card gives one", () => {
+    expect(placeOf("Palladium Salsa Night @ Folketeatret")).toBe("Folketeatret");
+    expect(placeOf("Salsa Night @ Folketeatret 🎄")).toBe("Folketeatret");
+    expect(placeOf("Salsa Matinée Saturdays")).toBeNull();
+    expect(toRow(card({ title: "Palladium Salsa Night @ Folketeatret", lines: ["Party"] }))).toMatchObject({ venue: "Folketeatret", address: null });
+    expect(toRow(card({ title: "Palladium Salsa Night @ Folketeatret" }))).toMatchObject({ venue: "Folketeatret", address: "Kastanie Alle 20, 2720 Vanløse" });
   });
 });
 

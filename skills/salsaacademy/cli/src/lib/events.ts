@@ -1,6 +1,6 @@
 // Pure helpers that turn a card on Copenhagen Salsa Academy's calendar page into the command's row.
 // Prices and the address are free text: a value is read only when the text states it, else the
-// price is null and the address is the school's own.
+// price is null and the address is the school's own, or none for an evening the title puts elsewhere.
 
 export const VENUE = "Copenhagen Salsa Academy";
 export const ADDRESS = "Kastanie Allé 20, 1. sal, 2720 Vanløse";
@@ -56,7 +56,7 @@ export type Row = {
   date: string;
   time: string | null;
   venue: string;
-  address: string;
+  address: string | null;
   area: "cph";
   priceMinDKK: number | null;
   priceMaxDKK: number | null;
@@ -116,7 +116,8 @@ const AMOUNT = /(?<![\d:.,])(\d{1,4})\s*(?:,-|,00)?\s*(?:kr\b|dkk\b)/gi;
 // What follows an amount that is no entry price of its own: "+ 20,- kr. per extra child".
 const NOT_ENTRY = /^[^;]{0,12}(?:per|pr\.?)\s+(?:extra|ekstra)/i;
 const MAX_PRICE_LINE = 160;
-const FREE = /(?<!\p{L})(?:free (?:entry|entrance|admission)|fri entr[eé]|gratis(?: (?:entr[eé]|adgang))?)(?!\p{L})/iu;
+// Free entry, or a line that says only "gratis": a part of the evening that is free ("Introtime i salsa for begyndere – gratis") is no entry price.
+const FREE = /(?<!\p{L})(?:free (?:entry|entrance|admission)|fri entr[eé]|gratis (?:entr[eé]|adgang))(?!\p{L})|^(?:entr[eé]|entrance|admission|adgang|price|pris)\s*:\s*(?:free|gratis)(?!\p{L})|^(?:free|gratis)[\s!.]*$/iu;
 const bullet = (line: string) => line.replace(/^[\s★✫•\-–ℹ︎︎️]+/u, "").trim();
 
 /** Every entry amount a line states in kroner. */
@@ -151,15 +152,21 @@ export function priceOf(lines: readonly string[]): Price {
 
 const ADDRESS_LINE = /^(?:address|adresse)\s*:\s*(.+)$/i;
 
-/** The address the card's own "Address:" line gives, floor notes in brackets left out; else the school's. */
-export function addressOf(lines: readonly string[]): string {
+/** The address the card's own "Address:" line gives, floor notes in brackets left out; else the fallback (the school's). */
+export function addressOf(lines: readonly string[], fallback: string | null = ADDRESS): string | null {
   for (const raw of lines) {
     const m = ADDRESS_LINE.exec(bullet(raw));
     if (!m) continue;
     const text = m[1]!.replace(/\([^)]*\)/g, " ").replace(/\s+,/g, ",").replace(/\s+/g, " ").replace(/[\s.]+$/, "").trim();
     if (text) return text;
   }
-  return ADDRESS;
+  return fallback;
+}
+
+/** The place a title puts the evening at, after "@": "Palladium Salsa Night @ Folketeatret"; null at the school. */
+export function placeOf(title: string): string | null {
+  const m = /\s@\s*(.+)$/.exec(title);
+  return m ? m[1]!.replace(/[^\p{L}\d)]+$/u, "").trim() || null : null;
 }
 
 const letters = (title: string) => title.replace(/^[^\p{L}\d]+/u, "");
@@ -198,13 +205,14 @@ export function toRow(card: Card): Row | null {
   if (!title || !date) return null;
   const time = timeOf(card.when);
   const lines = linesOf(card.lines ?? [], card.notes);
+  const place = placeOf(title);
   return {
     id: idOf(date, time, title),
     title,
     date,
     time,
-    venue: VENUE,
-    address: addressOf(lines),
+    venue: place ?? VENUE,
+    address: addressOf(lines, place ? null : ADDRESS),
     area: "cph",
     ...priceOf(lines),
     soldOut: soldOutOf(title, lines),

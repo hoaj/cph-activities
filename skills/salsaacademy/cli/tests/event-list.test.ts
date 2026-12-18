@@ -15,7 +15,7 @@ const card = (c: C) =>
   `<div class="cA-r" style="--acc:#123"><div class="cA-d"><b>${c.day ?? "12"}</b><span>${c.mon ?? "dec"}</span></div><img decoding="async" class="cA-img" src="x.webp" alt="">
   <div class="cA-t"><h3>${c.title ?? "🎄 CHRISTMAS CSA Latin Social: Workshop &amp; Party 🎄"}</h3><p>${c.when ?? "Lørdag · kl. 19:15–00:30"}</p><button type="button" class="cA-mo">Læs mere</button></div>
   ${c.ticket === false ? `<span class="cA-b cA-soon">Billetter kommer snart</span>` : `<a class="cA-b" href="https://copenhagensalsaacademy.dk/product/x/">Billetter</a>`}
-  ${c.body === null ? "" : `<div class="cA-i"><div class="cA-ii">${c.body ?? `<p class="cA-in">Workshop and party. Entrance 195,- kr online, 225,- kr at the door.</p><div class="cA-p"><div class="cA-pt">19:15</div><div class="cA-px">Doors open</div><div class="cA-pt">19:30–20:30</div><div class="cA-px">Workshop with a teacher<span>Beginner level · no partner needed</span></div></div>`}</div></div>`}
+  ${c.body === null ? "" : `<div class="cA-i"><div class="cA-ii">${c.body ?? `<p class="cA-in">Workshop and party: the calendar states no price.</p><div class="cA-p"><div class="cA-pt">19:15</div><div class="cA-px">Doors open</div><div class="cA-pt">19:30–20:30</div><div class="cA-px">Workshop with a teacher<span>Beginner level · no partner needed</span></div></div>`}</div></div>`}
 </div>`;
 /** Cards under month headings: a card's `month` starts a new heading ("december 2030"); null leaves the heading out. */
 const page = (cards: C[]) => {
@@ -62,8 +62,9 @@ describe("event list", () => {
       date: "2030-12-12",
       time: "19:15",
       address: "Kastanie Allé 20, 1. sal, 2720 Vanløse",
-      priceMinDKK: 195,
-      priceMaxDKK: 225,
+      priceMinDKK: null,
+      priceMaxDKK: null,
+      free: null,
       ticketUrl: "https://copenhagensalsaacademy.dk/product/x/",
     });
     expect(out.events[0].description).toContain("Workshop with a teacher (Beginner level · no partner needed)");
@@ -87,6 +88,22 @@ describe("event list", () => {
   test("a card without a description is a row with the school's address", async () => {
     const { out } = await run(() => html(page([{ body: null }])));
     expect(out.events[0]).toMatchObject({ address: "Kastanie Allé 20, 1. sal, 2720 Vanløse", priceMinDKK: null, description: null });
+  });
+
+  test("an evening away from the school is at its own place, and a free intro class does not make it free", async () => {
+    // The card as the calendar showed it on 2026-12-18.
+    const palladium = `<div class="cA-r"><div class="cA-d"><b>23</b><span>jan</span></div><div class="cA-t"><h3>Palladium Salsa Night @ Folketeatret</h3><p>Lørdag · kl. 20:30–00:30</p></div><a class="cA-b" href="https://www.folketeatret.dk/forestillinger-events/palladium-salsa-night/" target="_blank" rel="noopener">Billetter</a><div class="cA-i"><div class="cA-ii"><p class="cA-in">CSA overtager den elegante foyer i det historiske Folketeatret til en aften med salsa, bachata og latinrytmer midt i København – med et nik til det legendariske Palladium i New York, hvor salsa havde sin guldalder. Ny til salsa? Start aftenen med vores gratis introtime for begyndere – du behøver hverken partner eller erfaring.</p><div class="cA-p"><div class="cA-pt">20:30–21:00</div><div class="cA-px">Introtime i salsa for begyndere – gratis</div><div class="cA-pt">21:00–00:30</div><div class="cA-px">Fest, social dans, animation og follow the leader<span>DJ Chris, Aya &amp; gæster · 70 % salsa, 30 % bachata, chachacha og reggaeton · baren er åben hele natten</span></div></div></div></div></div>`;
+    const body = `<!doctype html><html><body><div class="csa-cal"><div class="cA-m">januar 2031</div>${palladium}</div></body></html>`;
+    const { out } = await run(() => html(body), { from: "2031-01-23", to: "2031-01-23" });
+    expect(out.events[0]).toMatchObject({
+      title: "Palladium Salsa Night @ Folketeatret",
+      venue: "Folketeatret",
+      address: null,
+      priceMinDKK: null,
+      priceMaxDKK: null,
+      free: null,
+      priceText: null,
+    });
   });
 
   test("one odd card is counted and the others still come back", async () => {

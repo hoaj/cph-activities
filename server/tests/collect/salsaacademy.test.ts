@@ -39,6 +39,10 @@ describe("salsaacademy", () => {
     expect(N.salsaacademy({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
   });
 
+  test("an evening the calendar puts elsewhere keeps its own place and no school address", () => {
+    expect(N.salsaacademy({ events: [row({ title: "Palladium Salsa Night @ Folketeatret", venue: "Folketeatret", address: null })] }, DATE)[0]).toMatchObject({ venue: "Folketeatret", address: null });
+  });
+
   test("without a ticket page the calendar is the link; only the asked day", () => {
     expect(N.salsaacademy({ events: [row({ ticketUrl: null })] }, DATE)[0]!.url).toBe("https://copenhagensalsaacademy.dk/events-kalender/");
     expect(N.salsaacademy({ events: [row()] }, "2030-12-15")).toEqual([]);
@@ -49,7 +53,7 @@ describe("salsaacademy", () => {
     const fake = (async (input: RequestInfo | URL) => {
       urls.push(String(input instanceof Request ? input.url : input));
       const card = (day: string, mon: string, title: string, when: string) =>
-        `<div class="cA-r"><div class="cA-d"><b>${day}</b><span>${mon}</span></div><div class="cA-t"><h3>${title}</h3><p>${when}</p></div><a class="cA-b" href="https://copenhagensalsaacademy.dk/product/salsa-matinee/">Billetter</a><div class="cA-i"><div class="cA-ii"><p class="cA-in">Entrance 50,- kr. online, 70,- kr. drop in.</p><div class="cA-p"><div class="cA-pt">12:00</div><div class="cA-px">Doors open</div></div></div></div></div>`;
+        `<div class="cA-r"><div class="cA-d"><b>${day}</b><span>${mon}</span></div><div class="cA-t"><h3>${title}</h3><p>${when}</p></div><a class="cA-b" href="https://copenhagensalsaacademy.dk/product/salsa-matinee/">Billetter</a><div class="cA-i"><div class="cA-ii"><p class="cA-in">Hyggelig lørdagsdans med 100 % salsamusik, kaffe og venner.</p><div class="cA-p"><div class="cA-pt">12:00</div><div class="cA-px">Doors open</div></div></div></div></div>`;
       const body = `<!doctype html><html><body><div class="csa-cal"><div class="cA-m">december 2030</div>${card("14", "dec", "Salsa Matinée Saturdays", "Lørdag · kl. 12:15–14:15")}<div class="cA-m">januar 2031</div>${card("2", "jan", "New Year Social", "Lørdag · kl. 19:30–00:30")}</div></body></html>`;
       return new Response(body, { headers: { "content-type": "text/html; charset=utf-8" } });
     }) as unknown as typeof fetch;
@@ -59,7 +63,7 @@ describe("salsaacademy", () => {
     expect(r.complete).toBe(true);
     expect(new URL(urls[0]!).pathname).toBe("/events-kalender/");
     expect(r.items).toMatchObject([
-      { id: "salsaacademy:2030-12-14-1215-salsa-matinee-saturdays", source: "salsaacademy", title: "Salsa Matinée Saturdays", time: "12:15", venue: "Copenhagen Salsa Academy", priceMin: 50, priceMax: 70, address: "Kastanie Allé 20, 1. sal, 2720 Vanløse" },
+      { id: "salsaacademy:2030-12-14-1215-salsa-matinee-saturdays", source: "salsaacademy", title: "Salsa Matinée Saturdays", time: "12:15", venue: "Copenhagen Salsa Academy", priceMin: null, priceMax: null, free: null, address: "Kastanie Allé 20, 1. sal, 2720 Vanløse" },
     ]);
   });
 });

@@ -12,7 +12,7 @@ const row = z.object({
   date: z.string().min(1),
   time: z.string().nullable(),
   venue: z.string().min(1),
-  address: z.string().min(1),
+  address: z.string().min(1).nullable(),
   area: z.string().min(1),
   priceMinDKK: z.number().nullable(),
   priceMaxDKK: z.number().nullable(),

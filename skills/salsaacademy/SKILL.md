@@ -28,12 +28,13 @@ Run the command the user's question needs. There is no setup step; recover only 
 Source: **Copenhagen Salsa Academy** (https://copenhagensalsaacademy.dk/events-kalender/). Name it when you present a row, and give the row's `ticketUrl` (the event has no page of its own; `url` is the calendar). One run is one load of the calendar page.
 
 - `date` and `time` are when the event starts, as the calendar shows it. The text in `description` gives the evening's programme (pre-party, workshop, intro class, party), with its own times.
-- **Prices are free text.** `priceMinDKK` and `priceMaxDKK` are the lowest and highest amounts the text states in kroner, across the party-only, online and door tiers. Read `priceText` before quoting a price: it says which tier is which. Null means the text states none.
-- `address` is the event's own "Address:" line, else the school's (Kastanie Allé 20, 1. sal, 2720 Vanløse).
+- **Prices are free text.** `priceMinDKK` and `priceMaxDKK` are the lowest and highest amounts the text states in kroner, across the party-only, online and door tiers. Read `priceText` before quoting a price: it says which tier is which. Null means the text states none (the calendar usually does not; the price is on the ticket page). `free` is true only when the text says the entry is free, not when one part of the evening is ("introtime – gratis").
+- `venue` is the school, unless the title puts the evening elsewhere ("Palladium Salsa Night @ Folketeatret"): then it is that place. `address` is the event's own "Address:" line, else the school's (Kastanie Allé 20, 1. sal, 2720 Vanløse), or null for an evening elsewhere.
 - **`soldOut`** is true only when the title or a line of its own says so, else null (unknown).
 - **Cancelled and postponed events** are left out unless you pass `--include-cancelled`; then `cancelled` is true on them.
 - `complete: false` means something may be missing: the period takes in today (the calendar shows only coming events), the calendar's page may be cut (it shows 10 events or more) and the period reaches past its last one, `unreadable` counts cards that could not be read, or the `--limit` cut the list.
 - The calendar holds only a few events a month (socials and Saturday matinées); an empty list is usual, not a failure.
+- A recurring event may be on the calendar once, on its first date ("Hver anden søndag fra 10. januar"): its later dates are only in its `description`.
 
 ## When it fails
 
