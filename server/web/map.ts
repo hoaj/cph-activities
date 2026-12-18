@@ -70,7 +70,8 @@ export const over = (font: string[]): LayerSpecification[] => [
 ];
 
 interface Padding { top: number; right: number; bottom: number; left: number }
-interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
+/** `now`: one of its events goes on now; `open`: none does, but one began without an end not long ago. */
+interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean; open: boolean }
 /** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. `peek`: what a pin under the mouse shows of its place, before it is pressed; null, nothing. `onPlace`: the map now is at a pressed place, or no longer. */
 export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void; peek: (id: string) => HTMLElement | null; onPlace: (here: boolean) => void }
 
@@ -138,7 +139,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
       const ids = new Set(pins.map((p) => p.place.id));
       for (const [id, m] of markers) if (!ids.has(id)) (m.remove(), markers.delete(id));
       if (peeked && !ids.has(peeked.id)) unpeek();
-      for (const { place, n, on, color, now } of pins) {
+      for (const { place, n, on, color, now, open } of pins) {
         const { lng, lat } = place.point!;
         let m = markers.get(place.id);
         if (!m) {
@@ -159,6 +160,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
         el.classList.add("pin");
         el.classList.toggle("on", on);
         el.classList.toggle("now", now);
+        el.classList.toggle("open", open);
         el.style.setProperty("--c", color);
         // the number of its events on a badge at its corner
         el.replaceChildren(...(n > 1 ? [Object.assign(document.createElement("b"), { textContent: String(n) })] : []));

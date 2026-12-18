@@ -176,7 +176,7 @@ a.flag { text-decoration: none; }
 .part h3 { display: flex; align-items: center; gap: 10px; padding: 20px 28px 8px; font-size: 14px; font-weight: 700; color: var(--mute); }
 .part h3 small { margin-left: auto; font-size: 13px; font-weight: 600; }
 .part.live h3::before { content: ""; width: 8px; height: 8px; border-radius: 99px; background: #16a34a; box-shadow: 0 0 0 4px #dcfce7; }
-.part li button { width: 100%; display: grid; grid-template-columns: 56px 1fr; gap: 14px; align-items: start; padding: 16px 28px; border: 0; background: none; text-align: left; color: inherit; }
+.part li button { width: 100%; display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start; padding: 16px 28px; border: 0; background: none; text-align: left; color: inherit; }
 .part li button:hover { background: #f7f9fc; }
 .part li button[aria-pressed="true"] { background: var(--tint); }
 .part li button:focus-visible { outline-offset: -2px; }
@@ -198,6 +198,13 @@ li.sold .title { text-decoration: line-through; }
 .tag.sold { background: #fee2e2; color: #991b1b; }
 .tag.english { background: #e0e7ff; color: #3730a3; }
 .tag.adults { background: #f1f5f9; color: var(--text); }
+/* begun: «I gang» while its end is ahead, «Startet» when it gave none */
+.tag.going { display: inline-flex; align-items: center; gap: 5px; background: #dcfce7; color: #166534; }
+.tag.going::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: #16a34a; }
+.tag.started { background: #f1f5f9; color: var(--text); box-shadow: inset 0 0 0 1px var(--edge); }
+.at { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.at .tag { font-size: 12px; padding: 2px 8px; white-space: nowrap; }
+li:is(.going, .started) .at { color: var(--mute); }
 
 /* the map, and its buttons along its top */
 #stage { flex: 1; min-width: 0; position: relative; z-index: 0; overflow: hidden; background: #edf0f4; }
@@ -223,6 +230,9 @@ a.tool { color: var(--ink); text-decoration: none; }
 .pin { --c: var(--brand); width: 22px; height: 22px; padding: 0; border: 2px solid #fff; border-radius: 99px; background: var(--c); box-shadow: 0 1px 6px rgb(15 23 42 / 0.4); }
 .pin b { position: absolute; left: 12px; top: -13px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #fff; color: var(--ink); font: 700 12px/20px Inter, sans-serif; text-align: center; box-shadow: 0 1px 3px rgb(15 23 42 / 0.4); }
 .pin.now { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 18%, transparent), 0 1px 6px rgb(15 23 42 / 0.4); }
+/* began without an end: maybe still on, so a dashed ring */
+.pin.open { outline: 2px dashed var(--c); outline-offset: 4px; }
+.pin.on.open { outline-offset: 10px; }
 .pin.on { width: 30px; height: 30px; border-width: 3px; box-shadow: 0 0 0 6px var(--c), 0 4px 14px rgb(15 23 42 / 0.45); }
 .pin.on b { left: 22px; top: -16px; }
 /* zoomed out: dots, with no number or glow, and room around them to be pressed; the pressed one is a full pin */
