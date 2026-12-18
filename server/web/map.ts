@@ -56,8 +56,8 @@ export const TRACKS = ["S", "M"].map((mode): LayerSpecification => ({
 }));
 /** Over the base map's labels: the areas, the chosen one, and the S-train and Metro stations, with their names when zoomed in. `font` is one the style has glyphs for. */
 export const over = (font: string[]): LayerSpecification[] => [
-  { id: "areas", type: "line", source: "areas", paint: { "line-color": "#1d4ed8", "line-opacity": 0.22, "line-width": 1 } },
-  { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#1d4ed8", "line-width": 2.5 } },
+  { id: "areas", type: "line", source: "areas", paint: { "line-color": "#16142b", "line-opacity": 0.22, "line-width": 1 } },
+  { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#ff5a4e", "line-width": 2.5 } },
   {
     id: "stations", type: "symbol", source: "stations", minzoom: 11,
     layout: {
