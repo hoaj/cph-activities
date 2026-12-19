@@ -106,15 +106,18 @@ a.flag { text-decoration: none; }
 .cal .d.end { background: var(--brand); color: #fff; }
 /* today: a dot under its number */
 .cal .d.today::after { content: ""; position: absolute; left: 50%; bottom: 5px; width: 4px; height: 4px; margin-left: -2px; border-radius: 99px; background: currentColor; }
-/* the children's ages, <1 to 12+, as the calendar's days */
-.ages .d { font-size: 14px; }
-/* the ages chosen, «Fra» and «Til»: the one the next press sets has the blue edge */
-.range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.range button { height: 54px; text-align: left; padding: 0 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--soft); display: flex; flex-direction: column; justify-content: center; }
-.range .next { border-color: var(--brand); background: #fff; }
-.range button:not(.next):hover { background: var(--hover); }
-.range small { font-size: 12px; font-weight: 600; line-height: 1.3; color: var(--mute); }
-.range b { font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--ink); }
+/* a child's age: the age in words, the slider, and its stops, «Alle» to 12+, each under where the handle is there */
+.age p { margin: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.age small { font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--mute); }
+.age b { font: 700 20px/1.3 var(--head); color: var(--ink); }
+.age input { --track: 8px; --thumb: 30px; appearance: none; display: block; width: 100%; height: 44px; margin: 0; background: none; cursor: pointer; }
+.age input::-webkit-slider-runnable-track { height: var(--track); border-radius: 99px; background: var(--line); }
+.age input::-moz-range-track { height: var(--track); border-radius: 99px; background: var(--line); }
+.age input::-webkit-slider-thumb { appearance: none; width: var(--thumb); height: var(--thumb); margin-top: calc((var(--track) - var(--thumb)) / 2); border: 3px solid #fff; border-radius: 99px; background: var(--brand); box-shadow: 0 1px 6px rgb(15 23 42 / 0.4); }
+.age input::-moz-range-thumb { box-sizing: border-box; width: var(--thumb); height: var(--thumb); border: 3px solid #fff; border-radius: 99px; background: var(--brand); box-shadow: 0 1px 6px rgb(15 23 42 / 0.4); }
+.stops { position: relative; height: 28px; }
+.stops span { position: absolute; left: calc(15px + (100% - 30px) * var(--i) / 13); width: calc((100% - 30px) / 13); height: 100%; transform: translateX(-50%); display: flex; justify-content: center; font-size: 12px; font-weight: 600; color: var(--mute); white-space: nowrap; cursor: pointer; }
+.stops span:first-child { left: 0; width: 30px; transform: none; justify-content: flex-start; }
 #pop .skip { align-self: center; margin-top: -6px; }
 .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .slot { min-height: 50px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 4px 12px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink); text-align: left; }
