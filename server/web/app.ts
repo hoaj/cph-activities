@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, cardBack, agesLabel, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, nextAge, pressAge, pressDay, reportUrl, sections, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, cardBack, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -86,8 +86,8 @@ let pending: string | null = null;
 /** The box open under the pill over the map, or the categories' box when nothing is found. */
 type Pop = "when" | "where" | "what" | "kids";
 let pop: Pop | null = null;
-/** In the age box, the field the visitor pressed, «Fra» or «Til», which the next age press sets; none is `nextAge`'s. */
-let ageAt: "from" | "to" | null = null;
+/** In the age box, more children than one: the youngest's slider and the oldest's, also while they are the same age. */
+let siblings = false;
 let query = "";
 /** The areas chosen under «Hvor skal det være?»; none is the whole city. */
 let areas: string[] = [];
@@ -336,7 +336,8 @@ function openPop(p: Pop | null): void {
   // from one box to another by a button outside it, as «For børn» is, focus goes back to that button
   if (p && (!was || !popBox.contains(document.activeElement))) popFrom = document.activeElement as HTMLElement | null;
   pop = p;
-  pending = ageAt = null;
+  pending = null;
+  siblings = false;
   if (p) close();
   else popClosedAt = performance.now();
   render();
@@ -358,7 +359,7 @@ function renderPop(): void {
   const waiting = state !== "done";
   const head = (title: string) => h("div", { class: "pop-head" }, h("h2", { id: "pop-title", tabindex: "-1" }, title), h("button", { type: "button", class: "close", "data-key": "close", "aria-label": t.close, click: () => openPop(null) }, icon(18, CLOSE)));
   const show = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
-  let body: (Node | false)[];
+  let body: (Node | false | null)[];
   if (pop === "when") {
     const all = days(today());
     const [from, to] = [day(), until ?? day()];
@@ -377,26 +378,46 @@ function renderPop(): void {
       show,
     ];
   } else if (pop === "kids") {
-    // the ages, from and to: the first press is «Fra», the next «Til»; one press alone is that age
+    // a slider for the child's age, from «Alle»; with more children one for the youngest and one for the oldest: what fits both fits those between
     const ages = filters.kids ? filters.ages : null;
-    // the field the next press sets; a press on «Fra» starts again, on «Til» changes the other end
-    const next = ageAt ?? nextAge(ages);
-    const field = (key: "from" | "to", name: string, a: number | undefined) =>
-      h("button", { type: "button", class: next === key ? "next" : "", "data-key": `at-${key}`, "aria-pressed": String(next === key), click: () => { ageAt = key; renderPop(); } }, h("small", {}, name), h("b", {}, a === undefined ? "–" : agesLabel([a, a])));
-    // «For børn» with no ages is every event for children
-    const none = !ages && !filters.kids;
-    const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, none ? t.pickAge : state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
-    go.disabled = none;
+    const two = !!ages && (siblings || ages[0] !== ages[1]);
+    const withAges = (to: [number, number] | null): Filters => ({ ...filters, kids: true, adults: false, ages: to });
+    const count = () => (state === "failed" ? t.failed : waiting ? t.loading : t.show(countOf(withAges(filters.kids ? filters.ages : null))));
+    const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => { if (!filters.kids) setFilters(withAges(null)); openPop(null); } }, count());
+    const said = (a: number) => (a < 0 ? t.allKids : t.ageLabel(a));
+    const slider = (child: 0 | 1 | null): HTMLElement => {
+      const name = child === null ? t.agesTitle : child === 0 ? t.youngest : t.oldest;
+      const at = ages ? ages[child ?? 0] : -1;
+      const value = h("b", {}, said(at));
+      const input = h("input", { type: "range", min: "-1", max: "12", value: String(at), "data-key": `age-${child ?? 0}`, "aria-label": name, "aria-valuetext": said(at) }) as HTMLInputElement;
+      // while it is dragged only the words change: a box drawn again would let go of the slider
+      input.oninput = () => {
+        const to = slideAge(ages, child, Number(input.value));
+        filters = withAges(to);
+        const a = to ? to[child ?? 0] : -1;
+        input.value = String(a);
+        value.textContent = said(a);
+        input.setAttribute("aria-valuetext", said(a));
+        go.textContent = count();
+      };
+      input.onchange = () => {
+        if (!filters.ages) siblings = false;
+        setFilters(filters);
+      };
+      const press = (a: number) => {
+        input.value = String(a);
+        input.dispatchEvent(new globalThis.Event("input"));
+        input.dispatchEvent(new globalThis.Event("change"));
+      };
+      return h("div", { class: "age" }, h("p", {}, child !== null && h("small", {}, name), value), input,
+        h("div", { class: "stops", "aria-hidden": "true" }, ...[...Array(14).keys()].map((i) => h("span", { style: `--i:${i}`, click: () => press(i - 1) }, i ? ageName(i - 1) : t.allStop))));
+    };
     body = [
       head(t.agesTitle),
-      h("div", { class: "range" }, field("from", t.ageFrom, ages?.[0]), field("to", t.ageTo, ages?.[1])),
-      h("div", { class: "cal ages", role: "group", "aria-label": t.agesTitle }, ...[...Array(13).keys()].map((a) => {
-        const end = !!ages && (a === ages[0] || a === ages[1]);
-        const between = !!ages && a > ages[0] && a < ages[1];
-        return h("button", { type: "button", class: `d${end ? " end" : between ? " in" : ""}`, "data-key": `age-${a}`, "aria-pressed": String(end || between), "aria-label": t.ageLabel(a), click: () => { const at = next; ageAt = null; setFilters({ ...filters, kids: true, adults: false, ages: pressAge(ages, a, at) }); } }, ageName(a));
-      })),
+      ...(two ? [slider(0), slider(1)] : [slider(null)]),
+      ages && h("button", { type: "button", class: "skip", "data-key": "siblings", click: () => { siblings = !two; setFilters(withAges(two ? [ages[0], ages[0]] : ages)); } }, two ? t.oneChild : t.moreChildren),
       go,
-      h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(filters.kids ? toggled(filters, "kids") : { ...filters, kids: true, adults: false, ages: null }); openPop(null); } }, filters.kids ? t.kidsOff : t.allKids),
+      filters.kids && h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(toggled(filters, "kids")); openPop(null); } }, t.kidsOff),
     ];
   } else if (pop === "where") {
     // each area with how many there are in it

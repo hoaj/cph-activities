@@ -130,12 +130,12 @@ export function toggled(f: Filters, key: "kids" | "adults" | "free"): Filters {
   const r = { ...f, ...(key === "kids" && { adults: false }), ...(key === "adults" && { kids: false }), [key]: !f[key] };
   return r.kids ? r : { ...r, ages: null };
 }
-/** The field in the age box the next press sets: «Til» after one age, else «Fra», which starts again. */
-export const nextAge = (ages: [number, number] | null): "from" | "to" => (ages && ages[0] === ages[1] ? "to" : "from");
-/** A press in the age box: at «Fra» one age, from which it starts again; at «Til» the other end, the two then the youngest and the oldest.
- * Where the press goes is the field the visitor pressed, else `nextAge`. */
-export const pressAge = (ages: [number, number] | null, a: number, at = nextAge(ages)): [number, number] =>
-  at === "to" && ages ? [Math.min(a, ages[0]), Math.max(a, ages[0])] : [a, a];
+/** A slider in the age box moved to `a`, under 0 for all ages. With one child that is its age; with more, the youngest's slider (0) stops at the oldest's (1), and the other way. */
+export function slideAge(ages: [number, number] | null, child: 0 | 1 | null, a: number): [number, number] | null {
+  if (a < 0) return null;
+  if (!ages || child === null) return [a, a];
+  return child === 0 ? [Math.min(a, ages[1]), ages[1]] : [ages[0], Math.max(a, ages[0])];
+}
 /** "<1", "4", "12+". */
 export const ageName = (a: number): string => (a === 0 ? "<1" : a === 12 ? "12+" : String(a));
 /** "1–4 år", "4 år", "<1 år". */
