@@ -145,6 +145,17 @@ test("what the analysis says does not belong is not served, under the prompt bef
   expect(get().events.map((e) => [e.title, e.id])).toEqual(all.filter(([title]) => title === "Planted jazz"));
 });
 
+test("a market is for children only when its title says so: one at a children's farm is for everyone (#324)", async () => {
+  const { keysOf } = await import("../../src/analyse");
+  const { placedDay } = await import("../../src/places");
+  const titles = ["Juletræssalg på Børnenes Dyremark", "Julemarked for hele familien", "Børneloppemarked", "Loppemarked for børn", "Kids' flea market", "Planted puppets"];
+  save(...titles.map((title, i) => row({ id: `kultunaut:${i}`, title })));
+  const ANSWER = { category: "marked" as const, subcategory: null, forKids: true, minAge: 0, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "da" as const, outdoor: null, belongs: true, reason: "", startTime: null };
+  for (const k of keysOf(placedDay(store, DAY))) store.saveAnalysis(k.key, { ...ANSWER, category: k.input.includes("puppets") ? "scene" : "marked" }, "m", AT);
+  const kids = new Map(get().events.map((e) => [e.title, e.analysis?.forKids]));
+  expect(titles.map((title) => kids.get(title))).toEqual([false, false, true, true, true, true]);
+});
+
 test("an event no source gives a time has the time its text says, and keeps its id (#187)", async () => {
   const { analyseDays } = await import("../../src/analyse");
   save(row({ id: "kultunaut:1", title: "Planted bingo", time: null }), row({ id: "kultunaut:2", title: "Planted night", time: null }), row({ id: "kultunaut:3", title: "Planted jazz", time: "19:00" }));
