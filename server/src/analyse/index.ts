@@ -76,7 +76,7 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 10;
+export const PROMPT_VERSION = 11;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
@@ -145,7 +145,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "legestue": a play room, a holiday camp, a children's afternoon at a library
   - "ceremoni": a ceremony, a cacao ceremony, a spiritual session
 
-forKids: true when it is made for children or families, false when children may come but it is not for them.
+forKids: true when it is made for children or families, false when children may come but it is not for them. A market or a sale that is the event itself and open to everyone (a Christmas market, a Christmas tree sale, a flea market) is false, even when it is held at a place for children (a children's farm, Børnenes …) or offers activities for the whole family, for children and adults, or a corner for children; a market made for children (a children's flea market where children sell) is true. This rule is only for markets and sales: anything else made for families or for the whole family ("for hele familien", a family show, a family walk, a family day, a network for children and adults, a Christmas tree party for children, a children's day at a children's farm that also sells buns) stays true.
 minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9). Made for the whole family or for all ages, with no age given ("for hele familien", "alle aldre", "for store og små", a family show, a family day): 0 and null.
 adultsOnly: true for 18+ or what is plainly only for adults (a whisky tasting, a club night); false otherwise.
 free: true when going is free (free entry, "gratis", "fri entré"), false when it costs, null when nothing says.
