@@ -30,6 +30,9 @@ export interface Day {
   events: Event[];
 }
 
+/** A market is for everyone, whatever the LLM makes of a children's farm or «for hele familien» (#324), unless its title is a children's market's. */
+const KIDS_MARKET = /\bbørne(?:loppe|bytte|tøjs?|jule)?-?(?:marked|bazar|basar)|\bfor børn\b|\b(?:kids|children)['’]?s?['’]?\s+(?:\w+\s+)?market|\bfor (?:kids|children)\b/i;
+
 function makeDay(store: Store, day: string): Day {
   const placed = placedDay(store, day);
   const { events, places, placeIds } = placed;
@@ -54,7 +57,7 @@ function makeDay(store: Store, day: string): Day {
       // one asked under an older prompt, in today's categories
       const a = found && upgraded(found);
       if (a?.belongs === false) return [];
-      const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids, minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
+      const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids && (a.category !== "marked" || KIDS_MARKET.test(title)), minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
       const own = venue ? nameQuery(venue) : null;
