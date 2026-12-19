@@ -2,9 +2,11 @@
 # GraphQL.
 REPO="${GH_REPO:-hoaj/cph-activities}"
 export GH_REPO="$REPO"
-# The only person whose issues and comments count. In the routine the scripts act as them too (Claude's GitHub app), so
+# The only person whose issues and comments count. The routine writes as BOT (maintainer-says.yml). Every other call of
+# the scripts is made as the maintainer (Claude's GitHub app), and so is a comment that did not come through as BOT, so
 # every comment the routine writes carries MARK, and a comment with it is never the maintainer's own (see `human`).
 MAINTAINER=hoaj
+BOT='hvaskerder-bot[bot]'
 MARK='<!-- maintainer -->'
 # A routine may push only to claude/ branches.
 BRANCH_PREFIX=claude/maintainer-
@@ -20,10 +22,30 @@ human() { echo "(.user.login == \"$MAINTAINER\") and (.performed_via_github_app 
 
 # Each write to GitHub gets three tries.
 try() { gh "$@" || { sleep "${PAUSE:-5}"; gh "$@"; } || { sleep "${PAUSE:-5}"; gh "$@"; }; }
-# comment <issue> <text>: a comment of the routine's, with MARK.
-comment() { try api -X POST "repos/$REPO/issues/$1/comments" -f body="$2
+# A jq filter on a comment: the routine's own, whose marks (asks, waiting) count.
+routine() { echo "(.user.login == \"$BOT\" or .user.login == \"$MAINTAINER\")"; }
+# arrived <command>: waits until the command prints something, at most 90 seconds (SAY_TRIES times PAUSE).
+arrived() {
+  local i
+  for ((i = 0; i < ${SAY_TRIES:-18}; i++)); do
+    sleep "${PAUSE:-5}"
+    [ -z "$("$1" 2>/dev/null)" ] || return 0
+  done
+  return 1
+}
+# comment <issue> <text>: a comment of the routine's, with MARK, as BOT; returns once it is there, so that what follows
+# (a label, the close) comes after it. As the maintainer when it does not come through: a question is never lost.
+comment() {
+  local id="${SAY_ID:-$(date +%s)-$RANDOM}" issue="$1"
+  said() { gh api --paginate "repos/$REPO/issues/$issue/comments?per_page=100" --jq ".[] | select(.user.login == \"$BOT\" and (.body | contains(\"<!-- say $id -->\"))) | .id"; }
+  if gh api -X POST "repos/$REPO/dispatches" -f event_type=maintainer-says -f "client_payload[issue]=$1" -f "client_payload[body]=$2
 
-$MARK" >/dev/null; }
+$MARK
+<!-- say $id -->" >/dev/null && arrived said; then return 0; fi
+  try api -X POST "repos/$REPO/issues/$1/comments" -f body="$2
+
+$MARK" >/dev/null
+}
 label() { try api -X POST "repos/$REPO/issues/$1/labels" -f "labels[]=$2" >/dev/null; }
 # A label the issue does not have answers 404: nothing to take off.
 unlabel() { gh api -X DELETE "repos/$REPO/issues/$1/labels/$2" >/dev/null 2>&1 || true; }

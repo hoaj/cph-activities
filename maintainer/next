@@ -85,7 +85,7 @@ check() {
   done
   if has waiting; then
     # the date of maintainer/later's last comment; a label put on by hand has none, and waits for the maintainer
-    d="$(jq -r --arg m "$MAINTAINER" '[.[] | select(.user.login == $m) | (.body // "") | capture("<!-- maintainer waiting (?<d>[0-9]{4}-[0-9]{2}-[0-9]{2}) -->").d] | last // ""' <<<"$c")"
+    d="$(jq -r "[.[] | select($(routine)) | (.body // \"\") | capture(\"<!-- maintainer waiting (?<d>[0-9]{4}-[0-9]{2}-[0-9]{2}) -->\").d] | last // \"\"" <<<"$c")"
     if after waiting; then answered+=" waiting"
     elif [ -z "$d" ] || [[ "$d" > "$today" ]]; then return 1; fi
     drop+=" waiting"
@@ -105,7 +105,7 @@ check() {
 taken() {
   local c from
   c="$(gh api --paginate "repos/$REPO/issues/$1/comments?per_page=100" | jq -cs 'add // []')" || return 1
-  from="$(jq -r --arg m "$MAINTAINER" "[.[] | select(($(human)) or (.user.login == \$m and ((.body // \"\") | test(\"<!-- maintainer (asks|waiting) \")))) | .created_at] | max // \"\"" <<<"$c")"
+  from="$(jq -r "[.[] | select(($(human)) or ($(routine) and ((.body // \"\") | test(\"<!-- maintainer (asks|waiting) \")))) | .created_at] | max // \"\"" <<<"$c")"
   gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$WORKING\") | .created_at" |
     awk -v from="$from" '$0 > from' | wc -l | tr -d ' '
 }

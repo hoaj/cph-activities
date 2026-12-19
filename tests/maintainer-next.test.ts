@@ -63,7 +63,7 @@ const comments = (n: number, ...list: { user?: string; body?: string; at: string
 const labelled = (n: number, ...list: [string, string][]) =>
   answer(`issues/${n}/events?per_page=100`, list.map(([name, at]) => ({ event: "labeled", label: { name }, created_at: at })));
 const run = (script: string, args: string[] = [], env: Record<string, string> = {}) => {
-  const p = Bun.spawnSync([join(DIR, script), ...args], { env: { PATH: `${dir}:${process.env.PATH}`, HOME: home, GH_REPO: "owner/repo", PAUSE: "0", JITTER: "0", CLAIM_WAIT: "0", ...env } });
+  const p = Bun.spawnSync([join(DIR, script), ...args], { env: { PATH: `${dir}:${process.env.PATH}`, HOME: home, GH_REPO: "owner/repo", PAUSE: "0", SAY_TRIES: "1", SAY_ID: "x1", JITTER: "0", CLAIM_WAIT: "0", ...env } });
   return { code: p.exitCode, out: p.stdout.toString(), err: p.stderr.toString() };
 };
 const next = (...args: string[]) => run("next", args);
@@ -152,6 +152,13 @@ describe("next", () => {
     comments(5, { body: `Why.\n\nI look at this again on ${day(1)}.\n<!-- maintainer waiting ${day(1)} -->\n\n<!-- maintainer -->`, at: ago(30) });
     expect(next().out).toBe("NONE\n");
     comments(5, { body: `<!-- maintainer waiting ${day(0)} -->`, at: ago(30) });
+    expect(next().out).toBe("5 general\n");
+    // the date the bot wrote counts as well
+    writeFileSync(join(home, ".maintainer", "seen"), "");
+    rmSync(join(home, ".maintainer", "claimed"), { force: true });
+    comments(5, { user: "hvaskerder-bot[bot]", body: `<!-- maintainer waiting ${day(1)} -->`, at: ago(30), app: "hvaskerder-bot" });
+    expect(next().out).toBe("NONE\n");
+    comments(5, { user: "hvaskerder-bot[bot]", body: `<!-- maintainer waiting ${day(0)} -->`, at: ago(30), app: "hvaskerder-bot" });
     expect(next().out).toBe("5 general\n");
     expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/waiting");
   });
@@ -272,14 +279,43 @@ describe("next", () => {
 });
 
 describe("the ends", () => {
-  test("ask: the question with the marks, needs-you, the maintainer assigned, the lock gone", () => {
+  // maintainer-says.yml, as the stand-in for gh runs it: the text of the dispatch becomes the bot's comment
+  const bot = (id = "x1") => {
+    answer("as-bot", [{ id: 1, user: { login: "hvaskerder-bot[bot]" }, body: `Which one?\n<!-- say ${id} -->` }]);
+    writeFileSync(join(dir, "gh-hook"), `case "$p" in */dispatches) cp "${key("as-bot")}" "${key("issues/5/comments?per_page=100")}";; esac\n`);
+  };
+  test("ask: the question with the marks as the bot, then needs-you, the maintainer assigned, the lock gone", () => {
+    bot();
     expect(run("ask", ["5", "Which one?"]).code).toBe(0);
     expect(calls()).toBe([
+      "POST repos/owner/repo/dispatches event_type=maintainer-says client_payload[issue]=5 client_payload[body]=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->\n<!-- say x1 -->",
+      "POST repos/owner/repo/issues/5/labels labels[]=needs-you",
+      "POST repos/owner/repo/issues/5/assignees assignees[]=hoaj",
+      "DELETE repos/owner/repo/issues/5/labels/maintainer-working ",
+    ].join("\n") + "\n");
+  });
+  test("ask: a question that does not come through as the bot (another comment of its own does not count) is asked as the maintainer", () => {
+    bot("another");
+    expect(run("ask", ["5", "Which one?"]).code).toBe(0);
+    expect(calls()).toBe([
+      "POST repos/owner/repo/dispatches event_type=maintainer-says client_payload[issue]=5 client_payload[body]=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->\n<!-- say x1 -->",
       "POST repos/owner/repo/issues/5/comments body=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->",
       "POST repos/owner/repo/issues/5/labels labels[]=needs-you",
       "POST repos/owner/repo/issues/5/assignees assignees[]=hoaj",
       "DELETE repos/owner/repo/issues/5/labels/maintainer-working ",
     ].join("\n") + "\n");
+  });
+  test("open-pr: opened as the bot, and its number printed; one that is open already is not opened again", () => {
+    const branch = "claude/maintainer-5-20261219T120000", path = `pulls?state=open&head=owner:${branch}`;
+    answer(path, []);
+    answer("as-bot", [{ number: 12 }]);
+    writeFileSync(join(dir, "gh-hook"), `case "$p" in */dispatches) cp "${key("as-bot")}" "${key(path)}";; esac\n`);
+    expect(run("open-pr", [branch, "A fix", "Refs #5"])).toMatchObject({ code: 0, out: "12\n" });
+    expect(calls()).toBe(`POST repos/owner/repo/dispatches event_type=maintainer-opens client_payload[branch]=${branch} client_payload[title]=A fix client_payload[body]=Refs #5\n`);
+    writeFileSync(join(dir, "calls"), "");
+    expect(run("open-pr", [branch, "A fix", "Refs #5"]).out).toBe("12\n");
+    expect(calls()).toBe("");
+    expect(run("open-pr", ["main", "A fix", "x"]).code).toBe(2);
   });
   test("later: the date that next reads, and waiting", () => {
     expect(run("later", ["5", day(2), "A check after the weekend."]).code).toBe(0);
