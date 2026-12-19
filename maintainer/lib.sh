@@ -24,7 +24,10 @@ human() { echo "(.user.login == \"$MAINTAINER\") and (.performed_via_github_app 
 try() { gh "$@" || { sleep "${PAUSE:-5}"; gh "$@"; } || { sleep "${PAUSE:-5}"; gh "$@"; }; }
 # A jq filter on a comment: the routine's own, whose marks (asks, waiting) count.
 routine() { echo "(.user.login == \"$BOT\" or .user.login == \"$MAINTAINER\")"; }
-# arrived <command>: waits until the command prints something, at most 90 seconds (SAY_TRIES times PAUSE).
+# Until when maintainer-says.yml may write what is sent now: after that the script writes it itself, and not both do.
+until_when() { echo $(($(date +%s) + 85)); }
+# arrived <command>: waits until the command prints something, 90 seconds (SAY_TRIES times PAUSE), under the 2 minutes
+# a command gets in the routine unless it asks for more.
 arrived() {
   local i
   for ((i = 0; i < ${SAY_TRIES:-18}; i++)); do
@@ -38,7 +41,7 @@ arrived() {
 comment() {
   local id="${SAY_ID:-$(date +%s)-$RANDOM}" issue="$1"
   said() { gh api --paginate "repos/$REPO/issues/$issue/comments?per_page=100" --jq ".[] | select(.user.login == \"$BOT\" and (.body | contains(\"<!-- say $id -->\"))) | .id"; }
-  if gh api -X POST "repos/$REPO/dispatches" -f event_type=maintainer-says -f "client_payload[issue]=$1" -f "client_payload[body]=$2
+  if gh api -X POST "repos/$REPO/dispatches" -f event_type=maintainer-says -f "client_payload[issue]=$1" -f "client_payload[until]=$(until_when)" -f "client_payload[body]=$2
 
 $MARK
 <!-- say $id -->" >/dev/null && arrived said; then return 0; fi
