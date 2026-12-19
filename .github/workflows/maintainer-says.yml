@@ -2,8 +2,10 @@
 # the maintainer does not read their own name over what the routine says, and GitHub tells them of it. In the routine
 # every call to GitHub is made as the maintainer, whatever token it brings (tried 2026-12-19), so it sends the text here
 # as a repository_dispatch. The text is data: it reaches the shell only through the environment. Main's own file.
-#   maintainer-says   {issue, body}: a comment on that issue or pull request
-#   maintainer-opens  {branch, title, body}: a pull request into main from a branch of the routine's
+#   maintainer-says   {issue, body, until}: a comment on that issue or pull request
+#   maintainer-opens  {branch, title, body, until}: a pull request into main from a branch of the routine's
+# After `until` (epoch seconds) it writes nothing: a run can wait minutes for a machine, and the routine has then written
+# it as the maintainer.
 name: maintainer-says
 
 on:
@@ -33,7 +35,10 @@ jobs:
           BRANCH: ${{ github.event.client_payload.branch }}
           TITLE: ${{ github.event.client_payload.title }}
           BODY: ${{ github.event.client_payload.body }}
+          UNTIL: ${{ github.event.client_payload.until }}
         run: |
+          [[ "$UNTIL" =~ ^[0-9]+$ ]] || { echo "::error::no time given"; exit 1; }
+          [ "$(date +%s)" -le "$UNTIL" ] || { echo "::warning::too late: the routine has written it itself"; exit 0; }
           if [ "$KIND" = maintainer-says ]; then
             [[ "$ISSUE" =~ ^[0-9]{1,6}$ ]] || { echo "::error::no issue number"; exit 1; }
             gh api -X POST "repos/$REPO/issues/$ISSUE/comments" -f body="$BODY" --jq .html_url

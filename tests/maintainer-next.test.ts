@@ -67,7 +67,8 @@ const run = (script: string, args: string[] = [], env: Record<string, string> = 
   return { code: p.exitCode, out: p.stdout.toString(), err: p.stderr.toString() };
 };
 const next = (...args: string[]) => run("next", args);
-const calls = () => readFileSync(join(dir, "calls"), "utf8");
+// `until` is a time from now
+const calls = () => readFileSync(join(dir, "calls"), "utf8").replace(/\[until\]=\d{10}/g, "[until]=T");
 
 describe("next", () => {
   test("nothing open: NONE", () => {
@@ -288,7 +289,7 @@ describe("the ends", () => {
     bot();
     expect(run("ask", ["5", "Which one?"]).code).toBe(0);
     expect(calls()).toBe([
-      "POST repos/owner/repo/dispatches event_type=maintainer-says client_payload[issue]=5 client_payload[body]=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->\n<!-- say x1 -->",
+      "POST repos/owner/repo/dispatches event_type=maintainer-says client_payload[issue]=5 client_payload[until]=T client_payload[body]=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->\n<!-- say x1 -->",
       "POST repos/owner/repo/issues/5/labels labels[]=needs-you",
       "POST repos/owner/repo/issues/5/assignees assignees[]=hoaj",
       "DELETE repos/owner/repo/issues/5/labels/maintainer-working ",
@@ -298,7 +299,7 @@ describe("the ends", () => {
     bot("another");
     expect(run("ask", ["5", "Which one?"]).code).toBe(0);
     expect(calls()).toBe([
-      "POST repos/owner/repo/dispatches event_type=maintainer-says client_payload[issue]=5 client_payload[body]=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->\n<!-- say x1 -->",
+      "POST repos/owner/repo/dispatches event_type=maintainer-says client_payload[issue]=5 client_payload[until]=T client_payload[body]=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->\n<!-- say x1 -->",
       "POST repos/owner/repo/issues/5/comments body=Which one?\n\n<!-- maintainer asks -->\n\n<!-- maintainer -->",
       "POST repos/owner/repo/issues/5/labels labels[]=needs-you",
       "POST repos/owner/repo/issues/5/assignees assignees[]=hoaj",
@@ -311,7 +312,7 @@ describe("the ends", () => {
     answer("as-bot", [{ number: 12 }]);
     writeFileSync(join(dir, "gh-hook"), `case "$p" in */dispatches) cp "${key("as-bot")}" "${key(path)}";; esac\n`);
     expect(run("open-pr", [branch, "A fix", "Refs #5"])).toMatchObject({ code: 0, out: "12\n" });
-    expect(calls()).toBe(`POST repos/owner/repo/dispatches event_type=maintainer-opens client_payload[branch]=${branch} client_payload[title]=A fix client_payload[body]=Refs #5\n`);
+    expect(calls()).toBe(`POST repos/owner/repo/dispatches event_type=maintainer-opens client_payload[branch]=${branch} client_payload[until]=T client_payload[title]=A fix client_payload[body]=Refs #5\n`);
     writeFileSync(join(dir, "calls"), "");
     expect(run("open-pr", [branch, "A fix", "Refs #5"]).out).toBe("12\n");
     expect(calls()).toBe("");

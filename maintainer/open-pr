@@ -11,7 +11,7 @@ branch="${1:-}"; title="${2:-}"; body="${3:-}"
   { echo "usage: maintainer/open-pr $BRANCH_PREFIX<issue>-<time> \"<title>\" \"<body>\"" >&2; exit 2; }
 opened() { gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$branch" --jq '.[0].number // empty'; }
 pr="$(opened)"
-if [ -z "$pr" ] && gh api -X POST "repos/$REPO/dispatches" -f event_type=maintainer-opens -f "client_payload[branch]=$branch" \
+if [ -z "$pr" ] && gh api -X POST "repos/$REPO/dispatches" -f event_type=maintainer-opens -f "client_payload[branch]=$branch" -f "client_payload[until]=$(until_when)" \
   -f "client_payload[title]=$title" -f "client_payload[body]=$body" >/dev/null; then
   arrived opened && pr="$(opened)"
 fi
