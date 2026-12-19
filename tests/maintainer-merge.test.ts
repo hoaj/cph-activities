@@ -98,7 +98,7 @@ const setUp = (p = pr()) => {
 };
 beforeEach(() => setUp());
 const merge = (n = "12") => {
-  const p = Bun.spawnSync([join(repo, "maintainer", "merge"), n], { cwd: repo, env: { PATH: `${dir}:${process.env.PATH}`, HOME: join(dir, "home"), GH_REPO: "owner/repo", MERGE_WAIT: "0", PAUSE: "0" } });
+  const p = Bun.spawnSync([join(repo, "maintainer", "merge"), n], { cwd: repo, env: { PATH: `${dir}:${process.env.PATH}`, HOME: join(dir, "home"), GH_REPO: "owner/repo", MERGE_WAIT: "0", PAUSE: "0", SAY_TRIES: "1" } });
   return p.exitCode;
 };
 const calls = () => readFileSync(join(dir, "calls"), "utf8");

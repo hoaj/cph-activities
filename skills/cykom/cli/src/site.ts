@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "cykom",
   repo: "hoaj/cph-activities",
-  version: "0.64.0",
+  version: "0.64.1",
   generatedWith: "0.35.3",
   origin: "https://explore.cykom.com",
   graphqlPath: "/graphql",

@@ -1,0 +1,20 @@
+#!/bin/bash
+# How the maintainer routine opens its pull request: maintainer/open-pr <branch> "<title>" "<body>", for a pushed branch
+# claude/maintainer-<issue>-<time>. Opened into main as hvaskerder-bot (maintainer-says.yml), or as the maintainer when
+# that does not come through. Prints the pull request's number.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+branch="${1:-}"; title="${2:-}"; body="${3:-}"
+[[ "$branch" =~ ^${BRANCH_PREFIX}[0-9]{1,6}-[0-9A-Za-z]+$ ]] && [ -n "$title" ] && [ -n "$body" ] ||
+  { echo "usage: maintainer/open-pr $BRANCH_PREFIX<issue>-<time> \"<title>\" \"<body>\"" >&2; exit 2; }
+opened() { gh api "repos/$REPO/pulls?state=open&head=${REPO%%/*}:$branch" --jq '.[0].number // empty'; }
+pr="$(opened)"
+if [ -z "$pr" ] && gh api -X POST "repos/$REPO/dispatches" -f event_type=maintainer-opens -f "client_payload[branch]=$branch" \
+  -f "client_payload[title]=$title" -f "client_payload[body]=$body" >/dev/null; then
+  arrived opened && pr="$(opened)"
+fi
+[ -n "$pr" ] || pr="$(gh api -X POST "repos/$REPO/pulls" -f head="$branch" -f base=main -f title="$title" -f body="$body" --jq .number)" ||
+  { echo "could not open a pull request from $branch" >&2; exit 3; }
+echo "$pr"

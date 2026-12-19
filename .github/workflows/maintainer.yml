@@ -1,8 +1,8 @@
 # Starts the maintainer routine (maintainer/README.md), a Claude Code routine that takes the repo's issues one at a time,
 # through its API trigger: on an issue the maintainer or the repo's automation opens, on the maintainer's own comment,
 # and every hour when an issue waits (an issue that github.token files starts no workflow). Nobody else's issue or
-# comment starts it; the maintainer adopts one by commenting on it. The routines write as the maintainer too, through
-# Claude's GitHub app, and the collector with their token: a comment made through an app, or with the routine's mark
+# comment starts it; the maintainer adopts one by commenting on it. The routine writes as hvaskerder-bot
+# (maintainer-says.yml), the other routines as the maintainer, through Claude's GitHub app, and the collector with their token: a comment made through an app, or with the routine's mark
 # (`<!-- maintainer`), the collector's or the drift fixer's relay's, is not the maintainer's.
 name: maintainer
 
@@ -63,11 +63,12 @@ jobs:
             echo "::error::The maintainer routine could not be started (HTTP ${code:-none})"; exit 1
           fi
 
-  # The routine asks with maintainer/ask as the maintainer, and GitHub tells nobody of their own acts: github-actions
-  # assigns them again, which GitHub does tell them of.
+  # The routine assigns the maintainer with maintainer/ask as themselves, and GitHub tells nobody of their own acts:
+  # github-actions assigns them again, which GitHub does tell them of.
   tell:
     if: >-
-      github.event_name == 'issue_comment' && !github.event.issue.pull_request && github.event.comment.user.login == 'hoaj'
+      github.event_name == 'issue_comment' && !github.event.issue.pull_request
+      && (github.event.comment.user.login == 'hoaj' || github.event.comment.user.login == 'hvaskerder-bot[bot]')
       && contains(github.event.comment.body, '<!-- maintainer asks -->')
     runs-on: ubuntu-latest
     timeout-minutes: 5

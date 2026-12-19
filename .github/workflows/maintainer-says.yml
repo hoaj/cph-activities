@@ -1,0 +1,43 @@
+# Writes for the maintainer routine (maintainer/README.md) as hvaskerder-bot, a GitHub App of the maintainer's, so that
+# the maintainer does not read their own name over what the routine says, and GitHub tells them of it. In the routine
+# every call to GitHub is made as the maintainer, whatever token it brings (tried 2026-12-19), so it sends the text here
+# as a repository_dispatch. The text is data: it reaches the shell only through the environment. Main's own file.
+#   maintainer-says   {issue, body}: a comment on that issue or pull request
+#   maintainer-opens  {branch, title, body}: a pull request into main from a branch of the routine's
+name: maintainer-says
+
+on:
+  repository_dispatch:
+    types: [maintainer-says, maintainer-opens]
+
+permissions: {}
+
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    environment: drift-fixer
+    timeout-minutes: 5
+    steps:
+      - id: bot
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.HVASKERDER_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.HVASKERDER_BOT_KEY }}
+          permission-issues: write
+          permission-pull-requests: write
+      - env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          REPO: ${{ github.repository }}
+          KIND: ${{ github.event.action }}
+          ISSUE: ${{ github.event.client_payload.issue }}
+          BRANCH: ${{ github.event.client_payload.branch }}
+          TITLE: ${{ github.event.client_payload.title }}
+          BODY: ${{ github.event.client_payload.body }}
+        run: |
+          if [ "$KIND" = maintainer-says ]; then
+            [[ "$ISSUE" =~ ^[0-9]{1,6}$ ]] || { echo "::error::no issue number"; exit 1; }
+            gh api -X POST "repos/$REPO/issues/$ISSUE/comments" -f body="$BODY" --jq .html_url
+          else
+            [[ "$BRANCH" =~ ^claude/maintainer-[0-9]{1,6}-[0-9A-Za-z]+$ ]] || { echo "::error::not a branch of the maintainer routine"; exit 1; }
+            gh api -X POST "repos/$REPO/pulls" -f head="$BRANCH" -f base=main -f title="$TITLE" -f body="$BODY" --jq .html_url
+          fi

@@ -1,7 +1,7 @@
 #!/bin/bash
 # How the maintainer routine asks the maintainer something: maintainer/ask <issue> "<one plain question>". The question
 # as a comment, the label needs-you, and the maintainer assigned (maintainer.yml assigns them again as github-actions,
-# since GitHub tells nobody of their own acts). Ends the issue: maintainer/next skips it until the maintainer comments.
+# since GitHub tells nobody of their own acts: this assignment is made as the maintainer). Ends the issue: maintainer/next skips it until the maintainer comments.
 set -uo pipefail
 exec </dev/null
 cd "$(dirname "$0")/.." || exit 1

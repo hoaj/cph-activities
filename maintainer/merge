@@ -4,7 +4,7 @@
 # past is brought up to date first (update-branch), and checked again. Then a squash merge with a message of its own,
 # which closes the issue ("Fixes #n"); a collector's or the website's issue closes itself once the subject works again
 # (server/README.md, Issues), so it is left `waiting` a day instead ("Refs #n"). The merge deploys the server.
-# Waits at most MERGE_WAIT minutes (9, under the 10 minutes a command may take in the routine), then exits 10: run it
+# Waits at most MERGE_WAIT minutes (8: with a question's 90 seconds under the 10 a command may take in the routine), then exits 10: run it
 # again. Exits 0 when merged; 3 when it stopped and asked the maintainer on the issue (maintainer/ask); 4 when CI failed:
 # fix it on the branch and run it again, or ask. A revert (its title `Revert "…`) is merged also when its issue is closed.
 # It runs main's copy of itself and of the gate, never the branch's. The issue's lock stays until maintainer/next is run
@@ -21,7 +21,7 @@ if [ -z "${MAINTAINER_MAIN:-}" ]; then
     git worktree add -q --detach "$w" origin/main; } >&2 || { echo "could not check out main" >&2; exit 10; }
   MAINTAINER_MAIN=1 exec "$w/maintainer/merge" "$@"
 fi
-deadline=$(( $(date +%s) + ${MERGE_WAIT:-9} * 60 ))
+deadline=$(( $(date +%s) + ${MERGE_WAIT:-8} * 60 ))
 log() { echo "merge #$pr: $*" >&2; }
 stop() { maintainer/ask "$n" "$1" >/dev/null || log "could not ask on #$n"; log "$1"; exit 3; }
 pause() {
