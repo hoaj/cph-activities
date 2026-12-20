@@ -39,7 +39,7 @@ export interface CollectorOptions {
   facebookPauseMs?: number;
   /** The Facebook pages to follow. Default: server/data/facebook-pages.json. */
   facebookPages?: readonly string[];
-  /** A proxy (http://user:password@host:port) that Facebook's pages are read through while Facebook walls the server's own address. */
+  /** A proxy (http://user:password@host:port) that Facebook's pages are read through while Facebook walls the server's own address, and the sources in THROUGH_PROXY always. */
   facebookProxy?: string;
   geocode?: typeof geocodeOf;
   /** Between two geocodings. Default 15 seconds: Nominatim allows a scheduled job 4 requests a minute. */
@@ -61,6 +61,8 @@ const DAY_TIMEOUT_MS = 300_000;
 const EMPTY_AFTER = 3;
 /** Sources whose robots.txt asks for a pause between requests (Crawl-delay), and how long: kept between two of their days. */
 const CRAWL_DELAY_MS: Partial<Record<Source, number>> = { femoeren: 3_000 };
+/** Sources whose site refuses the server's own address (smk.dk answers no connection from it): always read through the proxy, when there is one. */
+const THROUGH_PROXY: readonly Source[] = ["smk"];
 /** Skills that send every request from their own Chrome (transport "browser"): a fetch handed to them would replace it. */
 export const FROM_CHROME: readonly Source[] = ["facebook", "rallys"];
 
@@ -88,9 +90,10 @@ export function createCollector(o: CollectorOptions) {
     });
 
   /** A fetch that counts. Billetto's Chrome start is none, so it is not in the count. */
-  const counted = () => {
+  const counted = (source?: Source) => {
     const c = { requests: 0, fetch };
-    c.fetch = ((...a: Parameters<typeof fetch>) => (c.requests++, (o.fetch ?? fetch)(...a))) as typeof fetch;
+    const proxy = source && THROUGH_PROXY.includes(source) ? o.facebookProxy : undefined;
+    c.fetch = ((url: Parameters<typeof fetch>[0], init?: RequestInit) => (c.requests++, (o.fetch ?? fetch)(url, proxy ? { ...init, proxy } : init))) as typeof fetch;
     return c;
   };
   const depsOf = (f: typeof fetch): FetchDayDeps => ({ fetch: f, stateRoot: o.stateRoot });
@@ -133,7 +136,7 @@ export function createCollector(o: CollectorOptions) {
 
   /** One date of a source. */
   async function collectDay(source: Source, date: string, warnings: SourceError[], asked: Set<string>, visit: Visit): Promise<DayFetch> {
-    const c = counted();
+    const c = counted(source);
     const started = now();
     const at = iso();
     const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch), visit });
