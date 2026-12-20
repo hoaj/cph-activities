@@ -89,7 +89,8 @@ export function timeOf(text: string | null): string | null {
 /** `Free entry`, `130,-`, `1.000,-`: the amount, whether it is free, and the text as shown. */
 export function priceOf(text: string | null): Pick<Row, "priceDKK" | "free" | "priceText"> {
   const priceText = text?.trim() || null;
-  const m = /(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?\s*(?:,-|kr|dkk)/i.exec(priceText ?? "");
+  // not a part of a number: the "00" of "130.00 kr" is no price
+  const m = /(?<!\d[.,\s]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:[.,]\d{2})?\s*(?:,-|kr|dkk)/i.exec(priceText ?? "");
   if (m) {
     const priceDKK = Number(m[1]!.replace(/\./g, ""));
     return { priceDKK, free: priceDKK === 0, priceText };

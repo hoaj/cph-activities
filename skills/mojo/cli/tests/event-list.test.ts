@@ -120,6 +120,7 @@ describe("helpers", () => {
 
   test("prices, times and status words", () => {
     expect(priceOf("1.000,-")).toMatchObject({ priceDKK: 1000, free: false });
+    expect([priceOf("130.00 kr").priceDKK, priceOf("130,00 kr.").priceDKK, priceOf("0,-").free, priceOf("1 000,-").free]).toEqual([130, 130, true, null]);
     expect(priceOf("Ring til baren")).toEqual({ priceDKK: null, free: null, priceText: "Ring til baren" });
     expect(priceOf(null)).toEqual({ priceDKK: null, free: null, priceText: null });
     expect([timeOf("21:00"), timeOf("9.30"), timeOf("25:00"), timeOf("TBA")]).toEqual(["21:00", "09:30", null, null]);
