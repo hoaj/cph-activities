@@ -1,8 +1,8 @@
 ---
 name: rundetaarn
-description: Use when the user wants to read or change their own data on https://www.rundetaarn.dk through the rundetaarn CLI. Use the Commands table to see which Tasks it covers.
+description: Use when the user asks about stargazing at the observatory on top of Rundetaarn, the Round Tower (Købmagergade 52A, Copenhagen K), a concert in its spiral ramp, a talk or another event there, or what is on at the tower on a day, a weekend or in a period. Reads the tower's own "Det sker" pages on rundetaarn.dk: each event and each observatory evening with start, end, room and price. Read only.
 ---
-<!-- version: 0.66.0 -->
+<!-- version: 0.67.0 -->
 
 # rundetaarn
 
@@ -16,11 +16,27 @@ description: Use when the user wants to read or change their own data on https:/
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
+| `rundetaarn event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the kind or the text (any case, accents ignored)<br>`[--include-cancelled]` also events the tower marks as cancelled or postponed<br>`[--limit <n>]` most events to return (default 40) | What is on at Rundetaarn, the Round Tower (Købmagergade 52A, Copenhagen K) on a day or period, soonest first: concerts, talks and other events, and the evenings the observatory at the top is open for stargazing, each with start, end, room and price; not the exhibitions |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
 
 Run the command the user's question needs. There is no setup step; recover only on failure.
+
+## Reading the rows
+
+Source: **Rundetaarn** (https://www.rundetaarn.dk). Name it when you present a row, and give the row's `url`. One run reads the "Det sker" page and the own page of each event on it that is not an exhibition: a handful of requests.
+
+- **Each showing is a row**: a concert held at 16:30 and again at 17:30 is two rows. Give the user one line with the starts.
+- **The observatory** (`category` Astronomi, `room` Observatoriet) is one row per evening it is open: the weekdays its own text names ("hver mandag og tirsdag") within its season, leaving out the days the tower's opening hours say it is closed (24-25 December, New Year's Day) or closes before the evening. Stars and planets show only when the sky is clear; the observers talk about the dome and the telescope otherwise.
+- `category` is the tower's own word for the event (Koncert, Astronomi, Foredrag); `room` is the room in the tower (Observatoriet, Bibliotekssalen) when the page names one.
+- **Prices:** `priceText` is the tower's own. Most events are `Inkluderet i entré` or `Gratis når entré er betalt`: free *with a paid ticket to the tower*, so `free` is null and `priceDKK` too; never call them free. `priceDKK` is the event's own price when the page gives one. `free` is true only for what is open to all.
+- `ticketUrl` is the tower's shop page for the event when its page links one; most events need only the entrance, bought at the door.
+- `description` is the list's one line about the event; the event's page has the rest.
+- The **exhibitions** are not rows: they run for months in the tower's opening hours. Give https://www.rundetaarn.dk/det-sker/ for those.
+- `soldOut` is true, and `cancelled` too, only when the title or the price (`priceText` "UDSOLGT") says so; the word is left out of `title`. Cancelled and postponed events are left out unless you pass `--include-cancelled`.
+- `--query` searches the title, the kind and the line.
+- `complete: false` means something may be missing: `unreadable` counts events whose days could not be read, or that run over a period without naming their weekdays (say so instead of "no more"), the `--limit` cut the list, or the period takes in today or earlier.
 
 ## When it fails
 
@@ -44,8 +60,17 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 
 ## When NOT to use
 
-- Anyone else's account on https://www.rundetaarn.dk.
+- Buying tickets or signing up: never. Give the user the `ticketUrl` or the `url`.
+- The tower's opening hours, the entrance price or its exhibitions: the CLI reads only the events.
+- Other places: use `smk event list`, `nationalmuseet event list`, `kulturkbh event list` or `kultunaut event list`.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->
+- Buying tickets, signing up or sending anything to Rundetaarn is the user's own, on the site. The CLI never sends `POST /*`; the user does it on the site.
+- Buying tickets, signing up or sending anything to Rundetaarn is the user's own, on the site. The CLI never sends `PUT /*`; the user does it on the site.
+- Buying tickets, signing up or sending anything to Rundetaarn is the user's own, on the site. The CLI never sends `PATCH /*`; the user does it on the site.
+- Buying tickets, signing up or sending anything to Rundetaarn is the user's own, on the site. The CLI never sends `DELETE /*`; the user does it on the site.
+- The site's WordPress sign-in and admin are not for this CLI. The CLI never sends `/wp-admin*`; the user does it on the site.
+- The site's WordPress sign-in and admin are not for this CLI. The CLI never sends `/wp-login.php*`; the user does it on the site.
+- The site's WordPress sign-in and admin are not for this CLI. The CLI never sends `/xmlrpc.php*`; the user does it on the site.
 <!-- never:end -->

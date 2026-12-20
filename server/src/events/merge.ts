@@ -9,7 +9,7 @@ export const LIMITS = { startMinutes: 30, pointMetres: 300, wordShare: 0.5 };
 export type Limits = typeof LIMITS;
 
 /** Who leads: the venue's own programme, then the ticket sellers, then the calendars. */
-export const LEAD_ORDER: readonly Source[] = ["kglteater", "visitorservice", "culturebox", "hangaren", "vega", "parken", "rort", "thepond", "icc", "salsaacademy", "jernbanecafeen", "pylonen", "rallys", "femoeren", "ffi", "bellacenter", "bartof", "citizen", "dyremark", "parkrun", "sydhavnensvinbar", "forelsketienfart", "mojo", "nationalmuseet", "rust", "smk", "facebook", "billetto", "teaterbilletter", "kulturkbh", "cykom", "absalon", "kultunaut", "migogkbh", "brugbyen", "loppemarkeder"];
+export const LEAD_ORDER: readonly Source[] = ["kglteater", "visitorservice", "culturebox", "hangaren", "vega", "parken", "rort", "thepond", "icc", "salsaacademy", "jernbanecafeen", "pylonen", "rallys", "femoeren", "ffi", "bellacenter", "bartof", "citizen", "dyremark", "parkrun", "sydhavnensvinbar", "forelsketienfart", "mojo", "nationalmuseet", "rust", "smk", "knockknock", "tivoli", "rundetaarn", "sjaellandsgadebad", "centralhjornet", "ungdomshuset", "facebook", "billetto", "teaterbilletter", "kulturkbh", "cykom", "absalon", "salsavida", "kultunaut", "migogkbh", "brugbyen", "loppemarkeder"];
 
 /** The lead first. */
 export type Group = Showing[];

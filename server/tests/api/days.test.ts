@@ -159,7 +159,7 @@ test("a market is for children only when its title says so: one at a children's 
 test("free with a ticket to the entrance, or to members, is not free; free with a ticket one books is", async () => {
   const { keysOf } = await import("../../src/analyse");
   const { placedDay } = await import("../../src/places");
-  const prices = { "Gratis med entrébillet eller SMK Årskort": false, "Gratis med gyldig entrébillet": false, "Gratis for medlemmer": false, "Medlemmer: Gratis, Sæsonmedlemskab: 60 kr.": false, "Gratis med forudbestilt billet": true, "Gratis for alle": true, "Fri entré": true };
+  const prices = { "Gratis med entrébillet eller SMK Årskort": false, "Gratis med gyldig entrébillet": false, "Gratis for medlemmer": false, "Gratis når entré er betalt": false, "Gratis med entré til Tivoli": false, "Medlemmer: Gratis, Sæsonmedlemskab: 60 kr.": false, "Gratis med forudbestilt billet": true, "Gratis for alle": true, "Fri entré": true };
   save(...Object.keys(prices).map((priceText, i) => row({ id: `smk:${i}`, title: `Planted ${i}`, time: `1${i}:00`, priceText, free: null })));
   const ANSWER = { category: "kunst" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: true, lowestPrice: null, language: "da" as const, outdoor: null, belongs: true, reason: "", startTime: null };
   for (const k of keysOf(placedDay(store, DAY))) store.saveAnalysis(k.key, ANSWER, "m", AT);

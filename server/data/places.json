@@ -53,5 +53,12 @@
   { "key": "a:løngangstræde 21c", "name": "Mojo Blues Bar", "lat": 55.675678, "lng": 12.573586 },
   { "key": "a:ny vestergade 10", "name": "Nationalmuseet", "lat": 55.674495, "lng": 12.574687 },
   { "key": "a:guldbergsgade 8", "name": "RUST", "lat": 55.691249, "lng": 12.559285 },
-  { "key": "a:sølvgade 48", "name": "Statens Museum for Kunst", "lat": 55.688764, "lng": 12.57837 }
+  { "key": "a:sølvgade 48", "name": "Statens Museum for Kunst", "lat": 55.688764, "lng": 12.57837 },
+  { "key": "a:vimmelskaftet 41", "name": "Knock Knock Comedy Club", "lat": 55.678561, "lng": 12.575364 },
+  { "key": "a:vesterbrogade 3", "name": "Tivoli", "lat": 55.67465, "lng": 12.56566 },
+  { "key": "a:købmagergade 52a", "name": "Rundetaarn", "lat": 55.68134, "lng": 12.57577 },
+  { "key": "a:sjællandsgade 12a", "name": "Sjællandsgade Bad", "lat": 55.693479, "lng": 12.553423 },
+  { "key": "a:kattesundet 18", "name": "Centralhjørnet", "lat": 55.676762, "lng": 12.572058 },
+  { "key": "a:dortheavej 61", "name": "Ungdomshuset", "lat": 55.708802, "lng": 12.523442 },
+  { "key": "n:sidste mole", "source": "facebook", "name": "Sidste Mole, Sydløbsvej", "lat": 55.636732, "lng": 12.540743 }
 ]

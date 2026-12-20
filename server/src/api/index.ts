@@ -33,7 +33,7 @@ export interface Day {
 /** A market is for everyone, whatever the LLM makes of a children's farm or «for hele familien» (#324), unless its title is a children's market's. */
 const KIDS_MARKET = /\bbørne(?:loppe|bytte|tøjs?|jule)?-?(?:marked|bazar|basar)|\bfor børn\b|\b(?:kids|children)['’]?s?['’]?\s+(?:\w+\s+)?market|\bfor (?:kids|children)\b/i;
 /** «Gratis med entrébillet eller årskort», «Medlemmer: Gratis»: free only to those who have paid for the entrance or are members, so not free, whatever the LLM makes of it. */
-const FREE_IF_PAID = /\bgratis (?:med|for|ved køb af) (?:\S+ )?(?:entr[eé]|årskort|medlem)|\bmedlem\S*:? gratis\b/i;
+const FREE_IF_PAID = /\bgratis (?:med|for|ved køb af|når) (?:\S+ )?(?:entr[eé]|årskort|medlem)|\bmedlem\S*:? gratis\b/i;
 
 function makeDay(store: Store, day: string): Day {
   const placed = placedDay(store, day);

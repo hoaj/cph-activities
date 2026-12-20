@@ -1,8 +1,8 @@
 ---
 name: knockknock
-description: Use when the user wants to read or change their own data on https://www.knockknockcomedyclub.com through the knockknock CLI. Use the Commands table to see which Tasks it covers.
+description: Use when the user asks for stand-up comedy at Knock Knock Comedy Club (Vimmelskaftet 41 on Strøget, Copenhagen K), its open mics, Mandags Grin, English Knock Knock Mic, Knock Knock Night or Late Night Comedy, or what is on there on a day, a weekend or in a period. Reads the club's own programme on knockknockcomedyclub.com: each show with start, end, ticket price, sold out and the page to buy tickets on. Read only.
 ---
-<!-- version: 0.66.0 -->
+<!-- version: 0.67.0 -->
 
 # knockknock
 
@@ -16,11 +16,24 @@ description: Use when the user wants to read or change their own data on https:/
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
+| `knockknock event list` | `[--from <from>]` first date a show is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date a show is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title or the text (any case, accents ignored)<br>`[--include-cancelled]` also shows the club marks as cancelled<br>`[--limit <n>]` most shows to return (default 40) | What is on at Knock Knock Comedy Club (Vimmelskaftet 41, Strøget, Copenhagen K) on a day or period, soonest first: its stand-up comedy shows in Danish and English (open mics, Mandags Grin, Knock Knock Night, Late Night Comedy, test shows), each show with start, end, ticket price, sold out and the page to buy tickets on |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
 
 Run the command the user's question needs. There is no setup step; recover only on failure.
+
+## Reading the rows
+
+Source: **Knock Knock Comedy Club** (https://www.knockknockcomedyclub.com). Name it when you present a row, and give the row's `url`. One run is one request for the club's front page, whose Wix Events widgets hold the coming shows, about three to four weeks ahead.
+
+- **Each show is a row**, with its own `id`: two shows on one evening (an early test show and Late Night Comedy) are two rows. `endTime` may be after midnight (`00:05`) for a late show.
+- **Prices:** `priceDKK` is the ticket price as the club's own list gives it, with Wix's service fee in it (`35,88 kr. inkl. gebyr` for a 35 kr. ticket); the event page shows the ticket price and the fee apart. Two ticket prices give no `priceDKK`: `priceText` has both. A free sign-up is `free: null` with `Gratis med tilmelding`; `free` is true only for tickets that cost nothing.
+- `ticketUrl` is the event page, where tickets are bought, while they are on sale; null when sold out or closed.
+- `soldOut` is true when the club's site marks the show `UDSOLGT`. Cancelled shows are left out unless you pass `--include-cancelled`.
+- Shows in English say so in the title (`English Knock Knock Mic`); the others are in Danish.
+- `--query` searches the title and the text.
+- `complete: false` means something may be missing: the period takes in today or earlier (the list is of coming shows), it reaches the last day the list holds (the list may stop there), `unreadable` counts shows in the period that could not be read (say so instead of "no more"), or the `--limit` cut the list.
 
 ## When it fails
 
@@ -44,8 +57,13 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 
 ## When NOT to use
 
-- Anyone else's account on https://www.knockknockcomedyclub.com.
+- Buying tickets, booking a table, a company event or a bachelor party: never. Give the user the `ticketUrl` or the `url`.
+- Comedy at other venues: use `citizen event list`, `bartof event list`, `icc event list`, `billetto event list` or `kultunaut event list`.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->
+- Buying tickets, signing up or sending anything to Knock Knock Comedy Club is the user's own, on the site. The CLI never sends `POST /*`; the user does it on the site.
+- Buying tickets, signing up or sending anything to Knock Knock Comedy Club is the user's own, on the site. The CLI never sends `PUT /*`; the user does it on the site.
+- Buying tickets, signing up or sending anything to Knock Knock Comedy Club is the user's own, on the site. The CLI never sends `PATCH /*`; the user does it on the site.
+- Buying tickets, signing up or sending anything to Knock Knock Comedy Club is the user's own, on the site. The CLI never sends `DELETE /*`; the user does it on the site.
 <!-- never:end -->

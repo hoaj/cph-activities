@@ -1,0 +1,220 @@
+{
+  "operation": "GET /sales/api/v3/events",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "place2book.com",
+  "method": "GET",
+  "path": "/sales/api/v3/events",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "accept-language": null,
+      "access-control-allow-origin": null,
+      "baggage": null,
+      "cookie": null,
+      "key-inflection": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "sentry-trace": null,
+      "traceparent": null,
+      "user-agent": null,
+      "x-place2book-api-v3-type": null
+    },
+    "query": {
+      "type": "record",
+      "values": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "nel": null,
+        "priority": null,
+        "referrer-policy": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-pagination": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-runtime": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "seccode": {
+                "type": "string"
+              },
+              "openHoursEnabled": {
+                "type": "boolean"
+              },
+              "doorsOpenEnabled": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "doorsOpenAt": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "venueAddress": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "fields": {
+                      "address1": {
+                        "type": "string"
+                      },
+                      "address2": {
+                        "type": "string"
+                      },
+                      "city": {
+                        "type": "string"
+                      },
+                      "globalizeCountryCode": {
+                        "type": "string"
+                      },
+                      "postal": {
+                        "type": "string"
+                      },
+                      "mapsLink": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "type": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                ]
+              },
+              "id": {
+                "type": "string",
+                "format": "numeric"
+              },
+              "type": {
+                "type": "string"
+              },
+              "eventType": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "summaryImage": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "venueName": {
+                "type": "string"
+              },
+              "opensTime": {
+                "type": "null"
+              },
+              "closesTime": {
+                "type": "null"
+              },
+              "websiteUrl": {
+                "type": "string"
+              },
+              "showVatInfo": {
+                "type": "boolean"
+              },
+              "timezone": {
+                "type": "string"
+              },
+              "beginAt": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "endAt": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "saleOpenAt": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "saleCloseAt": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "soldOut": {
+                "type": "boolean"
+              },
+              "waitingList": {
+                "type": "boolean"
+              },
+              "ticketsLeft": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
+              },
+              "dayTicketsEnabled": {
+                "type": "boolean"
+              },
+              "saleUrl": {
+                "type": "string"
+              },
+              "eventMakerSeccode": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
