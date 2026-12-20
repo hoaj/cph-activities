@@ -1,0 +1,52 @@
+{
+  "task": "event-list",
+  "startPath": "/kalender",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /kalender",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "nationalmuseet.dk",
+      "path": "/kalender",
+      "file": "GET-kalender.shape.json",
+      "pages": [
+        "/kalender"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /g/collect",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "sgtm.nationalmuseet.dk",
+      "path": "/g/collect",
+      "file": "sgtm.nationalmuseet.dk-GET-g-collect.shape.json",
+      "pages": [
+        "/kalender"
+      ],
+      "seen": 4,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /_/service_worker/6cg0/sw_iframe.html",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "sgtm.nationalmuseet.dk",
+      "path": "/_/service_worker/6cg0/sw_iframe.html",
+      "file": "sgtm.nationalmuseet.dk-GET-_-service_worker-6cg0-sw_iframe.html.shape.json",
+      "pages": [
+        "/kalender"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

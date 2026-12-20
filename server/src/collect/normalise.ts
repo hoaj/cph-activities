@@ -385,6 +385,47 @@ export function forelsketienfart(raw: Raw, date: string): Item[] {
     );
 }
 
+/** A concert or a jam at Mojo Blues Bar, from its own calendar. It links to the event's page there, which is where a sold-out one says so. */
+export function mojo(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `mojo:${e.id}`, source: "mojo", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "Mojo Blues Bar",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: ["Koncert"], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** One start of a guided tour at Nationalmuseet, from its own calendar, which states no price; what is on all day there (exhibitions, the daily family games) is no row. */
+export function nationalmuseet(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `nationalmuseet:${e.id}`, source: "nationalmuseet", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Nationalmuseet",
+        address: e.address ?? null, area: e.area ?? "cph", audience: (e.types ?? []).some((t: string) => /famili|børn/i.test(t)) ? ["børn"] : [], categories: e.types ?? [],
+        indoor: true, url: e.url ?? null, extra: { ...describe(e.description), onSale: null },
+      }),
+    );
+}
+
+/** An event at RUST on Nørrebro, from the programme on its front page: a concert, the nightclub or a Latin night in its bar Conga; a concert it holds in another house is at that house. */
+export function rust(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `rust:${e.id}`, source: "rust", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "RUST", address: e.address ?? null,
+        area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null, ageFrom: num(e.ageFrom),
+        categories: [/natklub/i.test(e.category ?? "") ? "Natklub" : "Koncert"], indoor: true, url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
