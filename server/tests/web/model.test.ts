@@ -134,6 +134,7 @@ describe("the list", () => {
     expect(price(ev({ price: { kind: "unknown", min: null, max: null, text: "Se billetsiden" }, analysis: A }))).toBe("120 kr.");
     expect(price(ev({ price: known, analysis: A }))).toBe("80 kr.");
     expect(price(ev({ price: { kind: "unknown", min: null, max: null, text: "Fra 349" }, analysis: A }))).toBe("Fra 349");
+    expect(cost("unknown", null, null, "Gratis med entrébillet")).toBe("Gratis med entrébillet");
     expect([price(ev({ analysis: { ...A, lowestPrice: null } })), price(ev({ analysis: { ...A, lowestPrice: 0, free: true } }))]).toEqual([null, null]);
   });
   test("an area has its own events only", () => {
