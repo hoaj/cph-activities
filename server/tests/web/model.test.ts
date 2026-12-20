@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
-import { AREAS, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, placeAs, pressDay, begun, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slideAge, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
+import { AREAS, areasFrom, cardBack, colorOf, COLORS, KINDS, kindChosen, SUBS, toggleSub, toggleWhole, dayChoice, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inAddressBar, inArea, inWindow, isFree, isNight, mapsUrl, periodLabel, placeAs, pressDay, begun, agesLabel, fitsAges, slotLabel, weekdays, weeks, MAX, meta, MIN, minutes, NO_FILTERS, notes, pins, price, anyReportUrl, reportUrl, sections, slideAge, slotSpans, SOURCE_NAMES, stateOf, tags, timeAt, todayOf, toggled, toggleSlot, whatLabel, whereLabel, where, whereMore, type Event, type Place, subName } from "../../web/model";
 
 const DAY = "2026-12-05";
 const NOW = `${DAY}T13:12`;
@@ -232,6 +232,7 @@ describe("the filters", () => {
   test("«Hvad?» answered: the first category and how many more, then for kids and free; nothing is everything", () => {
     expect([whatLabel(NO_FILTERS), whatLabel({ ...NO_FILTERS, kinds: ["koncert"] }), whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene", "film"] })]).toEqual(["Alt", "Koncert", "Koncert +2"]);
     expect([whatLabel({ ...NO_FILTERS, kinds: ["koncert"], kids: true, free: true }), whatLabel({ ...NO_FILTERS, free: true })]).toEqual(["Koncert, for børn, gratis", "Gratis"]);
+    expect([areasFrom("9,frederiksberg,1,x"), areasFrom(""), areasFrom(null)]).toEqual([["1", "frederiksberg", "9"], [], []]);
     expect([whereLabel([]), whereLabel([AREAS[0]!.id]), whereLabel([AREAS[0]!.id, AREAS[1]!.id])]).toEqual(["Hele byen", AREAS[0]!.name, `${AREAS[0]!.name} +1`]);
   });
   test("the marks under an event, each of its kind, and the colour of its category", () => {
@@ -369,6 +370,12 @@ describe("the sources", () => {
   });
   test("those that are missing share a note", () => {
     expect(notes([{ source: "billetto", at: null, ok: false }, { source: "brugbyen", at: null, ok: false }, { source: "absalon", at: null, ok: false }], now)).toEqual([{ sources: "Billetto, Brug Byen og Absalon", text: " kunne ikke hentes for denne dag." }]);
+  });
+  test("an id in the address reads back, and is as the browser writes it, or the address would be set anew at each render", () => {
+    for (const id of ["a:sølvgade 48", "n:joe & the juice's", "mojo:x@2026-12-29T21:00"]) {
+      const { search, searchParams } = new URL(`https://kbh.example/?p=${inAddressBar(id)}`);
+      expect([search, searchParams.get("p")]).toEqual([`?p=${inAddressBar(id)}`, id]);
+    }
   });
   test("each has a name, and there are twelve areas", () => {
     for (const s of SOURCES) expect(SOURCE_NAMES[s]).toBeTruthy();

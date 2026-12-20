@@ -108,6 +108,10 @@ export function pins(events: Event[], places: Map<string, Place>): Map<string, E
   return by;
 }
 
+/** An id in the page's address, written as the browser keeps it. */
+export const inAddressBar = (id: string): string => encodeURIComponent(id).replace(/%3A/g, ":").replace(/%40/g, "@").replace(/'/g, "%27");
+/** The areas of a shared address, ?a=<id>,<id>, in their own order; one there is not is left out. */
+export const areasFrom = (param: string | null): string[] => AREAS.map((a) => a.id).filter((id) => param?.split(",").includes(id));
 /** The events in the areas chosen; none chosen is the whole city. */
 export const inArea = (events: Event[], places: Map<string, Place>, areas: string[]): Event[] => (areas.length ? events.filter((e) => areas.includes((e.placeId && places.get(e.placeId)?.area) || "")) : events);
 
