@@ -69,6 +69,21 @@ describe("days", () => {
     expect(visits[0]![0]).toBe("2026-12-03");
     expect(visits).toHaveLength(visits[0]!.length + 1);
   });
+  test("SMK, which refuses the server's address, is read through the proxy when there is one; the others never are", async () => {
+    const read = async (facebookProxy?: string) => {
+      const seen = new Set<string>();
+      await collector({
+        sources: ["smk", "kultunaut"], facebookProxy,
+        fetch: (async (url: string, init?: { proxy?: string; method?: string }) => (seen.add(`${url} ${init?.method} ${init?.proxy ?? "own"}`), new Response())) as unknown as typeof fetch,
+        fetchDay: async (s, d, o) => (await o!.deps!.fetch!(`https://${s}.example/`, { method: "GET" }), result(s, d, [])),
+      }).round();
+      return [...seen].sort();
+    };
+    expect(await read("http://planted:pw@proxy.example:80")).toEqual(["https://kultunaut.example/ GET own", "https://smk.example/ GET http://planted:pw@proxy.example:80"]);
+    store.close();
+    store = new Store(":memory:");
+    expect(await read()).toEqual(["https://kultunaut.example/ GET own", "https://smk.example/ GET own"]);
+  });
   test("a second round under way is the first one", async () => {
     let n = 0;
     const c = collector({ fetchDay: async (s, d) => (n++, result(s, d, [])) });
