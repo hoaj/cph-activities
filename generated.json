@@ -41,6 +41,7 @@
     "forelsketienfart": "0.35.3",
     "mojo": "0.35.3",
     "nationalmuseet": "0.35.3",
-    "rust": "0.35.3"
+    "rust": "0.35.3",
+    "smk": "0.35.3"
   }
 }

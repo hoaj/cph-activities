@@ -52,5 +52,6 @@
   { "key": "a:badstuestræde 4", "name": "Cellar4", "lat": 55.678396, "lng": 12.574737 },
   { "key": "a:løngangstræde 21c", "name": "Mojo Blues Bar", "lat": 55.675678, "lng": 12.573586 },
   { "key": "a:ny vestergade 10", "name": "Nationalmuseet", "lat": 55.674495, "lng": 12.574687 },
-  { "key": "a:guldbergsgade 8", "name": "RUST", "lat": 55.691249, "lng": 12.559285 }
+  { "key": "a:guldbergsgade 8", "name": "RUST", "lat": 55.691249, "lng": 12.559285 },
+  { "key": "a:sølvgade 48", "name": "Statens Museum for Kunst", "lat": 55.688764, "lng": 12.57837 }
 ]

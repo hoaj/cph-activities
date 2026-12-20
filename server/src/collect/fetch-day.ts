@@ -67,6 +67,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   mojo: () => load(import("../../../skills/mojo/cli/src/main"), import("../../../skills/mojo/cli/src/site"), import("../../../skills/mojo/cli/src/registry")),
   nationalmuseet: () => load(import("../../../skills/nationalmuseet/cli/src/main"), import("../../../skills/nationalmuseet/cli/src/site"), import("../../../skills/nationalmuseet/cli/src/registry")),
   rust: () => load(import("../../../skills/rust/cli/src/main"), import("../../../skills/rust/cli/src/site"), import("../../../skills/rust/cli/src/registry")),
+  smk: () => load(import("../../../skills/smk/cli/src/main"), import("../../../skills/smk/cli/src/site"), import("../../../skills/smk/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
   folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
@@ -296,6 +297,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "rust":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.rust(o, D)); } });
+      break;
+    case "smk":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.smk(o, D)); } });
       break;
     case "ffi":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ffi(o, D)); } });

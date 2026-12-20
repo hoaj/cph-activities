@@ -426,6 +426,24 @@ export function rust(raw: Raw, date: string): Item[] {
     );
 }
 
+const SMK_TOUR = /omvisning|rundvisning|familietur|et værk på \d+ minutter/i;
+const SMK_KIDS = /familie(?:tur|omvisning|værksted|dag)|for (?:børn|familier)|børneværksted/i;
+
+/** A showing at SMK, Statens Museum for Kunst, from the feed of its own calendar: a tour, the open workshop, an SMK Fridays evening. "Gratis med entrébillet" is not free, since the entrance is paid: the price text says it. */
+export function smk(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const text = `${e.title} ${e.description ?? ""}`;
+      return base({
+        id: `smk:${e.id}`, source: "smk", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Statens Museum for Kunst",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: SMK_KIDS.test(text) ? ["børn"] : [], categories: SMK_TOUR.test(text) ? ["Omvisning"] : /værksted/i.test(e.title) ? ["Åbent værksted"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
 /** An event at Pylonen, the cultural free zone under Langebro, from its own events page: parties, concerts, markets, talks; the analysis tells which. */
 export function pylonen(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])

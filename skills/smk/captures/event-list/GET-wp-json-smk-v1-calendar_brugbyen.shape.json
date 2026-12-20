@@ -1,0 +1,156 @@
+{
+  "operation": "GET /wp-json/smk/v1/calendar_brugbyen",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.smk.dk",
+  "method": "GET",
+  "path": "/wp-json/smk/v1/calendar_brugbyen",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-headers": null,
+        "access-control-expose-headers": null,
+        "age": null,
+        "allow": null,
+        "cache-control": null,
+        "connection": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "drd": null,
+        "expires": null,
+        "pragma": null,
+        "server": null,
+        "smk-open": null,
+        "transfer-encoding": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-robots-tag": null,
+        "x-varnish": null
+      },
+      "setCookies": [
+        "PHPSESSID"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "number"
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "location": {
+                "type": "object",
+                "fields": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "address1": {
+                    "type": "string"
+                  },
+                  "zip": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "city": {
+                    "type": "string"
+                  }
+                }
+              },
+              "audience": {
+                "type": "string"
+              },
+              "images": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "image": {
+                "type": "object",
+                "fields": {
+                  "sizes": {
+                    "type": "object",
+                    "fields": {
+                      "hero": {
+                        "type": "string"
+                      },
+                      "large": {
+                        "type": "string"
+                      },
+                      "medium_large": {
+                        "type": "string"
+                      },
+                      "info_screen": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              },
+              "schedule": {
+                "type": "object",
+                "fields": {
+                  "startDate": {
+                    "type": "string"
+                  },
+                  "endDate": {
+                    "type": "string"
+                  },
+                  "timeOfDay": {
+                    "type": "string"
+                  },
+                  "ticketUrl": {
+                    "type": "string"
+                  }
+                },
+                "optional": [
+                  "ticketUrl"
+                ]
+              },
+              "priceText": {
+                "type": "string"
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "languages": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

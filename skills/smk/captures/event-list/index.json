@@ -1,0 +1,22 @@
+{
+  "task": "event-list",
+  "startPath": "/wp-json/smk/v1/calendar_brugbyen",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /wp-json/smk/v1/calendar_brugbyen",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "www.smk.dk",
+      "path": "/wp-json/smk/v1/calendar_brugbyen",
+      "file": "GET-wp-json-smk-v1-calendar_brugbyen.shape.json",
+      "pages": [
+        "/wp-json/smk/v1/calendar_brugbyen"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
