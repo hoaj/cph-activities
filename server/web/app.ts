@@ -2,7 +2,7 @@
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
-import { ageName, cardBack, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, areasFrom, cardBack, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inAddressBar, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -131,23 +131,27 @@ const day = () => chosen ?? today();
 const isToday = () => day() === today();
 /** A shared event, ?d=<its day>&e=<its id>: its day's list is opened, and its card when the day has come. */
 let linked: string | null = null;
+/** A shared place, ?p=<its id>: its coming days are opened once they are here. */
+let linkedPlace: string | null = null;
 {
   const params = new URLSearchParams(location.search);
+  // shared areas, ?a=<id>,<id>
+  if (params.has("a")) areas = areasFrom(params.get("a"));
   const [d, e] = [params.get("d"), params.get("e")];
   if (d && e && days(today()).includes(d)) {
     linked = e;
     chosen = d === today() ? null : d;
     everyDay = false;
     until = null;
-  }
+  } else linkedPlace = params.get("p");
 }
 /** The address of an event: its day and its id. */
-const linkOf = (e: Event) => `?d=${dayOf(e)}&e=${encodeURIComponent(e.id).replace(/%3A/g, ":").replace(/%40/g, "@")}`;
-/** The address names the event shown, so that it can be shared; with none, it is the page's own. */
+const linkOf = (e: Event) => `?d=${dayOf(e)}&e=${inAddressBar(e.id)}`;
+/** The address names the event shown, else the place whose coming days are open, else the areas chosen, so that it can be shared; with none, it is the page's own. */
 function syncUrl(): void {
-  if (linked) return;
+  if (linked || linkedPlace) return;
   const e = eventOf(eventId);
-  const want = e ? linkOf(e) : "";
+  const want = e ? linkOf(e) : venue ? `?p=${inAddressBar(venue.place.id)}` : areas.length ? `?a=${areas.join(",")}` : "";
   if (location.search !== want) history.replaceState(history.state, "", want || location.pathname);
 }
 /** The shared event, once its day is here: its card, with what was chosen widened if that hid it. A gone one is let go. */
@@ -168,11 +172,19 @@ function openLinked(): void {
   press(e);
   rowEl(id)?.scrollIntoView({ block: "center" });
 }
+/** The shared place's coming days. One with nothing on in them, or a visitor who has opened something else meanwhile, lets it go. */
+async function openLinkedPlace(id: string): Promise<void> {
+  const got = await fetchDays();
+  if (linkedPlace !== id) return;
+  linkedPlace = null;
+  if (!isOpen()) await enterVenue(id, got);
+  syncUrl();
+}
 /** An event shown for the visitor's AI agent, as a shared one is: its day's list, and its card. False when it is not there. */
 async function showEvent(d: string, id: string): Promise<boolean> {
   exitVenue();
   everyDay = false;
-  until = null;
+  until = linkedPlace = null;
   linked = id;
   await choose(d === today() ? null : d);
   openLinked();
@@ -659,9 +671,9 @@ function renderOverview(): void {
 
 // --- a place's coming days
 
-/** Its events on today and the 13 days after, from the same days the page asks for. */
-async function enterVenue(id: string): Promise<void> {
-  const place = placesNow().get(id);
+/** Its events on today and the 13 days after, from the same days the page asks for. `shared`: those days, had already for a shared place's address. */
+async function enterVenue(id: string, shared?: (Day | null)[]): Promise<void> {
+  const place = shared ? shared.flatMap((g) => g?.places ?? []).find((p) => p.id === id) : placesNow().get(id);
   if (!place) return;
   const mine = { place, events: [] as Event[], dayOf: new Map<string, string>(), state: "loading" as "loading" | "failed" | "done" };
   venue = mine;
@@ -669,9 +681,10 @@ async function enterVenue(id: string): Promise<void> {
   if (PHONE.matches) setSheet("open");
   render();
   scroller.scrollTop = 0;
-  $("venue").querySelector("button")?.focus({ preventScroll: true });
+  // not with no click before: the button would wear the ring (see focusCard)
+  if (!shared) $("venue").querySelector("button")?.focus({ preventScroll: true });
   if (place.point) map?.show(place, true, 0);
-  const got = await fetchDays();
+  const got = shared ?? (await fetchDays());
   if (venue !== mine) return;
   for (const g of got) for (const e of g?.events ?? []) if (e.placeId === id && !mine.dayOf.has(e.id)) (mine.events.push(e), mine.dayOf.set(e.id, g!.day));
   mine.state = got.some(Boolean) ? "done" : "failed";
@@ -1183,5 +1196,6 @@ setInterval(tick, 5_000);
 document.addEventListener("visibilitychange", tick);
 void load();
 if (multi()) void loadWeek();
+if (linkedPlace) void openLinkedPlace(linkedPlace);
 registerTools(showEvent, timeNow);
 // Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvaskerder.dk, which it proxies.
