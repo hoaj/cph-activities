@@ -27,6 +27,13 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 #scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 /* the overview: how many and of what, the flags, and a chip for each kind in its colour, each with how many it would show */
 #overview { display: flex; flex-direction: column; gap: 12px; padding: 24px 28px 16px; border-bottom: 1px solid var(--line); }
+/* beside the map it stays at the top while the list scrolls, as on a phone; not in a window so low that it would leave the list no room, nor under a place's bar, which stays itself */
+@media (min-width: 761px) and (min-height: 560px) {
+  #overview { position: sticky; top: 0; z-index: 5; background: #fff; }
+  #venue:not([hidden]) ~ #overview { position: static; }
+  /* a row scrolled to stops under it; on the rows, since on #scroll it would move the list when a chip is focused */
+  .part li button { scroll-margin-top: var(--overview-h); }
+}
 /* the days could not be fetched: said over the chips, with a retry */
 #failed { margin: 0; font-size: 14px; color: var(--ink); }
 #chips { display: flex; flex-direction: column; gap: 8px; }
