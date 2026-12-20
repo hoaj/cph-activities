@@ -32,6 +32,8 @@ describe("smk", () => {
   test("the workshop, a family tour, an open evening, a ticketed tour that is sold out, a cancelled one", () => {
     expect(one({ title: "Nytår i Værkstedet", description: "Vi klipper!" })).toMatchObject({ categories: ["Åbent værksted"], audience: [] });
     expect(one({ title: "Familietur: Planted", description: null })).toMatchObject({ categories: ["Omvisning"], audience: ["børn"] });
+    // what a tour is about does not make it a workshop, or one for children
+    expect(one({ title: "Omvisning: Børn i kunstnerens værksted", description: "Den hellige familie" })).toMatchObject({ categories: ["Omvisning"], audience: [] });
     expect(one({ title: "SMK Fridays", description: null, priceDKK: 0, free: true })).toMatchObject({ categories: [], free: true, priceMin: 0 });
     expect(one({ priceDKK: 75, free: false, soldOut: true })).toMatchObject({ priceMin: 75, free: false, extra: { onSale: false } });
     expect(one({ cancelled: true }).extra).toMatchObject({ cancelled: true });

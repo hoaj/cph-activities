@@ -55,7 +55,9 @@ export function plain(s: Text): string | null {
 // A status the museum puts before or after the title: "UDSOLGT: Rolig omvisning", "SMK Fridays – AFLYST".
 const WORD = String.raw`(udsolgt|aflyst|udskudt)(?!\p{L})`;
 const LEADING = new RegExp(String.raw`^[(\[]?\s*${WORD}\s*(?:[)\]]\s*[-–—:!|]*|[-–—:!|]+)\s*`, "iu");
-const TRAILING = new RegExp(String.raw`(?:\s*[-–—:|]\s*|\s*[(\[]\s*)${WORD}\s*[)\]!.]*\s*$`, "iu");
+const TRAILING = new RegExp(String.raw`(?:\s*[-–—:|]\s*${WORD}[\s!.]*|\s*[(\[]\s*${WORD}[^)\]]*[)\]][\s!.]*)$`, "iu");
+// In capitals it needs no mark beside it: "UDSOLGT Rolig omvisning".
+const CAPITALS = /^(UDSOLGT|AFLYST|UDSKUDT)\s+|\s+(UDSOLGT|AFLYST|UDSKUDT)[\s!.]*$/u;
 
 /** The title without its status words, and the status they gave. */
 export function statusOf(raw: string): { title: string; soldOut: true | null; cancelled: boolean } {
@@ -63,9 +65,9 @@ export function statusOf(raw: string): { title: string; soldOut: true | null; ca
   let soldOut: true | null = null;
   let cancelled = false;
   for (;;) {
-    const m = LEADING.exec(title) ?? TRAILING.exec(title);
+    const m = LEADING.exec(title) ?? TRAILING.exec(title) ?? CAPITALS.exec(title);
     if (!m) break;
-    if (/^udsolgt/i.test(m[1]!)) soldOut = true;
+    if (/^udsolgt/i.test((m[1] ?? m[2])!)) soldOut = true;
     else cancelled = true;
     title = (title.slice(0, m.index) + title.slice(m.index + m[0].length)).trim();
   }
@@ -79,25 +81,26 @@ export function dateOf(text: Text): string | null {
   return isRealDate(iso) ? iso : null;
 }
 
-/** `10:00-16:00`, or a start alone, as its start and its end. */
+/** `10:00-16:00`, `kl. 10-12`, or a start alone, as its start and its end. */
 export function hoursOf(text: Text): { time: string | null; endTime: string | null } {
-  const m = /^(\d{1,2})[.:](\d{2})(?:\s*[-–]\s*(\d{1,2})[.:](\d{2}))?$/.exec(text?.trim() ?? "");
-  const at = (h: string | undefined, min: string | undefined) => (h && Number(h) < 24 && Number(min) < 60 ? `${h.padStart(2, "0")}:${min}` : null);
+  const m = /^(?:kl\.?\s*)?(\d{1,2})(?:[.:](\d{2}))?(?:\s*[-–]\s*(\d{1,2})(?:[.:](\d{2}))?)?$/i.exec(text?.trim() ?? "");
+  const at = (h: string | undefined, min = "00") => (h && Number(h) < 24 && Number(min) < 60 ? `${h.padStart(2, "0")}:${min}` : null);
   return { time: at(m?.[1], m?.[2]), endTime: at(m?.[3], m?.[4]) };
 }
 
 /**
  * `75 kr. plus entré` as 75, beside the entrance to the museum. `Gratis med entrébillet` is not free: the entrance is
- * paid, so `free` is null and the text says it. Only a `Gratis` with no word of a ticket or the entrance is.
+ * paid, so `free` is null and the text says it, as for a `Gratis for børn`. Only a `Gratis` with no condition is free.
+ * Two prices (`75/50 kr.`) give no amount: the text has them.
  */
 export function priceOf(text: Text): Pick<Row, "priceDKK" | "free" | "priceText"> {
   const priceText = plain(text);
-  const amount = /(?<!\d[.,\s]?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?\s*(?:kr\b|dkk\b|,-)/i.exec(priceText ?? "")?.[1];
+  const amount = /(?<!\d(?:\s?[-–/]\s?|[.,\s])?)(\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{2})?\s*(?:kr(?:oner)?\b|dkk\b|,-)/i.exec(priceText ?? "")?.[1];
   if (amount) {
     const priceDKK = Number(amount.replace(/\./g, ""));
     return { priceDKK, free: priceDKK > 0 ? false : null, priceText };
   }
-  const free = /^gratis\b/i.test(priceText ?? "") && !/entr[eé]|billet|årskort/i.test(priceText!);
+  const free = /^gratis(?: (?:og åbent )?for alle| adgang)?[.!]?$/i.test(priceText ?? "");
   return { priceDKK: free ? 0 : null, free: free || null, priceText };
 }
 
@@ -112,7 +115,7 @@ export function toRow(e: Entry): Row | null {
   const ticket = e.schedule.ticketUrl ?? "";
   return {
     // the feed's id is the event's, the same for each of its showings
-    id: `${e.id}-${date}${time ? `-${time.replace(":", "")}` : ""}`,
+    id: [e.id, date, time?.replace(":", "") ?? fold(e.schedule.timeOfDay ?? "").replace(/[^a-z0-9]+/g, "")].filter(Boolean).join("-"),
     title,
     date,
     time,

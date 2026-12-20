@@ -76,6 +76,11 @@ describe("event list", () => {
     expect(out.events.map((e: any) => e.id)).toEqual(["70001-2030-12-22-1530", "70001-2030-12-22-1630", "70001-2030-12-23-1530"]);
   });
 
+  test("two showings a day whose hours cannot be read are still two", async () => {
+    const { out } = await run([event({ hours: "Formiddag" }), event({ hours: "Aften" })], PERIOD);
+    expect(out.events.map((e: any) => [e.id, e.time])).toEqual([["70001-2030-12-22-formiddag", null], ["70001-2030-12-22-aften", null]]);
+  });
+
   test("a sold-out tour with its own ticket; a cancelled one only with --include-cancelled", async () => {
     const body = [event({ title: "UDSOLGT: Rolig omvisning", price: "75 kr. plus entré eller SMK Årskort", ticket: "https://shop.example/1" }), event({ id: 2, title: "SMK Fridays &#8211; AFLYST", hours: "16:00-22:00" })];
     const { out } = await run(body, PERIOD);
@@ -121,6 +126,9 @@ describe("helpers", () => {
     expect(priceOf("Gratis og åbent for alle")).toEqual({ priceDKK: 0, free: true, priceText: "Gratis og åbent for alle" });
     expect(priceOf("Gratis med entrébillet / årskort")).toMatchObject({ priceDKK: null, free: null });
     expect(priceOf("75 kr. + entrébillet / årskort")).toMatchObject({ priceDKK: 75, free: false });
+    for (const text of ["Gratis for børn under 18", "Gratis adgang for medlemmer", "Gratis for alle under 18"]) expect(priceOf(text)).toMatchObject({ priceDKK: null, free: null });
+    expect(priceOf("Gratis for alle under 18, 75 kroner for voksne")).toMatchObject({ priceDKK: 75, free: false });
+    expect(priceOf("75/50 kr.")).toEqual({ priceDKK: null, free: null, priceText: "75/50 kr." });
     expect(priceOf("1.250 kr.")).toMatchObject({ priceDKK: 1250, free: false });
     expect(priceOf("")).toEqual({ priceDKK: null, free: null, priceText: null });
   });
@@ -128,10 +136,14 @@ describe("helpers", () => {
   test("dates, hours, text and status words", () => {
     expect([dateOf("3.1.2031"), dateOf("30.02.2030"), dateOf(null)]).toEqual(["2031-01-03", null, null]);
     expect(hoursOf("10:00-16:00")).toEqual({ time: "10:00", endTime: "16:00" });
+    expect(hoursOf("kl. 10-12")).toEqual({ time: "10:00", endTime: "12:00" });
     expect(hoursOf("10.00")).toEqual({ time: "10:00", endTime: null });
     expect(hoursOf("Hele dagen")).toEqual({ time: null, endTime: null });
     expect(plain(" J&amp;K&#8217;s\n værk &ukendt; ")).toBe("J&K’s værk &ukendt;");
     expect(plain(" ")).toBe(null);
+    expect(statusOf("UDSOLGT Rolig omvisning")).toEqual({ title: "Rolig omvisning", soldOut: true, cancelled: false });
+    expect(statusOf("Rolig omvisning AFLYST")).toEqual({ title: "Rolig omvisning", soldOut: null, cancelled: true });
+    expect(statusOf("Rolig omvisning (aflyst pga. sygdom)")).toEqual({ title: "Rolig omvisning", soldOut: null, cancelled: true });
     expect(statusOf("Udsolgte drømme")).toEqual({ title: "Udsolgte drømme", soldOut: null, cancelled: false });
   });
 });
