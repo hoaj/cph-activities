@@ -1,0 +1,55 @@
+// The site this CLI skill wraps. Written by add-skill, then edited by the agent from the Capture.
+// auth "login": keep `login`, delete `bootstrap`. auth "none": keep `bootstrap` only if the
+// public API needs a cookie or token first, and delete `login`. Never store personal data.
+import { defineSite, type Auth } from "./runtime/site";
+
+export default defineSite({
+  plugin: "cph-activities",
+  skill: "salsavida",
+  repo: "hoaj/cph-activities",
+  version: "0.66.0",
+  generatedWith: "0.35.3",
+  origin: "https://www.salsavida.com",
+  graphqlPath: "/graphql",
+  auth: "none" as Auth,
+  needsChrome: false,
+  // Whether the plugin repo's daily drift check (.github/workflows/drift-check.yml) runs this skill's read-only `check`. add-skill
+  // asks; false keeps the skill out of it (a site that must not see traffic from CI, a short-lived sign-in).
+  dailyCheck: true,
+  // When the site refuses plain fetch but answers a browser (a 403 or a challenge page where the
+  // Capture saw JSON), send every request from a Chrome tab on the site instead. Slower: Chrome
+  // starts once per run. browserWindow: true when it also refuses headless Chrome (check --writes's triggers too).
+  // headers: { "x-requested-with": "XMLHttpRequest" }, // sent with every request to the origin, for a site that refuses plain fetch without them
+  // transport: "browser",
+  login: {
+    startUrl: "https://www.salsavida.com/",
+    hosts: [],
+    tokenRequest: "/api/",
+    // When a signed-out request gets 200 or 404 instead of 401/403 (the site serves it as an
+    // anonymous user), set this to a GET path that answers 2xx only while signed in, such as
+    // /api/me: the CLI asks it once per run, so an expired sign-in is exit 4, not Drift.
+    // sessionProbe: "/api/me",
+    // An expired sign-in that the site answers with a redirect to its own sign-in page (302 Location:
+    // /login on the origin) or with a 200 that shows the sign-in form in place is not seen as signed
+    // out by `hosts` alone, and would read as false Drift. Name the page and/or an element only it has:
+    // paths: ["/login"],
+    // signedOutSelector: "form#login",
+    timeoutMs: 600_000,
+    postLogin: async () => ({}),
+    // When the sign-in's token call answers with a refresh_token, add `refresh` (from, keep,
+    // renew; see the generator's reference/contracts.md): an expired session is then renewed with
+    // plain fetch, without Chrome, also on a remote server.
+  },
+  bootstrap: async () => ({ headers: {} }),
+  // auth "none" only: a public site that shows a busy signed-out visitor its sign-in page instead
+  // of the content. Name it, and it exits 5 (blocked "sign-in-wall") instead of Drift:
+  // signInWall: { paths: ["/login"], selector: "form#login" },
+  // Non-GET requests the pages send that change no data (token refresh, post-login), so
+  // check --writes lets them through; every other non-GET is aborted while a trigger runs.
+  readOnlyRequests: [],
+  // Requests this CLI never sends, whatever a command or --confirm says: what the maintainer decided
+  // it must never do (place an order, pay, delete the account). { method?, path, why } or
+  // { graphql, why }; see the generator's reference/contracts.md.
+  never: [],
+  accounts: async () => [],
+});

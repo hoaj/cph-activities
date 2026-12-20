@@ -42,6 +42,13 @@
     "mojo": "0.35.3",
     "nationalmuseet": "0.35.3",
     "rust": "0.35.3",
-    "smk": "0.35.3"
+    "smk": "0.35.3",
+    "knockknock": "0.35.3",
+    "tivoli": "0.35.3",
+    "salsavida": "0.35.3",
+    "rundetaarn": "0.35.3",
+    "sjaellandsgadebad": "0.35.3",
+    "centralhjornet": "0.35.3",
+    "ungdomshuset": "0.35.3"
   }
 }
