@@ -535,6 +535,8 @@ const FLAGS = [["f-free", "free"], ["f-kids", "kids"], ["f-adults", "adults"]] a
 function setFilters(f: Filters): void {
   filters = f;
   clear();
+  // beside the map the choices are there from anywhere in the list: what they leave is seen from its start
+  if (!PHONE.matches) toStart();
   render();
 }
 /** The category whose field is open under the map: its kinds in place of the categories, each to choose, or all of them at once. */
@@ -1047,6 +1049,8 @@ function setSheet(s: Sheet): void {
 setSheet(listSheet());
 // the bar follows the overview's height, which its counts and chips change
 new ResizeObserver(() => PHONE.matches && sheet === "bar" && setSheet("bar")).observe($("overview"));
+// a row scrolled to (a shared event, Tab through the list) is under the overview that stays at the top, never behind it
+new ResizeObserver(() => list.style.setProperty("--overview-h", `${$("overview").offsetHeight}px`)).observe($("overview"));
 let drag: { from: number; height: number; moved: boolean; min: number; max: number } | null = null;
 const grip = $("grip");
 grip.addEventListener("pointerdown", (e) => {
