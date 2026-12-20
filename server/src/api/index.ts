@@ -32,6 +32,8 @@ export interface Day {
 
 /** A market is for everyone, whatever the LLM makes of a children's farm or «for hele familien» (#324), unless its title is a children's market's. */
 const KIDS_MARKET = /\bbørne(?:loppe|bytte|tøjs?|jule)?-?(?:marked|bazar|basar)|\bfor børn\b|\b(?:kids|children)['’]?s?['’]?\s+(?:\w+\s+)?market|\bfor (?:kids|children)\b/i;
+/** «Gratis med entrébillet eller årskort», «Medlemmer: Gratis»: free only to those who have paid for the entrance or are members, so not free, whatever the LLM makes of it. */
+const FREE_IF_PAID = /\bgratis (?:med|for|ved køb af) (?:\S+ )?(?:entr[eé]|årskort|medlem)|\bmedlem\S*:? gratis\b/i;
 
 function makeDay(store: Store, day: string): Day {
   const placed = placedDay(store, day);
@@ -57,7 +59,7 @@ function makeDay(store: Store, day: string): Day {
       // one asked under an older prompt, in today's categories
       const a = found && upgraded(found);
       if (a?.belongs === false) return [];
-      const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids && (a.category !== "marked" || KIDS_MARKET.test(title)), minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
+      const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids && (a.category !== "marked" || KIDS_MARKET.test(title)), minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free && FREE_IF_PAID.test(price.text ?? "") ? false : a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
       const own = venue ? nameQuery(venue) : null;
