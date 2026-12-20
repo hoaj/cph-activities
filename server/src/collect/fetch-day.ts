@@ -64,6 +64,9 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   cykom: () => load(import("../../../skills/cykom/cli/src/main"), import("../../../skills/cykom/cli/src/site"), import("../../../skills/cykom/cli/src/registry")),
   sydhavnensvinbar: () => load(import("../../../skills/sydhavnensvinbar/cli/src/main"), import("../../../skills/sydhavnensvinbar/cli/src/site"), import("../../../skills/sydhavnensvinbar/cli/src/registry")),
   forelsketienfart: () => load(import("../../../skills/forelsketienfart/cli/src/main"), import("../../../skills/forelsketienfart/cli/src/site"), import("../../../skills/forelsketienfart/cli/src/registry")),
+  mojo: () => load(import("../../../skills/mojo/cli/src/main"), import("../../../skills/mojo/cli/src/site"), import("../../../skills/mojo/cli/src/registry")),
+  nationalmuseet: () => load(import("../../../skills/nationalmuseet/cli/src/main"), import("../../../skills/nationalmuseet/cli/src/site"), import("../../../skills/nationalmuseet/cli/src/registry")),
+  rust: () => load(import("../../../skills/rust/cli/src/main"), import("../../../skills/rust/cli/src/site"), import("../../../skills/rust/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
   folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
@@ -284,6 +287,15 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "forelsketienfart":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.forelsketienfart(o, D)); } });
+      break;
+    case "mojo":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.mojo(o, D)); } });
+      break;
+    case "nationalmuseet":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300"], into: (o) => { raw(o, "events"); collected.push(...N.nationalmuseet(o, D)); } });
+      break;
+    case "rust":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.rust(o, D)); } });
       break;
     case "ffi":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ffi(o, D)); } });

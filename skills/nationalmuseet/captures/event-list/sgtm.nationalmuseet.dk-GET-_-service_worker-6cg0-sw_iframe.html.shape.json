@@ -1,0 +1,62 @@
+{
+  "operation": "GET /_/service_worker/6cg0/sw_iframe.html",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "sgtm.nationalmuseet.dk",
+  "method": "GET",
+  "path": "/_/service_worker/6cg0/sw_iframe.html",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "cookie": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "record",
+      "values": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "expires": null,
+        "last-modified": null,
+        "strict-transport-security": null,
+        "trace-id": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-robots-tag": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "script",
+            "jsVars": {
+              "m": {
+                "type": "object",
+                "fields": {}
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
