@@ -7,7 +7,7 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 | `prompt.md` | what Claude is told; the routine's own prompt only points here |
 | `next` | the next issue, or only the one given (`fixer/next <issue>`, as the maintainer routine runs it): picks it, checks that it happens on main here too, marks it `fixer-working`; tested by `tests/fixer-routine.test.ts` with `open-pr` |
 | `open-pr` | how Claude ends an issue with a fix: one commit, the gate, a search for tokens, then the pull request with a fixed text |
-| `merge` | how a pull request of the fixer is merged: only what GitHub checked, then the branch deleted and the release awaited |
+| `merge` | how a pull request of the fixer is merged: only what GitHub checked, then the branch deleted |
 | `stop` | how Claude ends an issue without one: a word from a fixed list |
 | `relay` | how the routine has an issue told how it ended: a comment `drift-fixer: RESULT …` that `drift-fixer-report.yml` takes off and hands to `report` |
 | `verify` | what the workflows ask of a pull request: the gate and a token search, then `check --writes` against the live site on main and on the change; tested by `tests/fixer-verify.test.ts` |
@@ -16,7 +16,7 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 | `settle` | after each daily check: what it says of the issues that did not happen on the fixer's machine, or that the fixer stopped on; tested by `tests/fixer-settle.test.ts` |
 | `lib.sh` | which issues the fixer takes, and how `check` is run |
 
-**A pull request, merged,** when the issue reproduces in the routine, the fix passes typecheck, `check` and Claude's review (a fresh subagent's), then the gate and `check` against the live site on GitHub's runner, and CI. The squash merge closes the issue and publishes the release, and the branch is deleted. A pull request that fails the check on GitHub is closed with its branch.
+**A pull request, merged,** when the issue reproduces in the routine, the fix passes typecheck, `check` and Claude's review (a fresh subagent's), then the gate and `check` against the live site on GitHub's runner, and CI. The squash merge closes the issue, the branch is deleted, and the next daily release publishes the fix. A pull request that fails the check on GitHub is closed with its branch.
 
 | Workflow | Runs | What it does |
 |---|---|---|
@@ -24,7 +24,7 @@ When the daily check (`.github/workflows/drift-check.yml`) has an open issue, it
 | `drift-fixer.yml` | `pull_request`, when the fixer opens one from `claude/drift-fixer-<issue>-<time>` | the gate, then `check --writes` on main and on the change; its verdict as the artifact `verdict`. It runs the change's code, so it has no token and the pull request's own caches |
 | `drift-fixer-report.yml` | `workflow_run` after it, and each new issue comment | main's own: the gate again, then the verdict, and `report`; a pass is the status `drift-fixer/verified` on the change's commit. And each `drift-fixer: RESULT …` comment of the routine, handed to `report` |
 
-A fix may change its skill's code, tests, Captures and SKILL.md, and elsewhere only the version. `merge` merges only when `drift-fixer/verified` is set by github-actions, every check on the pull request is green, the branch holds nothing but the checked commit and GitHub's own merges of main (it brings a branch up to date itself), and the version is a patch above main's. Anything else, or a pull request still unmerged six hours after it was opened, ends with `needs-you`. GitHub deletes the branch after the merge (the repo's setting *Automatically delete head branches*: the routine's proxy refuses to delete a branch). The routine's prompt gives the leave to merge (below). A pull request a run left open is merged by the next run (`next` prints `MERGE`), unless its issue is closed or says `needs-you`.
+A fix may change its skill's code, tests, Captures and SKILL.md, and nothing else: not the version either, which the daily release sets. `merge` merges only when `drift-fixer/verified` is set by github-actions, every check on the pull request is green, and the branch holds nothing but the checked commit and GitHub's own merges of main (it brings a branch up to date itself). Anything else, or a pull request still unmerged six hours after it was opened, ends with `needs-you`. GitHub deletes the branch after the merge (the repo's setting *Automatically delete head branches*: the routine's proxy refuses to delete a branch). The routine's prompt gives the leave to merge (below). A pull request a run left open is merged by the next run (`next` prints `MERGE`), unless its issue is closed or says `needs-you`.
 
 **How it ends** (`report`). The issue gets a comment and the label `fixer-stopped`, and when the maintainer has something to do also them as assignee, so that GitHub tells them. Comment on the issue (or remove the label) to let it try again: the maintainer routine then takes it anew.
 

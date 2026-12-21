@@ -1,5 +1,5 @@
 # The daily release. When something a release holds changed since the last one, it bumps the version (minor when a skill was
-# added, else patch), lets ci.yml test that commit and moves main to it. Then it builds every CLI skill for every target,
+# added, else patch) in a pull request by hvaskerder-bot and merges it once CI is green. Then it builds every CLI skill for every target,
 # publishes release vX.Y.Z with the binaries, and labels the issues the released PRs fixed with fixed-in:vX.Y.Z.
 # Once a day, not once a merge: a release makes some 400 uploads, and a few in one hour passed GitHub's limit on API calls.
 # After a failed run, the next one (or `gh workflow run release.yml`) publishes the version that is on main without a tag.
@@ -33,11 +33,13 @@ env:
 jobs:
   plan:
     if: github.ref == 'refs/heads/main'
+    environment: drift-fixer # holds hvaskerder-bot's key
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
-      contents: write # the version commit
-      actions: write # starts ci.yml on it
+      contents: write # the version branch and its merge
+      pull-requests: write
+      actions: read # how CI ended
     defaults:
       run:
         working-directory: .
@@ -55,14 +57,22 @@ jobs:
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: ${{ env.BUN_VERSION }}
+      # GitHub starts no CI on a pull request that this workflow's own token opened, so the bot opens it.
+      - id: bot
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.HVASKERDER_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.HVASKERDER_BOT_KEY }}
+          permission-pull-requests: write
       - id: version
         name: Bump the version on main when a release is due
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          BOT_TOKEN: ${{ steps.bot.outputs.token }}
           LEVEL: ${{ inputs.level || 'auto' }}
-        # main takes only a commit whose check `test` is green, so the bump is tested on a branch of its own first. A merge
-        # that lands meanwhile makes the push to main fail: then again from the new main.
+        # main takes only a pull request that is up to date and green. When main moves meanwhile, GitHub refuses the merge:
+        # then again from the new main. Deleting the branch closes its pull request.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -83,22 +93,33 @@ jobs:
             git commit -qam "Release $TAG_PREFIX$version"
             sha="$(git rev-parse HEAD)"; branch="release/$TAG_PREFIX$version"
             git push -q --force origin "HEAD:refs/heads/$branch"
-            gh workflow run ci.yml --ref "$branch"
+            pr="$(GH_TOKEN="$BOT_TOKEN" gh api -X POST "repos/$GH_REPO/pulls" -f head="$branch" -f base=main -f title="Release $TAG_PREFIX$version" -f body="The daily release: it merges this itself once CI is green." --jq .number)"
             result=""
             for _ in $(seq 60); do
               sleep 20
-              result="$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=workflow_dispatch" --jq '.workflow_runs[0].conclusion // empty')" || result=""
+              result="$(gh api "repos/$GH_REPO/actions/workflows/ci.yml/runs?head_sha=$sha&event=pull_request" --jq '.workflow_runs[0].conclusion // empty')" || result=""
               [ -z "$result" ] || break
             done
             if [ "$result" != success ]; then
               drop
-              echo "::error::CI of the version commit $sha ended: ${result:-not in 20 minutes}"
+              echo "::error::CI of #$pr ended: ${result:-not in 20 minutes}"
               exit 1
             fi
-            if git push -q origin HEAD:main; then drop; break; fi
+            merged=""
+            for _ in 1 2 3; do
+              merged="$(gh api -X PUT "repos/$GH_REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$sha" -f commit_title="Release $TAG_PREFIX$version (#$pr)" -f commit_message="" --jq .sha)" && break
+              merged=""
+              git fetch -q origin main
+              [ "$(git rev-parse origin/main)" = "$main" ] || break
+              sleep 20
+            done
+            if [ -n "$merged" ]; then
+              git fetch -q origin main
+              git checkout -q --detach "$merged"
+              break
+            fi
             drop
-            git fetch -q origin main
-            if [ "$(git rev-parse origin/main)" = "$main" ]; then echo "::error::main refused the version commit"; exit 1; fi
+            if [ "$(git rev-parse origin/main)" = "$main" ]; then echo "::error::GitHub refused the merge of #$pr"; exit 1; fi
             if [ "$attempt" = 5 ]; then echo "::error::main moved during all five attempts"; exit 1; fi
             echo "main moved meanwhile: again"
           done
@@ -114,7 +135,7 @@ jobs:
   # The binaries go straight onto a draft release (no workflow artifacts: GitHub Free's storage
   # quota blocked every upload in October 2026). A draft is invisible to everyone else and has no
   # tag; `publish` flips it only when every build succeeded. A failed run leaves the draft, and
-  # the next run of the version reuses it. Serialised per version, since GitHub allows two drafts
+  # the next run of the version makes it anew. Serialised per version, since GitHub allows two drafts
   # with one tag name.
   draft:
     needs: plan
@@ -145,9 +166,8 @@ jobs:
           fi
           echo "go=true" >>"$GITHUB_OUTPUT"
           if [ "$state" = true ]; then
-            echo "reusing the draft of $TAG from an earlier run"
-            gh release edit "$TAG" --target "$SHA"
-            exit 0
+            echo "an earlier run left a draft of $TAG: made anew, for this commit"
+            gh release delete "$TAG" --yes
           fi
           gh release create "$TAG" --draft --target "$SHA" --title "$TAG" --generate-notes
 

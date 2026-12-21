@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { releasePlan } from "../scripts/release-plan";
+import { MANIFESTS } from "../scripts/versions";
 
 const PLAN = join(import.meta.dir, "..", "scripts", "release-plan.ts");
 const roots: string[] = [];
@@ -65,7 +66,15 @@ test("a new skill: a minor", () => {
 });
 
 test("a version without a tag is released as it is: an earlier run did not get to it", () => {
-  expect(releasePlan(since((root) => write(root, "skills/a/SKILL.md"), "", ""))).toEqual({ action: "release" });
+  const pins = (root: string, skill: string) => {
+    for (const f of MANIFESTS) write(root, f, '{"version": "0.2.0"}');
+    write(root, "skills/a/SKILL.md", `<!-- version: ${skill} -->\n`);
+    write(root, "skills/a/cli/package.json", `{"version": "${skill}"}`);
+    write(root, "skills/a/cli/src/site.ts", `export default {\n  version: "${skill}",\n};\n`);
+  };
+  expect(releasePlan(since((root) => pins(root, "0.2.0"), "", ""))).toEqual({ action: "release" });
+  // a skill merged with the version before: a release as it is would leave it looking in a release that lacks it
+  expect(releasePlan(since((root) => pins(root, "0.1.0"), "", ""))).toEqual({ action: "bump", level: "minor" });
 });
 
 test("in a folder of its repo: its own files count, and its tag carries its name", () => {

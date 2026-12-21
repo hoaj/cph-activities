@@ -1,6 +1,6 @@
 # cph-activities's CI. Pull requests: refuse one that changes the plugin's version (only the daily release does, so pull
 # requests never compete for a number), and run the tests: those that start Chrome once for each version of the runtime
-# that main does not have. The release starts it by hand on its version commit, before main may move to it.
+# that main does not have.
 # PLUGIN_DIR is the plugin's folder in the repo: "." when the plugin is the repo, else
 # plugins/<plugin> in a repo that holds other plugins too (then this runs only when it changes).
 name: ci
@@ -9,7 +9,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -27,7 +26,7 @@ defaults:
 
 jobs:
   test:
-    if: github.event_name != 'push'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -38,7 +37,8 @@ jobs:
         with:
           bun-version: "1.4.3"
       - name: Version unchanged
-        if: github.event_name == 'pull_request'
+        # The daily release's own pull request is the one that changes it.
+        if: ${{ !(startsWith(github.head_ref, 'release/') && github.event.pull_request.user.login == 'hvaskerder-bot[bot]') }}
         env:
           BASE_REF: ${{ github.base_ref }}
         run: bun scripts/version-check.ts "origin/$BASE_REF"

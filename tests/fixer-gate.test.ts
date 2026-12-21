@@ -88,6 +88,8 @@ describe("generated", () => {
 describe("refused", () => {
   const cases: [string, () => void][] = [
     ["a version bump", () => bump()],
+    ["an older version in its own SKILL.md", () => swap("skills/shop/SKILL.md", "0.1.0", "0.0.9")],
+    ["an older version in its own site.ts", () => swap(`${S}/site.ts`, "0.1.0", "0.0.9")],
     ["a workflow", () => { put(".github/workflows/ci.yml", "name: x\n"); }],
     ["the fixer itself", () => { put("fixer/gate", "1\n"); }],
     ["a new file outside the skill", () => { put("evil.ts", "1\n"); }],
