@@ -109,8 +109,8 @@ const keep = () => history.replaceState({ view, chosen, until, everyDay, times, 
 const kept = history.state as Kept | null;
 if (kept?.view) {
   ({ view, everyDay, query } = kept);
-  // a state kept before the ages has none, and one kept before the kinds may name a category there is no more
-  filters = { ...NO_FILTERS, ...kept.filters, kinds: (kept.filters?.kinds ?? []).filter((c) => KINDS().includes(c)) };
+  // a state kept before the ages has none, and one kept before the kinds may name a category or a kind there is no more
+  filters = { ...NO_FILTERS, ...kept.filters, kinds: (kept.filters?.kinds ?? []).filter((c) => KINDS().includes(c)), subs: (kept.filters?.subs ?? []).filter((k) => KINDS().some((c) => SUBS(c).some((s) => subKey(c, s) === k))) };
   times = kept.times ?? [];
   areas = kept.areas ?? [];
   chosen = kept.chosen && kept.chosen > todayOf(now) ? kept.chosen : null;

@@ -159,8 +159,8 @@ export function fitsAges(a: { minAge: number | null; maxAge: number | null } | n
 }
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
-/** Each category's colour: its chip's dot, the dot in the list and its pins. Of its meaning (stage lights, night, the curtain, gilt frames, the dark of a cinema, a market's orange, food's green, tools' blue, the outdoors, play), as far apart as eleven can be (ΔE ≥ 13.5 to each other and to the grey of one not yet analysed), each with white text on it at 3.3:1 or more. */
-export const COLORS: Record<Category, string> = { koncert: "#a21caf", klub: "#4f46e5", scene: "#be123c", kunst: "#713f12", film: "#1e293b", marked: "#ea580c", mad: "#16a34a", workshop: "#0284c7", sport: "#115e59", spil: "#a855f7", andet: "#78716c" };
+/** Each category's colour: its chip's dot, the dot in the list and its pins. Of its meaning (stage lights, night, the curtain, gilt frames, a market's orange, food's green, tools' blue, a calm sage, the outdoors, games, a child's pink), as far apart as twelve can be (ΔE ≥ 13.5 to each other and to the grey of one not yet analysed), each with white text on it at 3.3:1 or more. */
+export const COLORS: Record<Category, string> = { koncert: "#a21caf", klub: "#4f46e5", scene: "#be123c", kunst: "#713f12", marked: "#ea580c", mad: "#16a34a", workshop: "#0284c7", wellness: "#4d7c0f", sport: "#115e59", spil: "#a855f7", leg: "#ec4899", andet: "#78716c" };
 /** A category's kinds, in the order of their chips. */
 export const SUBS = (c: Category): string[] => Object.keys(t.subcategories[c] ?? {});
 /** "scene/comedy": a kind in the filters. */
