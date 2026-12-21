@@ -18,7 +18,7 @@ const ms = (n: number): number => (still.matches ? 0 : n);
 const pointer = matchMedia("(hover: hover) and (pointer: fine)");
 
 /** The S-train's and the Metro's colours, for their stations and lines; quieter than the events' pins. */
-const LINE: Record<string, string> = { S: "#c0392b", M: "#475569" }, LINE_DARK: Record<string, string> = { S: "#b85d55", M: "#7c889d" };
+const LINE: Record<string, string> = { S: "#c0392b", M: "#475569" }, LINE_DARK: Record<string, string> = { S: "#e8776d", M: "#a3afc4" };
 /** A station's badge by its name in the style, its mode and in the dark "-dark": a white (dark) disc with a thin ring and its letter, side by side at a station of both. */
 export function badge(name: string): ImageData {
   const [mode, dark] = name.split("-") as [string, string?];
@@ -49,13 +49,13 @@ export const SOURCES = { names: { type: "geojson", data: names as any }, areas: 
 /** The S-train's and the Metro's tracks, thin and under the base map's labels; the Metro's dashed, as it runs underground. */
 export const tracks = (dark: boolean) => ["S", "M"].map((mode): LayerSpecification => ({
   id: `lines-${mode}`, type: "line", source: "lines", filter: ["==", ["get", "mode"], mode], layout: { "line-join": "round" },
-  paint: { "line-color": (dark ? LINE_DARK : LINE)[mode]!, "line-opacity": dark ? 0.3 : 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 16, 2.5], ...(mode === "M" && { "line-dasharray": [3, 2] }) },
+  paint: { "line-color": (dark ? LINE_DARK : LINE)[mode]!, "line-opacity": dark ? 0.5 : 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 16, 2.5], ...(mode === "M" && { "line-dasharray": [3, 2] }) },
 }));
 /** The one font on the map, which its own glyphs have. */
 export const FONT = ["Noto Sans Medium"];
 /** Over the base map's labels: the areas and, zoomed out, their names, the chosen one, and the S-train and Metro stations, with their names when zoomed in. */
 export const over = (dark: boolean): LayerSpecification[] => [
-  { id: "areas", type: "line", source: "areas", paint: { "line-color": dark ? "#f1eefb" : "#16142b", "line-opacity": 0.22, "line-width": 1 } },
+  { id: "areas", type: "line", source: "areas", paint: { "line-color": dark ? "#f1eefb" : "#16142b", "line-opacity": dark ? 0.3 : 0.22, "line-width": 1 } },
   {
     id: "names", type: "symbol", source: "names", maxzoom: 12.5,
     layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 12, "text-transform": "uppercase", "text-letter-spacing": 0.1, "text-max-width": 8 },
