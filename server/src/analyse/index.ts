@@ -82,13 +82,13 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 11;
+export const PROMPT_VERSION = 12;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
 {"category": string, "subcategory": string|null, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "reason": string, "access": "open"|"members"|"course"|"service"|"aid"|"advert", "startTime": string|null}
 
-category, exactly one of, each thing in one only; subcategory, exactly one of those listed under it, or null when none fits:
+category, exactly one of, each thing in one only, by what is done at it, not by the room it is in or a word in its title: a reading, a talk or a concert held in a sauna is scene or koncert, not wellness; subcategory, exactly one of those listed under it, or null when none fits:
 - "koncert": music to listen to: a concert, live music, a jazz night, a choir's concert. File a Christmas or New Year's concert by its music, not by the season or the church it is in. A DJ night is klub; a sound bath or a ceremonial song circle is wellness
   - "rock-pop": rock, pop, indie, punk, metal, a band at a music venue, a tribute band, hip hop, rap, electronic music played live, a pop singer's Christmas concert
   - "jazz": jazz, blues, soul, funk, swing, a big band, a jam session, a jazz singer's Christmas concert
