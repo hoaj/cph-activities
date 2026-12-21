@@ -10,6 +10,7 @@ import { registerTools } from "./webmcp";
 const REFRESH_MS = 10 * 60_000;
 /** The same width as in style.css. */
 const PHONE = matchMedia("(max-width: 760px)");
+const STILL = matchMedia("(prefers-reduced-motion: reduce)");
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 
 type Child = Node | string | false | null | undefined;
@@ -653,8 +654,11 @@ function setView(v: View): void {
   view = v;
   if (v === "search") search.value = query = "";
   clear();
+  const top = side.getBoundingClientRect().top;
   if (PHONE.matches) {
-    // to the search the sheet is at its height at once, with the keyboard: grown in steps it lags behind it
+    // the bar's height is the overview's, which the search hides
+    renderOverview();
+    // to the search the sheet has its height at once, for the keyboard, and is only seen to rise (below)
     side.classList.toggle("dragged", v === "search");
     setSheet(listSheet());
     void side.offsetHeight;
@@ -665,6 +669,11 @@ function setView(v: View): void {
   render();
   if (multi()) void loadWeek();
   (v === "search" ? search : v === "list" ? list : from === "search" ? $("open-search") : $("to-list")).focus({ preventScroll: true });
+  if (STILL.matches) return;
+  // after the focus: the phone's browser scrolls to a field that is not yet above the keyboard
+  const by = top - side.getBoundingClientRect().top;
+  if (v === "search" && PHONE.matches && by > 0) side.animate({ transform: [`translateY(${by}px)`, "none"] }, { duration: 300, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  if (from === "search") for (const id of ["overview", "results"]) $(id).animate({ opacity: [0, 1] }, { duration: 200, easing: "ease-out" });
 }
 $("to-list").onclick = () => setView(view === "map" ? "list" : "map");
 $("open-search").onclick = () => setView("search");
@@ -1108,7 +1117,7 @@ function under(): void {
   stage.style.bottom = `${height("down") - 24}px`;
   map?.resize(stage.offsetHeight - was);
 }
-/** The map is above the sheet, but no smaller than when an event is shown; what is on it stays where it was. */
+/** The map is above the sheet, but no smaller than when an event is shown; what is on it stays where it was. Under the high sheet it keeps its size: made smaller, it leaves a gap over the sheet on its way up. */
 function setSheet(s: Sheet): void {
   sheet = s;
   side.dataset.sheet = s;
@@ -1117,7 +1126,7 @@ function setSheet(s: Sheet): void {
   side.style.removeProperty("--sheet");
   const px = height(s);
   setPx(px);
-  setPx(Math.min(px, height("open")), "--under");
+  if (s !== "high" || !document.documentElement.style.getPropertyValue("--under")) setPx(Math.min(px, height("open")), "--under");
   map?.resize(stage.offsetHeight - was);
   marks();
 }
