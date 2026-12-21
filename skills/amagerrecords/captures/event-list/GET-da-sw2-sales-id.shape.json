@@ -1,0 +1,147 @@
+{
+  "operation": "GET /da/sw2/sales/:id",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "place2book.com",
+  "method": "GET",
+  "path": "/da/sw2/sales/:id",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "nel": null,
+        "priority": null,
+        "referrer-policy": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-queueit-connector": null,
+        "x-request-id": null,
+        "x-runtime": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "QueueITAccepted-SDFrts345E-V3_p2b"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "html",
+            "classes": [
+              "notranslate"
+            ],
+            "attrs": [
+              "lang",
+              "translate"
+            ],
+            "children": [
+              {
+                "tag": "script",
+                "attrs": [
+                  "type"
+                ],
+                "type": "application/ld+json",
+                "json": {
+                  "type": "record",
+                  "values": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "record",
+                        "values": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "record",
+                              "values": {
+                                "type": "string"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "record",
+                              "values": {
+                                "type": "union",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "tag": "body",
+                "attrs": [
+                  "notranslate"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "id": "root"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

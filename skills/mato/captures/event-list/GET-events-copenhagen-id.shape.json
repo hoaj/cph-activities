@@ -1,0 +1,107 @@
+{
+  "operation": "GET /events/copenhagen/:id",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "ma.to",
+  "method": "GET",
+  "path": "/events/copenhagen/:id",
+  "handWritten": "The headless Capture got Cloudflare's 403 challenge page (headless Chrome is refused); plain fetch with the honest user agent cph-activities (+https://github.com/hoaj/cph-activities) gets 200. This shape is written by hand from such answers, types only.",
+  "request": {
+    "headers": {
+      "accept": "text/html",
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "body": {
+        "kind": "html",
+        "note": "One day of the city's listing (:id is a day, 22-dec-2026). The data is in the page's self.__next_f.push([1, \"\u2026\"]) scripts (React Server Components): the listing under the heading \"All events in Copenhagen\" (or \"All <Category> in Copenhagen\") is a component whose props hold events (at most 18) and pagination.",
+        "outline": [
+          {
+            "tag": "script",
+            "many": true,
+            "text": true
+          }
+        ],
+        "flight": {
+          "events": [
+            {
+              "categories": [
+                {
+                  "id": "string",
+                  "name": "string",
+                  "slug": "string"
+                }
+              ],
+              "categoryIds": [
+                "string"
+              ],
+              "city": "string",
+              "cityId": "string",
+              "countryId": "string",
+              "createdAt": "string",
+              "currencySymbol": "string",
+              "dates": "string",
+              "dayPeriod": "number",
+              "description": "string",
+              "displayTime": "string",
+              "endDate": "string",
+              "endTimeEstimated": "boolean",
+              "eventImageId": "string",
+              "hasEndTime": "boolean",
+              "hasStartTime": "boolean",
+              "id": "string",
+              "imageHeight": "number",
+              "imageUrl": "string",
+              "imageVariants": {
+                "original": "string",
+                "w200": "string",
+                "w400": "string",
+                "w800": "string",
+                "width": "number | null",
+                "height": "number | null"
+              },
+              "imageWidth": "number",
+              "isFreePrice": "boolean",
+              "longDescription": "string",
+              "price": "string",
+              "priceNumeric": "number",
+              "shortcode": "string",
+              "slug": "string",
+              "startDate": "string",
+              "startTimeEstimated": "boolean",
+              "tagIds": [
+                "string"
+              ],
+              "timezone": "string",
+              "title": "string",
+              "username": "string",
+              "venueAddress": "string",
+              "venueId": "string",
+              "venueLocation": "string",
+              "venueName": "string",
+              "venueProfilePicUrl": "string",
+              "venueUsername": "string"
+            }
+          ],
+          "pagination": {
+            "page": "number",
+            "limit": "number",
+            "total": "number",
+            "totalPages": "number",
+            "hasNext": "boolean",
+            "hasPrev": "boolean"
+          },
+          "promotedCard": "null"
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

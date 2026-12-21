@@ -1,0 +1,829 @@
+{
+  "operation": "GET /da/activities",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "kbhbadeklub.dk",
+  "method": "GET",
+  "path": "/da/activities",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "XSRF-TOKEN",
+        "eu_sport_cookie"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "script",
+            "attrs": [
+              "type"
+            ],
+            "type": "application/ld+json",
+            "json": {
+              "type": "record",
+              "values": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "record",
+                      "values": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "record",
+                            "values": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "record",
+                              "values": {
+                                "type": "union",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "number"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "tag": "script",
+            "jsVars": {
+              "sentryTags": {
+                "type": "object",
+                "fields": {
+                  "brand": {
+                    "type": "string"
+                  },
+                  "region": {
+                    "type": "string"
+                  }
+                }
+              },
+              "__SF_WEBSITE__": {
+                "type": "object",
+                "fields": {
+                  "club": {
+                    "type": "object",
+                    "fields": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "uuid": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "slug": {
+                        "type": "string"
+                      },
+                      "tagline": {
+                        "type": "string"
+                      },
+                      "logo": {
+                        "type": "string"
+                      },
+                      "showLogo": {
+                        "type": "boolean"
+                      },
+                      "membersOnly": {
+                        "type": "boolean"
+                      },
+                      "address": {
+                        "type": "object",
+                        "fields": {
+                          "street": {
+                            "type": "string"
+                          },
+                          "zip": {
+                            "type": "string",
+                            "format": "numeric"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "country": {
+                            "type": "string"
+                          },
+                          "lat": {
+                            "type": "null"
+                          },
+                          "lng": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "openingHours": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "day": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "from": {
+                              "type": "string"
+                            },
+                            "to": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "socials": {
+                        "type": "object",
+                        "fields": {
+                          "facebook": {
+                            "type": "null"
+                          },
+                          "instagram": {
+                            "type": "null"
+                          },
+                          "youtube": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "languages": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "label": {
+                              "type": "string"
+                            },
+                            "value": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "currency": {
+                        "type": "string"
+                      },
+                      "phone": {
+                        "type": "null"
+                      },
+                      "contactPerson": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "theme": {
+                    "type": "object",
+                    "fields": {
+                      "primary": {
+                        "type": "string"
+                      },
+                      "displayFont": {
+                        "type": "string"
+                      },
+                      "bodyFont": {
+                        "type": "string"
+                      },
+                      "mode": {
+                        "type": "string"
+                      },
+                      "tint": {
+                        "type": "boolean"
+                      },
+                      "baseSize": {
+                        "type": "number"
+                      },
+                      "corners": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "navigation": {
+                    "type": "object",
+                    "fields": {
+                      "logoText": {
+                        "type": "string"
+                      },
+                      "showLanguageSelector": {
+                        "type": "boolean"
+                      },
+                      "sticky": {
+                        "type": "boolean"
+                      },
+                      "background": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "design": {
+                    "type": "string"
+                  },
+                  "knltb": {
+                    "type": "object",
+                    "fields": {
+                      "reseller": {
+                        "type": "boolean"
+                      },
+                      "loginEnabled": {
+                        "type": "boolean"
+                      },
+                      "logo": {
+                        "type": "string"
+                      },
+                      "consentUrl": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "settings": {
+                    "type": "object",
+                    "fields": {
+                      "activities": {
+                        "type": "object",
+                        "fields": {
+                          "showSpots": {
+                            "type": "boolean"
+                          },
+                          "showPriceFilter": {
+                            "type": "boolean"
+                          }
+                        }
+                      },
+                      "memberships": {
+                        "type": "object",
+                        "fields": {
+                          "description": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "bookings": {
+                        "type": "object",
+                        "fields": {
+                          "defaultCategory": {
+                            "type": "string"
+                          },
+                          "hideInitialPrice": {
+                            "type": "boolean"
+                          },
+                          "description": {
+                            "type": "null"
+                          },
+                          "memberCanAddGuests": {
+                            "type": "boolean"
+                          },
+                          "requireGuestInformation": {
+                            "type": "boolean"
+                          },
+                          "requireTrainer": {
+                            "type": "boolean"
+                          },
+                          "liabilityWaiver": {
+                            "type": "null"
+                          },
+                          "horizonDays": {
+                            "type": "null"
+                          },
+                          "defaultDuration": {
+                            "type": "number"
+                          },
+                          "peakHours": {
+                            "type": "null"
+                          },
+                          "recommendedCourt": {
+                            "type": "string"
+                          },
+                          "courtsShown": {
+                            "type": "number"
+                          },
+                          "defaultStart": {
+                            "type": "string"
+                          },
+                          "defaultFormat": {
+                            "type": "null"
+                          },
+                          "defaultCourtType": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "modules": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "nav": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "type": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "clubLabel": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        },
+                        "href": {
+                          "type": "string"
+                        },
+                        "children": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "fields": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "clubLabel": {
+                                "type": "null"
+                              },
+                              "href": {
+                                "type": "string"
+                              },
+                              "children": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "fields": {
+                                    "key": {
+                                      "type": "string"
+                                    },
+                                    "type": {
+                                      "type": "string"
+                                    },
+                                    "label": {
+                                      "type": "string"
+                                    },
+                                    "clubLabel": {
+                                      "type": "null"
+                                    },
+                                    "href": {
+                                      "type": "string"
+                                    },
+                                    "children": {
+                                      "type": "array"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "footer": {
+                    "type": "object",
+                    "fields": {
+                      "show": {
+                        "type": "boolean"
+                      },
+                      "headline": {
+                        "type": "string"
+                      },
+                      "aboutText": {
+                        "type": "string"
+                      },
+                      "hours": {
+                        "type": "object",
+                        "fields": {
+                          "weekdays": {
+                            "type": "null"
+                          },
+                          "weekend": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "showGeneral": {
+                        "type": "boolean"
+                      },
+                      "showInformation": {
+                        "type": "boolean"
+                      },
+                      "showOpeningHours": {
+                        "type": "boolean"
+                      },
+                      "showAddress": {
+                        "type": "boolean"
+                      },
+                      "columns": {
+                        "type": "array"
+                      }
+                    }
+                  },
+                  "contactTopics": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "value": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "help": {
+                          "type": "null"
+                        }
+                      }
+                    }
+                  },
+                  "publishedAt": {
+                    "type": "string",
+                    "format": "datetime"
+                  }
+                }
+              },
+              "sfWebsiteImages": {
+                "type": "object",
+                "fields": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "widths": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "origins": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "sizes": {
+                    "type": "object",
+                    "fields": {}
+                  }
+                }
+              }
+            }
+          },
+          {
+            "tag": "div",
+            "id": "app"
+          },
+          {
+            "tag": "div",
+            "id": "laravel-cookies-consent",
+            "classes": [
+              "laravel-cookies-consent"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "bn-head"
+                ],
+                "children": [
+                  {
+                    "tag": "h2",
+                    "classes": [
+                      "cookies-title"
+                    ],
+                    "text": true
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "bn-rule"
+                ],
+                "many": true
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "bn-intro"
+                ],
+                "children": [
+                  {
+                    "tag": "p",
+                    "classes": [
+                      "cookies-text"
+                    ],
+                    "text": true,
+                    "children": [
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href",
+                          "target"
+                        ],
+                        "text": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "consent-form-container"
+                ],
+                "children": [
+                  {
+                    "tag": "form",
+                    "id": "accept-cookies-form",
+                    "attrs": [
+                      "action",
+                      "method",
+                      "name"
+                    ],
+                    "children": [
+                      {
+                        "tag": "input",
+                        "attrs": [
+                          "autocomplete",
+                          "name",
+                          "type",
+                          "value"
+                        ],
+                        "type": "hidden"
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "consent-checkboxes",
+                          "mx-height-:id",
+                          "overflow-y-scroll",
+                          "small-scrollbar"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "cat"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "top"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "h3",
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "label",
+                                    "classes": [
+                                      "lock",
+                                      "sw"
+                                    ],
+                                    "attrs": [
+                                      "title"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "input",
+                                        "id": ":id",
+                                        "attrs": [
+                                          "aria-disabled",
+                                          "aria-label",
+                                          "checked",
+                                          "name",
+                                          "onchange",
+                                          "onclick",
+                                          "type"
+                                        ],
+                                        "type": "checkbox"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "knob"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "label",
+                                    "classes": [
+                                      "sw"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "input",
+                                        "id": ":id",
+                                        "attrs": [
+                                          "aria-label",
+                                          "name",
+                                          "onchange",
+                                          "type"
+                                        ],
+                                        "type": "checkbox"
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "knob"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "text": true
+                              },
+                              {
+                                "tag": "span",
+                                "classes": [
+                                  "consent-more-details",
+                                  "more"
+                                ],
+                                "attrs": [
+                                  "onclick",
+                                  "onkeydown",
+                                  "role",
+                                  "tabindex"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "id": ":id",
+                                "classes": [
+                                  "consent-detail",
+                                  "hidden"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "consent-detail-line"
+                                    ],
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "fa",
+                                          "fa-info-circle"
+                                        ],
+                                        "attrs": [
+                                          "aria-hidden"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "bn-foot",
+                          "consent-buttons"
+                        ],
+                        "children": [
+                          {
+                            "tag": "button",
+                            "id": ":id",
+                            "classes": [
+                              "consent-submit"
+                            ],
+                            "attrs": [
+                              "onclick",
+                              "type"
+                            ],
+                            "text": true,
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "script",
+            "id": "sf-club-js",
+            "attrs": [
+              "type"
+            ],
+            "type": "application/json",
+            "json": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "kind": {
+                    "type": "string"
+                  },
+                  "body": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "tag": "script",
+            "jsVars": {
+              "scripts": {
+                "type": "array"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

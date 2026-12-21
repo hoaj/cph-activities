@@ -83,6 +83,16 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   dortheasbar: () => load(import("../../../skills/dortheasbar/cli/src/main"), import("../../../skills/dortheasbar/cli/src/site"), import("../../../skills/dortheasbar/cli/src/registry")),
   kareten: () => load(import("../../../skills/kareten/cli/src/main"), import("../../../skills/kareten/cli/src/site"), import("../../../skills/kareten/cli/src/registry")),
   nordhus: () => load(import("../../../skills/nordhus/cli/src/main"), import("../../../skills/nordhus/cli/src/site"), import("../../../skills/nordhus/cli/src/registry")),
+  yogo: () => load(import("../../../skills/yogo/cli/src/main"), import("../../../skills/yogo/cli/src/site"), import("../../../skills/yogo/cli/src/registry")),
+  frederiksbergbadene: () => load(import("../../../skills/frederiksbergbadene/cli/src/main"), import("../../../skills/frederiksbergbadene/cli/src/site"), import("../../../skills/frederiksbergbadene/cli/src/registry")),
+  dgibyen: () => load(import("../../../skills/dgibyen/cli/src/main"), import("../../../skills/dgibyen/cli/src/site"), import("../../../skills/dgibyen/cli/src/registry")),
+  kbhbadeklub: () => load(import("../../../skills/kbhbadeklub/cli/src/main"), import("../../../skills/kbhbadeklub/cli/src/site"), import("../../../skills/kbhbadeklub/cli/src/registry")),
+  saunasvala: () => load(import("../../../skills/saunasvala/cli/src/main"), import("../../../skills/saunasvala/cli/src/site"), import("../../../skills/saunasvala/cli/src/registry")),
+  luma: () => load(import("../../../skills/luma/cli/src/main"), import("../../../skills/luma/cli/src/site"), import("../../../skills/luma/cli/src/registry")),
+  bodenhoffs: () => load(import("../../../skills/bodenhoffs/cli/src/main"), import("../../../skills/bodenhoffs/cli/src/site"), import("../../../skills/bodenhoffs/cli/src/registry")),
+  amagerrecords: () => load(import("../../../skills/amagerrecords/cli/src/main"), import("../../../skills/amagerrecords/cli/src/site"), import("../../../skills/amagerrecords/cli/src/registry")),
+  cafeen: () => load(import("../../../skills/cafeen/cli/src/main"), import("../../../skills/cafeen/cli/src/site"), import("../../../skills/cafeen/cli/src/registry")),
+  mato: () => load(import("../../../skills/mato/cli/src/main"), import("../../../skills/mato/cli/src/site"), import("../../../skills/mato/cli/src/registry")),
   ungdomshuset: () => load(import("../../../skills/ungdomshuset/cli/src/main"), import("../../../skills/ungdomshuset/cli/src/site"), import("../../../skills/ungdomshuset/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
@@ -146,9 +156,9 @@ export interface Visit {
 }
 /**
  * Sources whose rows of a date may carry another date (an exhibition's first day), so one answer cannot be split by
- * date. Every other source's normaliser keeps only the asked date's events (tests/collect/visit.test.ts).
+ * date; and MATO, slow and read a page a day, whose busy days one long visit would cut. Every other source's normaliser keeps only the asked date's events (tests/collect/visit.test.ts).
  */
-export const PER_DATE: readonly Source[] = ["kulturkbh", "billetto", "kultunaut", "brugbyen"];
+export const PER_DATE: readonly Source[] = ["kulturkbh", "billetto", "kultunaut", "brugbyen", "mato"];
 
 export type SourceErrorKind = "drift" | "network" | "input" | "session" | "bug" | "timeout";
 export interface SourceError {
@@ -361,6 +371,36 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "nordhus":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.nordhus(o, D)); } });
+      break;
+    case "yogo":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.yogo(o, D)); } });
+      break;
+    case "frederiksbergbadene":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.frederiksbergbadene(o, D)); } });
+      break;
+    case "dgibyen":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.dgibyen(o, D)); } });
+      break;
+    case "kbhbadeklub":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.kbhbadeklub(o, D)); } });
+      break;
+    case "saunasvala":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.saunasvala(o, D)); } });
+      break;
+    case "luma":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.luma(o, D)); } });
+      break;
+    case "bodenhoffs":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.bodenhoffs(o, D)); } });
+      break;
+    case "amagerrecords":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.amagerrecords(o, D)); } });
+      break;
+    case "cafeen":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.cafeen(o, D)); } });
+      break;
+    case "mato":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.mato(o, D)); } });
       break;
     case "ungdomshuset":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ungdomshuset(o, D)); } });

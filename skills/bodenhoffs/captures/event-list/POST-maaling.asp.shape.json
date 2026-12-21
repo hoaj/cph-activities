@@ -1,0 +1,59 @@
+{
+  "operation": "POST /maaling.asp",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "fetch",
+  "host": "www.bodenhoffs.dk",
+  "method": "POST",
+  "path": "/maaling.asp",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "text/plain",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "b": {
+          "type": "string"
+        },
+        "d": {
+          "type": "string"
+        }
+      }
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "fields": {
+            "t": {
+              "type": "string"
+            },
+            "x": {
+              "type": "string"
+            },
+            "a": {
+              "type": "number"
+            }
+          },
+          "optional": [
+            "a"
+          ]
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 1,
+  "aborted": 1
+}

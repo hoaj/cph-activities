@@ -2,7 +2,7 @@
 name: kayakbar
 description: Use when the user asks what is on at Kayak Bar, the harbour bar under Knippelsbro (Børskaj 12, Copenhagen K): a DJ night, a concert (its jazz-festival concerts in February), music bingo, the TINY DISCO pop-up bar on Thursdays, Burger & Brætspil on Wednesdays or Lucia i Kayak, or what is on there on a day, a weekend or in a period. Reads the bar's own events list on kayakbar.dk: each event with its start, price and ticket link when the bar gives them. Read only.
 ---
-<!-- version: 0.68.0 -->
+<!-- version: 0.69.0 -->
 
 # kayakbar
 

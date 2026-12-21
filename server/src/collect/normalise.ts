@@ -993,3 +993,189 @@ export function nordhus(raw: Raw, date: string): Item[] {
       });
     });
 }
+
+/**
+ * A session with a single ticket at Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn) or Hitaya Sauna
+ * (Sluseholmen), from the studios' schedules in the YOGO booking system: mostly a saunagus led by a gus master, now and
+ * then an open sauna, a banya or another event at the studio (a yoga class, a flea market); indoors, with dips in the
+ * harbour between the sauna rounds. The price is the single ticket's.
+ */
+const YOGO_GUS = /gus(?:en)?(?!\p{L})/iu;
+const YOGO_SAUNA = /sauna|banya|sweat/iu;
+export function yogo(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `yogo:${e.id}`, source: "yogo", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: [], categories: YOGO_GUS.test(e.title) ? ["Saunagus"] : YOGO_SAUNA.test(e.title) ? ["Sauna"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/**
+ * A Gus-gus-gus session in Frederiksberg Kurbad at Frederiksberg Svømmehal, from Frederiksberg Badene's own booking list on
+ * Halbooking: 65 minutes in the spa bath with three saunagus, a single ticket bought online. From 16 years, as the baths'
+ * page about it says. The CLI already leaves out sessions only for members.
+ */
+export function frederiksbergbadene(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const gus = /gus(?!\p{L})/iu.test(e.title);
+      return base({
+        id: `frederiksbergbadene:${e.id}`, source: "frederiksbergbadene", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Frederiksberg Svømmehal",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        ageFrom: gus ? 16 : null, audience: [], categories: gus ? ["Saunagus"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** A saunagus at DGI Byen, in Saunahuset of Vandkulturhuset by the Central Station, from its booking list on Halbooking: the regular 40, 60 and 80 minute classes and the themed saunagus events (the New Year saunagus). The price is the drop-in one and includes entry to Vandkulturhuset; no membership is needed (members pay 50 kr. less), and a class only for members is left out in the CLI. DGI Byen sets the age limit at 16. */
+export function dgibyen(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `dgibyen:${e.id}`, source: "dgibyen", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "DGI Byen",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        ageFrom: 16, audience: [], categories: /gus/i.test(e.title) ? ["Saunagus"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/**
+ * A saunagus that guests can book at Københavns Badeklub's floating sauna at Fisketorvet, from the club's own activity
+ * list ("Guest gus"): led by a gusmaster, 130 kr. a person, at least 18 years old as the club's text says. The members'
+ * gus and the two-hour guest sauna slots are left out in the CLI.
+ */
+export function kbhbadeklub(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `kbhbadeklub:${e.id}`, source: "kbhbadeklub", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Københavns Badeklub",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null, ageFrom: 18,
+        audience: [], categories: ["Saunagus"], indoor: true, url: e.url ?? null,
+        // the list never says which of the club's two saunas; the public one is at Fisketorvet
+        extra: { ...describe(e.description ?? "Klubben har saunaer ved Fisketorvet og Islands Brygge og skriver ikke hvilken: se stedet, når du booker."), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/**
+ * A session with Sauna Svala, the mobile sauna at Sluseholmen, from its booking pages on Understory: guided saunagus of several kinds
+ * and now and then a course for gus masters. "Fra 200 kr." is the cheapest ticket, so the highest price is not known.
+ */
+export function saunasvala(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `saunasvala:${e.id}`, source: "saunasvala", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Sauna Svala",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: /^fra\b/i.test(e.priceText ?? "") ? null : num(e.priceDKK), free: e.free ?? null,
+        audience: [], categories: /kursus/i.test(e.title) ? ["Kursus"] : ["Saunagus"], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const LUMA_RUN = /(?<!\p{L})(?:run club|runners|social run|løbeklub|nytårsløb|løb)(?!\p{L})/iu;
+
+/** An event on Luma in Copenhagen or Frederiksberg, from Luma's Copenhagen page and the calendars of Kani bakery, Dear World and Zoku Copenhagen: a free social run, a quiz or bar night, a meetup, a talk, a party. Luma gives the place's point and its own categories; one registers on the event's Luma page. */
+export function luma(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const own: string[] = (e.categories ?? []).filter((c: string) => c !== "Running");
+      const run = (e.categories ?? []).includes("Running") || LUMA_RUN.test(e.title);
+      return base({
+        id: `luma:${e.id}`, source: "luma", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, point: e.point ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK),
+        // "79-800 kr.", "Fra 50 kr. (betal hvad du vil)", "Gratis eller op til 300 kr.": the lowest price is not the highest
+        priceMax: /\d\s*-\s*\d|^Fra |op til/.test(e.priceText ?? "") ? null : num(e.priceDKK), free: e.free ?? null,
+        categories: [...(run ? ["Løb"] : []), ...(/quiz/i.test(e.title) ? ["Quiz"] : []), ...own], indoor: run ? false : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** An event of Bodenhoffs Bageri, from the season's calendar on its own events page: a social run from one of its shops, a saunagus at SaunaYard, a baking course, a Krummeklub event for children, the knitting club. A price is per person, paid per time. */
+export function bodenhoffs(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const kind = `${e.category ?? ""} ${e.title}`;
+      const run = !/saunagus/i.test(kind) && /(?<!for)løb/i.test(kind);
+      return base({
+        id: `bodenhoffs:${e.id}`, source: "bodenhoffs", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Bodenhoff",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: /krummeklub/i.test(kind) ? ["børn"] : [],
+        categories: /saunagus/i.test(kind) ? ["Saunagus"] : run ? ["Løb"] : /kursus|krummeklub/i.test(kind) ? ["Kursus"] : /strikkeklub/i.test(kind) ? ["Strikkeklub"] : [],
+        indoor: !run, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+const AMAGERRECORDS_MUSIC = /koncert|musik|jazz|sang|band|trio|kvartet|kvintet|duo|groove/i;
+
+/** An event at Amager Records, the second-hand record shop with a café and bar on Amagerbrogade, from its ticket list on place2book: a small concert in the shop, often jazz, by its title and the act's own text. The price is the ticket's before place2book's fee, which the price text names. */
+export function amagerrecords(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `amagerrecords:${e.id}`, source: "amagerrecords", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Amager Records",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: [], categories: AMAGERRECORDS_MUSIC.test(`${e.title} ${e.description ?? ""}`) ? ["Koncert"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** Words in a title at Caféen? and the category they give, in the café's own words. */
+const CAFEEN_CATEGORIES: [RegExp, string][] = [
+  [/quiz/i, "Quiz"],
+  [/bingo/i, "Bingo"],
+  [/livemusik|live music|koncert|concert/i, "Koncert"],
+  [/festival/i, "Festival"],
+  [/frebar|fredagsbar/i, "Fredagsbar"],
+  [/board game|brætspil|meeple|game night|spilaften/i, "Brætspil"],
+  [/fest(?!ival)|party/i, "Fest"],
+];
+
+/** An event at Caféen?, the student-run café-bar at Universitetsparken 15C on Nørre Campus, open to all, from the Facebook events its own site mirrors: the Wednesday pub quiz, bingo, concerts, parties, Friday bars, game nights and the festival on the campus lawn. Facebook gives no price: free only when the text says free entry. */
+export function cafeen(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `cafeen:${e.id}`, source: "cafeen", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Caféen?",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: [], categories: CAFEEN_CATEGORIES.filter(([re]) => re.test(e.title)).map(([, c]) => c), indoor: /festival/i.test(e.title) ? null : true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const MATO_INDOOR = new Set(["Film", "Performing Arts", "Comedy", "Talks", "Workshops"]);
+
+/** An event MATO (ma.to) collects in Copenhagen from a venue's or organiser's Instagram post: `url` is that post (or the account), never ma.to. Categories are MATO's own words. */
+export function mato(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const categories: string[] = e.categories ?? [];
+      return base({
+        id: `mato:${e.id}`, source: "mato", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null, address: e.address ?? null,
+        area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: categories.includes("Kids") ? ["børn"] : [], categories, indoor: categories.some((c) => MATO_INDOOR.has(c)) ? true : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}

@@ -1,0 +1,276 @@
+{
+  "operation": "GET /.data",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "cafeen.org",
+  "method": "GET",
+  "path": "/.data",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "_routes": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/x-script",
+      "headers": {
+        "connection": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "text/x-script",
+        "date": null,
+        "keep-alive": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "transfer-encoding": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-powered-by": null,
+        "x-remix-response": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "union",
+            "anyOf": [
+              {
+                "type": "object",
+                "fields": {
+                  "_1": {
+                    "type": "number"
+                  },
+                  "_3": {
+                    "type": "number"
+                  },
+                  "_5": {
+                    "type": "number"
+                  },
+                  "_7": {
+                    "type": "number"
+                  },
+                  "_9": {
+                    "type": "number"
+                  },
+                  "_11": {
+                    "type": "number"
+                  },
+                  "_38": {
+                    "type": "number"
+                  },
+                  "_246": {
+                    "type": "number"
+                  },
+                  "_248": {
+                    "type": "number"
+                  },
+                  "_250": {
+                    "type": "number"
+                  },
+                  "_252": {
+                    "type": "number"
+                  },
+                  "_254": {
+                    "type": "number"
+                  },
+                  "_256": {
+                    "type": "number"
+                  },
+                  "_258": {
+                    "type": "number"
+                  },
+                  "_40": {
+                    "type": "number"
+                  },
+                  "_42": {
+                    "type": "number"
+                  },
+                  "_44": {
+                    "type": "number"
+                  },
+                  "_46": {
+                    "type": "number"
+                  },
+                  "_48": {
+                    "type": "number"
+                  },
+                  "_50": {
+                    "type": "number"
+                  },
+                  "_52": {
+                    "type": "number"
+                  },
+                  "_54": {
+                    "type": "number"
+                  },
+                  "_56": {
+                    "type": "number"
+                  }
+                },
+                "optional": [
+                  "_1",
+                  "_11",
+                  "_246",
+                  "_248",
+                  "_250",
+                  "_252",
+                  "_254",
+                  "_256",
+                  "_258",
+                  "_3",
+                  "_38",
+                  "_40",
+                  "_42",
+                  "_44",
+                  "_46",
+                  "_48",
+                  "_5",
+                  "_50",
+                  "_52",
+                  "_54",
+                  "_56",
+                  "_7",
+                  "_9"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "union",
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "[]",
+          "outline": [
+            {
+              "tag": "p",
+              "classes": [
+                "vspace"
+              ],
+              "text": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href",
+                    "rel",
+                    "target"
+                  ],
+                  "text": true
+                }
+              ],
+              "many": true
+            },
+            {
+              "tag": "hr",
+              "many": true
+            },
+            {
+              "tag": "p",
+              "attrs": [
+                "dir"
+              ],
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href"
+                  ],
+                  "text": true
+                },
+                {
+                  "tag": "strong",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "br",
+                      "many": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "classes": [
+                    "anchor_R6ReNl"
+                  ],
+                  "attrs": [
+                    "href",
+                    "rel",
+                    "role",
+                    "tabindex",
+                    "target",
+                    "title"
+                  ],
+                  "text": true
+                }
+              ]
+            },
+            {
+              "tag": "h2",
+              "attrs": [
+                "dir"
+              ],
+              "text": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

@@ -1,0 +1,37 @@
+{
+  "task": "event-list",
+  "startPath": "/newlook/proc_liste.asp",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /newlook/proc_liste.asp",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "dgi-byen.halbooking.dk",
+      "path": "/newlook/proc_liste.asp",
+      "file": "GET-newlook-proc_liste.asp.shape.json",
+      "pages": [
+        "/newlook/proc_liste.asp"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /newlook/ajax.asp",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "dgi-byen.halbooking.dk",
+      "path": "/newlook/ajax.asp",
+      "file": "GET-newlook-ajax.asp.shape.json",
+      "pages": [
+        "/newlook/proc_liste.asp"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
