@@ -31,7 +31,7 @@ const entry = (o: Partial<Entry> = {}): Entry => ({
   ...o,
 });
 const page = (events: Entry[], totalPages = 1) =>
-  new Response(JSON.stringify({ events, total: String(events.length), total_pages: totalPages }), { headers: { "content-type": "application/json" } });
+  new Response(JSON.stringify({ events, total: events.length, total_pages: totalPages }), { headers: { "content-type": "application/json" } });
 
 const run = async (handler: (req: Recorded) => Response, args: Record<string, unknown> = { from: "2030-03-01", to: "2030-03-31" }) => {
   const f = fakeFetch(handler);
@@ -121,7 +121,7 @@ describe("event list", () => {
     expect(out.complete).toBe(true);
   });
   test("an empty period is complete with no rows", async () => {
-    const { out, calls } = await run(() => new Response(JSON.stringify({ events: [], total: "0", total_pages: 0 }), { headers: { "content-type": "application/json" } }));
+    const { out, calls } = await run(() => new Response(JSON.stringify({ events: [], total: 0, total_pages: 0 }), { headers: { "content-type": "application/json" } }));
     expect(calls).toHaveLength(1);
     expect(out).toMatchObject({ total: 0, complete: true, events: [] });
   });
