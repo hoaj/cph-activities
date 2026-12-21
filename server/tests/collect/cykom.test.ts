@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2036-06-07";
@@ -24,7 +24,7 @@ describe("cykom", () => {
   });
 
   test("a run with its meeting point, start and end, free, out of doors", () => {
-    const [it] = N.cykom({ events: [activity()] }, DATE);
+    const [it] = itemsOf("cykom", { events: [activity()] }, DATE);
     expect(it).toMatchObject({
       id: "cykom:3237", source: "cykom", kind: "event", title: "Planted Runners — Sunday Run & Coffee", date: DATE, time: "09:00", endTime: "09:30",
       venue: "Planted Café", address: "Jagtvej 72", area: "cph", priceMin: 0, priceMax: 0, free: true, categories: ["Running", "Social"], indoor: false,
@@ -33,22 +33,22 @@ describe("cykom", () => {
   });
 
   test("a ride is out of doors; another activity is not known to be", () => {
-    expect(N.cykom({ events: [activity({ sport: "cycling" })] }, DATE)[0]!.indoor).toBe(false);
-    expect(N.cykom({ events: [activity({ sport: "other" })] }, DATE)[0]!.indoor).toBeNull();
+    expect(itemsOf("cykom", { events: [activity({ sport: "cycling" })] }, DATE)[0]!.indoor).toBe(false);
+    expect(itemsOf("cykom", { events: [activity({ sport: "other" })] }, DATE)[0]!.indoor).toBeNull();
   });
 
   test("full is not on sale; cancelled says so; no price is unknown", () => {
-    expect(N.cykom({ events: [activity({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
-    expect(N.cykom({ events: [activity({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.cykom({ events: [activity({ priceDKK: null, free: null })] }, DATE)[0]).toMatchObject({ priceMin: null, priceMax: null, free: null });
+    expect(itemsOf("cykom", { events: [activity({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
+    expect(itemsOf("cykom", { events: [activity({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("cykom", { events: [activity({ priceDKK: null, free: null })] }, DATE)[0]).toMatchObject({ priceMin: null, priceMax: null, free: null });
   });
 
   test("without a meeting point the organiser is the venue and there is no address", () => {
-    expect(N.cykom({ events: [activity({ venue: "Planted Runners", address: null })] }, DATE)[0]).toMatchObject({ venue: "Planted Runners", address: null });
+    expect(itemsOf("cykom", { events: [activity({ venue: "Planted Runners", address: null })] }, DATE)[0]).toMatchObject({ venue: "Planted Runners", address: null });
   });
 
   test("only the asked day", () => {
-    expect(N.cykom({ events: [activity()] }, "2036-06-08")).toEqual([]);
+    expect(itemsOf("cykom", { events: [activity()] }, "2036-06-08")).toEqual([]);
   });
 
   test("fetchDay runs the real command on CYKOM's pages and maps its rows", async () => {

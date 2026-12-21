@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-25";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-tivoli-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: null, free: null, priceText: "Gratis med entré til Tivoli", soldOut: null, cancelled: false, url: "https://www.tivoli.dk/program/events/planted-fyrvaerkeri",
   ticketUrl: "https://www.tivoli.dk/shop/tivolikort", description: "En planted hilsen til hele byen. I Tivoli: Haven.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.tivoli({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("tivoli", { events: [row(over)] }, DATE)[0]!;
 
 describe("tivoli", () => {
   test("is a source", () => expect(SOURCES).toContain("tivoli"));
 
   test("fireworks, not free since the entrance is paid; only the asked day", () => {
-    expect(N.tivoli({ events: [row(), row({ date: "2030-12-26" })] }, DATE)).toEqual([
+    expect(itemsOf("tivoli", { events: [row(), row({ date: "2030-12-26" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `tivoli:aaaa-1111-${DATE}`, source: "tivoli", kind: "event", title: "Planted fyrværkeri", date: DATE, time: "20:45", endTime: "21:00", venue: "Tivoli",
         address: "Vesterbrogade 3, 1630 København V", priceText: "Gratis med entré til Tivoli", priceMin: null, priceMax: null, free: null, audience: [], categories: ["Fyrværkeri"], indoor: false,

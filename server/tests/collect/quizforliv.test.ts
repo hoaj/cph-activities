@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-quizforliv-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   id: `${DATE}-1900-pub-sport`, title: "Fodboldquiz på Pub & Sport", category: "FODBOLD", date: DATE, time: "19:00", endTime: "21:15", venue: "Pub & Sport", address: "Vester Voldgade 9, 1552 København V", area: "cph",
   priceDKK: null, free: false, priceText: "200 kr. pr. holdbillet", soldOut: null, cancelled: false, url: TICKET, ticketUrl: TICKET, description: "Maks. 4 pr. hold", ...over,
 });
-const one = (over: Record<string, unknown>) => N.quizforliv({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("quizforliv", { events: [row(over)] }, DATE)[0]!;
 
 describe("quizforliv", () => {
   test("is a source", () => expect(SOURCES).toContain("quizforliv"));
 
   test("a quiz, whose price is a team's and so gives no amount; only the asked day", () => {
-    expect(N.quizforliv({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("quizforliv", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `quizforliv:${DATE}-1900-pub-sport`, source: "quizforliv", kind: "event", title: "Fodboldquiz på Pub & Sport", date: DATE, time: "19:00", endTime: "21:15", venue: "Pub & Sport",
         address: "Vester Voldgade 9, 1552 København V", priceText: "200 kr. pr. holdbillet", priceMin: null, priceMax: null, free: false, audience: [], categories: ["Quiz"], indoor: true, url: TICKET,

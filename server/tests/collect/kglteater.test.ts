@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
 import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-11-21";
@@ -23,7 +24,7 @@ describe("kglteater", () => {
   });
 
   test("a row becomes an indoor show with price, age, genre and the ticket link", () => {
-    const [it] = N.kglteater({ shows: [row()] }, DATE);
+    const [it] = itemsOf("kglteater", { shows: [row()] }, DATE);
     expect(it).toMatchObject({
       source: "kglteater", kind: "show", title: "Planted Ballet", date: DATE, time: "19:30", venue: "Planted Stage", address: "Planted House", area: "cph",
       priceText: "175–650 kr.", priceMin: 175, priceMax: 650, free: false, ageFrom: 8, categories: ["Ballet"], indoor: true,
@@ -32,23 +33,23 @@ describe("kglteater", () => {
   });
 
   test("without --details only the cheapest price is known, and the text says so", () => {
-    const [it] = N.kglteater({ shows: [row({ priceMaxDKK: null })] }, DATE);
+    const [it] = itemsOf("kglteater", { shows: [row({ priceMaxDKK: null })] }, DATE);
     expect(it).toMatchObject({ priceText: "fra 175 kr.", priceMin: 175, priceMax: null });
   });
 
   test("a free performance costs 0, and one for children carries that audience", () => {
-    const [it] = N.kglteater({ shows: [row({ free: true, priceMinDKK: null, priceMaxDKK: null, forChildren: true })] }, DATE);
+    const [it] = itemsOf("kglteater", { shows: [row({ free: true, priceMinDKK: null, priceMaxDKK: null, forChildren: true })] }, DATE);
     expect(it).toMatchObject({ free: true, priceMin: 0, priceMax: 0, audience: ["børn"] });
   });
 
   test("only rows of the asked day, and two performances of a day keep separate ids", () => {
-    const rows = N.kglteater({ shows: [row(), row({ time: "14:00" }), row({ date: "2026-11-22" })] }, DATE);
+    const rows = itemsOf("kglteater", { shows: [row(), row({ time: "14:00" }), row({ date: "2026-11-22" })] }, DATE);
     expect(rows).toHaveLength(2);
     expect(new Set(rows.map((r) => r.id)).size).toBe(2);
   });
 
   test("sold out and cancelled are not on sale; an unknown state stays unknown", () => {
-    const onSale = (availability: string | null) => N.kglteater({ shows: [row({ availability })] }, DATE)[0]!.extra.onSale;
+    const onSale = (availability: string | null) => itemsOf("kglteater", { shows: [row({ availability })] }, DATE)[0]!.extra.onSale;
     expect(onSale("soldOut")).toBe(false);
     expect(onSale("cancelled")).toBe(false);
     expect(onSale("few")).toBe(true);
@@ -56,7 +57,7 @@ describe("kglteater", () => {
   });
 
   test("a cancelled performance says so, and does not share an id with one put up in its place", () => {
-    const [a, b] = N.kglteater({ shows: [row({ availability: "cancelled" }), row()] }, DATE);
+    const [a, b] = itemsOf("kglteater", { shows: [row({ availability: "cancelled" }), row()] }, DATE);
     expect([a!.extra.cancelled, b!.extra.cancelled]).toEqual([true, undefined]);
     expect(N.dedupe([a!, b!])).toHaveLength(2);
   });

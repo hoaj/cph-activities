@@ -4,6 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
+import { SOURCE_DEFS, SOURCES } from "../../src/collect/sources";
+import { everyEvent } from "../../src/collect/sources/source";
 
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
@@ -61,10 +63,11 @@ describe("fetchDay", () => {
     expect(r).toMatchObject({ ok: true, complete: false });
   });
 
-  test("kglteater, hangaren, vega, parken, salsaacademy, jernbanecafeen, pylonen, rallys, femoeren, ffi, bellacenter, bartof, citizen, dyremark, parkrun, cykom, sydhavnensvinbar, forelsketienfart, mojo, rust, smk, knockknock, tivoli, salsavida, rundetaarn, sjaellandsgadebad, centralhjornet, stengade, tapperietbrus, dialektbar, cafebopa, kayakbar, taphouse, dortheasbar, kareten, nordhus, yogo, frederiksbergbadene, dgibyen, kbhbadeklub, saunasvala, luma, bodenhoffs, amagerrecords, cafeen, mato, kellervenner, quizforliv, kappabar, theglobe, dac, designmuseum, nordatlantens, vartov, swingshoes, tangodk, empirebio, tophaandbold, kbhallen, ungdomshuset, loppemarkeder and migogkbh are asked for what is cancelled too, and billetto for the whole text", async () => {
-    const source = await Bun.file(new URL("../../src/collect/fetch-day.ts", import.meta.url)).text();
-    expect(source.split("\n").find((l) => /N\.billetto/.test(l))).toContain("--full-text");
-    for (const call of [/N\.kglteater/, /N\.hangaren/, /N\.vega/, /N\.parken/, /N\.salsaacademy/, /N\.jernbanecafeen/, /N\.pylonen/, /N\.rallys/, /N\.femoeren/, /N\.ffi/, /N\.bellacenter/, /N\.bartof/, /N\.citizen/, /N\.dyremark/, /N\.parkrun/, /N\.cykom/, /N\.sydhavnensvinbar/, /N\.forelsketienfart/, /N\.mojo/, /N\.rust/, /N\.smk/, /N\.knockknock/, /N\.tivoli/, /N\.salsavida/, /N\.rundetaarn/, /N\.sjaellandsgadebad/, /N\.centralhjornet/, /N\.stengade/, /N\.tapperietbrus/, /N\.dialektbar/, /N\.cafebopa/, /N\.kayakbar/, /N\.taphouse/, /N\.dortheasbar/, /N\.kareten/, /N\.nordhus/, /N\.yogo/, /N\.frederiksbergbadene/, /N\.dgibyen/, /N\.kbhbadeklub/, /N\.saunasvala/, /N\.luma/, /N\.bodenhoffs/, /N\.amagerrecords/, /N\.cafeen/, /N\.mato/, /N\.kellervenner/, /N\.quizforliv/, /N\.kappabar/, /N\.theglobe/, /N\.dac/, /N\.designmuseum/, /N\.nordatlantens/, /N\.vartov/, /N\.swingshoes/, /N\.tangodk/, /N\.empirebio/, /N\.tophaandbold/, /N\.kbhallen/, /N\.ungdomshuset/, /N\.loppemarkeder/, /N\.migogkbh/]) expect(source.split("\n").find((l) => call.test(l))).toContain("--include-cancelled");
+  test("every source is asked for its cancelled events too, but the ones whose command has no such flag; billetto for the whole text", () => {
+    const own = ["brugbyen", "teaterbilletter", "absalon", "facebook"]; // asked by their own code
+    const without = SOURCES.filter((s) => !own.includes(s) && !(SOURCE_DEFS[s].command ?? everyEvent)("2030-12-17").includes("--include-cancelled"));
+    expect(without.sort()).toEqual(["billetto", "culturebox", "inipi", "kulturkbh", "kultunaut", "nationalmuseet", "visitorservice"].sort() as typeof without);
+    expect(SOURCE_DEFS.billetto.command!("2030-12-17")).toContain("--full-text");
   });
 });
 

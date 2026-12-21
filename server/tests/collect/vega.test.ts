@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-12-06";
@@ -23,7 +23,7 @@ describe("vega", () => {
   });
 
   test("a concert with its hall, start, price, genres and own page, indoors", () => {
-    const [it] = N.vega({ events: [concert()] }, DATE);
+    const [it] = itemsOf("vega", { events: [concert()] }, DATE);
     expect(it).toMatchObject({
       id: "vega:c1-2026-12-06", source: "vega", kind: "event", title: "Planted Band", date: DATE, time: "20:00", venue: "Lille VEGA",
       address: "Enghavevej 40, 1674 København V", priceText: "250 kr.", priceMin: 250, priceMax: 250, free: null, categories: ["Koncert", "Rock", "Indie"],
@@ -32,21 +32,21 @@ describe("vega", () => {
   });
 
   test("sold out is not on sale; cancelled says so; no price is unknown", () => {
-    expect(N.vega({ events: [concert({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
-    expect(N.vega({ events: [concert({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.vega({ events: [concert({ priceDKK: null })] }, DATE)[0]).toMatchObject({ priceText: null, priceMin: null, free: null });
+    expect(itemsOf("vega", { events: [concert({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
+    expect(itemsOf("vega", { events: [concert({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("vega", { events: [concert({ priceDKK: null })] }, DATE)[0]).toMatchObject({ priceText: null, priceMin: null, free: null });
   });
 
   test("a children's concert is for children", () => {
-    expect(N.vega({ events: [concert({ title: "Planted Band for børn" })] }, DATE)[0]!.audience).toEqual(["børn"]);
+    expect(itemsOf("vega", { events: [concert({ title: "Planted Band for børn" })] }, DATE)[0]!.audience).toEqual(["børn"]);
   });
 
   test("a name that only contains the word is not for children", () => {
-    expect(N.vega({ events: [concert({ title: "BØRNS" })] }, DATE)[0]!.audience).toEqual([]);
+    expect(itemsOf("vega", { events: [concert({ title: "BØRNS" })] }, DATE)[0]!.audience).toEqual([]);
   });
 
   test("only the asked day", () => {
-    expect(N.vega({ events: [concert()] }, "2026-12-07")).toEqual([]);
+    expect(itemsOf("vega", { events: [concert()] }, "2026-12-07")).toEqual([]);
   });
 
   test("fetchDay runs the real command on VEGA's calendar and maps its rows", async () => {

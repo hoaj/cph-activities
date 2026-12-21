@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FROM_CHROME } from "../../src/collect/collector";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-24";
@@ -17,16 +16,16 @@ const row = (over: Record<string, unknown> = {}) => ({
   point: { lat: 55.67, lng: 12.53 }, area: "cph", priceDKK: 0, free: true, priceText: "Gratis", soldOut: null, cancelled: false, categories: ["Fitness", "Running"],
   url: "https://luma.com/planted1", ticketUrl: "https://luma.com/planted1", description: "Vi løber 5 km", ...over,
 });
-const one = (over: Record<string, unknown>) => N.luma({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("luma", { events: [row(over)] }, DATE)[0]!;
 
 describe("luma", () => {
   test("is a source, read with plain fetch", () => {
     expect(SOURCES).toContain("luma");
-    expect(FROM_CHROME).not.toContain("luma");
+    expect(SOURCE_DEFS.luma.fromChrome).toBeUndefined();
   });
 
   test("a free run, outdoors, at the place's own point; only the asked day", () => {
-    expect(N.luma({ events: [row(), row({ id: "evt-planted2", date: "2030-12-31" })] }, DATE)).toEqual([
+    expect(itemsOf("luma", { events: [row(), row({ id: "evt-planted2", date: "2030-12-31" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "luma:evt-planted1", source: "luma", kind: "event", title: "Planted Runners", date: DATE, time: "07:00", endTime: "08:00", venue: "Planted Bageri",
         address: "Vesterbrogade 196, 1800 Frederiksberg", point: { lat: 55.67, lng: 12.53 }, area: "cph", priceText: "Gratis", priceMin: 0, priceMax: 0, free: true,

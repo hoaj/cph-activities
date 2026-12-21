@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 // The site names no year, so the planted days follow today.
 const iso = (days: number) => new Date(Date.now() + days * 24 * 3600_000).toISOString().slice(0, 10);
@@ -16,13 +16,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: 60, free: false, priceText: "ENTRÉ: 60 kr. / 40 kr. for studerende", soldOut: null, cancelled: false, url: "https://grundtvigskforum.dk/kalender/planted-foredrag",
   ticketUrl: "https://grundtvigskforum.dk/shop/events/planted", description: "Et foredrag om frihed.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.vartov({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("vartov", { events: [row(over)] }, DATE)[0]!;
 
 describe("vartov", () => {
   test("is a source", () => expect(SOURCES).toContain("vartov"));
 
   test("a talk, with its price and its own page; only the asked day", () => {
-    expect(N.vartov({ events: [row(), row({ date: NEXT })] }, DATE)).toEqual([
+    expect(itemsOf("vartov", { events: [row(), row({ date: NEXT })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "vartov:planted-foredrag", source: "vartov", kind: "event", title: "Planted om frihed", date: DATE, time: "17:00", endTime: "19:00", venue: "Store Sal – Vartov",
         address: "Farvergade 27, opgang H, 1. sal, 1463 København K", priceText: "ENTRÉ: 60 kr. / 40 kr. for studerende", priceMin: 60, priceMax: 60, free: false, audience: [], categories: ["Foredrag"], indoor: true,

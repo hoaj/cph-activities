@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FROM_CHROME } from "../../src/collect/collector";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2031-01-11";
@@ -21,11 +20,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe("forelsketienfart", () => {
   test("is a source, read with plain fetch", () => {
     expect(SOURCES).toContain("forelsketienfart");
-    expect(FROM_CHROME).not.toContain("forelsketienfart");
+    expect(SOURCE_DEFS.forelsketienfart.fromChrome).toBeUndefined();
   });
 
   test("a speed dating at 265 kr., for adults, indoors, without a place, linking the page that sells it", () => {
-    expect(N.forelsketienfart({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("forelsketienfart", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "forelsketienfart:planted-speeddating", source: "forelsketienfart", kind: "event", title: "Speeddating 30-40 år", date: DATE, time: "12:50",
         venue: null, address: null, area: "cph", priceMin: 265, free: false, audience: ["voksne"], categories: ["Dating"], indoor: true,
@@ -35,9 +34,9 @@ describe("forelsketienfart", () => {
   });
 
   test("a sold-out one is not on sale; a cancelled one says so; only the asked day", () => {
-    expect(N.forelsketienfart({ events: [row({ soldOut: true })] }, DATE)[0]).toMatchObject({ extra: { onSale: false } });
-    expect(N.forelsketienfart({ events: [row({ cancelled: true })] }, DATE)[0]).toMatchObject({ extra: { cancelled: true } });
-    expect(N.forelsketienfart({ events: [row()] }, "2031-01-12")).toEqual([]);
+    expect(itemsOf("forelsketienfart", { events: [row({ soldOut: true })] }, DATE)[0]).toMatchObject({ extra: { onSale: false } });
+    expect(itemsOf("forelsketienfart", { events: [row({ cancelled: true })] }, DATE)[0]).toMatchObject({ extra: { cancelled: true } });
+    expect(itemsOf("forelsketienfart", { events: [row()] }, "2031-01-12")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the shop's Copenhagen collection and maps its rows", async () => {

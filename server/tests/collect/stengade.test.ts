@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-stengade-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   address: "Stengade 18, 2200 København N", area: "cph", priceDKK: null, free: false, priceText: null, soldOut: null, cancelled: false,
   url: "https://www.stengade.dk/show/2030/12/20/planted-band", ticketUrl: "https://billetto.dk/e/e-1000001", description: null, ...over,
 });
-const one = (over: Record<string, unknown>) => N.stengade({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("stengade", { events: [row(over)] }, DATE)[0]!;
 
 describe("stengade", () => {
   test("is a source", () => expect(SOURCES).toContain("stengade"));
 
   test("a ticketed concert, paid at a price the ticket seller has; only the asked day", () => {
-    expect(N.stengade({ events: [row(), row({ id: "2030-12-21-other", date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("stengade", { events: [row(), row({ id: "2030-12-21-other", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "stengade:2030-12-20-planted-band", source: "stengade", kind: "event", title: "Planted Band + Support: Seed", date: DATE, time: "20:00", endTime: "02:00",
         venue: "Spillestedet Stengade", address: "Stengade 18, 2200 København N", priceText: null, priceMin: null, priceMax: null, free: false, audience: [],

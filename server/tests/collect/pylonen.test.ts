@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-06";
@@ -23,7 +23,7 @@ describe("pylonen", () => {
   });
 
   test("an event with its start, end, place, entrance, text and page; no category of its own", () => {
-    expect(N.pylonen({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("pylonen", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `pylonen:planted-night:${DATE}`, source: "pylonen", kind: "event", title: "Planted Night", date: DATE, time: "21:00", endTime: "04:00",
         venue: "Pylonen", address: "Christians Brygge 31, 1219 København K", area: "cph", priceText: "DKK 110", priceMin: 110, priceMax: 110, free: false,
@@ -34,8 +34,8 @@ describe("pylonen", () => {
   });
 
   test("cancelled says so; only the asked day", () => {
-    expect(N.pylonen({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.pylonen({ events: [row()] }, "2030-12-07")).toEqual([]);
+    expect(itemsOf("pylonen", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("pylonen", { events: [row()] }, "2030-12-07")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the events page and the day's event page, and maps its rows", async () => {

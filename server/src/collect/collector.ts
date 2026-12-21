@@ -16,6 +16,7 @@ import type { FailureReport, IssueFiler } from "./issues";
 import { askHome, homeKey, homeOf, homePage, homeQuestion, homesDue, quotedYes, readHome, type HomePage } from "./homes";
 import { PAGED, pageArgs, toPage } from "./pages";
 import { DAYS, due, today } from "./schedule";
+import { SOURCE_DEFS } from "./sources";
 import { SOURCES, type Source } from "./types";
 import { addDays, copenhagen, days } from "../clock";
 import { findPlaces } from "../places";
@@ -39,7 +40,7 @@ export interface CollectorOptions {
   facebookPauseMs?: number;
   /** The Facebook pages to follow. Default: server/data/facebook-pages.json. */
   facebookPages?: readonly string[];
-  /** A proxy (http://user:password@host:port) that Facebook's pages are read through while Facebook walls the server's own address, and the sources in THROUGH_PROXY always. */
+  /** A proxy (http://user:password@host:port) that Facebook's pages are read through while Facebook walls the server's own address, and the sources marked `throughProxy` always. */
   facebookProxy?: string;
   geocode?: typeof geocodeOf;
   /** Between two geocodings. Default 15 seconds: Nominatim allows a scheduled job 4 requests a minute. */
@@ -61,13 +62,6 @@ const PAGE_FAILURES = 3;
 const DAY_TIMEOUT_MS = 300_000;
 /** A visit with no row is failing (`empty`) when the source has given at least so many events for its dates before: one or two may go legitimately. */
 const EMPTY_AFTER = 3;
-/** Sources whose robots.txt asks for a pause between requests (Crawl-delay), and how long: kept between two of their days. */
-const CRAWL_DELAY_MS: Partial<Record<Source, number>> = { femoeren: 3_000 };
-/** Sources whose site refuses the server's own address (smk.dk answers no connection from it): always read through the proxy, when there is one. */
-const THROUGH_PROXY: readonly Source[] = ["smk"];
-/** Skills that send every request from their own Chrome (transport "browser"): a fetch handed to them would replace it. */
-export const FROM_CHROME: readonly Source[] = ["facebook", "rallys"];
-
 /** Read when a report needs it, and never the reason a visit stops: "unknown" when it cannot be read. */
 const skillVersion = (source: string): string => {
   try {
@@ -94,13 +88,13 @@ export function createCollector(o: CollectorOptions) {
   /** A fetch that counts. Billetto's Chrome start is none, so it is not in the count. */
   const counted = (source?: Source) => {
     const c = { requests: 0, fetch };
-    const proxy = source && THROUGH_PROXY.includes(source) ? o.facebookProxy : undefined;
+    const proxy = source && SOURCE_DEFS[source].throughProxy ? o.facebookProxy : undefined;
     c.fetch = ((url: Parameters<typeof fetch>[0], init?: RequestInit) => (c.requests++, (o.fetch ?? fetch)(url, proxy ? { ...init, proxy } : init))) as typeof fetch;
     return c;
   };
   const depsOf = (f: typeof fetch): FetchDayDeps => ({ fetch: f, stateRoot: o.stateRoot });
   /** A skill whose requests go from its own Chrome gets no fetch: one handed in would replace that Chrome. Not counted either. */
-  const depsFor = (source: Source, f: typeof fetch): FetchDayDeps => (FROM_CHROME.includes(source) ? { stateRoot: o.stateRoot } : depsOf(f));
+  const depsFor = (source: Source, f: typeof fetch): FetchDayDeps => (SOURCE_DEFS[source].fromChrome ? { stateRoot: o.stateRoot } : depsOf(f));
 
   // The filer lists the open issues and then posts: one call at a time. A subject (a source's days, its pages, a step)
   // that fails twice in a row is reported, each issue at most once an hour, since 14 days of one source share it; one
@@ -344,8 +338,9 @@ export function createCollector(o: CollectorOptions) {
       // the dates one call answers (Visit); today alone, since a venue's list drops what has begun and calls itself incomplete for it
       const calendar = copenhagen(now()).slice(0, 10);
       const visit: Visit = { dates: todo.map((d) => d.date).filter((d) => d > calendar) };
+      const { crawlDelayMs } = SOURCE_DEFS[source];
       for (const [i, d] of todo.entries()) {
-        if (i && CRAWL_DELAY_MS[source]) await sleep(CRAWL_DELAY_MS[source]!);
+        if (i && crawlDelayMs) await sleep(crawlDelayMs);
         if (abort.signal.aborted) return;
         const r = await collectDay(source, d.date, warnings, asked, visit);
         if (!r.ok) errors.push(...r.errors);

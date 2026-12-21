@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-22";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-bodenhoffs-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   address: "Torvegade 50, 1400 København K", area: "cph", priceDKK: 50, free: false, priceText: "50 kr / person", soldOut: null, cancelled: false,
   url: "https://www.bodenhoffs.dk/events", ticketUrl: "https://www.bodenhoffs.dk/shop-nu/events", description: "Vi løber 5 km.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.bodenhoffs({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("bodenhoffs", { events: [row(over)] }, DATE)[0]!;
 
 describe("bodenhoffs", () => {
   test("is a source", () => expect(SOURCES).toContain("bodenhoffs"));
 
   test("a run from the shop, out of doors; only the asked day", () => {
-    expect(N.bodenhoffs({ events: [row(), row({ id: "9002", date: "2030-12-23" })] }, DATE)).toEqual([
+    expect(itemsOf("bodenhoffs", { events: [row(), row({ id: "9002", date: "2030-12-23" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "bodenhoffs:9001", source: "bodenhoffs", kind: "event", title: "Planted nytårsløb", date: DATE, time: "10:00", endTime: "11:30", venue: "Bodenhoff Christianshavn",
         address: "Torvegade 50, 1400 København K", priceText: "50 kr / person", priceMin: 50, priceMax: 50, free: false, audience: [], categories: ["Løb"], indoor: false,

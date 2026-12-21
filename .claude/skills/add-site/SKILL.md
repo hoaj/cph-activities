@@ -5,7 +5,7 @@ description: Use when adding a website as a new source of cph-activities, so its
 
 # Add a site
 
-A new source is two halves in one PR: a CLI skill made with the `site-cli-creator` skill, and the website's collection in `server/` that runs that skill's command for each day. CI, the release and the daily drift check pick the skill up by themselves; Railway deploys `main` on every merge. [Vega's PR](https://github.com/hoaj/cph-activities/pull/131) is the worked example of every step.
+A new source is two halves in one PR: a CLI skill made with the `site-cli-creator` skill, and the website's collection in `server/` that runs that skill's command for each day. CI, the release and the daily drift check pick the skill up by themselves; Railway deploys `main` on every merge. [Vega's PR](https://github.com/hoaj/cph-activities/pull/131) is a worked example of the skill's half; the website's half is one file since then (step 4).
 
 ## 1. Coverage
 
@@ -38,7 +38,7 @@ Done when the generator's version equals `generatedWith`.
 
 Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none` and daily check on. For `never`, a calendar read with GET takes every POST/PUT/PATCH/DELETE on the site (hangaren, vega); one read with a POST search or GraphQL lists only the write paths (billetto), or `regen` refuses its own read.
 
-Shape the one Task for the website: `event list` (or `show list`) with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` (HH:MM or null), `venue`, `address`, `area: "cph"`, a price, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
+Shape the one Task for the website: `event list` with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` and `endTime` (HH:MM or null), `venue`, `address`, `point` when the site gives one, `area: "cph"`, `priceDKK` (or `priceMinDKK` and `priceMaxDKK`), `priceText`, `free`, `ageFrom` when it states one, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
 
 The website trusts `complete: true` to **delete** the stored rows that are missing, so `complete` is false whenever rows may be missing:
 
@@ -52,18 +52,35 @@ Done when `check --writes` is `ok: true`, the skill's own tests cover the rows, 
 
 ## 4. The website's collection
 
-Add the source to every place a source is listed. `grep -rni hangaren server skills/cph-activities` finds the names; the number of sources (`GLOSSARY.md`, the comment in `types.ts`) is edited by hand:
+A source is one file, `server/src/collect/sources/<source>.ts`, named as its skill, and one import and one line in `ALL` in `index.ts` beside it. The file holds all the website knows of the source. For rows shaped as in step 3 it is this short:
+
+```ts
+/**
+ * A concert or a jam at Mojo Blues Bar, from its own calendar. (Say here what is collected, and what is left out.)
+ */
+import type { SourceDef } from "./source";
+
+const source: SourceDef = {
+  name: "Mojo Blues Bar", // on the map
+  venue: "Mojo Blues Bar", // when a row names none; leave it out when the events are at many places
+  row: () => ({ categories: ["Koncert"] }),
+};
+export default source;
+```
+
+- **`row`** gives only what differs from the standard item (`standard` in `source.ts`, which reads the fields of step 3): nearly always `categories`, often `audience`, and `indoor` when it is not simply indoors. A field you do not name keeps its standard value. `extra` is replaced whole: a `row` that sets it must repeat the description, `onSale` and `cancelled` (see `culturebox.ts`), or a cancelled event stays on the map.
+- **`keep`** says which rows count, when some are to be left out (`polomaps.ts`).
+- **`items`** replaces `row` only when a row is not one event of the standard shape (several rows joined, say). It must keep only the asked date's events, since the collector asks once for all of a visit's dates (`tests/collect/visit.test.ts`); else set `perDate: true`.
+- **`command`** only when it is not `event list --from D --to D --limit 300 --include-cancelled`.
+- **How it is asked:** `crawlDelayMs` when its robots.txt has a Crawl-delay, `throughProxy` when the site refuses the server's address, `fromChrome` when the skill has `transport: "browser"`.
+- **The line in `ALL`** decides who leads an event that several sources have: a venue's own programme goes with the venues, above the ticket sellers and the calendars.
+
+Besides those two files:
 
 | File | What |
 |---|---|
-| `server/src/collect/types.ts` | `SOURCES`, and the count in its comment |
-| `server/src/collect/fetch-day.ts` | a `LOADERS` entry and a `case` running the command for one day, `--from D --to D --limit 300 --include-cancelled`: the collector widens `--to` to ask once for all of a visit's dates, so the normaliser must keep only the asked date's events (`tests/collect/visit.test.ts`) |
-| `server/src/collect/normalise.ts` | a function from the command's output to `Item[]`, filtered to the asked `date`, with `categories`, `indoor` and `extra.onSale`/`extra.cancelled` |
-| `server/src/events/merge.ts` | `LEAD_ORDER`: a venue's own programme before the ticket sellers and calendars |
-| `server/web/model.ts` | `SOURCE_NAMES`: the name the map shows |
-| `server/data/places.json` | the venue's point, keyed `a:<street> <number>` in lower case, when the site gives no coordinates (coordinates from Nominatim) |
-| `server/tests/collect/<source>.test.ts` | the normaliser, and `fetchDay` running the real command against a fake answer |
-| `server/README.md`, `GLOSSARY.md` | the source list and the number of sources |
+| `server/tests/collect/<source>.test.ts` | `itemsOf("<source>", …)` for what `row` decides, and `fetchDay` running the real command against a fake answer (`mojo.test.ts` is an example) |
+| `server/data/places.json` | only when the site gives no coordinates: the venue's point, keyed `a:<street> <number>` in lower case (coordinates from Nominatim) |
 | `skills/cph-activities/SKILL.md` | the guide's description, a "By mood" line and a sources-table row, so the agent routes requests to it (`tests/guide-skill.test.ts` checks only that a command is named) |
 
 The website hides an event whose rows are all cancelled: one missing from the map can be right. Look up its row before you call it a bug.

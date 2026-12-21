@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "parken",
   repo: "hoaj/cph-activities",
-  version: "0.73.1",
+  version: "0.73.2",
   generatedWith: "0.35.3",
   origin: "https://www.parkenstadion.dk",
   graphqlPath: "/graphql",

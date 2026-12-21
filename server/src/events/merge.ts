@@ -1,5 +1,5 @@
 /** Showings of one event, from several sources: grouped around a lead, which every one of them must match. */
-import type { Source } from "../collect/types";
+import { SOURCES } from "../collect/types";
 import { addressQuery } from "../places/query";
 import { byStart, type Point, type Row, type Showing } from "./showings";
 import { COMMON, containsWords, memo, norm, plainTitle } from "./text";
@@ -7,9 +7,6 @@ import { COMMON, containsWords, memo, norm, plainTitle } from "./text";
 /** Starting values from hoaj/cph-activities#70, measured in #86. */
 export const LIMITS = { startMinutes: 30, pointMetres: 300, wordShare: 0.5 };
 export type Limits = typeof LIMITS;
-
-/** Who leads: the venue's own programme, then the ticket sellers, then the calendars. */
-export const LEAD_ORDER: readonly Source[] = ["kglteater", "visitorservice", "culturebox", "hangaren", "vega", "parken", "rort", "thepond", "icc", "salsaacademy", "jernbanecafeen", "pylonen", "rallys", "femoeren", "ffi", "bellacenter", "bartof", "citizen", "dyremark", "parkrun", "sydhavnensvinbar", "forelsketienfart", "mojo", "nationalmuseet", "rust", "smk", "knockknock", "tivoli", "rundetaarn", "sjaellandsgadebad", "centralhjornet", "ungdomshuset", "stengade", "tapperietbrus", "dialektbar", "cafebopa", "kayakbar", "taphouse", "dortheasbar", "kellervenner", "kareten", "nordhus", "yogo", "inipi", "frederiksbergbadene", "dgibyen", "kbhbadeklub", "saunasvala", "luma", "bodenhoffs", "amagerrecords", "cafeen", "quizforliv", "kappabar", "theglobe", "dac", "designmuseum", "nordatlantens", "vartov", "empirebio", "tophaandbold", "kbhallen", "facebook", "billetto", "teaterbilletter", "kulturkbh", "cykom", "absalon", "swingshoes", "tangodk", "salsavida", "kultunaut", "migogkbh", "brugbyen", "loppemarkeder", "mato", "polomaps"];
 
 /** The lead first. */
 export type Group = Showing[];
@@ -113,7 +110,8 @@ export function group(showings: Showing[], limits: Limits = LIMITS): Group[] {
     const at = showings.filter((s) => s.start && alike(p, s.row, { ...limits, wordShare: 1 })).map((s) => minutes(s.start!));
     return at.length > 0 && Math.max(...at) - Math.min(...at) <= limits.startMinutes;
   };
-  for (const source of LEAD_ORDER) {
+  // in the order of who leads
+  for (const source of SOURCES) {
     const unique: Showing[][] = [];
     const own = showings.filter((s) => s.row.source === source).sort((a, b) => byStart(a, b) || key(a).localeCompare(key(b)));
     for (const s of own) {

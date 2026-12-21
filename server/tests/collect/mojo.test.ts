@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 // the calendar has no year, so what is planted is dated from today
 const DATE = new Date(Date.now() + 30 * 86_400_000).toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -26,7 +26,7 @@ describe("mojo", () => {
   test("is a source", () => expect(SOURCES).toContain("mojo"));
 
   test("a concert, linked to its page, which says when it is sold out; only the asked day", () => {
-    expect(N.mojo({ events: [row(), row({ date: "2030-01-01" })] }, DATE)).toEqual([
+    expect(itemsOf("mojo", { events: [row(), row({ date: "2030-01-01" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `mojo:planted-band-3-${DATE}`, source: "mojo", kind: "event", title: "Planted Band", date: DATE, time: "21:00", venue: "Mojo Blues Bar",
         address: "Løngangstræde 21C, 1468 København K", priceText: "130,-", priceMin: 130, priceMax: 130, free: false, categories: ["Koncert"], indoor: true,
@@ -36,8 +36,8 @@ describe("mojo", () => {
   });
 
   test("sold out and cancelled", () => {
-    expect(N.mojo({ events: [row({ soldOut: true })] }, DATE)[0]!.extra).toMatchObject({ onSale: false });
-    expect(N.mojo({ events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
+    expect(itemsOf("mojo", { events: [row({ soldOut: true })] }, DATE)[0]!.extra).toMatchObject({ onSale: false });
+    expect(itemsOf("mojo", { events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
   });
 
   test("fetchDay runs the real command on the calendar and maps its rows", async () => {

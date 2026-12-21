@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-06";
@@ -23,7 +23,7 @@ describe("thepond", () => {
   });
 
   test("an event with its start, end, place, text and page; an unstated price stays unknown", () => {
-    expect(N.thepond({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("thepond", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "thepond:test-club-dec-6th", source: "thepond", kind: "event", title: "Planted Book Club", date: DATE, time: "17:00", endTime: "19:00",
         venue: "The Pond", address: "Poppelgade 6, 2200 København N", area: "cph", priceText: null, priceMin: null, priceMax: null, free: null,
@@ -34,19 +34,14 @@ describe("thepond", () => {
   });
 
   test("a stated free entry, sold out and cancelled say so", () => {
-    expect(N.thepond({ events: [row({ free: true, priceMinDKK: 0, priceMaxDKK: 0, priceText: "Free entry" })] }, DATE)[0]).toMatchObject({ free: true, priceMin: 0, priceMax: 0, priceText: "Free entry" });
-    expect(N.thepond({ events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
-    expect(N.thepond({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.thepond({ events: [row()] }, DATE)[0]!.extra.cancelled).toBeUndefined();
+    expect(itemsOf("thepond", { events: [row({ free: true, priceMinDKK: 0, priceMaxDKK: 0, priceText: "Free entry" })] }, DATE)[0]).toMatchObject({ free: true, priceMin: 0, priceMax: 0, priceText: "Free entry" });
+    expect(itemsOf("thepond", { events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
+    expect(itemsOf("thepond", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("thepond", { events: [row()] }, DATE)[0]!.extra.cancelled).toBeUndefined();
   });
 
   test("only the asked day", () => {
-    expect(N.thepond({ events: [row()] }, "2030-12-07")).toEqual([]);
-  });
-
-  test("the day is asked for what is cancelled too", async () => {
-    const source = await Bun.file(new URL("../../src/collect/fetch-day.ts", import.meta.url)).text();
-    expect(source.split("\n").find((l) => /N\.thepond/.test(l))).toContain("--include-cancelled");
+    expect(itemsOf("thepond", { events: [row()] }, "2030-12-07")).toEqual([]);
   });
 
   test("fetchDay runs the real command on The Pond's events page and maps its rows", async () => {
