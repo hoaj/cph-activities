@@ -47,6 +47,7 @@ import kareten from "./kareten";
 import nordhus from "./nordhus";
 import yogo from "./yogo";
 import inipi from "./inipi";
+import instagram from "./instagram";
 import frederiksbergbadene from "./frederiksbergbadene";
 import dgibyen from "./dgibyen";
 import kbhbadeklub from "./kbhbadeklub";
@@ -164,6 +165,7 @@ const ALL = {
   loppemarkeder,
   mato,
   polomaps,
+  instagram,
 };
 export type SourceName = keyof typeof ALL;
 export const SOURCE_DEFS: Record<SourceName, SourceDef> = ALL;
