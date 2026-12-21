@@ -82,7 +82,7 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 11;
+export const PROMPT_VERSION = 12;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
@@ -120,7 +120,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "kursus": a one-time cooking, baking or chocolate course
 - "workshop": making an object yourself: crafts, painting, drawing, ceramics, sewing, knitting, writing, a repair café. Not cooking (mad), not dance (sport), not yoga (wellness)
   - "tegning": drawing, painting, croquis, print making, watercolour, paint and wine
-  - "keramik": ceramics, clay, pottery
+  - "keramik": ceramics, clay, pottery, a pottery wheel
   - "tekstil": knitting, crochet, sewing, embroidery, weaving, a knitting café, mending, a repair café, upcycling
   - "skrivning": a writing workshop or circle, songwriting
   - "krea": an open workshop, crafts and decorations, paper flowers, beads, collage, flowers, a krea café, a family workshop
