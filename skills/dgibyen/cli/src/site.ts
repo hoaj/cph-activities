@@ -10,7 +10,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "dgibyen",
   repo: "hoaj/cph-activities",
-  version: "0.73.0",
+  version: "0.73.1",
   generatedWith: "0.35.3",
   origin: "https://dgi-byen.halbooking.dk",
   graphqlPath: "/graphql",
