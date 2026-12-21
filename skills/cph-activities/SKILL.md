@@ -2,7 +2,7 @@
 name: cph-activities
 description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, visitorservice, culturebox, hangaren, vega, icc, parken, rort, thepond, salsaacademy, salsavida, jernbanecafeen, rallys, femoeren, ffi, bellacenter, bartof, citizen, dyremark, parkrun, cykom, sydhavnensvinbar, forelsketienfart, mojo, nationalmuseet, rust, smk, knockknock, tivoli, rundetaarn, sjaellandsgadebad, centralhjornet, stengade, tapperietbrus, dialektbar, cafebopa, kayakbar, taphouse, dortheasbar, kareten, nordhus, yogo, inipi, frederiksbergbadene, dgibyen, kbhbadeklub, saunasvala, luma, bodenhoffs, amagerrecords, cafeen, mato, polomaps, instagram, kellervenner, quizforliv, kappabar, theglobe, dac, designmuseum, nordatlantens, vartov, swingshoes, tangodk, empirebio, tophaandbold, kbhallen, ungdomshuset, loppemarkeder, facebook, migogkbh), asks first when the need is unclear, and merges events several sources list.
 ---
-<!-- version: 0.74.0 -->
+<!-- version: 0.74.1 -->
 
 # cph-activities: the right plan, not a list
 
