@@ -93,13 +93,13 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "rock-pop": rock, pop, indie, punk, metal, a band at a music venue, a tribute band, hip hop, rap, electronic music played live, a pop singer's Christmas concert
   - "jazz": jazz, blues, soul, funk, swing, a big band, a jam session, a jazz singer's Christmas concert
   - "klassisk": an orchestra, chamber music, a choir's concert, organ and church music, opera arias or tenor songs in concert, Messiah, a classical New Year's gala
-  - "faellessang": only when the audience sings: fællessang, morgensang, højskolesang, karaoke, a children's sing-along, a band that plays for the room to sing. A concert by a singer is not faellessang, even a cosy Christmas one
+  - "faellessang": only when the audience sings: fællessang, morgensang, højskolesang, karaoke, babysalmesang, a children's sing-along, a band that plays for the room to sing. A concert by a singer is not faellessang, even a cosy Christmas one
   - "folk": folk, world music, a fiddler (spillemand), viser, Nordic, Arabic or Latin music, an acoustic singer-songwriter, a listening room
 - "klub": nightlife only: a club night, a DJ, a party, a social dance night. A church's, seniors' or youth club is not klub; a dinner with no party after is mad
   - "klubnat": at a nightclub or with a DJ line-up: techno, house, trance, a rave, a nightclub's New Year. The place decides: a nightclub is klubnat, anywhere else is fest
   - "fest": a party at a bar, a restaurant, a hotel, a university or a venue that is not a nightclub: a New Year's Eve party, a julefrokost or Christmas party anyone may buy a ticket to
   - "dansefest": a social dance night: salsa, bachata, swing, tango, a ball (bal), a dance jam, also with a short class first. A dance class alone is sport
-- "scene": live on a stage, to watch or to listen to: theatre, comedy, opera, ballet, a musical, a talk, a reading; also opera or ballet broadcast on a cinema screen, and a planetarium show
+- "scene": live on a stage, to watch or to listen to: theatre, comedy, opera, ballet, a musical, a talk, a reading; also any screening: a film, a film club, a church cinema, a children's film (subcategory null), an opera or ballet broadcast on a cinema screen (opera), and a planetarium show
   - "teater": theatre, a comic play (komedie, farce), children's and family theatre even when funny or improvised, a musical story for children, a revue (revy), a drag show, circus, a performance
   - "comedy": comedy to watch: stand-up, a comedy club night, a comedy open mic, improv comedy, a comedian's show or a roast, a satirical music act, a live comedy podcast recording. Not a comic play (teater), not a drag show (teater), not drag bingo (spil)
   - "opera": opera, operetta, ballet and dance to watch, a musical on a stage, and opera or ballet broadcast on a cinema screen
@@ -140,7 +140,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
 - "leg": only play, or a holiday or youth programme, for children or young people that is not one activity of another category: a play room, a baby or toddler session, a children's Christmas party, a holiday camp, a youth base. A holiday camp or a youth base is leg whatever it does (sport, dance, crafts); children's theatre is scene, a family workshop workshop, a children's concert koncert
   - "legestue": a play room, a toddler or baby session (tumlestue, babyrytmik), a children's Christmas party (juletræsfest), a treasure hunt or a children's afternoon at a library
   - "ferie": a holiday camp or holiday programme for children up to about 12 (FerieCamp, LæseCamp), a sports or dance camp in the holidays
-  - "unge": an open offer only for young people of about 13 to 20, in the holidays too: a youth base (Ungebase), open gaming, a youth dance marathon
+  - "unge": an open offer only for young people of about 13 to 20, in the holidays too: a youth base (Ungebase), open gaming
 - "andet": meeting people, and anything that fits no other category (subcategory null then): a language café, church coffee, an open church, a community gathering, dating, a festival of mixed things
   - "snak": a language café, a talk club, church coffee, an IT café, an open church, meeting people, a gathering at a church, open on Christmas Eve or Day for those alone
   - "dating": speed dating, activity dating, a dating or singles event, a party or a dinner for singles
