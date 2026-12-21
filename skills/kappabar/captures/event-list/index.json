@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/copenhagen/events/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /copenhagen/events/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "kappabar.dk",
+      "path": "/copenhagen/events/",
+      "file": "GET-copenhagen-events.shape.json",
+      "pages": [
+        "/copenhagen/events/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

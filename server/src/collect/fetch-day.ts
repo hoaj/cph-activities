@@ -93,6 +93,19 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   amagerrecords: () => load(import("../../../skills/amagerrecords/cli/src/main"), import("../../../skills/amagerrecords/cli/src/site"), import("../../../skills/amagerrecords/cli/src/registry")),
   cafeen: () => load(import("../../../skills/cafeen/cli/src/main"), import("../../../skills/cafeen/cli/src/site"), import("../../../skills/cafeen/cli/src/registry")),
   mato: () => load(import("../../../skills/mato/cli/src/main"), import("../../../skills/mato/cli/src/site"), import("../../../skills/mato/cli/src/registry")),
+  kellervenner: () => load(import("../../../skills/kellervenner/cli/src/main"), import("../../../skills/kellervenner/cli/src/site"), import("../../../skills/kellervenner/cli/src/registry")),
+  quizforliv: () => load(import("../../../skills/quizforliv/cli/src/main"), import("../../../skills/quizforliv/cli/src/site"), import("../../../skills/quizforliv/cli/src/registry")),
+  kappabar: () => load(import("../../../skills/kappabar/cli/src/main"), import("../../../skills/kappabar/cli/src/site"), import("../../../skills/kappabar/cli/src/registry")),
+  theglobe: () => load(import("../../../skills/theglobe/cli/src/main"), import("../../../skills/theglobe/cli/src/site"), import("../../../skills/theglobe/cli/src/registry")),
+  dac: () => load(import("../../../skills/dac/cli/src/main"), import("../../../skills/dac/cli/src/site"), import("../../../skills/dac/cli/src/registry")),
+  designmuseum: () => load(import("../../../skills/designmuseum/cli/src/main"), import("../../../skills/designmuseum/cli/src/site"), import("../../../skills/designmuseum/cli/src/registry")),
+  nordatlantens: () => load(import("../../../skills/nordatlantens/cli/src/main"), import("../../../skills/nordatlantens/cli/src/site"), import("../../../skills/nordatlantens/cli/src/registry")),
+  vartov: () => load(import("../../../skills/vartov/cli/src/main"), import("../../../skills/vartov/cli/src/site"), import("../../../skills/vartov/cli/src/registry")),
+  swingshoes: () => load(import("../../../skills/swingshoes/cli/src/main"), import("../../../skills/swingshoes/cli/src/site"), import("../../../skills/swingshoes/cli/src/registry")),
+  tangodk: () => load(import("../../../skills/tangodk/cli/src/main"), import("../../../skills/tangodk/cli/src/site"), import("../../../skills/tangodk/cli/src/registry")),
+  empirebio: () => load(import("../../../skills/empirebio/cli/src/main"), import("../../../skills/empirebio/cli/src/site"), import("../../../skills/empirebio/cli/src/registry")),
+  tophaandbold: () => load(import("../../../skills/tophaandbold/cli/src/main"), import("../../../skills/tophaandbold/cli/src/site"), import("../../../skills/tophaandbold/cli/src/registry")),
+  kbhallen: () => load(import("../../../skills/kbhallen/cli/src/main"), import("../../../skills/kbhallen/cli/src/site"), import("../../../skills/kbhallen/cli/src/registry")),
   ungdomshuset: () => load(import("../../../skills/ungdomshuset/cli/src/main"), import("../../../skills/ungdomshuset/cli/src/site"), import("../../../skills/ungdomshuset/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
@@ -401,6 +414,45 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "mato":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.mato(o, D)); } });
+      break;
+    case "kellervenner":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.kellervenner(o, D)); } });
+      break;
+    case "quizforliv":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.quizforliv(o, D)); } });
+      break;
+    case "kappabar":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.kappabar(o, D)); } });
+      break;
+    case "theglobe":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.theglobe(o, D)); } });
+      break;
+    case "dac":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.dac(o, D)); } });
+      break;
+    case "designmuseum":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.designmuseum(o, D)); } });
+      break;
+    case "nordatlantens":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.nordatlantens(o, D)); } });
+      break;
+    case "vartov":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.vartov(o, D)); } });
+      break;
+    case "swingshoes":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.swingshoes(o, D)); } });
+      break;
+    case "tangodk":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.tangodk(o, D)); } });
+      break;
+    case "empirebio":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.empirebio(o, D)); } });
+      break;
+    case "tophaandbold":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.tophaandbold(o, D)); } });
+      break;
+    case "kbhallen":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.kbhallen(o, D)); } });
       break;
     case "ungdomshuset":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ungdomshuset(o, D)); } });
