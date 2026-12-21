@@ -2,7 +2,7 @@
 name: sydhavnensvinbar
 description: Use when the user asks what is on at Sydhavnens Vinbar, the wine bar on Borgbjergsvej in Sydhavnen (Copenhagen), or at its Minibaren or Cellar4, on a day or in a period: wine quizzes, champagne and wine tastings with fixed seatings, the knitting club. Reads the events its shop on sydhavnensvinbar.dk sells seats for: start, price, sold out or not, place, text and the page that sells the seat. Read only.
 ---
-<!-- version: 0.70.0 -->
+<!-- version: 0.70.1 -->
 
 # sydhavnensvinbar
 

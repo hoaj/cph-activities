@@ -2,7 +2,7 @@
 name: nordhus
 description: Use when the user asks what is on at Nordhus (Århusgade 124A, Nordhavn), the culture house with a bar and long-table dinners, or for a jazz concert, a talk, folk dance, a creative workshop or a dinner with a theme in Nordhavn or Østerbro on a day, a weekend or in a period. Reads the house's own programme on nordhus.dk: concerts (Vinterjazz, NÆKST), talks (FOF, Aarhus Universitet's livestreams), Folkedans med Nordisk Dans, sashiko and linocut workshops, walks and theme dinners, with start, price, sold out, the evening's programme, the text and the ticket link. Read only.
 ---
-<!-- version: 0.70.0 -->
+<!-- version: 0.70.1 -->
 
 # nordhus
 
