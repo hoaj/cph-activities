@@ -41,6 +41,11 @@ describe("the page", () => {
     expect(html).not.toMatch(/(?:src|href)="\.\//);
     for (const p of own.filter((p) => p.startsWith("/assets/"))) expect((await get(p)).headers.get("cache-control")).toContain("immutable");
   });
+  test("has the browser ask for today's events at once, but not for today's when the address is another day's", async () => {
+    const link = (await get("/")).headers.get("link")!;
+    expect(link).toMatch(/^<\/api\/days\/\d{4}-\d{2}-\d{2}>; rel=preload; as=fetch; crossorigin$/);
+    expect((await get("/?d=2026-12-05")).headers.get("link")).toBeNull();
+  });
   test("its fonts are its own", async () => {
     const css = await (await fetch(base + (await (await fetch(base + "/")).text()).match(/\/assets\/[^"]+\.css/)![0])).text();
     const fonts = [...css.matchAll(/url\("?(\/fonts\/[^")]+)/g)].map((m) => m[1]!);

@@ -322,14 +322,16 @@ a.tool { color: var(--ink); text-decoration: none; }
 .foot .all { flex: 1; }
 
 /* the same width as PHONE in app.ts */
+/* the script gives the sheet its chips and its height: until then it would be seen half made, and jump */
+@media (max-width: 760px) and (scripting: enabled) { main:has(#side:not([data-sheet])) { display: none; } }
 @media (max-width: 760px) {
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
   #stage { position: absolute; inset: 0 0 calc(var(--under) - 24px); }
   .tools { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); }
   /* Mapbox's logo and credit over the sheet's round corners */
   .mapboxgl-ctrl-bottom-left { bottom: 24px; }
-  #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 -6px 24px rgb(15 23 42 / 0.14); transition: height 0.25s ease; }
-  #side.dragged { transition: none; }
+  #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 -6px 24px rgb(15 23 42 / 0.14); }
+  #side.slides:not(.dragged) { transition: height 0.25s ease; }
   /* all the way down the grip alone is over the map */
   #side[data-sheet="down"]:not(.dragged) #overview { visibility: hidden; }
   #grip { flex: none; display: block; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }

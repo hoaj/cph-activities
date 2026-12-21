@@ -1,6 +1,7 @@
 // The HTTP side: /healthz, the website, its events and its map, the pages for search engines (src/seo.ts), and the archive for the weekly judge. Anything else is a bare 404.
 import { timingSafeEqual } from "node:crypto";
 import { send, type Asset } from "./assets";
+import { today } from "./collect/schedule";
 import { ICON_ROUTES } from "./icons";
 import type { Log } from "./log";
 import type { createPages } from "./seo";
@@ -89,7 +90,9 @@ export function createApp(cfg: AppConfig): Handler {
     if (map) return sendMap(map);
     const [d, e] = [url.searchParams.get("d"), url.searchParams.get("e")];
     const shared = path === "/" && d && e ? cfg.shared?.(d, e) : null;
-    if (file) return done(send(req, shared ?? file, path === "/" ? cfg.site!.headers : {}));
+    // the page's script asks for today's events: the browser is told so with the page, and has them sooner
+    const link: Record<string, string> = path === "/" && cfg.days && !d ? { link: `</api/days/${today(now())}>; rel=preload; as=fetch; crossorigin` } : {};
+    if (file) return done(send(req, shared ?? file, path === "/" ? { ...cfg.site!.headers, ...link } : {}));
     if (!cfg.days) return done(bare(503));
     const events = cfg.days(day!);
     return done(events ? send(req, events) : bare(404));
