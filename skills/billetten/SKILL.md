@@ -2,7 +2,7 @@
 name: billetten
 description: Use when the user asks whether a show on teaterbilletter.dk that is sold through Billetten is sold out ("P.t. udsolgt") or has few tickets left, on a day or in a period. Reads the calendar the site's "Find billetter" widget uses. Pair it with `teaterbilletter show list`, whose shows carry the same eventNo. Read only.
 ---
-<!-- version: 0.72.1 -->
+<!-- version: 0.72.2 -->
 
 # billetten
 

@@ -2,7 +2,7 @@
 name: rust
 description: "Use when the user asks for a concert, a club night, hip hop, metal or rock tribute bands, or a free Latin night at RUST (Guldbergsgade 8, Nørrebro) or its bar Conga, or what is on there on a day, a weekend or in a period. Reads the venue's own programme on rust.dk: concerts, the weekend's nightclub (21+), RUST In Peace and Alterlatino, with doors, start, price, age limit, sold out, the event's text and the ticket link. Read only."
 ---
-<!-- version: 0.72.1 -->
+<!-- version: 0.72.2 -->
 
 # rust
 

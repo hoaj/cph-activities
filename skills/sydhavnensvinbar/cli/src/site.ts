@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "sydhavnensvinbar",
   repo: "hoaj/cph-activities",
-  version: "0.72.1",
+  version: "0.72.2",
   generatedWith: "0.35.3",
   origin: "https://sydhavnensvinbar.dk",
   graphqlPath: "/graphql",
