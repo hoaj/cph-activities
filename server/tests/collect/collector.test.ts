@@ -62,6 +62,29 @@ describe("days", () => {
     expect([most, together]).toEqual([1, 2]);
     expect(store.rows("2026-12-14").map((r) => r.id).sort()).toEqual(["absalon-2026-12-14", "absalon-2026-12-15", "kultunaut-2026-12-14", "kultunaut-2026-12-15"]);
   });
+  test("so many sources at once at most, and the others get their turn, also after one that fails", async () => {
+    let now = 0, most = 0;
+    const seen = new Set<Source>();
+    await collector({
+      sources: ["kultunaut", "absalon", "vega", "icc", "rust"], atOnce: 2,
+      fetchDay: async (s, d) => {
+        most = Math.max(most, ++now);
+        await Bun.sleep(1);
+        now--;
+        seen.add(s);
+        if (s === "kultunaut") throw new Error("planted");
+        return result(s, d, []);
+      },
+    }).round();
+    expect(most).toBe(2);
+    expect(seen.size).toBe(5);
+  });
+  test("a source that waits its turn when the collector stops is not begun", async () => {
+    const seen = new Set<Source>();
+    const c = collector({ sources: ["kultunaut", "absalon"], atOnce: 1, fetchDay: async (s, d) => (seen.add(s), c.stop(), result(s, d, [])) });
+    await c.round();
+    expect([...seen]).toEqual(["kultunaut"]);
+  });
   test("one call answers the dates after today, not today, which is asked alone (#299)", async () => {
     time = Date.parse("2026-12-02T02:10:00Z"); // 03:10
     const visits: string[][] = [];
