@@ -2,7 +2,7 @@
 name: yogo
 description: "Use when the user asks for a saunagus (a guided sauna session) in Copenhagen with a single ticket, or what is on at Butchers Heat (Margretheholm Havn, Amager), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn, Vanløse), Sauna Yard (Otto Busses Vej) or Sauna Club Sydhavn on a day, a weekend or in a period. Reads the public schedule of YOGO, the booking system the six studios sell their sessions through: each session with start, end, the ticket price and whether it is sold out. Read only."
 ---
-<!-- version: 0.72.0 -->
+<!-- version: 0.72.1 -->
 
 # yogo
 
