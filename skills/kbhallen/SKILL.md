@@ -2,7 +2,7 @@
 name: kbhallen
 description: "Use when the user asks for a concert, a show, stand-up or a sports night (MMA, darts) at K.B. Hallen (KB Hallen, Peter Bangs Vej 147, Frederiksberg), or what is on there on a day, a weekend or in a period. Reads the hall's own calendar on kbhallen.dk, about a year ahead: each event with doors, start, sold out or few tickets, its text and its page, where the tickets are sold. Read only."
 ---
-<!-- version: 0.73.0 -->
+<!-- version: 0.72.2 -->
 
 # kbhallen
 

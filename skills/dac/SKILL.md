@@ -2,7 +2,7 @@
 name: dac
 description: "Use when the user asks for a guided tour (omvisning), an architecture talk, film or debate (AfterDAC, MorgenDAC), the family workshop or an exhibition opening at DAC, Dansk Arkitektur Center, the Danish Architecture Center in BLOX (Bryghuspladsen 10, Copenhagen K), or what is on there on a day, a weekend or in a period. Reads the centre's own calendar on dac.dk: each showing with start, end, price, sold out, the ticket link and the text. Read only."
 ---
-<!-- version: 0.73.0 -->
+<!-- version: 0.72.2 -->
 
 # dac
 

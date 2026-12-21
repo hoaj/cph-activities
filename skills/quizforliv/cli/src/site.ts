@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "quizforliv",
   repo: "hoaj/cph-activities",
-  version: "0.73.0",
+  version: "0.72.2",
   generatedWith: "0.35.3",
   origin: "https://quizforliv.dk",
   graphqlPath: "/graphql",
