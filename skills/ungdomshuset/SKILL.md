@@ -2,7 +2,7 @@
 name: ungdomshuset
 description: "Use when the user asks what is on at Ungdomshuset, the user-run youth house on Dortheavej 61 in Copenhagen NV (Nordvest), or wants a punk, hardcore, metal or crust concert, a talk, a folk kitchen (folkekøkken), a workshop or a festival there on a day, a weekend or in a period. Reads the house's own calendar on ungdomshuset.dk: each item with start, room, price, text and ticket link. Read only."
 ---
-<!-- version: 0.71.2 -->
+<!-- version: 0.72.0 -->
 
 # ungdomshuset
 

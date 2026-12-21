@@ -1,0 +1,18 @@
+{
+  "task": "event-list",
+  "startPath": "/sessions",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /rest/v1/sessions",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "uumaizqduratxmciylff.supabase.co",
+      "path": "/rest/v1/sessions",
+      "file": "GET-rest-v1-sessions.shape.json",
+      "seen": 2,
+      "aborted": 0
+    }
+  ]
+}
