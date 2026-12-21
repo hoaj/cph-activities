@@ -23,7 +23,7 @@ Handle the issue by its kind (below), end it, and run `maintainer/next` again. S
 
 ### drift: the daily check's Drift or failed check
 
-Follow `fixer/prompt.md` for this issue, with two changes: run `fixer/next <n>` (this issue only) instead of `fixer/next`, and you run on Opus. Its own scripts end it (`fixer/open-pr` and `fixer/merge`, or `fixer/stop`); then go back to `maintainer/next`, not `fixer/next`. When `fixer/next <n>` prints `NONE` and the issue is still open without `fixer-stopped` or `fixer-passes` (the next daily check settles that one), end it with `maintainer/later <n> <tomorrow> "<why>"`.
+Follow `fixer/prompt.md` for this issue, with two changes: run `fixer/next <n>` (this issue only) instead of `fixer/next`, and you run on Sonnet. Its own scripts end it (`fixer/open-pr` and `fixer/merge`, or `fixer/stop`); then go back to `maintainer/next`, not `fixer/next`. When `fixer/next <n>` prints `NONE` and the issue is still open without `fixer-stopped` or `fixer-passes` (the next daily check settles that one), end it with `maintainer/later <n> <tomorrow> "<why>"`.
 
 ### crash: the website down, or a collector's bug, crash, timeout, input or failed
 

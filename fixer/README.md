@@ -1,6 +1,6 @@
 # Drift fixer
 
-When the daily check (`.github/workflows/drift-check.yml`) has an open issue, its `fix` job starts a Claude Code routine (a cloud scheduled task on claude.ai) through the routine's API trigger: since #319 the [maintainer routine](../maintainer/README.md), which hands each such issue to these scripts (`fixer/next <issue>`). There Claude, on the maintainer's subscription and on Opus, runs site-cli-creator's `fix` mode on the issue and reviews the fix. `drift-fixer.yml` and `drift-fixer-report.yml` check each pull request it opens, and the fixer merges it when that check and CI are green. Decisions: [#72](https://github.com/hoaj/cph-activities/issues/72); it ran on a Railway cloud agent before.
+When the daily check (`.github/workflows/drift-check.yml`) has an open issue, its `fix` job starts a Claude Code routine (a cloud scheduled task on claude.ai) through the routine's API trigger: since #319 the [maintainer routine](../maintainer/README.md), which hands each such issue to these scripts (`fixer/next <issue>`). There Claude, on the maintainer's subscription and on Sonnet, runs site-cli-creator's `fix` mode on the issue and reviews the fix. `drift-fixer.yml` and `drift-fixer-report.yml` check each pull request it opens, and the fixer merges it when that check and CI are green. Decisions: [#72](https://github.com/hoaj/cph-activities/issues/72); it ran on a Railway cloud agent before.
 
 | File | What it does |
 |---|---|

@@ -1,6 +1,6 @@
 # The maintainer routine
 
-One Claude Code routine (a cloud scheduled task on claude.ai), on Opus, maintains and builds the repo: it takes the open issues one at a time and ends each with a merged pull request, a closed issue with the reason, `waiting` until a date, or one plain question with `needs-you`. The maintainer only files issues and answers questions. It replaces the drift fixer's and the crash fixer's routines and runs their steps ([fixer/README.md](../fixer/README.md), [server/crash-fixer/README.md](../server/crash-fixer/README.md)). Decisions: [#319](https://github.com/hoaj/cph-activities/issues/319). What it does is `prompt.md`; the routine's own prompt only points there.
+One Claude Code routine (a cloud scheduled task on claude.ai), on Sonnet, maintains and builds the repo: it takes the open issues one at a time and ends each with a merged pull request, a closed issue with the reason, `waiting` until a date, or one plain question with `needs-you`. The maintainer only files issues and answers questions. It replaces the drift fixer's and the crash fixer's routines and runs their steps ([fixer/README.md](../fixer/README.md), [server/crash-fixer/README.md](../server/crash-fixer/README.md)). Decisions: [#319](https://github.com/hoaj/cph-activities/issues/319). What it does is `prompt.md`; the routine's own prompt only points there.
 
 ## What starts it
 
@@ -58,7 +58,7 @@ Its settings live on claude.ai, not here, so they are written down here.
 | Name | `cph-activities maintainer` (`trig_01QPV6EC5ZFMPoZFSQ3VzW6V`, the drift fixer's routine before) |
 | Prompt | below. Its middle sentences are the maintainer's leave to merge and restart, which the session's auto mode looks for in the prompt (prompt.md is only a file it reads); routines have no setting for it |
 | Repositories | `hoaj/cph-activities` (first), `hoaj/site-cli-creator`, `hoaj/agent-home`: the code, the generator's skill and the maintainer's AGENTS.md, which `prompt.md` has Claude read |
-| Model | Opus (`claude-opus-5-5`) |
+| Model | Sonnet (`claude-sonnet-5-6`) |
 | Tools | Bash, Read, Edit, Write, Glob, Grep, Skill, TodoWrite, and Agent (the reviewer). *Auto-fix pull requests* off |
 | Connectors | none |
 | Environment | `cph-activities judge` (`env_014QkrH3jpi1GC7g1cBWwsFJ`), shared with the weekly judge: network access Full, the archive and Railway tokens as network secrets ([server/judge/README.md](../server/judge/README.md)) |
