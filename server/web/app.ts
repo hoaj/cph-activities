@@ -154,11 +154,13 @@ let linkedPlace: string | null = null;
 }
 /** The address of an event: its day and its id. */
 const linkOf = (e: Event) => `?d=${dayOf(e)}&e=${inAddressBar(e.id)}`;
+/** The address of a place's coming days. */
+const placeLink = (p: Place) => `?p=${inAddressBar(p.id)}`;
 /** The address names the event shown, else the place whose coming days are open, else the areas chosen, so that it can be shared; with none, it is the page's own. */
 function syncUrl(): void {
   if (linked || linkedPlace) return;
   const e = eventOf(eventId);
-  const want = e ? linkOf(e) : venue ? `?p=${inAddressBar(venue.place.id)}` : areas.length ? `?a=${areas.join(",")}` : "";
+  const want = e ? linkOf(e) : venue ? placeLink(venue.place) : areas.length ? `?a=${areas.join(",")}` : "";
   if (location.search !== want) history.replaceState(history.state, "", want || location.pathname);
 }
 /** The shared event, once its day is here: its card, with what was chosen widened if that hid it. A gone one is let go. */
@@ -756,7 +758,7 @@ async function enterVenue(id: string, shared?: (Day | null)[]): Promise<void> {
   render();
   scroller.scrollTop = 0;
   // not with no click before: the button would wear the ring (see focusCard)
-  if (!shared) $("venue").querySelector("button")?.focus({ preventScroll: true });
+  if (!shared) $("venue").querySelector<HTMLElement>(PLACE_CLOSE)?.focus({ preventScroll: true });
   if (place.point) map?.show(place, true, 0);
   const got = shared ?? (await fetchDays());
   if (venue !== mine) return;
@@ -775,6 +777,7 @@ function exitVenue(): void {
   scroller.scrollTop = 0;
   if (focused) list.focus({ preventScroll: true });
 }
+const PLACE_CLOSE = ".close:not(.share)";
 function renderVenue(): void {
   const box = $("venue");
   box.hidden = !venue;
@@ -782,11 +785,12 @@ function renderVenue(): void {
   const p = venue.place;
   const bar = h("div", { class: "placebar" },
     h("div", {}, h("small", {}, t.venueKicker, venue.state === "done" && ` · ${t.venueCount(venue.events.length)}`), h("b", { class: "name" }, p.name || t.unnamed), h("span", {}, whereMore(p))),
+    sharePlace(p),
     h("button", { type: "button", class: "close", "aria-label": t.closePlace, click: exitVenue }, icon(18, CLOSE)));
   if (!box.firstElementChild?.isEqualNode(bar)) {
-    const focused = box.contains(document.activeElement);
+    const focused = box.contains(document.activeElement) && (document.activeElement!.matches(".share") ? ".share" : PLACE_CLOSE);
     box.replaceChildren(bar);
-    if (focused) bar.querySelector("button")!.focus({ preventScroll: true });
+    if (focused) bar.querySelector<HTMLElement>(focused)!.focus({ preventScroll: true });
   }
 }
 
@@ -971,13 +975,13 @@ document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" &&
 const pinned = () => pins(listed(), placesNow());
 const cardOf = () => document.querySelector<HTMLElement>(".card");
 
-/** The way back, when there is one, and the close button, after a share button on an event; with no way back the buttons are in the card's corner. */
-const bar = (back: Node | false | null, share: Node | null = null) => h("div", { class: back ? "bar" : "bar solo" }, back, share, h("button", { type: "button", class: "close", "aria-label": t.close, click: close }, icon(18, CLOSE)));
-/** The phone's own sharing, with the event's title and address; where there is none, the address is copied, and the button says so a moment. */
-function shareButton(e: Event): HTMLElement {
-  const url = location.origin + location.pathname + linkOf(e);
+/** The way back, when there is one, and the close button, after the share button; with no way back the buttons are in the card's corner. */
+const bar = (back: Node | false | null, share: Node) => h("div", { class: back ? "bar" : "bar solo" }, back, share, h("button", { type: "button", class: "close", "aria-label": t.close, click: close }, icon(18, CLOSE)));
+/** The phone's own sharing, with the event's or the place's name and address; where there is none, the address is copied, and the button says so a moment. */
+function shareButton(title: string, link: string): HTMLElement {
+  const url = location.origin + location.pathname + link;
   const button = h("button", { type: "button", class: "close share", "aria-label": t.share, title: t.share, click: async () => {
-    if (navigator.share) return void navigator.share({ title: e.title, url }).catch(() => {});
+    if (navigator.share) return void navigator.share({ title, url }).catch(() => {});
     await navigator.clipboard.writeText(url);
     button.replaceChildren(icon(18, DONE));
     button.setAttribute("aria-label", t.copied);
@@ -986,6 +990,7 @@ function shareButton(e: Event): HTMLElement {
   } }, icon(18, SHARE));
   return button;
 }
+const sharePlace = (p: Place) => shareButton(p.name || p.address || t.place, placeLink(p));
 const backButton = (label: string, click: () => void) => h("button", { type: "button", class: "back", click }, icon(18, BACK), h("span", {}, label));
 /** To the place's coming days. */
 const allDays = (p: Place | undefined) => !venue && p && h("button", { type: "button", class: "all", click: () => void enterVenue(p.id) }, t.allDays(p.name || p.address || t.place));
@@ -1005,7 +1010,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
   // sold out is said by the price
   const marks = tags(e).filter((x) => x.kind !== "sold");
   return h("div", { class: "card", role: "dialog", tabindex: "-1", "aria-label": t.chosenEvent },
-    bar(back ? backButton(back, () => (toPlace ? toEvents() : close())) : null, shareButton(e)),
+    bar(back ? backButton(back, () => (toPlace ? toEvents() : close())) : null, shareButton(e.title, linkOf(e))),
     h("div", { class: "body" },
       (e.analysis || marks.length > 0) && h("div", { class: "kicker" }, e.analysis && h("span", { class: "cat" }, dot(colorOf(e)), [t.categories[e.analysis.category], subName(e.analysis)].filter(Boolean).join(" · ")), ...marks.map((x) => h("span", { class: `tag ${x.kind}` }, x.text))),
       h("h2", {}, d.title),
@@ -1039,7 +1044,7 @@ function placeCard(p: Place, at: Event[]): HTMLElement {
       })
     : at.map(row);
   return h("div", { class: "card", role: "dialog", tabindex: "-1", "aria-label": t.chosenPlace },
-    bar(PHONE.matches && view !== "map" && backButton(t.list, close)),
+    bar(PHONE.matches && view !== "map" && backButton(t.list, close), sharePlace(p)),
     h("div", { class: "spot" }, h("h2", {}, p.name || t.unnamed), h("small", {}, whereMore(p))),
     h("ul", {}, ...rows),
     h("div", { class: "foot" }, allDays(p)));
