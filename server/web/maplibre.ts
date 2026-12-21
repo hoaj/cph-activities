@@ -1,6 +1,6 @@
 /** The map on our own tiles: no key, nothing from outside. Loaded only when it is used. */
 import { layers, namedFlavor, type Flavor } from "@protomaps/basemaps";
-import maplibregl from "maplibre-gl";
+import maplibregl, { type FilterSpecification } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { tag } from "../data/map.json";
 import { lang } from "./i18n";
@@ -25,6 +25,9 @@ const FLAVOR: Flavor = {
 };
 /** Shops, house numbers, and the roads' names and numbers: the pins and our stations are what the map is for. */
 const HIDDEN = /^(pois|address_label|roads_(oneway|shields|labels_.*))$/;
+/** Names nobody looks for: the tiles' towns also hold ramparts, farms and other spots (Fyns Ravelin, Quinti Lynette), and a few districts and an island go by names no longer used. */
+const SPOTS = ["locality", "farm", "isolated_dwelling"], OLD = ["Nørrevold", "Østervold", "Vestervold", "Sundbyerne", "Bjørnsholm"];
+export const known = (filter: unknown) => ["all", filter, ["!in", "kind_detail", ...SPOTS], ["!in", "name", ...OLD]] as FilterSpecification;
 
 export function createMap(container: HTMLElement, o: Options) {
   maplibregl.addProtocol("pmtiles", new Protocol().tile);
@@ -32,7 +35,7 @@ export function createMap(container: HTMLElement, o: Options) {
   const base = layers("protomaps", FLAVOR, { lang })
     .filter((l) => !HIDDEN.test(l.id))
     // one font, as each is a file of its own to wait for; zoomed out our areas' names stand for the tiles' many small neighbourhoods
-    .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && { minzoom: 12.5 }) }));
+    .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && { minzoom: 12.5 }), ...(["places", "earth"].includes(l["source-layer"]!) && { filter: known(l.filter) }) }));
   const labels = base.findIndex((l) => l.type === "symbol");
   const map = new maplibregl.Map({
     container,
