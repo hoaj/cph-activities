@@ -186,7 +186,9 @@ To refresh them: `bun server/scripts/make-map.ts <build>`, upload with the comma
 | `GITHUB_REPO` | The repository for those issues. Default `hoaj/cph-activities`. |
 | `LLM_API_KEY` | Secret. A DeepInfra API key (or one for `LLM_BASE_URL`). It turns the analysis, and the reading of organisers' pages, on. |
 | `LLM_BASE_URL`, `LLM_MODEL` | An OpenAI-compatible chat endpoint and model. Defaults `https://api.deepinfra.com/v1/openai` and `deepseek-ai/DeepSeek-V4-Flash`. |
-| `FACEBOOK_PROXY` | Secret. A proxy, `http://user:password@host:port`, that Facebook's pages are read through while Facebook shows the server's own address its sign-in page, and SMK's calendar always, since smk.dk answers no connection from the server. The same Webshare residential proxy as [boligher](https://github.com/hoaj/boligher/blob/main/server/CADENCE.md)'s, whose plan's 5 GB a month the two share. A name of its own, since `SITE_CLI_PROXY` would send Billetto's Chrome through it too. Unset: a walled page waits, and SMK is asked from the server's own address. |
+| `FACEBOOK_PROXY` | Secret. A proxy, `http://user:password@host:port`, that Facebook's pages are read through while Facebook shows the server's own address its sign-in page, Instagram's likewise (the `instagram` skill), and SMK's calendar always, since smk.dk answers no connection from the server. The same Webshare residential proxy as [boligher](https://github.com/hoaj/boligher/blob/main/server/CADENCE.md)'s, whose plan's 5 GB a month the two share. A name of its own, since `SITE_CLI_PROXY` would send Billetto's Chrome through it too. Unset: a walled page waits, and SMK is asked from the server's own address. |
+| `LLM_VISION_MODEL` | The model that reads the `instagram` skill's posts and posters, on the same endpoint. Default `google/gemma-4-31B-it`. |
+| `INSTAGRAM_POSTS_BIN` | The [instagram-posts](https://github.com/hoaj/instagram-posts-plugin) program. Default: the one on the path, which the image has at the version pinned in the Dockerfile. |
 | `ARCHIVE_TOKEN` | A long random secret: the weekly judge reads `/api/archive/<day>` with it. Unset: that route is a 404. |
 
 ## Search engines and AI answers

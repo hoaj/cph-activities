@@ -4,6 +4,10 @@
 # root directory unset. See server/README.md.
 FROM oven/bun:1.4.3-debian
 
+# The instagram skill reads its posts with this program (https://github.com/hoaj/instagram-posts-plugin); a newer one is a new number and checksum here.
+ARG INSTAGRAM_POSTS_VERSION=0.1.1
+ARG INSTAGRAM_POSTS_SHA256=9937b464a1963048b0707f196ac821d94f9cfe1fa6e4e1c7146c66a82e72e96d
+
 # Google Chrome stable from Google's apt repo (installs to /opt/google/chrome/chrome) and Noto fonts.
 RUN apt-get update \
  && apt-get install -y --no-install-recommends ca-certificates curl gnupg fonts-noto-core \
@@ -11,6 +15,9 @@ RUN apt-get update \
  && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google.gpg] https://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
  && apt-get update \
  && apt-get install -y --no-install-recommends google-chrome-stable \
+ && curl -fsSL -o /usr/local/bin/instagram-posts "https://github.com/hoaj/instagram-posts-plugin/releases/download/v${INSTAGRAM_POSTS_VERSION}/instagram-posts-linux-x64" \
+ && echo "${INSTAGRAM_POSTS_SHA256}  /usr/local/bin/instagram-posts" | sha256sum -c - \
+ && chmod 755 /usr/local/bin/instagram-posts \
  && apt-get purge -y --auto-remove curl gnupg \
  && rm -rf /var/lib/apt/lists/*
 ENV SITE_CLI_CHROME=/opt/google/chrome/chrome
