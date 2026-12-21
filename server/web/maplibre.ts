@@ -24,8 +24,10 @@ const FLAVOR: Flavor = {
   // only seen zoomed out past what the page shows, and it would ask for a credit of its own
   landcover: undefined,
 };
-/** Shops, house numbers, and the roads' names and numbers: the pins and our stations are what the map is for. */
-const HIDDEN = /^(pois|address_label|roads_(oneway|shields|labels_.*))$/;
+/** Shops, house numbers, and the roads' numbers and one-way arrows: the pins and our stations are what the map is for. */
+const HIDDEN = /^(pois|address_label|roads_(oneway|shields))$/;
+/** The streets' names only zoomed in close (the tiles' deepest), where one looks for a street; the whole city opens at about 11. */
+const STREETS = 15;
 /** Names nobody looks for: the tiles' towns also hold ramparts, farms and other spots (Fyns Ravelin, Quinti Lynette), and a few districts and an island go by names no longer used. */
 const SPOTS = ["locality", "farm", "isolated_dwelling"], OLD = ["Nørrevold", "Østervold", "Vestervold", "Sundbyerne", "Bjørnsholm"];
 export const known = (filter: unknown) => ["all", filter, ["!in", "kind_detail", ...SPOTS], ["!in", "name", ...OLD]] as FilterSpecification;
@@ -37,7 +39,7 @@ export function style(): StyleSpecification {
   const base = layers("protomaps", FLAVOR, { lang })
     .filter((l) => !HIDDEN.test(l.id))
     // one font, as each is a file of its own to wait for; zoomed out our areas' names stand for the tiles' many small neighbourhoods
-    .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && { minzoom: 12.5 }), ...(["places", "earth"].includes(l["source-layer"]!) && { filter: known(l.filter) }) }));
+    .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && { minzoom: 12.5 }), ...(l.id.startsWith("roads_labels_") && { minzoom: STREETS }), ...(["places", "earth"].includes(l["source-layer"]!) && { filter: known(l.filter) }) }));
   const labels = base.findIndex((l) => l.type === "symbol");
   return {
     version: 8,
