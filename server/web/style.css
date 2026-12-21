@@ -47,10 +47,9 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 #scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 /* the overview: how many and of what, the flags, and a chip for each kind in its colour, each with how many it would show */
 #overview { display: flex; flex-direction: column; gap: 12px; padding: 24px 28px 16px; border-bottom: 1px solid var(--line); }
-/* beside the map it stays at the top while the list scrolls, as on a phone; not in a window so low that it would leave the list no room, nor under a place's bar, which stays itself */
+/* beside the map it stays at the top while the list scrolls, as on a phone; not in a window so low that it would leave the list no room */
 @media (min-width: 761px) and (min-height: 560px) {
   #overview { position: sticky; top: 0; z-index: 5; background: var(--bg); }
-  #venue:not([hidden]) ~ #overview { position: static; }
   /* a row scrolled to stops under it; on the rows, since on #scroll it would move the list when a chip is focused */
   .part li button { scroll-margin-top: var(--overview-h); }
 }
@@ -69,7 +68,6 @@ a.flag { text-decoration: none; }
 .flag[aria-pressed="true"], .kind[aria-pressed="true"] { background: var(--ink); color: var(--on-brand); }
 .flag[aria-pressed="true"] small, .kind[aria-pressed="true"] small { color: var(--on-ink-mute); }
 #kinds-list { display: flex; flex-wrap: wrap; gap: 6px; }
-#side[data-venue] #chips #kinds-list { display: none; }
 .chip { height: 34px; display: inline-flex; align-items: center; gap: 7px; padding: 0 11px 0 10px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .chip .dot { width: 10px; height: 10px; }
 .chip[aria-pressed="true"] { background: var(--c); color: var(--on-c); }
@@ -188,11 +186,11 @@ a.flag { text-decoration: none; }
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* a place's coming days, over its list; it stays at the top while the list scrolls, so it can be closed from anywhere */
-#venue { position: sticky; top: 0; z-index: 5; padding: 28px 28px 8px; background: var(--bg); }
+#venue { position: sticky; top: 0; z-index: 5; padding: 28px 28px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
 /* small, so the list has the room: the count on the kicker's line, the address on one line */
 .placebar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 8px 10px 16px; border-radius: 16px; background: var(--tint); }
 .placebar div { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.placebar small { font-size: 13px; font-weight: 700; color: var(--brand); }
+.placebar small { font-size: 13px; font-weight: 700; color: var(--brand); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placebar .name { font: 700 20px/1.2 var(--head); color: var(--ink); overflow-wrap: anywhere; }
 .placebar span { font-size: 13px; color: var(--mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .placebar .share { margin-left: auto; }
@@ -372,16 +370,12 @@ a.tool { color: var(--ink); text-decoration: none; }
   #overview { gap: 10px; padding: 0 20px max(16px, env(safe-area-inset-bottom)); border-bottom: 0; }
   /* over the list, the overview is a line: how many, and the flags and kinds in a row that scrolls sideways */
   #side[data-view="list"] #overview { position: sticky; top: 0; z-index: 5; padding: 0 16px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  #side[data-view="list"] #venue:not([hidden]) ~ #overview { position: static; }
   #side[data-view="list"] #chips { flex-direction: row; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
   #side[data-view="list"] #chips > * { display: contents; }
   #side[data-view="list"] #chips .flag, #side[data-view="list"] .chip { flex: none; }
   /* the flags, then the kinds chosen, then the rest */
   #side[data-view="list"] #chips .flag { order: -2; }
   #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
-  /* a place's days: no categories, and the search and the three flags share the row, as over the map */
-  #side[data-venue] #chips { flex-wrap: wrap; overflow-x: visible; }
-  #side[data-venue] #chips .flag:not(.find) { flex: 1 1 auto; }
   /* a category's field is in the row too: the way back first, then its kinds */
   /* the field takes the flags' place too, and has room to breathe; no lower than its head and three rows of kinds */
   #side:not([data-view="list"]) #chips[data-field] .flags { display: none; }
@@ -421,7 +415,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   #searchbar { padding: 4px 20px 4px; }
   /* the sheet is uncovered to the search (setView), and nothing in it moves */
   #searchbar:not([hidden]) :is(#search, #search-cancel, .hint), #searchbar:not([hidden]) ~ #results { animation: none; }
-  #venue { padding: 4px 20px 8px; }
+  #venue { padding: 4px 20px 12px; }
   #count { padding: 8px 20px 6px; }
   #notes p { margin: 8px 20px 0; }
   .say { padding: 24px 20px; }
