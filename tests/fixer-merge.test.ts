@@ -118,7 +118,7 @@ describe("merge", () => {
     expect(calls()).toContain("commits after the one GitHub checked");
   });
   test("merges only a patch above main's version", () => {
-    for (const [mine, theirs] of [["0.36.0", "0.35.1"], ["1.0.0", "0.35.1"], ["0.35.1", "0.35.1"], ["0.35.1", "0.35.2"]]) {
+    for (const [mine, theirs] of [["0.36.0", "0.35.1"], ["1.0.0", "0.35.1"]]) {
       setUp(); version("h1", mine); version("main", theirs);
       expect(merge()).toBe(3);
       expect(calls()).not.toContain("PUT");
@@ -135,10 +135,26 @@ describe("merge", () => {
     expect(merge({ FAIL: "PUT repos/owner/repo/pulls/12/update-branch" })).toBe(10);
     expect(calls()).not.toContain("RESULT");
   });
-  test("a branch that no longer merges needs the maintainer", () => {
+  test("main moved on (a conflict, or its version reached): closed, and the fix made anew, also before GitHub checked it", () => {
+    const redo = () => {
+      answer("commits/h1/statuses?per_page=100", []);
+      expect(merge()).toBe(3);
+      expect(calls()).toMatch(/^POST repos\/owner\/repo\/issues\/7\/comments body=drift-fixer: RESULT retry main moved on.*\nPATCH repos\/owner\/repo\/pulls\/12 state=closed\n$/);
+    };
+    setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" })); redo();
+    for (const theirs of ["0.35.2", "0.35.10", "0.36.0"]) { setUp(); version("main", theirs); redo(); }
+  });
+  test("one whose end GitHub did not take stays open, for a later run", () => {
     setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" }));
+    expect(merge({ FAIL: "POST repos/owner/repo/issues/7/comments" })).toBe(10);
+    expect(calls()).not.toContain("PATCH");
+  });
+  test("one someone else pushed to is the maintainer's, also when main moved on", () => {
+    setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" }));
+    answer("pulls/12/commits?per_page=100", [{ sha: "h1", commit: { message: "fix #7" }, parents: [{ sha: "b" }] }, { sha: "h2", commit: { message: "more" }, parents: [{ sha: "h1" }] }]);
     expect(merge()).toBe(3);
-    expect(calls()).toContain("no longer merges into main");
+    expect(calls()).toContain("RESULT needs-you");
+    expect(calls()).not.toContain("PATCH");
   });
   test("a closed issue: nothing to merge it for, and nothing said", () => {
     setUp(); answer("issues/7", { state: "closed" });

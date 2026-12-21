@@ -1,6 +1,6 @@
 {
   "name": "cph-activities-saunasvala-cli",
-  "version": "0.74.0",
+  "version": "0.73.3",
   "private": true,
   "type": "module",
   "scripts": {

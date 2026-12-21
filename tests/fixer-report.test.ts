@@ -109,6 +109,14 @@ describe("report", () => {
     expect(read("comments")).toContain("The last time: the disk is full.");
     expect(read("assigned")).toContain("+owner");
   });
+  test("an outage after the pull request was opened is tried again, not left stopped", () => {
+    report("RESULT opened #3");
+    expect(report("RESULT retry main moved on")).toBe(1);
+    expect(labels()).toBe("drift fixer-retry-1");
+    writeFileSync(join(dir, "labels"), "drift\nfixer-stopped\nfixer-retry-1\n");
+    report("RESULT retry main moved on");
+    expect(labels()).toBe("drift fixer-retry-2");
+  });
   test("an outage in between ends the count", () => {
     report("RESULT retry down");
     report("RESULT opened #3");

@@ -2,7 +2,7 @@
 name: nationalmuseet
 description: "Use when the user asks for a guided tour (omvisning, rundvisning), a family tour, a tour in English or an event at Nationalmuseet, the National Museum of Denmark (Ny Vestergade 10, Copenhagen K), or the Victorian home Klunkehjemmet, or what is on there on a day or in a period within the next month. Reads the museum's own calendar on nationalmuseet.dk: each tour with its start and end, type and text, and the names of what is on all day. Read only."
 ---
-<!-- version: 0.74.0 -->
+<!-- version: 0.73.3 -->
 
 # nationalmuseet
 
