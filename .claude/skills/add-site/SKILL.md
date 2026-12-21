@@ -93,9 +93,9 @@ cd server && bun -e 'import { fetchDay } from "./src/collect/fetch-day"; const r
 
 ## 5. PR, merge and the live map
 
-1. Install like CI (`bun install` in `.`, `server` and every `skills/*/cli`), then `bun run bump minor` and `SITE_CLI_SKIP_BROWSER=1 bun test tests/version-sync.test.ts tests/guide-skill.test.ts tests/drift-check.test.ts`. The full suite runs in CI.
+1. Install like CI (`bun install` in `.`, `server` and every `skills/*/cli`), then `SITE_CLI_SKIP_BROWSER=1 bun test tests/version-sync.test.ts tests/guide-skill.test.ts tests/drift-check.test.ts`. Do not bump the version, whatever the generator says: the daily release does. The full suite runs in CI.
 2. Commit, push, `gh pr create --title "add-skill: <skill>"`, then review and merge as the generator's `reference/merge.md` says.
-3. Wait for `release.yml` (`gh run watch`) and the Railway deployment. A new source is due at once, so the collector fetches it within minutes.
+3. Wait for the Railway deployment. The skill's binary comes with the next daily release (at once: `gh workflow run release.yml`). A new source is due at once, so the collector fetches it within minutes.
 
 Done when the live day lists the source:
 

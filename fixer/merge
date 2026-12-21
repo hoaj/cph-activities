@@ -2,13 +2,13 @@
 # How the fixer merges its pull request, steps 1 and 3 of site-cli-creator's merge.md (Claude reviewed the fix before
 # open-pr): fixer/merge <issue>. It merges only what GitHub checked: the status drift-fixer/verified that
 # drift-fixer-report.yml (github-actions) puts on the fix's commit after the gate and `check` against the live site,
-# every check green on the pull request's head, nothing on the branch but that commit and GitHub's own merges of main,
-# and a patch bump above main's version. A branch main has moved past is brought up to date first; one that no longer merges,
-# or whose version main has reached, is closed and the fix made anew by a later run. Then a squash merge,
-# whose "Fixes #n" closes the issue and after which GitHub deletes the branch (the repo's setting: the proxy refuses it
-# here), and the release it publishes. relay tells the issue how it ended; six hours unmerged needs the maintainer.
+# every check green on the pull request's head, and nothing on the branch but that commit and GitHub's own merges of main.
+# A branch main has moved past is brought up to date first; one that no longer merges is closed and the fix made anew by a
+# later run. Then a squash merge, whose "Fixes #n" closes the issue and after which GitHub deletes the branch (the repo's
+# setting: the proxy refuses it here). The next daily release publishes it. relay tells the issue how it ended; six hours
+# unmerged needs the maintainer.
 # Waits at most MERGE_WAIT minutes (9, under the 10 minutes a command may take in the routine), then exits 10: run it
-# again. Exits 0 when merged and released, 3 when it stopped and the issue was told why (or the pull request was closed).
+# again. Exits 0 when merged, 3 when it stopped and the issue was told why (or the pull request was closed).
 set -uo pipefail
 exec </dev/null
 cd "$(dirname "$0")/.." || exit 1
@@ -17,7 +17,6 @@ n="${1:-}"; [[ "$n" =~ ^[0-9]{1,6}$ ]] || { echo "usage: fixer/merge <issue>" >&
 deadline=$(( $(date +%s) + ${MERGE_WAIT:-9} * 60 ))
 say() { echo "merge #$n: $*" >&2; }
 stop() { fixer/relay "$n" "RESULT $1 $2" >/dev/null; say "$1 $2"; exit 3; }
-version() { gh api "repos/$REPO/contents/.claude-plugin/plugin.json?ref=$1" --jq .content | base64 -d | jq -r .version; }
 age() { echo $(( $(date -u +%s) - $(date -u -d "$1" +%s 2>/dev/null || date -u +%s) )); }
 created=
 pause() {
@@ -43,11 +42,9 @@ while :; do
   [ -n "$fix" ] || stop needs-you "pull request #$pr has no commit fix #$n to merge"
   [ "$(jq "[.[] | select(.sha != \"$fix\") | select((.parents | length) < 2 or .commit.committer.name != \"GitHub\" or .commit.verification.verified != true)] | length" <<<"$commits")" = 0 ] ||
     stop needs-you "pull request #$pr has commits after the one GitHub checked against the live site"
-  # Every merge to main takes the next version, so one that landed meanwhile conflicts with this one's: GitHub then starts no
-  # check of it at all, and there is nothing to wait for. An outage to `report`: made anew, and the maintainer's the third time.
-  mine="$(version "$head")"; theirs="$(version main)"; semver='^[0-9]+\.[0-9]+\.[0-9]+$'
-  if [ "$(jq -r .mergeable_state <<<"$p")" = dirty ] ||
-    { [[ "$mine" =~ $semver && "$theirs" =~ $semver ]] && [ "$(printf '%s\n' "$mine" "$theirs" | sort -V | tail -1)" = "$theirs" ]; }; then
+  # A merge to main that conflicts with this one: GitHub then starts no check of it at all, and there is nothing to wait for.
+  # An outage to `report`: made anew, and the maintainer's the third time.
+  if [ "$(jq -r .mergeable_state <<<"$p")" = dirty ]; then
     # told first: when the close then fails, the next run finds it open (fixer/next prints MERGE) and comes here again
     fixer/relay "$n" "RESULT retry main moved on before pull request #$pr was merged, so it is closed and the fix made anew" >/dev/null ||
       { pause "GitHub did not take the result"; continue; }
@@ -77,31 +74,9 @@ while :; do
       pause "CI on the branch brought up to date with main"; continue;;
     *) pause "GitHub working out whether #$pr merges"; continue;;
   esac
-  # A bump above patch is a decision for the maintainer.
-  mine="$(version "$head")"; theirs="$(version main)"
-  [[ "$mine" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ && "$theirs" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { pause "reading the versions"; continue; }
-  [ "${mine%.*}" = "${theirs%.*}" ] && [ "${mine##*.}" -gt "${theirs##*.}" ] ||
-    stop needs-you "pull request #$pr has the version $mine and main $theirs: the fixer merges only a patch above main's"
   gh api -X PUT "repos/$REPO/pulls/$pr/merge" -f merge_method=squash -f sha="$head" \
     -f commit_title="$(jq -r .title <<<"$p") (#$pr)" -f commit_message="Fixes #$n" >/dev/null ||
     { pause "GitHub refused the merge of #$pr"; continue; }
-  say "merged #$pr"
 done
-created=
-
-p="$(gh api "repos/$REPO/pulls/$pr")" || { say "GitHub did not answer"; exit 10; }
-sha="$(jq -r .merge_commit_sha <<<"$p")"
-version="$(gh api "repos/$REPO/contents/.claude-plugin/plugin.json?ref=$sha" --jq .content | base64 -d | jq -r .version)"
-[ -n "$version" ] || version="(unread)"
-# The release that merge publishes.
-while :; do
-  run="$(gh api "repos/$REPO/actions/workflows/release.yml/runs?head_sha=$sha&per_page=1" --jq '.workflow_runs[0] | if . == null then "none" elif .status != "completed" then "pending" else .conclusion end')" || run=none
-  case "$run" in
-    success) fixer/relay "$n" "RESULT merged #$pr, released as v$version" >/dev/null; say "released v$version"; exit 0;;
-    none|pending) ;;
-    *) stop needs-you "pull request #$pr is merged, but the release of v$version ended $run: rerun its failed jobs";;
-  esac
-  [ "$(age "$(jq -r .merged_at <<<"$p")")" -lt 1800 ] ||
-    stop needs-you "pull request #$pr is merged, but the release of v$version did not finish in 30 minutes"
-  pause "the release of v$version"
-done
+fixer/relay "$n" "RESULT merged #$pr; the next daily release has it" >/dev/null
+say "merged #$pr"

@@ -1,5 +1,4 @@
-// What the gh-driven scripts (fixed-in.ts, stale-prs.ts) share: the command runner, --flag lookup
-// and the --dir value.
+// What the scripts of CI and the release share: the command runner, git, --flag lookup and the --dir value.
 
 export type Run = (cmd: string[]) => Promise<string>;
 
@@ -9,6 +8,13 @@ export const spawn: Run = async (cmd) => {
   const [out, err, code] = await Promise.all([new Response(p.stdout).text(), new Response(p.stderr).text(), p.exited]);
   if (code !== 0) throw new Error(`${cmd.slice(0, 3).join(" ")} failed (${code}): ${err.trim()}`);
   return out;
+};
+
+export type Git = (args: string[], cwd: string) => { code: number; stdout: string; stderr: string };
+
+export const git: Git = (args, cwd) => {
+  const p = Bun.spawnSync(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" });
+  return { code: p.exitCode, stdout: p.stdout.toString(), stderr: p.stderr.toString() };
 };
 
 export function flag(argv: string[], name: string): string | undefined {

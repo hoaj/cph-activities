@@ -66,7 +66,6 @@ if [ -n "$j" ]; then jq -r "$j" "$k"; else cat "$k"; fi
   base = git(repo, "rev-parse", "HEAD");
   // The fix open-pr takes over.
   git(repo, "checkout", "-q", "-b", "fix/7");
-  put(".claude-plugin/plugin.json", '{"version": "0.1.1"}\n');
   put("skills/shop/cli/src/operations/x.ts", "export default { a: 1 };\n");
   git(repo, "commit", "-qam", "fix");
   git(repo, "checkout", "-q", "main");

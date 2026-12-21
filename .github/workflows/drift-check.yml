@@ -55,6 +55,15 @@ jobs:
           add drift d93f0b "The site changed away from a Contract (filed by the Feedback skill; fixed by fix)"
           add bug b60205 "A bug in the plugin's own code (filed by the Feedback skill; fixed by fix)"
           add ci-session c5def5 "The daily drift check needs a new CI session for a login skill (see the README)"
+      # A skill merged since the last daily release has no binary yet: left out until it has.
+      - name: Leave out the skills no release holds yet
+        run: |
+          tag="v$(jq -r .version .claude-plugin/plugin.json)"
+          git fetch -q --depth 1 origin "refs/tags/$tag:refs/tags/$tag"
+          for dir in skills/*/; do
+            [ -f "${dir}cli/src/site.ts" ] || continue
+            git cat-file -e "$tag:${dir}cli/src/site.ts" 2>/dev/null || { echo "::notice::$dir is not in $tag yet"; rm -r "$dir"; }
+          done
       # Since when each skill's sign-in wall has been seen, run after run: the check files one that lasts a day
       # (scripts/drift-check.ts --walls). A new cache each run; restore-keys takes the latest.
       - name: Sign-in walls so far

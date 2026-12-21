@@ -1,44 +1,29 @@
 // bun run version-check [base-ref] [--root <dir>]
-// Fails unless this branch's plugin version is above the base branch's (default origin/main),
-// so two merged PRs never release the same number. Passes when the base has no manifest yet, and when
-// the branch changes only files that are not released (UNVERSIONED in versions.ts).
+// Fails when this branch changes the plugin's version: only the daily release does (.github/workflows/release.yml),
+// so pull requests never compete for the next number. Compares with the commit the branch left the base at.
 // Needs the base ref locally: check out with fetch-depth: 0.
 import { join } from "node:path";
-import { compareVersions, needsBump, readPin, SOURCE, sourceVersion } from "./versions";
-
-type Git = (args: string[], cwd: string) => { code: number; stdout: string; stderr: string };
-
-const git: Git = (args, cwd) => {
-  const p = Bun.spawnSync(["git", ...args], { cwd, stdout: "pipe", stderr: "pipe" });
-  return { code: p.exitCode, stdout: p.stdout.toString(), stderr: p.stderr.toString() };
-};
+import { readPin, SOURCE, sourceVersion } from "./versions";
+import { git, type Git } from "./run";
 
 export type CheckResult = { ok: boolean; message: string };
 
 export function versionCheck(root: string, base: string, run: Git = git): CheckResult {
   const head = sourceVersion(root);
-  if (run(["rev-parse", "--verify", "--quiet", `${base}^{commit}`], root).code !== 0) {
-    return { ok: false, message: `base ref ${base} not found: fetch it first (actions/checkout with fetch-depth: 0)` };
+  const left = run(["merge-base", base, "HEAD"], root);
+  if (left.code !== 0) {
+    return { ok: false, message: `no common commit with ${base}: fetch it first (actions/checkout with fetch-depth: 0)` };
   }
   // "./" reads the path relative to the plugin root, which may be a folder of the repo.
-  const shown = run(["show", `${base}:./${SOURCE}`], root);
-  if (shown.code !== 0) return { ok: true, message: `${base} has no ${SOURCE}: version ${head} is the first` };
-  const baseVersion = readPin(shown.stdout, "json");
-  if (baseVersion === null) return { ok: true, message: `${base}'s ${SOURCE} has no version: version ${head} is the first` };
-  if (compareVersions(head, baseVersion) > 0) {
-    return { ok: true, message: `version ${head} is above ${base}'s ${baseVersion}` };
-  }
-  // What the branch changed since it left the base. --no-renames: a file moved out of skills/ must show its old path too.
-  const changed = run(["diff", "--name-only", "--no-renames", "-z", `${base}...HEAD`], root);
-  const dir = run(["rev-parse", "--show-prefix"], root).stdout.trim().replace(/\/$/, "");
-  if (changed.code === 0 && !needsBump(changed.stdout.split("\0").filter(Boolean), dir)) {
-    return { ok: true, message: `only what no release holds changed (UNVERSIONED in scripts/versions.ts): version ${head} needs no bump` };
-  }
+  const shown = run(["show", `${left.stdout.trim()}:./${SOURCE}`], root);
+  const was = shown.code === 0 ? readPin(shown.stdout, "json") : null;
+  if (was === null) return { ok: true, message: `${base} has no version yet: ${head} is the first` };
+  if (head === was) return { ok: true, message: `version ${head} is unchanged` };
   return {
     ok: false,
     message:
-      `version ${head} is not above ${base}'s ${baseVersion}: ` +
-      "rebase on main, then run `bun run bump <patch|minor|major>` again (it compares what is committed)",
+      `this branch changes the version from ${was} to ${head}: leave it at ${was} (undo the bump). ` +
+      "The daily release sets the next one (.github/workflows/release.yml)",
   };
 }
 

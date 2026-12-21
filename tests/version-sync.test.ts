@@ -1,5 +1,5 @@
-// Every copy of the plugin version must equal .claude-plugin/plugin.json's. Fix a failure with
-// `bun run bump <patch|minor|major>`, never by hand.
+// Every copy of the plugin version must be there and equal .claude-plugin/plugin.json's, or be older: a skill added in a pull
+// request from before the last release, which the next one brings along. Only the daily release changes versions.
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -11,6 +11,6 @@ const name = (JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as { 
 // logic there. The token is split so scaffolding does not replace it.
 const isStarter = name.includes("__" + "PLUGIN" + "__");
 
-test.skipIf(isStarter)("every version pin equals .claude-plugin/plugin.json", () => {
-  expect(mismatches(root)).toEqual([]);
+test.skipIf(isStarter)("every version pin equals .claude-plugin/plugin.json, or waits for the next release", () => {
+  expect(mismatches(root, true)).toEqual([]);
 });

@@ -7,16 +7,15 @@ export const SOURCE = ".claude-plugin/plugin.json";
 export const MANIFESTS = [SOURCE, ".cursor-plugin/plugin.json", ".codex-plugin/plugin.json", ".github/plugin/plugin.json"];
 
 /**
- * What no release holds: a PR that changes only these needs no bump. Globs, relative to the plugin root. Not the
+ * What no release holds: when only these changed, no release is due. Globs, relative to the plugin root. Not the
  * release workflow, whose Bun compiles the binaries. A plugin adds its own (a website beside the skills).
  */
 export const UNVERSIONED = ["tests/**", "scripts/**", "skills/*/cli/tests/**", ".github/workflows/*ci.yml", ".github/workflows/*drift-check.yml", "server/**", "GLOSSARY.md", "README.md", ".claude/skills/**"];
 const unversioned = UNVERSIONED.map((g) => new Bun.Glob(g));
 
 /**
- * Whether a PR must bump. `paths`: what it changed, from the repo's root, a moved file's old path too. `dir`: the
- * plugin's folder in its repo, "" when it is the repo; its workflows are then outside it, named after it. A PR that
- * changes this list bumps: version-check reads the PR's and stale-prs main's.
+ * Whether a release is due. `paths`: what changed since the last one, from the repo's root, a moved file's old path too.
+ * `dir`: the plugin's folder in its repo, "" when it is the repo; its workflows are then outside it, named after it.
  */
 export function needsBump(paths: string[], dir: string): boolean {
   if (dir && paths.includes(`.github/workflows/${basename(dir)}-release.yml`)) return true;
@@ -113,11 +112,14 @@ export function sourceVersion(root: string): string {
   return version;
 }
 
-/** Pins that differ from the source version, or that are missing. Empty when all are in sync. */
-export function mismatches(root: string): { file: string; found: string | null; expected: string }[] {
+/**
+ * Pins that differ from the source version, or that are missing. Empty when all are in sync, as every release makes them.
+ * `unreleased`: accept an older one too, which a skill has whose pull request was made before the last release.
+ */
+export function mismatches(root: string, unreleased = false): { file: string; found: string | null; expected: string }[] {
   const expected = sourceVersion(root);
   return collectPins(root)
-    .filter((p) => p.version !== expected)
+    .filter((p) => p.version !== expected && !(unreleased && p.version !== null && compareVersions(p.version, expected) < 0))
     .map((p) => ({ file: p.file, found: p.version, expected }));
 }
 

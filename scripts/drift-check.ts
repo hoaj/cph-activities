@@ -168,10 +168,10 @@ export function fixedIn(issue: Issue): string | null {
 export const RECENT_MS = 14 * 24 * 3600 * 1000;
 
 /**
- * How long a Drift issue closed without a fixed-in label still stands for it: a release follows a fix's merge
- * within minutes, so one closed longer ago was closed without a fix (by hand, as a blip) and its Drift is live.
+ * How long a Drift issue closed without a fixed-in label still stands for it: the daily release follows a fix's merge
+ * within a day (two when GitHub drops a start), so one closed longer ago was closed without a fix (by hand, as a blip) and its Drift is live.
  */
-export const DRIFT_CLOSED_MS = 24 * 3600 * 1000;
+export const DRIFT_CLOSED_MS = 48 * 3600 * 1000;
 
 function closedWithin(i: Issue, ms: number, now: number): boolean {
   const at = Date.parse(i.closedAt ?? "");

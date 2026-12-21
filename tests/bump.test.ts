@@ -93,6 +93,17 @@ describe("versions", () => {
     expect(mismatches(root)).toEqual([{ file, found, expected: "0.1.0" }]);
   });
 
+  test("an older pin waits for the next release; a newer or missing one is still wrong", () => {
+    const root = fixture();
+    const pin = (v: string) => writeFileSync(join(root, "skills/shop/SKILL.md"), `<!-- version: ${v} -->\n`);
+    pin("0.0.9");
+    expect(mismatches(root, true)).toEqual([]);
+    pin("0.1.1");
+    expect(mismatches(root, true)).toHaveLength(1);
+    writeFileSync(join(root, "skills/shop/SKILL.md"), "# shop\n");
+    expect(mismatches(root, true)).toHaveLength(1);
+  });
+
   test("detects missing pins", () => {
     const root = fixture();
     unlinkSync(join(root, ".cursor-plugin/plugin.json"));
