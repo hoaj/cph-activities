@@ -471,6 +471,8 @@ describe("main: billetto's captcha on the runner, while the website still collec
     expect(r.filed).toBe(false);
     expect(r.summary).toContain("| billetto | 1.0.0 | network |");
     expect(r.summary).toContain("captcha");
+    // one slow or redeploying moment of the website must not file an issue that nothing closes
+    expect(r.calls.find((c) => c[0] === "curl")).toContain("--retry");
     expect(r.calls.find((c) => c[0] === "curl")!.at(-1)).toMatch(/^https:\/\/kbh\.hvaskerder\.dk\/api\/days\/\d{4}-\d{2}-\d{2}$/);
   });
 
