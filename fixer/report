@@ -68,10 +68,10 @@ case "$kind" in
   needs-you) finish $YOU "The drift fixer needs you: $why." "Answer with a comment here: the maintainer routine then takes it again, and reads it. Or fix it yourself.";;
   generator) finish $GENERATOR "The drift fixer stopped: $why.";;
   gave-up) finish "" "The drift fixer stopped: $why.";;
-  *) # an outage: tried again by the fixer's next run, three times in a row at most
+  *) # an outage (fixer-stopped is there from `opened`): tried again by the fixer's next run, three times in a row at most
     if ! now="$(has)"; then failed
     elif grep -qxF $R2 <<<"$now"; then finish $YOU "The drift fixer needs you: it could not finish three times in a row. The last time: ${why:-no answer}."
-    elif grep -qxF $R1 <<<"$now"; then relabel $R2 "$R1,$YOU,$GENERATOR,$WORKING"
-    else relabel $R1 "$YOU,$GENERATOR,$WORKING"; fi;;
+    elif grep -qxF $R1 <<<"$now"; then relabel $R2 "$STOPPED,$R1,$YOU,$GENERATOR,$WORKING"
+    else relabel $R1 "$STOPPED,$YOU,$GENERATOR,$WORKING"; fi;;
 esac
 exit $red

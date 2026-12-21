@@ -118,7 +118,7 @@ describe("merge", () => {
     expect(calls()).toContain("commits after the one GitHub checked");
   });
   test("merges only a patch above main's version", () => {
-    for (const [mine, theirs] of [["0.36.0", "0.35.1"], ["1.0.0", "0.35.1"], ["0.35.1", "0.35.1"], ["0.35.1", "0.35.2"]]) {
+    for (const [mine, theirs] of [["0.36.0", "0.35.1"], ["1.0.0", "0.35.1"]]) {
       setUp(); version("h1", mine); version("main", theirs);
       expect(merge()).toBe(3);
       expect(calls()).not.toContain("PUT");
@@ -135,10 +135,19 @@ describe("merge", () => {
     expect(merge({ FAIL: "PUT repos/owner/repo/pulls/12/update-branch" })).toBe(10);
     expect(calls()).not.toContain("RESULT");
   });
-  test("a branch that no longer merges needs the maintainer", () => {
+  test("main moved on (a conflict, or its version reached): closed, and the fix made anew, also before GitHub checked it", () => {
+    const redo = () => {
+      answer("commits/h1/statuses?per_page=100", []);
+      expect(merge()).toBe(3);
+      expect(calls()).toStartWith("PATCH repos/owner/repo/pulls/12 state=closed\nPOST repos/owner/repo/issues/7/comments body=drift-fixer: RESULT retry main moved on");
+    };
+    setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" })); redo();
+    for (const theirs of ["0.35.2", "0.35.10", "0.36.0"]) { setUp(); version("main", theirs); redo(); }
+  });
+  test("one that cannot be closed needs the maintainer", () => {
     setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" }));
-    expect(merge()).toBe(3);
-    expect(calls()).toContain("no longer merges into main");
+    expect(merge({ FAIL: "PATCH repos/owner/repo/pulls/12" })).toBe(3);
+    expect(calls()).toContain("RESULT needs-you pull request #12 no longer merges into main");
   });
   test("a closed issue: nothing to merge it for, and nothing said", () => {
     setUp(); answer("issues/7", { state: "closed" });
