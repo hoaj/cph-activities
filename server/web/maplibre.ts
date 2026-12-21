@@ -1,10 +1,11 @@
 /** The map on our own tiles: no key, nothing from outside. Loaded only when it is used. */
 import { layers, namedFlavor, type Flavor } from "@protomaps/basemaps";
-import maplibregl from "maplibre-gl";
+import maplibregl, { type StyleSpecification } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { tag } from "../data/map.json";
 import { lang } from "./i18n";
-import { common, FONT, OVER, SOURCES, TRACKS, wire, type Options } from "./map";
+import { FONT, OVER, SOURCES, TRACKS, wire, type CityMap } from "./map";
+import { common, type Options, type View } from "./view";
 
 const LAND = "#f4f1ef", GREEN = "#b9ebae", WOOD = "#a6e0a0", SAND = "#f7eed3";
 const ROAD = "#c5cbe2", MAIN = "#b4bcda", MINOR = "#d6daea", PATH = "#e6e3e6", EDGE = "#f9f8fa";
@@ -26,7 +27,8 @@ const FLAVOR: Flavor = {
 /** Shops, house numbers, and the roads' names and numbers: the pins and our stations are what the map is for. */
 const HIDDEN = /^(pois|address_label|roads_(oneway|shields|labels_.*))$/;
 
-export function createMap(container: HTMLElement, o: Options) {
+/** The map as it is drawn, live and in the pictures of it (scripts/make-pictures.ts). */
+export function style(): StyleSpecification {
   maplibregl.addProtocol("pmtiles", new Protocol().tile);
   const root = `${location.origin}/map/${tag}`;
   const base = layers("protomaps", FLAVOR, { lang })
@@ -34,15 +36,27 @@ export function createMap(container: HTMLElement, o: Options) {
     // one font, as each is a file of its own to wait for; zoomed out our areas' names stand for the tiles' many small neighbourhoods
     .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && { minzoom: 12.5 }) }));
   const labels = base.findIndex((l) => l.type === "symbol");
-  const map = new maplibregl.Map({
-    container,
-    style: {
-      version: 8,
-      glyphs: `${root}/fonts/{fontstack}/{range}.pbf`,
-      sources: { protomaps: { type: "vector", url: `pmtiles://${root}/copenhagen.pmtiles` }, ...SOURCES },
-      layers: [...base.slice(0, labels), ...TRACKS, ...base.slice(labels), ...OVER],
-    },
-    ...common(o),
-  });
-  return wire(maplibregl, map, container, o);
+  return {
+    version: 8,
+    glyphs: `${root}/fonts/{fontstack}/{range}.pbf`,
+    sources: { protomaps: { type: "vector", url: `pmtiles://${root}/copenhagen.pmtiles` }, ...SOURCES },
+    layers: [...base.slice(0, labels), ...TRACKS, ...base.slice(labels), ...OVER],
+  };
+}
+
+/** `view`: where the picture is, which the sheet may change while this loads; `drawn`: the whole of it is there, and it can take the picture's place; or most of it, when a part is long in coming. */
+export function createMap(container: HTMLElement, o: Options, view: () => View, drawn: (map: CityMap) => void) {
+  const map = new maplibregl.Map({ container, style: style(), ...view(), ...common() });
+  const wired = wire(maplibregl, map, container, o);
+  let done = false;
+  const show = () => {
+    if (done) return;
+    done = true;
+    map.resize();
+    map.jumpTo(view());
+    map.redraw();
+    drawn(wired);
+  };
+  map.once("load", show);
+  setTimeout(show, 10_000);
 }
