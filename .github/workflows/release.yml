@@ -72,7 +72,7 @@ jobs:
           BOT_TOKEN: ${{ steps.bot.outputs.token }}
           LEVEL: ${{ inputs.level || 'auto' }}
         # main takes only a pull request that is up to date and green. When main moves meanwhile, GitHub refuses the merge:
-        # then again from the new main. Deleting the branch closes its pull request.
+        # then again from the new main. Deleting the branch closes its pull request; GitHub leaves it after a merge by this token.
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -116,6 +116,7 @@ jobs:
               sleep 20
             done
             if [ -n "$merged" ]; then
+              drop
               git fetch -q origin main
               git checkout -q --detach "$merged"
               break
@@ -212,7 +213,13 @@ jobs:
           done
           ls -la dist
           # --clobber: a rerun of a failed run replaces what an earlier attempt uploaded.
-          gh release upload "$TAG" dist/* --clobber
+          # Three tries: one stalled upload of some 400 (HTTP 408, v0.74.1) would stop the whole release.
+          for try in 1 2 3; do
+            gh release upload "$TAG" dist/* --clobber && exit 0
+            echo "::warning::upload $try of $SKILL failed"
+            sleep $((try * 20))
+          done
+          exit 1
 
   publish:
     needs: [plan, build]
