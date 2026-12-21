@@ -825,3 +825,171 @@ export function ungdomshuset(raw: Raw, date: string): Item[] {
       });
     });
 }
+
+const STENGADE_CONCERT = /^(?:concert|ekstra koncert|release party|showcase|live debut|reunion|jubilæum|battle of the bands|vinterjazz festival|first .*)$/i;
+const STENGADE_PARTY = /^(?:club|dj'?s|christmas party|j-day)$/i;
+
+/** An event at Spillestedet Stengade on Nørrebro, from the programme on its own front page: a concert, or a party or the free NATFEST DJ night in its bar. The venue's categories tell which; it states no prices, only "Free Entry" or a ticket link. */
+export function stengade(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const cats: string[] = e.categories ?? [];
+      const concert = cats.some((c) => STENGADE_CONCERT.test(c));
+      const party = cats.some((c) => STENGADE_PARTY.test(c)) || /^(?:natfest\b|dj\b)/i.test(e.title);
+      return base({
+        id: `stengade:${e.id}`, source: "stengade", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Spillestedet Stengade",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: concert ? ["Koncert"] : party ? ["Natklub"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+const BRUS_BEER = /(?<!\p{L})(?:beer|øl\p{L}*|\p{L}*porter|lager|hops?|brew\p{L}*|street party)(?!\p{L})/iu;
+
+/**
+ * An event at Tapperiet BRUS, To Øl's brewpub at Guldbergsgade 29F on Nørrebro, from its own events calendar: DJ nights on
+ * Fridays and Saturdays (22-02, one row on the evening), beer days such as Baltic Porter Day, beer releases and the street
+ * party outdoors. The CLI already leaves out closing notices, the weeks-long Christmas menu and members-only sessions.
+ */
+export function tapperietbrus(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const text = `${e.title} ${e.description ?? ""}`;
+      return base({
+        id: `tapperietbrus:${e.id}`, source: "tapperietbrus", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Tapperiet BRUS",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: ["voksne"], categories: /dj lineup/i.test(e.category ?? "") ? ["DJ"] : /quiz|bingo/i.test(`${e.category ?? ""} ${e.title}`) ? ["Quiz"] : BRUS_BEER.test(text) ? ["Øl"] : [], indoor: !/street party|gadefest/i.test(e.title),
+        url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** An event at dialekt Beer Bar on Vesterbro, from its own events page: the Dialekt Quiz League, a music bingo, Mød bryggeren (a brewery takes over the taps). A price only when the event's text gives one; the quiz is free to take part in. */
+export function dialektbar(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `dialektbar:${e.id}`, source: "dialektbar", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Dialekt Beer Bar",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: /quiz/i.test(e.title) ? ["Quiz"] : /bingo/i.test(e.title) ? ["Bingo"] : /mød bryggeren|tap takeover/i.test(e.title) ? ["Tap takeover"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** A named night at Café Bopa, the bistro bar on Bopa Plads (Østerbro), from its own events page: a DJ the café names with the genres, a band, or an evening of its own such as New Year's Eve. A night that ends after midnight stays on the date it begins. */
+export function cafebopa(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const time = hhmm(e.time);
+      return base({
+        id: `cafebopa:${e.id}`, source: "cafebopa", title: e.title, date: e.date, time, endTime: hhmm(e.endTime), venue: e.venue ?? "Café Bopa",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: time && time >= "21:00" ? ["voksne"] : [],
+        categories: /(?<!\p{L})dj(?!\p{L})/iu.test(e.title) ? ["DJ"] : /nytår/i.test(e.title) ? ["Nytår"] : /(?<!\p{L})(?:live|koncert|band|trio|kvartet|orkester|orchestra)(?!\p{L})/iu.test(`${e.title} ${e.description ?? ""}`) ? ["Koncert"] : [],
+        indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** An event at Kayak Bar, the harbour bar under Knippelsbro, from its own events list: concerts, DJ nights, music bingo, board games, Lucia i Kayak on the canals. An event with no price says nothing about it: free stays null. */
+export function kayakbar(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const t = e.title ?? "";
+      const category = /koncert|jazzfestival/i.test(t) ? "Koncert" : /\bdj\b|disco/i.test(t) ? "DJ" : /bingo/i.test(t) ? "Bingo" : /brætspil/i.test(t) ? "Brætspil" : /lucia/i.test(t) ? "Lucia" : null;
+      return base({
+        id: `kayakbar:${e.id}`, source: "kayakbar", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Kayak Bar",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        // Lucia i Kayak is on the canals; DJ nights can be on the quay in summer
+        categories: category ? [category] : [], indoor: category === "Lucia" ? false : category === "DJ" || !category ? null : true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** An event at Taphouse, the beer bar with 61 taps on Lavendelstræde by the City Hall Square, from its own events page (its Facebook events): the monthly pub quiz, the monthly blind beer tasting, now and then a release or a tap takeover. */
+export function taphouse(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `taphouse:${e.id}`, source: "taphouse", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Taphouse",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null, audience: [],
+        categories: /quiz/i.test(e.title) ? ["Quiz"] : /smagning|tasting/i.test(e.title) ? ["Ølsmagning"] : /takeover/i.test(e.title) ? ["Tap takeover"] : [], indoor: true,
+        url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const DORTHEA_KINDS: [RegExp, string][] = [
+  [/quiz/i, "Quiz"], [/banko|bingo/i, "Banko"], [/speed\s?dating/i, "Dating"], [/bogklub/i, "Bogklub"], [/broderi|strik|hækl/i, "Håndarbejde"], [/jul på torvet|julemarked/i, "Julemarked"],
+];
+/**
+ * An event at Dorthea's Bar, the neighbourhood bar on Utterslev Torv in Nordvest, from its own ticket shop on pretix:
+ * quizzes, banko, speed dating, the book club with Møllegades Boghandel, crafts nights, and stalls on the square in
+ * December. A price is the ticket's (a quiz ticket is often the team's); several prices are a range in the text.
+ */
+export function dortheasbar(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const p = parsePrice(e.priceText);
+      return base({
+        id: `dortheasbar:${e.id}`, source: "dortheasbar", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Dorthea's Bar",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK) ?? p.min, priceMax: num(e.priceDKK) ?? p.max, free: e.free ?? null,
+        audience: /speed\s?dating/i.test(e.title) ? ["voksne"] : [], categories: DORTHEA_KINDS.filter(([re]) => re.test(e.title)).map(([, c]) => c),
+        indoor: !/på torvet/i.test(e.title), url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** A ticketed event at Restaurant Kareten on Amager or its cellar bar Kellervenner, from the restaurant's own calendar: a stand-up night, a bingo night, a dinner with a programme (Burns Night, Christmas Eve, New Year's Eve). The price is only there when the event's text states it; the event's page links to the shop. */
+export function kareten(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `kareten:${e.id}`, source: "kareten", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Restaurant Kareten",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: /dildo|\b18\s*\+|kun for voksne/i.test(`${e.title} ${e.description ?? ""}`) ? ["voksne"] : [],
+        categories: e.category && !/^andet$/i.test(e.category) ? [e.category] : [], indoor: true, url: e.url ?? e.ticketUrl ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** The house's own categories, in the map's words; one it adds later keeps its own word. */
+const NORDHUS_CATEGORY: Record<string, string> = { koncert: "Koncert", talk: "Foredrag", kreativ: "Workshop", workshop: "Workshop", "mad & drikke": "Mad og drikke", quiz: "Quiz", "dj & dans": "Dans" };
+const NORDHUS_WALK = /^gå(?!\p{L})|gåtur/iu;
+
+/** An event at Nordhus, the culture house with a bar and long-table dinners in Nordhavn, from its own events list: a concert, a talk, folk dance, a workshop, a theme dinner or a walk from the house. The dinner beside an evening is not its price. */
+export function nordhus(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      // a talk or a concert whose text speaks of a gåtur is no walk
+      const walk = NORDHUS_WALK.test(e.title) || (!e.categories?.length && NORDHUS_WALK.test(e.description ?? ""));
+      const categories = (e.categories ?? []).map((c: string) => {
+        const word = c.trim().toLowerCase();
+        if (word === "musik & fællesskab") return /dans/i.test(e.title) ? "Dans" : "Musik";
+        return NORDHUS_CATEGORY[word] ?? word.charAt(0).toUpperCase() + word.slice(1);
+      });
+      return base({
+        id: `nordhus:${e.id}`, source: "nordhus", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Nordhus",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: categories.length ? categories : walk ? ["Gåtur"] : [], indoor: !walk, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}

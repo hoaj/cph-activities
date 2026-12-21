@@ -2,7 +2,7 @@
 name: salsavida
 description: Use when the user asks for salsa or bachata dancing in Copenhagen or Frederiksberg (a social, a Latin dance night, a drop-in class before a social), or what dance socials are on on a day, a weekend or in the next two weeks. Reads Salsa Vida's guide to Copenhagen on salsavida.com, which lists the regular socials (Salsa Libre at Kedelhallen and The Old Irish Pub, Non Stop Bachata at Johannesgården, Salsa4Water at Urban House, Dios Mio at Kulturstationen Vanløse) and one-off parties: each date with start, end, place, price, the organiser and its link. Read only.
 ---
-<!-- version: 0.67.0 -->
+<!-- version: 0.68.0 -->
 
 # salsavida
 

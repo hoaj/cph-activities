@@ -1,0 +1,39 @@
+{
+  "task": "event-list",
+  "startPath": "/da/kalender/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /da/kalender/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "kareten.dk",
+      "path": "/da/kalender/",
+      "file": "GET-da-kalender.shape.json",
+      "pages": [
+        "/da/kalender/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /tickets/:id/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "kareten.dk",
+      "path": "/tickets/:id/",
+      "file": "GET-tickets-id.shape.json",
+      "pages": [
+        "/tickets/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

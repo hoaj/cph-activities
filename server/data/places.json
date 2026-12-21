@@ -62,5 +62,15 @@
   { "key": "a:dortheavej 61", "name": "Ungdomshuset", "lat": 55.708802, "lng": 12.523442 },
   { "key": "n:sidste mole", "source": "facebook", "name": "Sidste Mole, Sydløbsvej", "lat": 55.636732, "lng": 12.540743 },
   { "key": "n:rain dogs nv", "source": "facebook", "name": "Rain Dogs NV, Borgskrivervej 1", "lat": 55.709005, "lng": 12.538672 },
-  { "key": "a:borgskrivervej 1", "name": "Rain Dogs NV", "lat": 55.709005, "lng": 12.538672 }
+  { "key": "a:borgskrivervej 1", "name": "Rain Dogs NV", "lat": 55.709005, "lng": 12.538672 },
+  { "key": "a:stengade 18", "name": "Spillestedet Stengade", "lat": 55.68821, "lng": 12.555656 },
+  { "key": "a:guldbergsgade 29f", "name": "Tapperiet BRUS", "lat": 55.691874, "lng": 12.555714 },
+  { "key": "a:viktoriagade 1", "name": "Dialekt Beer Bar", "lat": 55.672482, "lng": 12.557516 },
+  { "key": "a:løgstørgade 8", "name": "Café Bopa", "lat": 55.705255, "lng": 12.581425 },
+  { "key": "a:børskaj 12", "name": "Kayak Bar", "lat": 55.675267, "lng": 12.586764 },
+  { "key": "a:lavendelstræde 15", "name": "Taphouse", "lat": 55.67616, "lng": 12.57148 },
+  { "key": "a:utterslev torv 6", "name": "Dorthea's Bar", "lat": 55.709978, "lng": 12.517315 },
+  { "key": "a:hollænderdybet 1", "name": "Restaurant Kareten", "lat": 55.664791, "lng": 12.599539 },
+  { "key": "a:århusgade 124a", "name": "Nordhus", "lat": 55.707134, "lng": 12.592713 },
+  { "key": "n:warpigs brewpub", "source": "facebook", "name": "Warpigs Brewpub, Flæsketorvet 25", "lat": 55.668568, "lng": 12.559886 }
 ]
