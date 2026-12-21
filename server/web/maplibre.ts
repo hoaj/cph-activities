@@ -60,6 +60,8 @@ export function style(dark: boolean): StyleSpecification {
   const labels = base.findIndex((l) => l.type === "symbol");
   return {
     version: 8,
+    // the theme changes at once, as the page's own colours do
+    transition: { duration: 0, delay: 0 },
     glyphs: `${root}/fonts/{fontstack}/{range}.pbf`,
     sources: { protomaps: { type: "vector", url: `pmtiles://${root}/copenhagen.pmtiles` }, ...SOURCES },
     layers: [...base.slice(0, labels), ...tracks(dark), ...base.slice(labels), ...over(dark)],
@@ -68,19 +70,26 @@ export function style(dark: boolean): StyleSpecification {
 
 /** `view`: where the picture is, which the sheet may change while this loads; `drawn`: the whole of it is there, and it can take the picture's place; or most of it, when a part is long in coming. */
 export function createMap(container: HTMLElement, o: Options, view: () => View, drawn: (map: CityMap) => void) {
-  const map = new maplibregl.Map({ container, style: style(isDark()), ...view(), ...common() });
+  let dark = isDark();
+  const map = new maplibregl.Map({ container, style: style(dark), ...view(), ...common() });
   const wired = wire(maplibregl, map, container, o, style);
   let done = false;
   const show = () => {
     if (done) return;
     done = true;
     map.resize();
-    // changed while it loaded
     wired.theme();
     map.jumpTo(view());
     map.redraw();
     drawn(wired);
   };
-  map.once("load", show);
+  /** The theme changed while it loaded, as when the theme's button is the first press: drawn in the new one before it is seen. */
+  const loaded = () => {
+    if (dark === isDark()) return show();
+    dark = isDark();
+    wired.theme();
+    map.once("idle", loaded);
+  };
+  map.once("load", loaded);
   setTimeout(show, 10_000);
 }
