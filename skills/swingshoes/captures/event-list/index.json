@@ -1,0 +1,65 @@
+{
+  "task": "event-list",
+  "startPath": "/events/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /events/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "swingshoes.dk",
+      "path": "/events/",
+      "file": "GET-events.shape.json",
+      "pages": [
+        "/events/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /wp-admin/admin-ajax.php",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "swingshoes.dk",
+      "path": "/wp-admin/admin-ajax.php",
+      "file": "POST-wp-admin-admin-ajax.php.shape.json",
+      "pages": [
+        "/events/"
+      ],
+      "seen": 1,
+      "aborted": 1
+    },
+    {
+      "operation": "POST /wp-json/swingshoes/v1/px",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "swingshoes.dk",
+      "path": "/wp-json/swingshoes/v1/px",
+      "file": "POST-wp-json-swingshoes-v1-px.shape.json",
+      "pages": [
+        "/events/"
+      ],
+      "seen": 1,
+      "aborted": 1
+    },
+    {
+      "operation": "POST /",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "swingshoes.dk",
+      "path": "/",
+      "file": "POST-root.shape.json",
+      "pages": [
+        "/events/"
+      ],
+      "seen": 1,
+      "aborted": 1
+    }
+  ]
+}

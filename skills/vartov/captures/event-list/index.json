@@ -1,0 +1,39 @@
+{
+  "task": "event-list",
+  "startPath": "/kalender",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /kalender",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "grundtvigskforum.dk",
+      "path": "/kalender",
+      "file": "GET-kalender.shape.json",
+      "pages": [
+        "/kalender"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /kalender/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "grundtvigskforum.dk",
+      "path": "/kalender/:id",
+      "file": "GET-kalender-id.shape.json",
+      "pages": [
+        "/kalender/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

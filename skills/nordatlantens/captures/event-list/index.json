@@ -1,0 +1,39 @@
+{
+  "task": "event-list",
+  "startPath": "/kalender",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /kalender",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.nordatlantens.dk",
+      "path": "/kalender",
+      "file": "GET-kalender.shape.json",
+      "pages": [
+        "/kalender"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /arrangement/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.nordatlantens.dk",
+      "path": "/arrangement/:id",
+      "file": "GET-arrangement-id.shape.json",
+      "pages": [
+        "/arrangement/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

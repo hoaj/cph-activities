@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "forelsketienfart",
   repo: "hoaj/cph-activities",
-  version: "0.69.0",
+  version: "0.70.0",
   generatedWith: "0.35.3",
   origin: "https://forelsketienfart.dk",
   graphqlPath: "/graphql",

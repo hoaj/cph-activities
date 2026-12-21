@@ -1,0 +1,190 @@
+{
+  "operation": "GET /match/:id",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "tophaandbold.dk",
+  "method": "GET",
+  "path": "/match/:id",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "access-control-allow-headers": null,
+        "access-control-allow-methods": null,
+        "access-control-allow-origin": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "referrer-policy": null,
+        "server": null,
+        "x-content-type-options": null,
+        "x-fastcgi-cache": null,
+        "x-fastcgi-no-cache": null,
+        "x-frame-options": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "id": {
+              "type": "number"
+            },
+            "number": {
+              "type": "number"
+            },
+            "start_time": {
+              "type": "string",
+              "format": "datetime"
+            },
+            "time": {
+              "type": "string"
+            },
+            "time_running": {
+              "type": "number"
+            },
+            "created": {
+              "type": "number"
+            },
+            "capacity": {
+              "type": "number"
+            },
+            "spectators": {
+              "type": "number"
+            },
+            "visible_on_livescore": {
+              "type": "boolean"
+            },
+            "statistics_type": {
+              "type": "string"
+            },
+            "round": {
+              "type": "number"
+            },
+            "score": {
+              "type": "string"
+            },
+            "halftime_score": {
+              "type": "string"
+            },
+            "teams": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "short_name": {
+                    "type": "string"
+                  },
+                  "logo": {
+                    "type": "string"
+                  },
+                  "logo_small": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "season": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            },
+            "league": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": "string"
+                },
+                "statistics_type": {
+                  "type": "string"
+                }
+              }
+            },
+            "bracket": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "number"
+                },
+                "number": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "arena": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            },
+            "tv_channel": {
+              "type": "null"
+            },
+            "players": {
+              "type": "array"
+            },
+            "status": {
+              "type": "string"
+            },
+            "events": {
+              "type": "array"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

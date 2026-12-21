@@ -1,0 +1,15 @@
+// From captures/event-list/GET-en-event-id.shape.json: an event's own page in English.
+import { z } from "zod";
+import { defineOperation } from "../runtime/operation";
+import { slugOf } from "../lib/events";
+import { eventFields, eventPage, slug } from "../lib/pages";
+
+export default defineOperation({
+  name: "GET /en/event/:id/",
+  effect: "read",
+  rest: { method: "GET", path: "/en/event/:id/" },
+  html: { fields: eventFields },
+  variables: z.object({ id: slug }),
+  response: eventPage,
+  needs: { id: { from: "GET /en/event/", pick: (r: { events: { href: string | null; kind: string | null }[] }) => slugOf((r.events.find((e) => e.kind === "permanent") ?? r.events[0])?.href) } },
+});
