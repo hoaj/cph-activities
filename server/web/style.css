@@ -231,18 +231,14 @@ a.tool { color: var(--ink); text-decoration: none; }
 #tilt[aria-pressed="false"] { color: var(--mute); text-decoration: line-through; }
 /* the map's own button for where the visitor is: #locate presses it */
 .maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { display: none; }
-/* each pin in its first event's colour; the number of its events on a badge */
+/* each pin in its first event's colour */
 .pin { --c: var(--brand); width: 22px; height: 22px; padding: 0; border: 2px solid #fff; border-radius: 99px; background: var(--c); box-shadow: 0 1px 6px rgb(15 23 42 / 0.4); }
-.pin b { position: absolute; left: 12px; top: -13px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #fff; color: var(--ink); font: 700 12px/20px Inter, sans-serif; text-align: center; box-shadow: 0 1px 3px rgb(15 23 42 / 0.4); }
 .pin.now { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 18%, transparent), 0 1px 6px rgb(15 23 42 / 0.4); }
 .pin.on { width: 30px; height: 30px; border-width: 3px; box-shadow: 0 0 0 6px var(--c), 0 4px 14px rgb(15 23 42 / 0.45); }
-.pin.on b { left: 22px; top: -16px; }
-/* zoomed out: dots, with no number or glow, and room around them to be pressed; the pressed one is a full pin */
+/* zoomed out: dots, with no glow, and room around them to be pressed; the pressed one is a full pin */
 .pin::after { content: ""; position: absolute; inset: -8px; border-radius: 99px; }
 [data-zoom="far"] .pin:not(.on) { width: 12px; height: 12px; border-width: 2px; box-shadow: 0 1px 3px rgb(15 23 42 / 0.35); }
-[data-zoom="far"] .pin:not(.on) b { display: none; }
 [data-zoom="mid"] .pin:not(.on) { width: 16px; height: 16px; }
-[data-zoom="mid"] .pin:not(.on) b { left: 8px; top: -12px; min-width: 18px; height: 18px; padding: 0 5px; font-size: 11px; line-height: 18px; }
 /* where the visitor is: sky blue, the colour of no category's pin */
 .maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: #0ea5e9; }
 .maplibregl-popup, .mapboxgl-popup { z-index: 70; }
