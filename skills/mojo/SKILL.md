@@ -2,7 +2,7 @@
 name: mojo
 description: "Use when the user asks for live blues, jazz, americana, soul or a jam session at Mojo Blues Bar (Løngangstræde 21C, Copenhagen K, by Rådhuspladsen), late-night live music in the city centre, or what is on at Mojo on a day, a weekend or in a period. Reads the bar's own calendar on mojo.dk: a concert or a jam nearly every evening, with start, price (often free), a line about the band and the ticket link. Read only."
 ---
-<!-- version: 0.72.1 -->
+<!-- version: 0.72.2 -->
 
 # mojo
 

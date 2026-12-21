@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "knockknock",
   repo: "hoaj/cph-activities",
-  version: "0.72.1",
+  version: "0.72.2",
   generatedWith: "0.35.3",
   origin: "https://www.knockknockcomedyclub.com",
   graphqlPath: "/graphql",
