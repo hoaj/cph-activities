@@ -4,7 +4,7 @@
  * lists its events with schema.org Event data, and a few questions answered from the same numbers. Danish at its own
  * path, English at `?lang=en`, each canonical to itself, the pair named by hreflang (the pattern of boligher.dk).
  */
-import { addDays, copenhagen, days as daysFrom, weekendOf } from "./clock";
+import { addDays, copenhagen, DAYS, days as daysFrom, weekendOf } from "./clock";
 import { today } from "./collect/schedule";
 import { asset, type Asset } from "./assets";
 import type { Day, Event, Place } from "./api";
@@ -351,7 +351,18 @@ export function sharedHtml(html: string, day: Day, id: string): string | null {
   if (!e) return null;
   const place = e.venue ?? day.places.find((p) => p.id === e.placeId)?.name;
   const when = dateText(day.day, "da").replace(/^./, (c) => c.toUpperCase()) + (e.start ? ` kl. ${time(e.start)}` : "");
-  const [title, description, url] = [e.title, [when, place].filter(Boolean).join(" · "), ORIGIN + eventPath(day.day, e)].map(escapeHtml);
+  return withHead(html, e.title, [when, place].filter(Boolean).join(" · "), eventPath(day.day, e));
+}
+
+/** The same for a shared place, ?p=<id>: its name, and its address; null when it is not among the day's. */
+export function sharedPlaceHtml(html: string, day: Day, id: string): string | null {
+  const p = day.places.find((x) => x.id === id);
+  if (!p) return null;
+  return withHead(html, p.name || p.address || da.place, [`Begivenheder de næste ${DAYS} dage`, p.name && p.address].filter(Boolean).join(" · "), `/?p=${encodeURIComponent(p.id)}`);
+}
+
+function withHead(html: string, ...head: [title: string, description: string, path: string]): string {
+  const [title, description, url] = [head[0], head[1], ORIGIN + head[2]].map(escapeHtml);
   return html
     .replace(/<title>[^<]*<\/title>/, () => `<title>${title} · kbh, hva&#39; sker der</title>`)
     .replace(/(<meta (?:name="description"|property="og:description") content=")[^"]*/g, (_, m: string) => m + description)
@@ -360,10 +371,10 @@ export function sharedHtml(html: string, day: Day, id: string): string | null {
 }
 
 /** `page`: the page as it is sent; `days`: a day as the page gets it (src/api). A day is read once for each of its versions. */
-export function createShared(page: Asset, days: (day: string) => Asset | null) {
+export function createShared(page: Asset, days: (day: string) => Asset | null, now: () => number = Date.now) {
   const html = new TextDecoder().decode(page.body);
   const read = new Map<string, { etag: string; day: Day }>();
-  return (d: string, id: string): Asset | null => {
+  const dayAt = (d: string): Day | null => {
     const sent = days(d);
     if (!sent) return null;
     let have = read.get(d);
@@ -372,7 +383,21 @@ export function createShared(page: Asset, days: (day: string) => Asset | null) {
       if (read.size > 20) read.clear();
       read.set(d, (have = { etag: sent.etag, day: JSON.parse(new TextDecoder().decode(sent.body)) as Day }));
     }
-    const out = sharedHtml(html, have.day, id);
+    return have.day;
+  };
+  return (params: URLSearchParams): Asset | null => {
+    const [d, e, p] = ["d", "e", "p"].map((k) => params.get(k));
+    let out: string | null = null;
+    if (d && e) {
+      const day = dayAt(d);
+      out = day && sharedHtml(html, day, e);
+    } else if (p) {
+      // the first of the 14 days it has something on
+      for (const at of daysFrom(today(now()))) {
+        const day = dayAt(at);
+        if ((out = day && sharedPlaceHtml(html, day, p))) break;
+      }
+    }
     return out === null ? null : asset(out, page.type, page.cache);
   };
 }

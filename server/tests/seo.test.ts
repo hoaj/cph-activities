@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
-import { createPages, createShared, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml, sharedHtml } from "../src/seo";
+import { createPages, createShared, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml, sharedHtml, sharedPlaceHtml } from "../src/seo";
 import { da } from "../web/i18n";
 
 const event = (over: Partial<Event>): Event => ({
@@ -196,5 +196,25 @@ describe("a shared event's address", () => {
     expect(shared.html).toContain('<meta property="og:title" content="Julekoncert">');
     expect(shared.site).toBe("1");
     for (const path of ["/", "/?d=2026-12-11&e=gone", "/?d=2026-01-01&e=kulturkbh:1@2026-12-11T19:00"]) expect((await get(path)).html).toBe(await front());
+  });
+
+  test("a place's has its name and address in the head", async () => {
+    const html = sharedPlaceHtml(await front(), day, "p1")!;
+    expect(head(html, /<title>([^<]*)<\/title>/)).toBe("Vor Frue Kirke · kbh, hva&#39; sker der");
+    expect(head(html, /<meta property="og:title" content="([^"]*)"/)).toBe("Vor Frue Kirke");
+    expect(head(html, /<meta property="og:description" content="([^"]*)"/)).toBe("Begivenheder de næste 14 dage · Nørregade 8");
+    expect(head(html, /<meta property="og:url" content="([^"]*)"/)).toBe(`${ORIGIN}/?p=p1`);
+    expect(head(sharedPlaceHtml(await front(), day, "p2")!, /<meta property="og:description" content="([^"]*)"/)).toBe("Begivenheder de næste 14 dage");
+    expect(sharedPlaceHtml(await front(), day, "gone")).toBeNull();
+  });
+
+  test("a place's, served: from whichever of the 14 days has it, else the page as it is", async () => {
+    const page = asset(await front(), "text/html; charset=utf-8", "no-cache");
+    const days = (d: string) => (d === "2026-12-11" ? asset(JSON.stringify(day), "application/json", "no-cache") : null);
+    const shared = createShared(page, days, () => Date.parse("2026-12-09T12:00:00Z"));
+    const app = createApp({ log: () => {}, site: { files: new Map([["/", page]]), map: new Map(), headers: {} }, days, shared });
+    const get = async (path: string) => (await app(new Request(`http://localhost${path}`))).text();
+    expect(await get("/?p=p1")).toContain('<meta property="og:title" content="Vor Frue Kirke">');
+    expect(await get("/?p=gone")).toBe(await front());
   });
 });
