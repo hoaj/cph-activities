@@ -46,6 +46,8 @@ export interface CollectorOptions {
   geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
   tickMs?: number;
+  /** Sources at work at once. Default 8. */
+  atOnce?: number;
   /** The analysis, and the organisers' pages, are off without it. */
   llm?: LlmConfig | null;
   ask?: typeof ask;
@@ -388,8 +390,23 @@ export function createCollector(o: CollectorOptions) {
       log("pages_failed", { source, message: (e as Error).message.slice(0, 300) });
     }
   }
+  // every source is due at the same hours: so many at once at most, the others wait their turn, so the server's memory
+  // does not grow with the number of sources
+  let free = o.atOnce ?? 8;
+  const waiting: (() => void)[] = [];
+  async function inTurn(f: () => Promise<void>): Promise<void> {
+    if (free) free--;
+    else await new Promise<void>((go) => waiting.push(go));
+    try {
+      if (!abort.signal.aborted) await f();
+    } finally {
+      const next = waiting.shift();
+      if (next) next();
+      else free++;
+    }
+  }
   const visit = (source: Source): Promise<void> => {
-    if (!flights.has(source)) flights.set(source, work(source).finally(() => flights.delete(source)));
+    if (!flights.has(source)) flights.set(source, inTurn(() => work(source)).finally(() => flights.delete(source)));
     return flights.get(source)!;
   };
   /** The store has rows or pages whose places have not been looked for. */
