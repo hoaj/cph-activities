@@ -9,6 +9,7 @@ import { today } from "./collect/schedule";
 import { asset, type Asset } from "./assets";
 import type { Day, Event, Place } from "./api";
 import { da, en, type Lang } from "../web/i18n";
+import { THEME_CSP, THEME_SCRIPT } from "./theme";
 
 export const ORIGIN = "https://kbh.hvaskerder.dk";
 
@@ -180,27 +181,30 @@ function faq(id: LandingId, shown: Shown[], lang: Lang, from: string): { q: stri
 
 const CSS = `@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url("/fonts/space-grotesk.woff2") format("woff2"); }
+/* the map page's colours (web/style.css), dark too when the visitor chose it there */
+:root { --bg: #fff; --text: #334155; --ink: #0f172a; --mute: #5b6779; --line: #e3e6ee; --soft: #f3f5f8; --brand: #16142b; color-scheme: light; }
+:root[data-theme="dark"] { --bg: #14131f; --text: #d0cdde; --ink: #f4f2fb; --mute: #a5a2ba; --line: #3d3a56; --soft: #2f2d44; --brand: #f1eefb; color-scheme: dark; }
 * { box-sizing: border-box; }
-body { margin: 0; background: #fff; color: #334155; font: 16px/1.5 Inter, system-ui, sans-serif; }
-a { color: #16142b; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid #e3e6ee; }
-header a.home { display: inline-flex; align-items: center; gap: 10px; color: #0f172a; font: 700 20px/1 "Space Grotesk", sans-serif; text-decoration: none; }
-header a.lang { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 99px; background: #f3f5f8; color: #0f172a; font-weight: 600; text-decoration: none; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Inter, system-ui, sans-serif; }
+a { color: var(--brand); }
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+header a.home { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font: 700 20px/1 "Space Grotesk", sans-serif; text-decoration: none; }
+header a.lang { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 99px; background: var(--soft); color: var(--ink); font-weight: 600; text-decoration: none; }
 main { max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
-h1 { margin: 0 0 8px; color: #0f172a; font: 700 32px/1.15 "Space Grotesk", sans-serif; }
-h2 { margin: 32px 0 8px; color: #0f172a; font: 700 22px/1.2 "Space Grotesk", sans-serif; }
-p.lead { margin: 0 0 16px; color: #5b6779; }
+h1 { margin: 0 0 8px; color: var(--ink); font: 700 32px/1.15 "Space Grotesk", sans-serif; }
+h2 { margin: 32px 0 8px; color: var(--ink); font: 700 22px/1.2 "Space Grotesk", sans-serif; }
+p.lead { margin: 0 0 16px; color: var(--mute); }
 nav ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; list-style: none; }
-nav a { display: inline-block; padding: 8px 14px; border-radius: 99px; background: #f3f5f8; color: #0f172a; text-decoration: none; font-weight: 600; font-size: 15px; }
-nav a[aria-current] { background: #16142b; color: #fff; }
+nav a { display: inline-block; padding: 8px 14px; border-radius: 99px; background: var(--soft); color: var(--ink); text-decoration: none; font-weight: 600; font-size: 15px; }
+nav a[aria-current] { background: var(--brand); color: var(--bg); }
 ol { margin: 0; padding: 0; list-style: none; }
-li.event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid #e3e6ee; }
-li.event time { grid-row: span 3; color: #0f172a; font-weight: 700; }
-li.event a.title { color: #0f172a; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+li.event { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+li.event time { grid-row: span 3; color: var(--ink); font-weight: 700; }
+li.event a.title { color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
 li.event a.title:hover { text-decoration: underline; }
-li.event span { color: #5b6779; font-size: 14px; }
+li.event span { color: var(--mute); font-size: 14px; }
 .cta { display: inline-block; margin-top: 24px; font-weight: 600; }
-dl dt { margin-top: 16px; color: #0f172a; font-weight: 600; }
+dl dt { margin-top: 16px; color: var(--ink); font-weight: 600; }
 dl dd { margin: 4px 0 0; }`;
 
 function document(p: { title: string; description: string; path: string; lang: Lang; ld: unknown; main: string }): string {
@@ -231,6 +235,7 @@ function document(p: { title: string; description: string; path: string; lang: L
 <meta property="og:image:alt" content="hva’skerder">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
+${THEME_SCRIPT}
 <link rel="icon" href="/favicon.ico?v=pin" sizes="64x64">
 <link rel="icon" href="/icon.svg?v=pin" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-192.png?v=pin">
@@ -373,7 +378,7 @@ export function createShared(page: Asset, days: (day: string) => Asset | null) {
 }
 
 const PAGE_HEADERS = {
-  "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "content-security-policy": `default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; script-src ${THEME_CSP} https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-content-type-options": "nosniff",
 };

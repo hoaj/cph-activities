@@ -1,10 +1,12 @@
 /** The map before it is live: a ready-made picture of it with the pins on it, so that the page is there at once. It lies over the live map until that one is drawn. */
 import type { CityMap } from "./map";
+import deskDark from "./pictures/desk-dark.webp";
 import desk from "./pictures/desk.webp";
+import phoneDark from "./pictures/phone-dark.webp";
 import phone from "./pictures/phone.webp";
-import { CITY, common, dress, mercator, PICTURED, pinButton, square, type Box, type Options, type Pin, type View } from "./view";
+import { CITY, common, dress, isDark, mercator, PICTURED, pinButton, square, type Box, type Options, type Pin, type View } from "./view";
 
-const PICTURES = [{ src: phone, ...PICTURED.phone }, { src: desk, ...PICTURED.desk }];
+const PICTURES = [{ light: phone, dark: phoneDark, ...PICTURED.phone }, { light: desk, dark: deskDark, ...PICTURED.desk }];
 
 const between = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
@@ -33,11 +35,16 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
   const buttons = new Map<string, HTMLButtonElement>();
   const points = new Map<string, { x: number; y: number }>();
   let at = { size: 0, x: 0, y: 0 };
+  let shown = PICTURES[0]!;
   let width = 0;
   let held = false;
   const put = (id: string) => {
     const { x, y } = points.get(id)!;
     buttons.get(id)!.style.transform = `translate(${x * at.size - at.x}px, ${y * at.size - at.y}px) translate(-50%, -50%)`;
+  };
+  const paint = () => {
+    const src = isDark() ? shown.dark : shown.light;
+    if (width && img.getAttribute("src") !== src) img.src = src;
   };
   function place(): void {
     // the page may not be laid out yet; and once it is held, a sheet that moves leaves what is on the map where it was
@@ -46,8 +53,9 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
     at = opening(width, container.clientHeight, o.padding(), common().maxBounds);
     const zoom = Math.log2(at.size / 512);
     container.dataset.zoom = zoom < 11 ? "far" : "mid";
-    const { src, box, zoom: made } = PICTURES.toSorted((a, b) => Math.abs(a.zoom - zoom) - Math.abs(b.zoom - zoom))[0]!;
-    if (img.getAttribute("src") !== src) img.src = src;
+    shown = PICTURES.toSorted((a, b) => Math.abs(a.zoom - zoom) - Math.abs(b.zoom - zoom))[0]!;
+    paint();
+    const { box, zoom: made } = shown;
     const { a, b } = square(box);
     const full = 512 * 2 ** made;
     // moved and scaled, not laid out anew: that would be a layout shift
@@ -74,6 +82,7 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
     show: live,
     areas: (ids) => void (ids.length && live()),
     resize: place,
+    theme: paint,
     locate: () => (live(), true),
   };
   return {

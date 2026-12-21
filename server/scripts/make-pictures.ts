@@ -1,4 +1,4 @@
-// One-off: draws the map to web/pictures/, which the page shows until the live map is there. Run it again when the
+// One-off: draws the map to web/pictures/, light and dark, which the page shows until the live map is there. Run it again when the
 // map's look (web/maplibre.ts, web/map.ts), its areas, stations or tiles change. Needs the map data (get-map.ts).
 // Uses the system Chrome headless (SITE_CLI_CHROME, else the macOS default), no dependency.
 //   bun server/scripts/make-pictures.ts
@@ -19,13 +19,14 @@ import { style } from ${JSON.stringify(join(web, "maplibre.ts"))};
 import { badge } from ${JSON.stringify(join(web, "map.ts"))};
 import { PICTURED, square } from ${JSON.stringify(join(web, "view.ts"))};
 await document.fonts.load("700 16px Inter");
-for (const [name, { zoom, box: bounds }] of Object.entries(PICTURED)) {
-  const { a, b } = square(bounds), size = 512 * 2 ** zoom;
+for (const [size, { zoom, box: bounds }] of Object.entries(PICTURED)) for (const dark of [false, true]) {
+  const name = size + (dark ? "-dark" : "");
+  const { a, b } = square(bounds), world = 512 * 2 ** zoom;
   const box = document.createElement("div");
-  box.style.cssText = \`width:\${Math.round((b.x - a.x) * size)}px;height:\${Math.round((b.y - a.y) * size)}px\`;
+  box.style.cssText = \`width:\${Math.round((b.x - a.x) * world)}px;height:\${Math.round((b.y - a.y) * world)}px\`;
   document.body.append(box);
-  const map = new maplibregl.Map({ container: box, style: style(), bounds, interactive: false, attributionControl: false, pixelRatio: 2, fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true } });
-  map.on("styleimagemissing", ({ id }) => /^(S|M|SM)$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
+  const map = new maplibregl.Map({ container: box, style: style(dark), bounds, interactive: false, attributionControl: false, pixelRatio: 2, fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true } });
+  map.on("styleimagemissing", ({ id }) => /^(S|M|SM)(-dark)?$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
   await map.once("idle");
   const blob = await new Promise((done) => map.getCanvas().toBlob(done, "image/webp", 0.75));
   await fetch("/made/" + name, { method: "POST", body: blob });

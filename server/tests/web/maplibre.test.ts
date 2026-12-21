@@ -16,8 +16,24 @@ test("zoomed in close the map names the streets, and still has no road numbers, 
   (globalThis as any).location ??= { origin: "http://localhost" };
   const { style } = await import("../../web/maplibre");
   const { FONT } = await import("../../web/map");
-  const layers = style().layers as any[];
+  const layers = style(false).layers as any[];
   const streets = layers.filter((l) => l.id.startsWith("roads_labels_"));
   expect(streets.map((l) => [l.id, l.minzoom, l.layout["text-font"]])).toEqual([["roads_labels_minor", 15, FONT], ["roads_labels_major", 14, FONT]]);
   expect(layers.filter((l) => /^(pois|address_label|roads_(oneway|shields))$/.test(l.id))).toEqual([]);
+});
+
+test("the dark map is the light one in other colours: the same layers, in the same order, with the same filters", async () => {
+  globalThis.matchMedia ??= (() => ({ matches: false })) as any;
+  (globalThis as any).location ??= { origin: "http://localhost" };
+  const { style } = await import("../../web/maplibre");
+  const shape = (dark: boolean) => style(dark).layers.map((l: any) => [l.id, l.type, l.minzoom, l.maxzoom, l.filter]);
+  expect(shape(true)).toEqual(shape(false));
+  expect(style(true).layers).not.toEqual(style(false).layers);
+});
+
+test("the page's land, seen where the picture does not reach, is the map's", async () => {
+  const { style } = await import("../../web/maplibre");
+  const css = await Bun.file(`${import.meta.dir}/../../web/style.css`).text();
+  const lands = [...css.matchAll(/--land: (#[0-9a-f]{6});/g)].map((m) => m[1]);
+  expect(lands).toEqual([false, true].map((dark) => (style(dark).layers.find((l) => l.id === "background") as any).paint["background-color"]));
 });

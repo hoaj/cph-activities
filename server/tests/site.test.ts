@@ -56,7 +56,8 @@ describe("the page", () => {
   test("may load and run nothing but what is here, and Cloudflare's counter of page views", async () => {
     const csp = (await get("/")).headers.get("content-security-policy")!;
     expect(csp).toContain("default-src 'none'");
-    expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com;");
+    const theme = (await (await fetch(base + "/")).text()).match(/<script>(.*?)<\/script>/)![1]!;
+    expect(csp).toContain(`script-src 'self' 'sha256-${new Bun.CryptoHasher("sha256").update(theme).digest("base64")}' https://static.cloudflareinsights.com;`);
     expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com;");
     expect(csp.replaceAll(/https:\/\/(static\.)?cloudflareinsights\.com/g, "")).not.toMatch(/https?:|\*/);
   });
@@ -67,8 +68,8 @@ describe("the page", () => {
     expect(text(entry)).not.toContain("pmtiles://");
     expect([...site.files.keys()].some((p) => p.endsWith(".js") && text(p).includes("pmtiles://"))).toBe(true);
     // the pictures shown before it are the page's own, kept for good
-    const pictures = [...text(entry).matchAll(/\/assets\/(?:phone|desk)-[^"]+\.webp/g)].map((m) => site.files.get(m[0])!);
-    expect(pictures.map((f) => [f.type, f.cache.includes("immutable")])).toEqual([["image/webp", true], ["image/webp", true]]);
+    const pictures = [...text(entry).matchAll(/\/assets\/(?:phone|desk)(?:-dark)?-[^"]+\.webp/g)].map((m) => site.files.get(m[0])!);
+    expect(pictures.map((f) => [f.type, f.cache.includes("immutable")])).toEqual(Array(4).fill(["image/webp", true]));
   });
   test("shows the credit for the map", async () => {
     const html = await (await fetch(base + "/")).text();

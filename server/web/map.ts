@@ -1,12 +1,12 @@
 /** What is on the live map (maplibre.ts): the areas, the stations, the pins and the card at a pin. */
 import type maplibregl from "maplibre-gl";
-import type { LayerSpecification } from "maplibre-gl";
+import type { FilterSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
 import areas from "../data/areas-simple.geojson" with { type: "json" };
 import stations from "../data/stations.geojson" with { type: "json" };
 import lines from "../data/transit-lines.geojson" with { type: "json" };
 import { t } from "./i18n";
 import { AREAS, type Place } from "./model";
-import { dress, frameOf, pinButton, type Options, type Pin } from "./view";
+import { dress, frameOf, isDark, pinButton, type Options, type Pin } from "./view";
 
 const CARD = 520;
 /** Between the pin and the card. */
@@ -18,9 +18,10 @@ const ms = (n: number): number => (still.matches ? 0 : n);
 const pointer = matchMedia("(hover: hover) and (pointer: fine)");
 
 /** The S-train's and the Metro's colours, for their stations and lines; quieter than the events' pins. */
-const LINE: Record<string, string> = { S: "#c0392b", M: "#475569" };
-/** A station's badge by its mode: a white disc with a thin ring and its letter, side by side at a station of both. */
-export function badge(mode: string): ImageData {
+const LINE: Record<string, string> = { S: "#c0392b", M: "#475569" }, LINE_DARK: Record<string, string> = { S: "#ef7d70", M: "#a3b1c6" };
+/** A station's badge by its name in the style, its mode and in the dark "-dark": a white (dark) disc with a thin ring and its letter, side by side at a station of both. */
+export function badge(name: string): ImageData {
+  const [mode, dark] = name.split("-") as [string, string?];
   const d = 26; // 13 px at pixelRatio 2
   const c = document.createElement("canvas");
   c.width = d * mode.length + 2 * (mode.length - 1);
@@ -33,9 +34,9 @@ export function badge(mode: string): ImageData {
   [...mode].forEach((letter, i) => {
     const x = d / 2 + i * (d + 2);
     g.beginPath(), g.arc(x, d / 2, d / 2 - 1.5, 0, 2 * Math.PI);
-    g.fillStyle = "#ffffff";
+    g.fillStyle = dark ? "#1f1d2e" : "#ffffff";
     g.fill();
-    g.strokeStyle = g.fillStyle = LINE[letter]!;
+    g.strokeStyle = g.fillStyle = (dark ? LINE_DARK : LINE)[letter]!;
     g.stroke();
     g.fillText(letter, x, d / 2 + 1);
   });
@@ -46,36 +47,36 @@ export function badge(mode: string): ImageData {
 const names = { type: "FeatureCollection", features: AREAS.map(({ name, frame: [w, s, e, n] }) => ({ type: "Feature", properties: { name }, geometry: { type: "Point", coordinates: [(w + e) / 2, (s + n) / 2] } })) };
 export const SOURCES = { names: { type: "geojson", data: names as any }, areas: { type: "geojson", data: areas as any }, stations: { type: "geojson", data: stations as any }, lines: { type: "geojson", data: lines as any } } as const;
 /** The S-train's and the Metro's tracks, thin and under the base map's labels; the Metro's dashed, as it runs underground. */
-export const TRACKS = ["S", "M"].map((mode): LayerSpecification => ({
+export const tracks = (dark: boolean) => ["S", "M"].map((mode): LayerSpecification => ({
   id: `lines-${mode}`, type: "line", source: "lines", filter: ["==", ["get", "mode"], mode], layout: { "line-join": "round" },
-  paint: { "line-color": LINE[mode]!, "line-opacity": 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 16, 2.5], ...(mode === "M" && { "line-dasharray": [3, 2] }) },
+  paint: { "line-color": (dark ? LINE_DARK : LINE)[mode]!, "line-opacity": 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 16, 2.5], ...(mode === "M" && { "line-dasharray": [3, 2] }) },
 }));
 /** The one font on the map, which its own glyphs have. */
 export const FONT = ["Noto Sans Medium"];
 /** Over the base map's labels: the areas and, zoomed out, their names, the chosen one, and the S-train and Metro stations, with their names when zoomed in. */
-export const OVER: LayerSpecification[] = [
-  { id: "areas", type: "line", source: "areas", paint: { "line-color": "#16142b", "line-opacity": 0.22, "line-width": 1 } },
+export const over = (dark: boolean): LayerSpecification[] => [
+  { id: "areas", type: "line", source: "areas", paint: { "line-color": dark ? "#f1eefb" : "#16142b", "line-opacity": 0.22, "line-width": 1 } },
   {
     id: "names", type: "symbol", source: "names", maxzoom: 12.5,
     layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 12, "text-transform": "uppercase", "text-letter-spacing": 0.1, "text-max-width": 8 },
-    paint: { "text-color": "#6b7080", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+    paint: { "text-color": dark ? "#b4b1c8" : "#6b7080", "text-halo-color": dark ? "#1f1d2e" : "#ffffff", "text-halo-width": 1.5 },
   },
   { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#ff5a4e", "line-width": 2.5 } },
   {
     id: "stations", type: "symbol", source: "stations", minzoom: 11,
     layout: {
-      "icon-image": ["get", "mode"], "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.7, 14, 1], "icon-allow-overlap": true,
+      "icon-image": dark ? ["concat", ["get", "mode"], "-dark"] : ["get", "mode"], "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.7, 14, 1], "icon-allow-overlap": true,
       "text-field": ["step", ["zoom"], "", 13, ["get", "name"]], "text-font": FONT, "text-size": 11,
       "text-anchor": "top", "text-offset": [0, 0.8], "text-optional": true,
     },
-    paint: { "text-color": "#5b6779", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+    paint: { "text-color": dark ? "#a5a2ba" : "#5b6779", "text-halo-color": dark ? "#1f1d2e" : "#ffffff", "text-halo-width": 1.5 },
   },
 ];
 
-/** The pins, the card and the moves. `lib` is given, so that this file is not what loads it. */
-export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTMLElement, o: Options) {
+/** The pins, the card and the moves. `lib` and `style` are given, so that this file is not what loads them. */
+export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTMLElement, o: Options, style: (dark: boolean) => StyleSpecification) {
   map.touchZoomRotate.disableRotation();
-  map.on("styleimagemissing", ({ id }) => /^(S|M|SM)$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
+  map.on("styleimagemissing", ({ id }) => /^(S|M|SM)(-dark)?$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
   // where the visitor is: asked for only when the round button over the map is pressed (the control's own is hidden); outside the tiles the map stays where it is
   const geolocate = new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 15 }, showAccuracyCircle: false });
   map.addControl(geolocate, "top-right");
@@ -84,7 +85,8 @@ export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTM
   map.on("click", o.onEmpty);
   let outlined: string[] = [];
   let ready = false;
-  const outline = () => ready && map.setFilter("area", ["in", ["get", "id"], ["literal", outlined]]);
+  const chosen = (): FilterSpecification => ["in", ["get", "id"], ["literal", outlined]];
+  const outline = () => ready && map.setFilter("area", chosen());
   map.once("load", () => ((ready = true), outline()));
 
   const markers = new Map<string, maplibregl.Marker>();
@@ -106,7 +108,16 @@ export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTM
     const { y } = map.project(popup.getLngLat());
     container.style.setProperty("--card", `${flying ? CARD : Math.max(160, Math.min(CARD, y - GAP - 8))}px`);
   }
+  /** What the map is drawn in now. */
+  let dark = isDark();
   return {
+    /** In the page's theme, with the same areas outlined. */
+    theme(): void {
+      if (dark === isDark()) return;
+      dark = isDark();
+      const next = style(dark);
+      map.setStyle({ ...next, layers: next.layers.map((l) => (l.id === "area" ? { ...l, filter: chosen() } as LayerSpecification : l)) });
+    },
     pins(pins: Pin[]): void {
       const ids = new Set(pins.map((p) => p.place.id));
       for (const [id, m] of markers) if (!ids.has(id)) (m.remove(), markers.delete(id));

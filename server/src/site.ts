@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { tag } from "../data/map.json";
 import { asset, type Asset } from "./assets";
+import { THEME_CSP, THEME_SCRIPT } from "./theme";
 
 export interface Site {
   /** By path. */
@@ -17,9 +18,9 @@ const FONTS = ["inter", "space-grotesk"];
 const FOREVER = "public, max-age=31536000, immutable";
 /** Cloudflare Web Analytics' beacon, and where it sends the page views (see app.ts). */
 const INSIGHTS = { script: "https://static.cloudflareinsights.com", connect: "https://cloudflareinsights.com" };
-/** Only its own files, so that a text from a source can never load or run anything, and Cloudflare's cookieless counter of page views. The map's worker is a blob and it sets styles. */
+/** Only its own files and the theme's script in its head, so that a text from a source can never load or run anything, and Cloudflare's cookieless counter of page views. The map's worker is a blob and it sets styles. */
 const HEADERS = {
-  "content-security-policy": `default-src 'none'; script-src 'self' ${INSIGHTS.script}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' ${INSIGHTS.connect}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
+  "content-security-policy": `default-src 'none'; script-src 'self' ${THEME_CSP} ${INSIGHTS.script}; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' ${INSIGHTS.connect}; worker-src blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
   "referrer-policy": "strict-origin-when-cross-origin",
   "x-content-type-options": "nosniff",
 };
@@ -32,7 +33,7 @@ export async function buildSite(mapDir = join(import.meta.dir, "..", "map")): Pr
     naming: { entry: "assets/[name]-[hash].[ext]", chunk: "assets/[name]-[hash].[ext]", asset: "assets/[name]-[hash].[ext]" },
   });
   const files = new Map<string, Asset>();
-  let html = readFileSync(join(web, "index.html"), "utf8");
+  let html = readFileSync(join(web, "index.html"), "utf8").replace("<!--theme-->", () => THEME_SCRIPT);
   for (const out of built.outputs) {
     const path = "/" + out.path.replace(/^\.?\//, "");
     files.set(path, asset(new Uint8Array(await out.arrayBuffer()), out.type.split(";")[0]!, FOREVER));

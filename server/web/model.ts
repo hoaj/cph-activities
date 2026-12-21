@@ -159,8 +159,8 @@ export function fitsAges(a: { minAge: number | null; maxAge: number | null } | n
 }
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
-/** Each category's colour: its chip's dot, the dot in the list and its pins. Of its meaning (stage lights, night, the curtain, gilt frames, a market's orange, food's green, tools' blue, a calm sage, the outdoors, games, a child's pink), as far apart as twelve can be (ΔE ≥ 13.5 to each other and to the grey of one not yet analysed), each with white text on it at 3.3:1 or more. */
-export const COLORS: Record<Category, string> = { koncert: "#a21caf", klub: "#4f46e5", scene: "#be123c", kunst: "#713f12", marked: "#ea580c", mad: "#16a34a", workshop: "#0284c7", wellness: "#4d7c0f", sport: "#115e59", spil: "#a855f7", leg: "#ec4899", andet: "#78716c" };
+/** Each category's colour, light and dark (style.css). */
+export const COLORS = Object.fromEntries((["koncert", "klub", "scene", "kunst", "marked", "mad", "workshop", "wellness", "sport", "spil", "leg", "andet"] satisfies Category[]).map((c) => [c, `var(--${c})`])) as Record<Category, string>;
 /** A category's kinds, in the order of their chips. */
 export const SUBS = (c: Category): string[] => Object.keys(t.subcategories[c] ?? {});
 /** "scene/comedy": a kind in the filters. */
@@ -188,7 +188,7 @@ export function toggleSub(f: Filters, c: Category, s: string): Filters {
 const ofKind = (e: Event, f: Filters): boolean =>
   (!f.kinds.length && !f.subs.length) || (!!e.analysis && (f.kinds.includes(e.analysis.category) || (!!e.analysis.subcategory && f.subs.includes(subKey(e.analysis.category, e.analysis.subcategory)))));
 /** One not yet analysed is grey. */
-export const colorOf = (e: Event | undefined): string => (e?.analysis ? COLORS[e.analysis.category] : "#94a3b8");
+export const colorOf = (e: Event | undefined): string => (e?.analysis ? COLORS[e.analysis.category] : "var(--none)");
 /** The search counts as one. */
 export const filtersOn = (f: Filters): number => (f.q.trim() ? 1 : 0) + f.kinds.length + f.subs.length + Number(f.free) + Number(f.kids) + Number(f.adults);
 /** The price's own word, or the analysis's when the price says nothing. */
