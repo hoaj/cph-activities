@@ -103,7 +103,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "teater": theatre, a comic play (komedie, farce), children's and family theatre even when funny or improvised, a musical story for children, a revue (revy), a drag show, circus, a performance
   - "comedy": comedy to watch: stand-up, a comedy club night, a comedy open mic, improv comedy, a comedian's show or a roast, a satirical music act, a live comedy podcast recording. Not a comic play (teater), not a drag show (teater), not drag bingo (spil)
   - "opera": opera, operetta, ballet and dance to watch, a musical on a stage, and opera or ballet broadcast on a cinema screen
-  - "foredrag": a talk, a debate, a lecture, a conversation on a stage, an author meeting, a book launch, reading aloud (højtlæsning, fælleslæsning), a book club, poetry, a poetry slam, story time, a planetarium show
+  - "foredrag": a talk, a debate, a lecture, a conversation on a stage, an author meeting, a book launch, reading aloud (højtlæsning, fælleslæsning), also in a sauna, a book club, poetry, a poetry slam, story time, a planetarium show
 - "kunst": art and the city's history to look at: a museum, an exhibition, an art installation, a guided tour, a tower climb, a guided walk
   - "udstilling": an exhibition, an opening (fernisering), a gallery, an art installation, an open studio to see artists' work, a museum's own day, free entry, an evening at a museum (a LATE), a museum game; also an exhibition of a painting group's work («Kunstgruppen X udstiller»)
   - "rundvisning": a guided tour inside a building, a museum, a historic home or an exhibition; a tower climb
@@ -124,7 +124,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "tekstil": knitting, crochet, sewing, embroidery, weaving, a knitting café, mending, a repair café, upcycling
   - "skrivning": a writing workshop or circle, songwriting
   - "krea": an open workshop, crafts and decorations, paper flowers, beads, collage, flowers, a krea café, a family workshop
-- "wellness": calm for body and mind: yoga and pilates of any kind, a sauna or a saunagus (aufguss), a bath house, winter or ice bathing, spa, massage, meditation, mindfulness, breathwork, a retreat, a sound bath, a cacao or other ceremony. Never sport, even at a gym, a sports centre or a sports hall. A reading, a talk or a concert one comes to listen to is scene or koncert even when it is held in a sauna or calls itself a badstue; a saunagus with music, a story or a theme is still sauna
+- "wellness": calm for body and mind: yoga and pilates of any kind, a sauna or a saunagus (aufguss), a bath house, winter or ice bathing, spa, massage, meditation, mindfulness, breathwork, a retreat, a sound bath, a cacao or other ceremony. Never sport, even at a gym, a sports centre or a sports hall. In a sauna or a badstue, go by what the text offers: literature, an author, a reader or a library as host is scene/foredrag, a concert koncert; heat, a gus master, towels or a dip is sauna, also a saunagus with music, a story or a theme
   - "yoga": yoga and pilates, whatever the pace (yin, flow, power), also with a walk or mindfulness
   - "sauna": a sauna, a saunagus, a bath house, a spa, massage, winter bathing, an ice bath, a morning dip in the harbour
   - "meditation": meditation, mindfulness, breathwork, a retreat day, a silent walk, a sound bath or sound journey, a cacao or other ceremony, a spiritual session, a ceremonial song circle
