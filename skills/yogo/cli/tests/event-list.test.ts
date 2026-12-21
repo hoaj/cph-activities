@@ -32,11 +32,11 @@ const cls = (c: C = {}) => ({
   room: { id: 7, name: c.room ?? "Planted Sauna", branch_id: null },
   signup_count: c.signups ?? 3,
 });
-type P = { id?: number; classes?: number; price?: number; types?: number[]; archived?: boolean; kind?: string };
+type P = { id?: number; classes?: number; price?: number; types?: number[]; archived?: boolean; kind?: string; name?: string };
 const pass = (p: P = {}) => ({
   id: p.id ?? 70,
   archived: p.archived ?? false,
-  name: "Planted ticket",
+  name: p.name ?? "Planted ticket",
   pass_type: p.kind ?? "fixed_count",
   number_of_classes: p.classes ?? 1,
   price: p.price ?? 125,
@@ -45,7 +45,7 @@ const pass = (p: P = {}) => ({
 });
 const TICKETS = [pass(), pass({ id: 71, classes: 10, price: 1095 })];
 
-/** Each studio's answers by its client id: 1172 Butchers Heat, 1671 Sidste Mole, 2294 Hitaya. */
+/** Each studio's answers by its client id: 1172 Butchers Heat, 1671 Sidste Mole, 2294 Hitaya, 321 Innercise, 1651 Sauna Yard, 1917 Sauna Club Sydhavn. */
 type Studios = Record<string, { classes: unknown; passes?: unknown }>;
 const run = async (studios: Studios, args: Record<string, unknown>) => {
   const f = fakeFetch((req) => {
@@ -79,6 +79,10 @@ describe("event list", () => {
       ["GET", `https://api.yogo.dk/classes?client=1671&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
       ["GET", "https://api.yogo.dk/class-pass-types?client=1671&populate%5B%5D=class_types"],
       ["GET", `https://api.yogo.dk/classes?client=2294&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
+      // Innercise has two addresses and is asked once
+      ["GET", `https://api.yogo.dk/classes?client=321&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
+      ["GET", `https://api.yogo.dk/classes?client=1651&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
+      ["GET", `https://api.yogo.dk/classes?client=1917&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
     ]);
     expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
@@ -148,6 +152,34 @@ describe("event list", () => {
       ["butchersheat-7", "Butchers Heat", "Vindmøllevej 9, 2300 København S"],
       ["butchersheat-9", "Butchers Heat", "Vindmøllevej 9, 2300 København S"],
     ]);
+  });
+
+  test("Innercise's roof saunas each at their address, without its other rooms and Kongens Lyngby; Sauna Yard without its open sauna", async () => {
+    const innercise = [
+      cls({ id: 1, room: "Sauna på tagterrasse, Bådehavnsgade 12, 2450 København SV" }),
+      cls({ id: 2, room: "Sauna på tagterrasse, Jernbane Allé 45, 3. sal, 2720 Vanløse" }),
+      cls({ id: 3, room: "Sauna i haven, Frederiksdalsvej 355, 2800 Kongens Lyngby" }),
+      cls({ id: 4, room: "Åndedrætssal 1, Bådehavnsgade 12, 3. sal, 2450 København SV" }),
+    ];
+    const { out } = await run({ "321": { classes: innercise }, "1651": { classes: [cls({ id: 5, room: "OPEN SAUNA", name: "Open Sauna" }), cls({ id: 6, room: "SAUNAGUS", name: "Calm Gus" })] } }, PERIOD);
+    expect(out).toMatchObject({ total: 3, complete: true });
+    expect(out.events.map((e: any) => [e.id, e.venue, e.address])).toEqual([
+      ["innercise-1", "Innercise Sydhavn", "Bådehavnsgade 12, 2450 København SV"],
+      ["innercise-2", "Innercise Vanløse", "Jernbane Allé 45, 2720 Vanløse"],
+      ["saunayard-6", "Sauna Yard", "Otto Busses Vej 7X, 2450 København SV"],
+    ]);
+  });
+
+  test("the price is the ordinary ticket's, not a member's clip, a gift card or an opening offer; a class only those cover is no row", async () => {
+    const passes = [
+      pass({ name: "Saunagus", price: 230 }),
+      pass({ id: 71, name: "1 klip -Daily", price: 139, types: [501, 600] }),
+      pass({ id: 72, name: "Gavekort til 1 x saunagus", price: 200 }),
+      pass({ id: 73, name: "🔥 1 ticket - Opening Offer 🔥 ", price: 125 }),
+      pass({ id: 74, name: "PLUS medlem 50% på gus", price: 115 }),
+    ];
+    const { out } = await run({ "1917": { classes: [cls({ id: 1, name: "Relax" }), cls({ id: 2, type: 600 })], passes } }, PERIOD);
+    expect(out.events).toMatchObject([{ id: "saunaclubsydhavn1-1", title: "Relax", venue: "Sauna Club Sydhavn", priceDKK: 230, priceText: "230 kr." }]);
   });
 
   test("--query searches the title and the text", async () => {

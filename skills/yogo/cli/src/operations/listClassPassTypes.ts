@@ -5,6 +5,7 @@ import { defineOperation } from "../runtime/operation";
 
 const pass = z.object({
   id: z.number(),
+  name: z.string().nullish(),
   archived: z.union([z.boolean(), z.number()]).nullish(),
   pass_type: z.string() /* fixed_count, or a time-limited pass */,
   number_of_classes: z.number().nullish(),

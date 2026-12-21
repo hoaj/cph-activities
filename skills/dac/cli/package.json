@@ -1,6 +1,6 @@
 {
   "name": "cph-activities-dac-cli",
-  "version": "0.70.1",
+  "version": "0.71.0",
   "private": true,
   "type": "module",
   "scripts": {

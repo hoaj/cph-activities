@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listClasses from "../operations/listClasses";
 import listClassPassTypes from "../operations/listClassPassTypes";
-import { STUDIOS, isRealDate, selectEvents } from "../lib/events";
+import { STUDIOS, isRealDate, selectEvents, type StudioAnswer } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -29,7 +29,7 @@ const row = z.object({
 export default defineCommand({
   name: "event list",
   summary:
-    "Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn) and Hitaya Sauna (Sluseholmen): each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book",
+    "Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej) and Sauna Club Sydhavn: each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book",
   args: z.object({
     from: isoDate.optional().describe("first date a session is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date a session is on, YYYY-MM-DD (default: the same as --from)"),
@@ -44,8 +44,14 @@ export default defineCommand({
     const from = args.from ?? now;
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
-    const answers = [];
+    const answers: StudioAnswer[] = [];
     for (const studio of STUDIOS) {
+      // The next address of the same studio: its answer is here already.
+      const last = answers.at(-1);
+      if (last?.studio.client === studio.client) {
+        answers.push({ ...last, studio });
+        continue;
+      }
       const { classes } = await call(listClasses, { client: studio.client, startDate: from, endDate: to });
       // The tickets are needed only when the studio has a class in the period.
       const passes = classes.length > 0 ? await call(listClassPassTypes, { client: studio.client }) : [];

@@ -2,7 +2,7 @@
 name: forelsketienfart
 description: Use when the user asks about speed dating or other events for singles in Copenhagen by Forelsket i en fart (forelsketienfart.dk), on a day or in a period: speed dating by age group, mingle evenings (Pool, Matchbox), parties. Reads the events its shop sells tickets for: date, when the doors open, price, sold out or not, text and the page that sells the ticket; not the place, which is on that page. Read only.
 ---
-<!-- version: 0.70.1 -->
+<!-- version: 0.71.0 -->
 
 # forelsketienfart
 
