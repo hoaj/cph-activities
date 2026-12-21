@@ -1179,3 +1179,232 @@ export function mato(raw: Raw, date: string): Item[] {
       });
     });
 }
+
+/** An event at Kellervenner, the cellar bar on Amagerbro, from its own calendar: live music, comedy, DJ nights, bingo, jam nights, as the bar's own categories say. */
+export function kellervenner(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const p = parsePrice(e.priceText);
+      return base({
+        id: `kellervenner:${e.id}`, source: "kellervenner", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Kellervenner",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK) ?? p.min, priceMax: num(e.priceDKK) ?? p.max, free: e.free ?? null,
+        categories: e.categories ?? [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** A pub quiz of Quiz For Liv in a Copenhagen bar (Pub & Sport, ØB-Ølbar), from the organiser's own list. "200 kr. pr. holdbillet" is a whole team's ticket, so it gives no amount: the price text says it. */
+export function quizforliv(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `quizforliv:${e.id}`, source: "quizforliv", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: [], categories: ["Quiz"], indoor: true, url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** An event at Kappa Bar CPH, the gaming bar in Rådhusstræde, from its own events page: mostly the weekly themed quiz, now and then a tournament. The page states no price. */
+export function kappabar(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `kappabar:${e.id}`, source: "kappabar", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Kappa Bar CPH",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: /quiz/i.test(e.title) ? ["Quiz"] : /turnering|tournament/i.test(`${e.title} ${e.description ?? ""}`) ? ["Gaming"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** An event at The Globe, the Irish pub in Nørregade, from its own events page: a pub quiz, live music, a party. The CLI already leaves out the matches on its screens. */
+export function theglobe(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `theglobe:${e.id}`, source: "theglobe", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "The Globe Irish Pub",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: /quiz/i.test(e.title) ? ["Quiz"] : e.category === "Live Music" ? ["Koncert"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const DAC_TOUR = /omvisning|rundvisning|guided (?:gallery |city )?tour|guidet tur/i;
+
+/** A showing at DAC, Dansk Arkitektur Center, from its own calendar: a tour, an AfterDAC or MorgenDAC evening or morning, the family workshop. "Gratis (når entréen er betalt)" is not free, since the entrance is paid: the price text says it. A city walk or a debate in another house is at that place. */
+export function dac(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `dac:${e.id}`, source: "dac", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Dansk Arkitektur Center",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: e.category === "Børn og familie" ? ["børn"] : [],
+        categories: DAC_TOUR.test(`${e.category ?? ""} ${e.title}`) ? ["Omvisning"] : /værksted/i.test(e.title) ? ["Åbent værksted"] : e.category === "MorgenDAC" || /(?<!\p{L})talk(?!\p{L})/iu.test(e.title) ? ["Talk"] : [],
+        indoor: e.venue === "Dansk Arkitektur Center" ? true : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** A showing at Designmuseum Danmark, from its own calendar: a Sunday tour, a talk, a workshop, a family day. A "gratis omvisning" is not free, since the entrance is paid: the price text says it. */
+export function designmuseum(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const words = `${e.title} ${(e.tags ?? []).join(" ")}`;
+      return base({
+        id: `designmuseum:${e.id}`, source: "designmuseum", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Designmuseum Danmark",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: /for-born|for-children|familie(?:værksted|omvisning|dag)/i.test(words) ? ["børn"] : [],
+        categories: /omvisning|guided.tour/i.test(words) ? ["Omvisning"] : /værksted|workshop/i.test(words) ? ["Værksted"] : /(?<!\p{L})talk|foredrag|morgenformat/iu.test(words) ? ["Foredrag"] : [],
+        // the garden, or the garden when the weather allows it
+        indoor: /^(?:i )?museumshaven$/i.test(e.room ?? "") ? false : /museumshaven/i.test(e.room ?? "") ? null : true,
+        url: e.url ?? null, extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+const NORDATLANTENS_KINDS: [RegExp, string][] = [
+  [/koncert/i, "Koncert"], [/workshop/i, "Workshop"], [/film(?!instruktør)/i, "Film"], [/teater|monolog|forestilling/i, "Teater"],
+  [/nordord|foredrag|samtale|forfatter|artist talk|oplæsning|oplæg/i, "Foredrag"],
+];
+
+/** A showing at Nordatlantens Brygge, the house of Iceland, Greenland and the Faroe Islands, from its own calendar: an author evening in its salon NordOrd, a concert, a talk, a workshop, or a day of a festival (then mostly without a time). The kinds are read from the title and the teaser, the text's first line: the rest tells of books and people. Of "60 / 80 kr" the lower is the members' price; the row's price is the other. */
+export function nordatlantens(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const lead = `${e.title} ${(e.description ?? "").split("\n")[0]}`;
+      const venue = e.venue ?? "Nordatlantens Brygge";
+      return base({
+        id: `nordatlantens:${e.id}`, source: "nordatlantens", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue,
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: /for børn|børnefamilie/i.test(lead) ? ["børn"] : [],
+        categories: [...(/festival/i.test(e.category ?? "") ? ["Festival"] : []), ...NORDATLANTENS_KINDS.filter(([word]) => word.test(lead)).map(([, kind]) => kind)],
+        // the light on the front of the house is seen from the quay
+        indoor: /gavl|facade/i.test(lead) ? false : venue === "Nordatlantens Brygge" ? true : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** What an event at Vartov is, by its title: the first that fits. By its text the last, since a talk's text often names singing too. */
+const VARTOV_KINDS: [string, RegExp][] = [
+  ["Folkedans", /folkedans/i],
+  ["Koncert", /koncert/i],
+  ["Fællessang", /(?:fælles|fyraftens|maraton|morgen|sommer|jule)sang|sangaften|højskolehits|(?<!\p{L})kor(?!\p{L})/iu],
+  ["Debat", /samtalesalon|debat(?!\p{L})|paneldebat/iu],
+  ["Foredrag", /foredrag|forelæsning|(?<!\p{L})oplæg|introduktion til/iu],
+];
+
+/**
+ * An event at Vartov, Grundtvigsk Forum's house by Rådhuspladsen, from its own calendar: talks, salons, singing evenings, folk dance.
+ * The CLI already leaves out members' meetings and lecture series sold as one ticket. A price is that of one who is no member.
+ */
+export function vartov(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const text = e.description ?? "";
+      const kind = VARTOV_KINDS.find(([, re]) => re.test(e.title)) ?? VARTOV_KINDS.findLast(([, re]) => re.test(text));
+      return base({
+        id: `vartov:${e.id}`, source: "vartov", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Vartov",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: kind ? [kind[0]] : [], indoor: /åben himmel|udendørs/i.test(text) ? null : true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+const SWING_KIND: Record<string, string> = { dance: "Social dans", music: "Koncert", workshop: "Danseworkshop" };
+
+/** A swing event in Copenhagen or Frederiksberg, from SwingShoes' calendar of every organiser: a social dance or a party, a concert or a jam, or a single workshop. The CLI leaves out what needs a membership. */
+export function swingshoes(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `swingshoes:${e.id}`, source: "swingshoes", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, point: e.point ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK),
+        priceMax: /^(?:from|fra)(?!\p{L})/iu.test(e.priceText ?? "") ? null : num(e.priceDKK), free: e.free ?? null,
+        categories: [SWING_KIND[e.kind], ...(e.genres ?? [])].filter(Boolean) as string[],
+        indoor: /(?<!\p{L})(?:outdoors?|open[- ]air|udendørs)(?!\p{L})/iu.test(`${e.title} ${e.description ?? ""}`) ? null : true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** A milonga or a practica in Copenhagen or Frederiksberg, from tango.dk's calendar: an evening's hours and place. The calendar's page gives no price: it stands behind the link. */
+export function tangodk(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `tangodk:${e.id}`, source: "tangodk", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null, address: e.address ?? null,
+        area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: ["Tango", e.kind === "practica" ? "Practica" : "Milonga"], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** An evening at Empire Bio that is a talk, a concert or a record played in the dark, by the cinema's own line above the title; anything else is a film. */
+const EMPIRE_KIND = (category: string, title: string): string =>
+  /pitchblack playback|albumpremiere/i.test(`${category} ${title}`) ? "Albumlytning"
+  : /premiere|visning|film|movie|bio(?!g)/i.test(category) ? "Film"
+  : /talk|bogklub|podcast|foredrag/i.test(category) ? "Foredrag"
+  : /koncert/i.test(category) ? "Koncert" : "Film";
+
+/** A special event at the cinema Empire Bio on Nørrebro, from its own events page: a preview, a film club, a talk. `category` is the page's line above the title, which says what the evening is, so it leads the description. A babybio is a film for the parent, not for children. The page names no price. */
+export function empirebio(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `empirebio:${e.id}`, source: "empirebio", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Empire Bio",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: /børn|famil/i.test(e.category ?? "") ? ["børn"] : [], categories: [EMPIRE_KIND(e.category ?? "", e.title)], indoor: true, url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.category ? `${e.category}:` : null, e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+/** A home match of København Håndbold or Ajax København, from the league's own programme: the CLI has already left out the ones moved out of town. The price is not given; the club's ticket shop is the link when it has one. */
+export function tophaandbold(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `tophaandbold:${e.id}`, source: "tophaandbold", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        categories: ["Håndbold"], indoor: true, url: e.ticketUrl ?? e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const KBHALLEN_SPORT = /(?<!\p{L})(?:mma|darts?|boksning|kickboks(?:ning|ing)|kampsport|håndbold|basket(?:ball)?|badminton|e-?sport)(?!\p{L})/iu;
+const KBHALLEN_CONCERT = /(?<!\p{L})(?:\p{L}*koncert(?:en|er|erne)?|concert)(?!\p{L})/iu;
+
+/** An event at K.B. Hallen on Frederiksberg, from its own calendar, which names no kind and no price: sport by the words of its title and the line under it (a band's text may name a sport), concerts by those of its text too; a show or a comedian is left to the analysis. */
+export function kbhallen(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const name = `${e.title} ${e.subtitle ?? ""}`;
+      return base({
+        id: `kbhallen:${e.id}`, source: "kbhallen", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? "K.B. Hallen", address: e.address ?? null,
+        area: e.area ?? "cph", categories: KBHALLEN_SPORT.test(name) ? ["Sport"] : KBHALLEN_CONCERT.test(`${name} ${e.description ?? ""}`) ? ["Koncert"] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.subtitle, e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}

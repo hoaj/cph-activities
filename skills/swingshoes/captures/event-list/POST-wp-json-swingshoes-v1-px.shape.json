@@ -1,0 +1,74 @@
+{
+  "operation": "POST /wp-json/swingshoes/v1/px",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "fetch",
+  "host": "swingshoes.dk",
+  "method": "POST",
+  "path": "/wp-json/swingshoes/v1/px",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "application/json",
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "context": {
+            "type": "object",
+            "fields": {
+              "path": {
+                "type": "string"
+              },
+              "query": {
+                "type": "string"
+              },
+              "referrer": {
+                "type": "string"
+              },
+              "viewport_w": {
+                "type": "number"
+              },
+              "lang": {
+                "type": "string"
+              },
+              "post_id": {
+                "type": "string",
+                "format": "numeric"
+              },
+              "post_type": {
+                "type": "string"
+              },
+              "is_logged_in": {
+                "type": "string",
+                "format": "numeric"
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "fields": {
+                "event": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 1,
+  "aborted": 1
+}

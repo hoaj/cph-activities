@@ -1,0 +1,1690 @@
+{
+  "operation": "GET /cal/tangodk_mil_kbh",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.brownbearsw.com",
+  "method": "GET",
+  "path": "/cal/tangodk_mil_kbh",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "content-encoding": null,
+        "content-length": null,
+        "content-type": "text/html",
+        "date": null,
+        "server": null,
+        "vary": null
+      },
+      "setCookies": [
+        "bbswmcs"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "table",
+            "attrs": [
+              "border",
+              "cellspacing",
+              "width"
+            ],
+            "children": [
+              {
+                "tag": "tbody",
+                "children": [
+                  {
+                    "tag": "tr",
+                    "children": [
+                      {
+                        "tag": "td",
+                        "id": "title_text",
+                        "classes": [
+                          "Title"
+                        ],
+                        "children": [
+                          {
+                            "tag": "p",
+                            "children": [
+                              {
+                                "tag": "span",
+                                "children": [
+                                  {
+                                    "tag": "u",
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href",
+                                          "rel"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "font",
+                                "attrs": [
+                                  "size"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "td",
+                        "id": "header_text",
+                        "classes": [
+                          "Header"
+                        ],
+                        "children": [
+                          {
+                            "tag": "p",
+                            "children": [
+                              {
+                                "tag": "font",
+                                "attrs": [
+                                  "size"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "b",
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "text": true
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ],
+                    "many": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "table",
+            "classes": [
+              "NavigationBar"
+            ],
+            "attrs": [
+              "border",
+              "cellspacing",
+              "width"
+            ],
+            "children": [
+              {
+                "tag": "tbody",
+                "children": [
+                  {
+                    "tag": "tr",
+                    "children": [
+                      {
+                        "tag": "td",
+                        "children": [
+                          {
+                            "tag": "table",
+                            "attrs": [
+                              "border",
+                              "cellpadding",
+                              "cellspacing",
+                              "width"
+                            ],
+                            "children": [
+                              {
+                                "tag": "tbody",
+                                "children": [
+                                  {
+                                    "tag": "tr",
+                                    "classes": [
+                                      "NavigationBarInside"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "td",
+                                        "children": [
+                                          {
+                                            "tag": "table",
+                                            "classes": [
+                                              "Absolute"
+                                            ],
+                                            "attrs": [
+                                              "border",
+                                              "width"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "tbody",
+                                                "children": [
+                                                  {
+                                                    "tag": "tr",
+                                                    "children": [
+                                                      {
+                                                        "tag": "td",
+                                                        "attrs": [
+                                                          "align"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ],
+                                                        "many": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "table",
+                                            "classes": [
+                                              "Relative"
+                                            ],
+                                            "attrs": [
+                                              "border",
+                                              "width"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "tbody",
+                                                "children": [
+                                                  {
+                                                    "tag": "tr",
+                                                    "children": [
+                                                      {
+                                                        "tag": "td",
+                                                        "attrs": [
+                                                          "align"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ],
+                                                        "many": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "td",
+                        "classes": [
+                          "navdpicktd"
+                        ],
+                        "children": [
+                          {
+                            "tag": "input",
+                            "id": "datepick",
+                            "attrs": [
+                              "type"
+                            ],
+                            "type": "text"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "classes": [
+              "DateHeader"
+            ],
+            "text": true
+          },
+          {
+            "tag": "div",
+            "id": "left-side-container"
+          },
+          {
+            "tag": "div",
+            "id": "CalAndFooters",
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "BlockView"
+                ],
+                "children": [
+                  {
+                    "tag": "table",
+                    "classes": [
+                      "CalBlock"
+                    ],
+                    "attrs": [
+                      "border",
+                      "cellspacing",
+                      "width"
+                    ],
+                    "children": [
+                      {
+                        "tag": "tbody",
+                        "children": [
+                          {
+                            "tag": "tr",
+                            "classes": [
+                              "WeekHeader"
+                            ],
+                            "children": [
+                              {
+                                "tag": "th",
+                                "attrs": [
+                                  "colspan",
+                                  "width"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": true
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "tr",
+                            "classes": [
+                              "DayHeaderRow"
+                            ],
+                            "children": [
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Monday",
+                                  "TodayHeader"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "Monday",
+                                      "MonthAbbrev"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "week_number"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "DayHeader",
+                                  "Tuesday"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "DayHeader",
+                                  "Wednesday"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "DayHeader",
+                                  "Thursday"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "DayHeader",
+                                  "Friday"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "DayHeader",
+                                  "Saturday"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "DayHeader",
+                                  "Sunday"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "DayHeader"
+                                ],
+                                "attrs": [
+                                  "colspan"
+                                ],
+                                "many": true,
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "DayNumber"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "week_number"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "Friday",
+                                      "MonthAbbrev"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "many": true
+                          },
+                          {
+                            "tag": "tr",
+                            "classes": [
+                              "DayRow"
+                            ],
+                            "children": [
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Monday"
+                                ],
+                                "attrs": [
+                                  "colspan",
+                                  "height",
+                                  "rowspan",
+                                  "valign"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "DayWithEvents"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "c_spec_arrangement",
+                                          "has_details"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "TimeLabel"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "table",
+                                    "attrs": [
+                                      "border",
+                                      "cellpadding",
+                                      "cellspacing",
+                                      "width"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "tbody",
+                                        "children": [
+                                          {
+                                            "tag": "tr",
+                                            "children": [
+                                              {
+                                                "tag": "td",
+                                                "classes": [
+                                                  "Bannered"
+                                                ],
+                                                "attrs": [
+                                                  "align"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "CalEvent",
+                                                      "c_spec_arrangement",
+                                                      "has_details"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "EventLink"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href",
+                                                              "title"
+                                                            ],
+                                                            "text": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "br"
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "a",
+                                                        "attrs": [
+                                                          "href",
+                                                          "rel",
+                                                          "target"
+                                                        ],
+                                                        "text": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "br"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Tuesday"
+                                ],
+                                "attrs": [
+                                  "colspan",
+                                  "height",
+                                  "rowspan",
+                                  "valign"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div"
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "DayWithEvents"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "c_practica",
+                                          "has_details"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href",
+                                              "rel",
+                                              "target"
+                                            ],
+                                            "text": true,
+                                            "children": [
+                                              {
+                                                "tag": "br"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "c_Milonga",
+                                          "has_details"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href",
+                                              "rel",
+                                              "target"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Wednesday"
+                                ],
+                                "attrs": [
+                                  "colspan",
+                                  "height",
+                                  "rowspan",
+                                  "valign"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div"
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "DayWithEvents"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "c_practica",
+                                          "has_details"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "TimeLabel"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "has_details"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "TimeLabel"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Thursday"
+                                ],
+                                "attrs": [
+                                  "colspan",
+                                  "height",
+                                  "rowspan",
+                                  "valign"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Friday"
+                                ],
+                                "attrs": [
+                                  "colspan",
+                                  "height",
+                                  "rowspan",
+                                  "valign"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "DayWithEvents"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "c_Milonga",
+                                          "has_details"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "TimeLabel"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "has_details"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href",
+                                              "rel",
+                                              "target"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "TimeLabel"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Saturday"
+                                ],
+                                "attrs": [
+                                  "colspan",
+                                  "height",
+                                  "rowspan",
+                                  "valign"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div"
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "DayWithEvents"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "c_Milonga",
+                                          "has_details"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "TimeLabel"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "classes": [
+                                  "Sunday"
+                                ],
+                                "attrs": [
+                                  "colspan",
+                                  "height",
+                                  "rowspan",
+                                  "valign"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "table",
+                                    "attrs": [
+                                      "border",
+                                      "cellpadding",
+                                      "cellspacing",
+                                      "width"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "tbody",
+                                        "children": [
+                                          {
+                                            "tag": "tr",
+                                            "children": [
+                                              {
+                                                "tag": "td",
+                                                "classes": [
+                                                  "Bannered"
+                                                ],
+                                                "attrs": [
+                                                  "align"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "CalEvent",
+                                                      "c_spec_arrangement",
+                                                      "has_details"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "EventLink"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href",
+                                                              "title"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "DayWithEvents"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "has_details"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "TimeLabel"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href",
+                                              "rel",
+                                              "target"
+                                            ],
+                                            "text": true,
+                                            "children": [
+                                              {
+                                                "tag": "br"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "CalEvent",
+                                          "c_aflyst",
+                                          "has_details"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "EventLink"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "td",
+                                "attrs": [
+                                  "colspan",
+                                  "rowspan"
+                                ],
+                                "many": true,
+                                "children": [
+                                  {
+                                    "tag": "table",
+                                    "attrs": [
+                                      "border",
+                                      "cellpadding",
+                                      "cellspacing",
+                                      "width"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "tbody",
+                                        "children": [
+                                          {
+                                            "tag": "tr",
+                                            "children": [
+                                              {
+                                                "tag": "td",
+                                                "classes": [
+                                                  "Bannered"
+                                                ],
+                                                "attrs": [
+                                                  "align"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "CalEvent",
+                                                      "c_spec_arrangement",
+                                                      "has_details"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "EventLink"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href",
+                                                              "title"
+                                                            ],
+                                                            "text": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "br"
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "TimeLabel"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "a",
+                                                        "attrs": [
+                                                          "href",
+                                                          "rel",
+                                                          "target"
+                                                        ],
+                                                        "text": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "br"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "CalEvent",
+                                                      "c_workshop_idag",
+                                                      "has_details"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "attrs": [
+                                                          "href",
+                                                          "rel",
+                                                          "target"
+                                                        ],
+                                                        "text": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "br"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "CalEvent",
+                                                      "c_Milonga",
+                                                      "has_details"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "TimeLabel"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "EventLink"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href",
+                                                              "title"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "Footer_text",
+                "classes": [
+                  "Footer"
+                ],
+                "children": [
+                  {
+                    "tag": "p",
+                    "children": [
+                      {
+                        "tag": "b",
+                        "text": true
+                      },
+                      {
+                        "tag": "span",
+                        "text": true,
+                        "children": [
+                          {
+                            "tag": "span",
+                            "text": true
+                          }
+                        ],
+                        "many": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "BottomBars"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "minimal"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "id": "BottomBars",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "tz-wrapper"
+                            ],
+                            "children": [
+                              {
+                                "tag": "span",
+                                "id": "-tz-trigger",
+                                "classes": [
+                                  "tz-label"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "id": "-tz-dropdown",
+                                "classes": [
+                                  "tz-dropdown"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "label",
+                                    "attrs": [
+                                      "for"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "input",
+                                    "id": "-tz-search",
+                                    "classes": [
+                                      "tz-search-input"
+                                    ],
+                                    "attrs": [
+                                      "autocomplete",
+                                      "placeholder",
+                                      "type"
+                                    ],
+                                    "type": "text"
+                                  },
+                                  {
+                                    "tag": "select",
+                                    "id": "-tz-select",
+                                    "attrs": [
+                                      "disabled",
+                                      "size"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "option",
+                                        "attrs": [
+                                          "value"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "tz-actions"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "button",
+                                        "id": "-tz-cancel",
+                                        "classes": [
+                                          "tz-btn",
+                                          "tz-btn-secondary"
+                                        ],
+                                        "attrs": [
+                                          "type"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "button",
+                                        "id": "-tz-save",
+                                        "classes": [
+                                          "tz-btn",
+                                          "tz-btn-primary"
+                                        ],
+                                        "attrs": [
+                                          "disabled",
+                                          "type"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "script",
+                                "jsVars": {
+                                  "masterList": {
+                                    "type": "array"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "id": "calendar_options",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "id": "add_edit_l",
+                                "attrs": [
+                                  "href"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "fa-edit",
+                                      "fa-solid"
+                                    ],
+                                    "attrs": [
+                                      "title"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "a",
+                                "id": "settings_l",
+                                "attrs": [
+                                  "href"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "fa-gear",
+                                      "fa-solid"
+                                    ],
+                                    "attrs": [
+                                      "title"
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "help_div",
+                "children": [
+                  {
+                    "tag": "a",
+                    "id": "contact_us_link",
+                    "attrs": [
+                      "href",
+                      "onclick"
+                    ],
+                    "text": true
+                  },
+                  {
+                    "tag": "br"
+                  },
+                  {
+                    "tag": "span",
+                    "id": "bbsw_info",
+                    "text": true,
+                    "children": [
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href"
+                        ],
+                        "text": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

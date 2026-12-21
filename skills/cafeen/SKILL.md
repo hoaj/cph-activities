@@ -2,7 +2,7 @@
 name: cafeen
 description: Use when the user asks what is on at Caféen?, the student-run café-bar at Universitetsparken 15C on Nørre Campus (Copenhagen Ø), open to all - the pub quiz on Wednesdays, bingo, concerts, parties, Friday bars, game nights - or for a cheap bar night or a pub quiz in Copenhagen on a day or in a period. Reads the events on the site's front page, mirrored from its Facebook page: each with start, end and the event's page. Read only.
 ---
-<!-- version: 0.69.0 -->
+<!-- version: 0.70.0 -->
 
 # cafeen
 

@@ -1,0 +1,1856 @@
+{
+  "operation": "GET /kalender",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.nordatlantens.dk",
+  "method": "GET",
+  "path": "/kalender",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "age": null,
+        "alt-svc": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "text/html",
+        "date": null,
+        "last-modified": null,
+        "link": null,
+        "priority": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "surrogate-control": null,
+        "surrogate-key": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-lambda-id": null,
+        "x-wf-region": null
+      },
+      "setCookies": [
+        "_cfuvid"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "body",
+            "classes": [
+              "body"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "navbar",
+                  "w-nav"
+                ],
+                "attrs": [
+                  "data-animation",
+                  "data-collapse",
+                  "data-duration",
+                  "data-easing",
+                  "data-easing2",
+                  "data-no-scroll",
+                  "role"
+                ],
+                "children": [
+                  {
+                    "tag": "nav",
+                    "classes": [
+                      "nav-menu",
+                      "w-nav-menu"
+                    ],
+                    "attrs": [
+                      "role"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "div-block"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "blur-on-side",
+                              "menu-button"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "blur-on-side",
+                                  "full",
+                                  "menu-button",
+                                  "w-nav-button"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "div-block-2"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "div-block-:id"
+                                ],
+                                "many": true,
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "id": ":id",
+                                    "classes": [
+                                      "div-block-:id"
+                                    ],
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "form",
+                                        "classes": [
+                                          "search",
+                                          "w-form"
+                                        ],
+                                        "attrs": [
+                                          "action"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "img",
+                                            "classes": [
+                                              "button-arrow"
+                                            ],
+                                            "attrs": [
+                                              "alt",
+                                              "loading",
+                                              "src"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "search",
+                                            "classes": [
+                                              "search-input",
+                                              "w-input"
+                                            ],
+                                            "attrs": [
+                                              "maxlength",
+                                              "name",
+                                              "placeholder",
+                                              "required",
+                                              "type"
+                                            ],
+                                            "type": "search"
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "classes": [
+                                              "s-g",
+                                              "submit-button",
+                                              "w-button"
+                                            ],
+                                            "attrs": [
+                                              "type",
+                                              "value"
+                                            ],
+                                            "type": "submit"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "div-block-:id"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "menu-button",
+                                              "w-nav-button"
+                                            ],
+                                            "attrs": [
+                                              "data-w-id"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "classes": [
+                                                  "menu-cross"
+                                                ],
+                                                "attrs": [
+                                                  "alt",
+                                                  "loading",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "infotekst"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "div-block-4"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "div-block-5"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "infotekst"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "infotekst"
+                                                ],
+                                                "text": true
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "button",
+                                          "grey",
+                                          "tranhuset",
+                                          "w-inline-block"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "text-block-8"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "img",
+                                            "classes": [
+                                              "button-arrow",
+                                              "grey",
+                                              "tranhuset"
+                                            ],
+                                            "attrs": [
+                                              "alt",
+                                              "loading",
+                                              "src"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_1",
+                                          "nav-link"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_1"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "margin-none",
+                                              "nav-link-sub",
+                                              "padding-left-none",
+                                              "w-nav-link"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true,
+                                            "many": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_2",
+                                          "nav-link"
+                                        ],
+                                        "attrs": [
+                                          "data-w-id"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_2"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "margin-none",
+                                              "nav-link-sub",
+                                              "padding-left-none",
+                                              "w-nav-link"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true,
+                                            "many": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_3",
+                                          "nav-link"
+                                        ],
+                                        "attrs": [
+                                          "data-w-id"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_3"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "margin-none",
+                                              "nav-link-sub",
+                                              "padding-left-none",
+                                              "w-nav-link"
+                                            ],
+                                            "attrs": [
+                                              "aria-current",
+                                              "href"
+                                            ],
+                                            "text": true,
+                                            "many": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_4",
+                                          "nav-link"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "_4"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "margin-none",
+                                              "nav-link-sub",
+                                              "padding-left-none",
+                                              "w-nav-link"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true,
+                                            "many": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "w-dropdown"
+                                    ],
+                                    "attrs": [
+                                      "data-delay",
+                                      "data-hover"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "dropdown-toggle",
+                                          "w-dropdown-toggle"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "w-icon-dropdown-toggle"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "active-locale"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "nav",
+                                        "classes": [
+                                          "dropdown-list",
+                                          "w-dropdown-list"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "w-locales-list"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "locales-list",
+                                                  "w-locales-items"
+                                                ],
+                                                "attrs": [
+                                                  "role"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "locale",
+                                                      "w-locales-item"
+                                                    ],
+                                                    "attrs": [
+                                                      "role"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "active-locale",
+                                                          "w--current"
+                                                        ],
+                                                        "attrs": [
+                                                          "aria-current",
+                                                          "href",
+                                                          "hreflang"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "active-locale"
+                                                        ],
+                                                        "attrs": [
+                                                          "href",
+                                                          "hreflang"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ],
+                                                    "many": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "navbar-top"
+                    ],
+                    "children": [
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "w-nav-brand"
+                        ],
+                        "attrs": [
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "img",
+                            "classes": [
+                              "image",
+                              "logo"
+                            ],
+                            "attrs": [
+                              "alt",
+                              "loading",
+                              "src"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "menu-button",
+                          "w-nav-button"
+                        ],
+                        "attrs": [
+                          "data-w-id"
+                        ],
+                        "children": [
+                          {
+                            "tag": "img",
+                            "classes": [
+                              "code-embed"
+                            ],
+                            "attrs": [
+                              "alt",
+                              "loading",
+                              "src"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "w-embed"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "main-wrapper"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "section",
+                      "top"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "section-content"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "div-block-:id"
+                            ],
+                            "children": [
+                              {
+                                "tag": "h1",
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "div-block-:id"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "h2",
+                                    "classes": [
+                                      "lille-breaker"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "button",
+                                      "w-inline-block"
+                                    ],
+                                    "attrs": [
+                                      "data-w-id",
+                                      "href"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "img",
+                                        "classes": [
+                                          "button-arrow"
+                                        ],
+                                        "attrs": [
+                                          "alt",
+                                          "loading",
+                                          "src"
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "grey-border"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "bottom-padding",
+                      "section",
+                      "top"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "id": "endtrigger",
+                        "classes": [
+                          "section-content"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "faste",
+                              "permanent--wrapper"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": ":id",
+                                "classes": [
+                                  "faste-wrapper"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "spacer-2vw"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "kommende-arrangementer",
+                                  "w-dyn-list"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "collection-list",
+                                      "w-dyn-items"
+                                    ],
+                                    "attrs": [
+                                      "role"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "arrangement--item",
+                                          "w-dyn-item"
+                                        ],
+                                        "attrs": [
+                                          "data-w-id",
+                                          "role"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "kalender-item",
+                                              "tidligere",
+                                              "w-inline-block"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "text": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "tidligere"
+                                                ],
+                                                "many": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "infotekst"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "tidligere-arrangement"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "tidligere"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "image-6"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "height",
+                                                          "loading",
+                                                          "sizes",
+                                                          "src",
+                                                          "srcset"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "grey-border"
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "main--wrapper"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "kommende-arrangementer",
+                                  "w-dyn-list"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "collection-list",
+                                      "w-dyn-items"
+                                    ],
+                                    "attrs": [
+                                      "role"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "arrangement--item",
+                                          "w-dyn-item"
+                                        ],
+                                        "attrs": [
+                                          "data-w-id",
+                                          "role"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "div-block-:id"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "all-caps",
+                                                  "cms-date-m",
+                                                  "month-label"
+                                                ],
+                                                "attrs": [
+                                                  "data-date"
+                                                ],
+                                                "text": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "kalender-item",
+                                              "w-inline-block"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "many": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "div-block-:id-2"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "div-block-:id-2"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "infotekst"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-cat"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "div-block-:id-2",
+                                                          "no-mobile",
+                                                          "w-condition-invisible"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "infotekst"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-cat"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "div-block-:id"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cms-date-md"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-date"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "infotekst"
+                                                                ],
+                                                                "text": true
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cms-date"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-date"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "only-on-mobile"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "img",
+                                                            "classes": [
+                                                              "image-6"
+                                                            ],
+                                                            "attrs": [
+                                                              "alt",
+                                                              "height",
+                                                              "loading",
+                                                              "sizes",
+                                                              "src",
+                                                              "srcset"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "bold",
+                                                          "caps",
+                                                          "w-condition-invisible"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "text-block-6"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "div-block-:id-2",
+                                                          "w-condition-invisible"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "infotekst"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-cat"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "div-block-:id-2",
+                                                          "no-mobile"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "infotekst"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-cat"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "div-block-:id",
+                                                              "w-condition-invisible"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cms-date-md"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-date"
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "infotekst"
+                                                                ],
+                                                                "text": true
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cms-date"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-date"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "only-on-mobile",
+                                                          "w-condition-invisible"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "img",
+                                                            "classes": [
+                                                              "image-6"
+                                                            ],
+                                                            "attrs": [
+                                                              "alt",
+                                                              "height",
+                                                              "loading",
+                                                              "sizes",
+                                                              "src",
+                                                              "srcset"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "bold",
+                                                          "caps"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "text-block-6",
+                                                          "w-condition-invisible"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "div-block-:id"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "date-hours"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "date-wrapper"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cms-date"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-date"
+                                                                ],
+                                                                "many": true
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "infotekst",
+                                                                  "mobile-4",
+                                                                  "size-1"
+                                                                ],
+                                                                "text": true
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "hour-wrapper"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "cms-hour"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-date"
+                                                                ],
+                                                                "many": true
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "infotekst",
+                                                                  "mobile-4",
+                                                                  "size-1"
+                                                                ],
+                                                                "text": true
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "infotekst",
+                                                      "only-mobile"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-cat"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "button",
+                                                      "lille",
+                                                      "only-desktop",
+                                                      "w-condition-invisible"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-w-id"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "button-arrow",
+                                                          "lille"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "loading",
+                                                          "src"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "button",
+                                                      "lille",
+                                                      "no-mobile"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "button-arrow",
+                                                          "lille"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "loading",
+                                                          "src"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "w-condition-invisible"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "image-6"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "height",
+                                                          "loading",
+                                                          "sizes",
+                                                          "src",
+                                                          "srcset"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "not-on-mobile"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "image-6"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "height",
+                                                          "loading",
+                                                          "sizes",
+                                                          "src",
+                                                          "srcset"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "button",
+                                                      "lille",
+                                                      "only-desktop"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-w-id"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "button-arrow",
+                                                          "lille"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "loading",
+                                                          "src"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "button",
+                                                      "lille",
+                                                      "no-mobile",
+                                                      "w-condition-invisible"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "button-arrow",
+                                                          "lille"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "loading",
+                                                          "src"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "children": [
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "image-6"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "height",
+                                                          "loading",
+                                                          "sizes",
+                                                          "src",
+                                                          "srcset"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "not-on-mobile",
+                                                      "w-condition-invisible"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "img",
+                                                        "classes": [
+                                                          "image-6"
+                                                        ],
+                                                        "attrs": [
+                                                          "alt",
+                                                          "height",
+                                                          "loading",
+                                                          "sizes",
+                                                          "src",
+                                                          "srcset"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "id": "newsletter",
+                    "classes": [
+                      "nyhedsbrev-cta"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "div-block-:id"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "div-block-:id"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "lille-breaker"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "mailchimp-embed",
+                              "w-embed",
+                              "w-script"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": "mc_embed_shell",
+                                "classes": [
+                                  "form-block-newsletter"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "id": "mc_embed_signup",
+                                    "children": [
+                                      {
+                                        "tag": "form",
+                                        "id": ":id",
+                                        "classes": [
+                                          "validate"
+                                        ],
+                                        "attrs": [
+                                          "action",
+                                          "method",
+                                          "name",
+                                          "novalidate",
+                                          "target"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "id": ":id",
+                                            "classes": [
+                                              "form-block--form"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "mc-field-group"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "label",
+                                                    "classes": [
+                                                      "hide"
+                                                    ],
+                                                    "attrs": [
+                                                      "for"
+                                                    ],
+                                                    "text": true,
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "asterisk"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "input",
+                                                    "id": "mce-FNAME",
+                                                    "classes": [
+                                                      "is-name",
+                                                      "newsletter-input",
+                                                      "required",
+                                                      "text"
+                                                    ],
+                                                    "attrs": [
+                                                      "name",
+                                                      "placeholder",
+                                                      "required",
+                                                      "type",
+                                                      "value"
+                                                    ],
+                                                    "type": "text"
+                                                  },
+                                                  {
+                                                    "tag": "input",
+                                                    "id": "mce-EMAIL",
+                                                    "classes": [
+                                                      "email",
+                                                      "newsletter-input",
+                                                      "required"
+                                                    ],
+                                                    "attrs": [
+                                                      "name",
+                                                      "placeholder",
+                                                      "required",
+                                                      "type",
+                                                      "value"
+                                                    ],
+                                                    "type": "email"
+                                                  }
+                                                ],
+                                                "many": true
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "id": "mce-responses",
+                                                "classes": [
+                                                  "clear"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "id": "mce-error-response",
+                                                    "classes": [
+                                                      "response"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "id": "mce-success-response",
+                                                    "classes": [
+                                                      "response"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "attrs": [
+                                                  "aria-hidden"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "input",
+                                                    "attrs": [
+                                                      "name",
+                                                      "tabindex",
+                                                      "type",
+                                                      "value"
+                                                    ],
+                                                    "type": "text"
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "clear"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "input",
+                                                    "id": "mc-embedded-subscribe",
+                                                    "classes": [
+                                                      "button",
+                                                      "newsletter"
+                                                    ],
+                                                    "attrs": [
+                                                      "name",
+                                                      "type",
+                                                      "value"
+                                                    ],
+                                                    "type": "submit"
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "footer",
+                "classes": [
+                  "footer"
+                ],
+                "attrs": [
+                  "data-wf-component-id",
+                  "data-wf-variant-state"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "div-block-3"
+                    ],
+                    "attrs": [
+                      "footer-child"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "footer-column"
+                        ],
+                        "many": true,
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "br-dtekst-mellem"
+                            ],
+                            "text": true,
+                            "many": true
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "infotekst"
+                            ],
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "br",
+                                "attrs": [
+                                  "data-wf-component-id",
+                                  "data-wf-variant-state"
+                                ],
+                                "many": true
+                              },
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "is-white"
+                                ],
+                                "attrs": [
+                                  "href",
+                                  "target"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "div-block-4",
+                                  "space-between"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "div-block-5"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "infotekst"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "div-block-:id"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "infotekst"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "div-block-4",
+                              "space-between"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "div-block-5"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "new-p",
+                                      "no-margin"
+                                    ],
+                                    "text": true,
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "div-block-:id"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "new-p",
+                                      "no-margin"
+                                    ],
+                                    "text": true,
+                                    "many": true
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "div-block-:id"
+                            ],
+                            "children": [
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "hvid",
+                                  "infotekst"
+                                ],
+                                "attrs": [
+                                  "href",
+                                  "target"
+                                ],
+                                "text": true,
+                                "many": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "div-block-:id"
+                    ],
+                    "attrs": [
+                      "footer-child"
+                    ],
+                    "children": [
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "link"
+                        ],
+                        "attrs": [
+                          "href"
+                        ],
+                        "text": true
+                      },
+                      {
+                        "tag": "img",
+                        "classes": [
+                          "footer-logo"
+                        ],
+                        "attrs": [
+                          "alt",
+                          "loading",
+                          "src"
+                        ]
+                      }
+                    ],
+                    "many": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
