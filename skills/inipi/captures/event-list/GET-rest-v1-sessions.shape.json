@@ -1,0 +1,313 @@
+{
+  "operation": "GET /rest/v1/sessions",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "uumaizqduratxmciylff.supabase.co",
+  "method": "GET",
+  "path": "/rest/v1/sessions",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "accept-profile": null,
+      "apikey": null,
+      "authorization": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-client-info": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "select": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "order": {
+          "type": "string"
+        }
+      }
+    },
+    "bearerClaims": {
+      "type": "object",
+      "fields": {
+        "iss": {
+          "type": "string"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "iat": {
+          "type": "number"
+        },
+        "exp": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "access-control-expose-headers": null,
+        "alt-svc": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-location": null,
+        "content-profile": null,
+        "content-range": null,
+        "content-type": "application/json",
+        "date": null,
+        "priority": null,
+        "sb-gateway-version": null,
+        "sb-jwt-alg": null,
+        "sb-jwt-iss": null,
+        "sb-project-ref": null,
+        "sb-request-id": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null
+      },
+      "setCookies": [
+        "__cf_bm"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "time": {
+                "type": "string"
+              },
+              "duration": {
+                "type": "number"
+              },
+              "max_participants": {
+                "type": "number"
+              },
+              "current_participants": {
+                "type": "number"
+              },
+              "max_spots_per_booking": {
+                "type": "null"
+              },
+              "price": {
+                "type": "number"
+              },
+              "location": {
+                "type": "string"
+              },
+              "group_type_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "minimum_participants": {
+                "type": "number"
+              },
+              "max_seats_per_booking": {
+                "type": "number"
+              },
+              "block_new_bookings": {
+                "type": "boolean"
+              },
+              "staff_notes": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "staff_notes_updated_by": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "staff_notes_updated_at": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "datetime"
+                  }
+                ]
+              },
+              "description_en": {
+                "type": "null"
+              },
+              "name_en": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "gusmester_notes": {
+                "type": "null"
+              },
+              "gusmester_notes_updated_by": {
+                "type": "null"
+              },
+              "gusmester_notes_updated_at": {
+                "type": "null"
+              },
+              "group_types": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "color": {
+                    "type": "string"
+                  },
+                  "is_private": {
+                    "type": "boolean"
+                  },
+                  "minimum_seats": {
+                    "type": "number"
+                  }
+                }
+              },
+              "session_employees": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "fields": {
+                    "employees": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "guest_spots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "fields": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "bookings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "fields": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "spots": {
+                      "type": "number"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "gusmester_bookings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "fields": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 2,
+  "aborted": 0
+}

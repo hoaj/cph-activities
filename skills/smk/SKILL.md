@@ -2,7 +2,7 @@
 name: smk
 description: "Use when the user asks for a guided tour (omvisning), a family tour, the open workshop (Værkstedet), an SMK Fridays evening or another event at SMK, Statens Museum for Kunst, the National Gallery of Denmark (Sølvgade 48, Copenhagen K), or what is on there on a day, a weekend or in a period. Reads the museum's own calendar feed on smk.dk: each showing with start, end, price and the ticket link. Read only."
 ---
-<!-- version: 0.71.2 -->
+<!-- version: 0.72.0 -->
 
 # smk
 

@@ -84,6 +84,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   kareten: () => load(import("../../../skills/kareten/cli/src/main"), import("../../../skills/kareten/cli/src/site"), import("../../../skills/kareten/cli/src/registry")),
   nordhus: () => load(import("../../../skills/nordhus/cli/src/main"), import("../../../skills/nordhus/cli/src/site"), import("../../../skills/nordhus/cli/src/registry")),
   yogo: () => load(import("../../../skills/yogo/cli/src/main"), import("../../../skills/yogo/cli/src/site"), import("../../../skills/yogo/cli/src/registry")),
+  inipi: () => load(import("../../../skills/inipi/cli/src/main"), import("../../../skills/inipi/cli/src/site"), import("../../../skills/inipi/cli/src/registry")),
   frederiksbergbadene: () => load(import("../../../skills/frederiksbergbadene/cli/src/main"), import("../../../skills/frederiksbergbadene/cli/src/site"), import("../../../skills/frederiksbergbadene/cli/src/registry")),
   dgibyen: () => load(import("../../../skills/dgibyen/cli/src/main"), import("../../../skills/dgibyen/cli/src/site"), import("../../../skills/dgibyen/cli/src/registry")),
   kbhbadeklub: () => load(import("../../../skills/kbhbadeklub/cli/src/main"), import("../../../skills/kbhbadeklub/cli/src/site"), import("../../../skills/kbhbadeklub/cli/src/registry")),
@@ -387,6 +388,10 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "yogo":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.yogo(o, D)); } });
+      break;
+    case "inipi":
+      // the site shows no cancelled session, so the command has no --include-cancelled
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300"], into: (o) => { raw(o, "events"); collected.push(...N.inipi(o, D)); } });
       break;
     case "frederiksbergbadene":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.frederiksbergbadene(o, D)); } });

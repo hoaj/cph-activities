@@ -2,7 +2,7 @@
 name: swingshoes
 description: Use when the user wants to dance or hear swing in Copenhagen, be it a social dance (lindy hop, balboa, shag, blues, boogie woogie), a swing or jazz concert or jam, a swing party or a single beginner workshop, on a day, a weekend or in a period, or asks what SwingShoes, Happy Feet, Drop Inn or the Tuesday swing at Studenterhuset has on. Reads the calendar on swingshoes.dk, which gathers every swing organiser in Copenhagen and Frederiksberg, each date with start, end, venue, address, price, genres and organiser. Read only.
 ---
-<!-- version: 0.71.2 -->
+<!-- version: 0.72.0 -->
 
 # swingshoes
 

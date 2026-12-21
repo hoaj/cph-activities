@@ -1023,6 +1023,24 @@ export function yogo(raw: Raw, date: string): Item[] {
 }
 
 /**
+ * A public saunagus at Inipi on Amager Strand (Havkajakvej 8), from its own booking page: a single ticket for an hour in
+ * its sweat lodges. Private and company events are left out by the CLI.
+ */
+export function inipi(raw: Raw, date: string): Item[] {
+  const day: Raw[] = (raw?.events ?? []).filter((e: Raw) => e.date === date);
+  // often two at the same start: the map shows them as one event, sold out only when both are
+  const soldOut = (e: Raw) => day.every((o) => o.time !== e.time || o.title !== e.title || o.soldOut);
+  return day.map((e: Raw) =>
+    base({
+      id: `inipi:${e.id}`, source: "inipi", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+      address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+      audience: [], categories: ["Saunagus"], indoor: true, url: e.url ?? null,
+      extra: { ...describe(e.description), onSale: soldOut(e) ? false : null },
+    }),
+  );
+}
+
+/**
  * A Gus-gus-gus session in Frederiksberg Kurbad at Frederiksberg Svømmehal, from Frederiksberg Badene's own booking list on
  * Halbooking: 65 minutes in the spa bath with three saunagus, a single ticket bought online. From 16 years, as the baths'
  * page about it says. The CLI already leaves out sessions only for members.
