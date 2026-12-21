@@ -18,6 +18,6 @@ test("zoomed in close the map names the streets, and still has no road numbers, 
   const { FONT } = await import("../../web/map");
   const layers = style().layers as any[];
   const streets = layers.filter((l) => l.id.startsWith("roads_labels_"));
-  expect(streets.map((l) => [l.id, l.minzoom, l.layout["text-font"]])).toEqual([["roads_labels_minor", 15, FONT], ["roads_labels_major", 15, FONT]]);
+  expect(streets.map((l) => [l.id, l.minzoom, l.layout["text-font"]])).toEqual([["roads_labels_minor", 15, FONT], ["roads_labels_major", 14, FONT]]);
   expect(layers.filter((l) => /^(pois|address_label|roads_(oneway|shields))$/.test(l.id))).toEqual([]);
 });
