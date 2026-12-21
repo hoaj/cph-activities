@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/wp-json/wp/v2/events",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /wp-json/wp/v2/events",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "kayakbar.dk",
+      "path": "/wp-json/wp/v2/events",
+      "file": "GET-wp-json-wp-v2-events.shape.json",
+      "pages": [
+        "/wp-json/wp/v2/events"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

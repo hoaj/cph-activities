@@ -1,0 +1,38 @@
+{
+  "task": "event-list",
+  "startPath": "/widget/product_list",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /widget/product_list",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "billetter.dortheasbar.dk",
+      "path": "/widget/product_list",
+      "file": "GET-widget-product_list.shape.json",
+      "pages": [
+        "/widget/product_list"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /:id/widget/product_list",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "billetter.dortheasbar.dk",
+      "path": "/:id/widget/product_list",
+      "file": "GET-id-widget-product_list.shape.json",
+      "pages": [
+        "/:id/widget/product_list"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

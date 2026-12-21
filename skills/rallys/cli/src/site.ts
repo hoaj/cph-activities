@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "rallys",
   repo: "hoaj/cph-activities",
-  version: "0.67.0",
+  version: "0.68.0",
   generatedWith: "0.35.3",
   origin: "https://rallys.dk",
   graphqlPath: "/graphql",

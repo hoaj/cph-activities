@@ -1,0 +1,302 @@
+{
+  "operation": "GET /:id/widget/product_list",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "billetter.dortheasbar.dk",
+  "method": "GET",
+  "path": "/:id/widget/product_list",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "content-language": null,
+        "content-length": null,
+        "content-type": "application/json",
+        "date": null,
+        "p3p": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-cache-status": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "target_url": {
+              "type": "string"
+            },
+            "subevent": {
+              "type": "null"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "currency_places": {
+              "type": "number"
+            },
+            "display_net_prices": {
+              "type": "boolean"
+            },
+            "use_native_spinners": {
+              "type": "boolean"
+            },
+            "show_variations_expanded": {
+              "type": "boolean"
+            },
+            "waiting_list_enabled": {
+              "type": "boolean"
+            },
+            "voucher_explanation_text": {
+              "type": "string"
+            },
+            "error": {
+              "type": "null"
+            },
+            "cart_exists": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "frontpage_text": {
+              "type": "string"
+            },
+            "location": {
+              "type": "string"
+            },
+            "date_range": {
+              "type": "string"
+            },
+            "vouchers_exist": {
+              "type": "boolean"
+            },
+            "items_by_category": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "null"
+                  },
+                  "name": {
+                    "type": "null"
+                  },
+                  "description": {
+                    "type": "null"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "picture": {
+                          "type": "null"
+                        },
+                        "picture_fullsize": {
+                          "type": "null"
+                        },
+                        "description": {
+                          "type": "null"
+                        },
+                        "has_variations": {
+                          "type": "boolean"
+                        },
+                        "current_unavailability_reason": {
+                          "type": "null"
+                        },
+                        "order_min": {
+                          "type": "null"
+                        },
+                        "order_max": {
+                          "type": "number"
+                        },
+                        "price": {
+                          "type": "object",
+                          "fields": {
+                            "gross": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "net": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "tax": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "rate": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "includes_mixed_tax_rate": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "suggested_price": {
+                          "type": "object",
+                          "fields": {
+                            "gross": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "net": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "tax": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "rate": {
+                              "type": "string",
+                              "format": "numeric"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "includes_mixed_tax_rate": {
+                              "type": "boolean"
+                            }
+                          }
+                        },
+                        "min_price": {
+                          "type": "null"
+                        },
+                        "max_price": {
+                          "type": "null"
+                        },
+                        "allow_waitinglist": {
+                          "type": "boolean"
+                        },
+                        "mandatory_priced_addons": {
+                          "type": "boolean"
+                        },
+                        "free_price": {
+                          "type": "boolean"
+                        },
+                        "avail": {
+                          "type": "array",
+                          "items": {
+                            "type": "union",
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "original_price": {
+                          "type": "null"
+                        },
+                        "variations": {
+                          "type": "array"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "display_add_to_cart": {
+              "type": "boolean"
+            },
+            "itemnum": {
+              "type": "number"
+            },
+            "has_seating_plan": {
+              "type": "boolean"
+            },
+            "has_seating_plan_waitinglist": {
+              "type": "boolean"
+            },
+            "poweredby": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "frontpage_text",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br"
+                }
+              ],
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "location",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "poweredby",
+          "outline": [
+            {
+              "tag": "a",
+              "attrs": [
+                "href",
+                "rel",
+                "target"
+              ],
+              "text": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
