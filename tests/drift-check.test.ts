@@ -130,13 +130,13 @@ describe("planIssues", () => {
     expect(planIssues(SKILL, drift, [], undefined, pending, "acme/shop-plugin", now)[0]!.existing).toBe(7);
   });
 
-  test("a Drift issue closed without a fixed-in label stands for it for 24 hours, then a new issue links it (review 3, cph-activities#319)", () => {
+  test("a Drift issue closed without a fixed-in label stands for it for 48 hours, then a new issue links it (review 3, cph-activities#319)", () => {
     const now = Date.parse("2026-12-18T05:00:00Z");
     // Closed by hand as a blip 10 hours ago: a Drift seen once more right after is not filed again.
     const blip = [{ number: 7, title: FP, state: "CLOSED" as const, closedAt: "2026-12-17T19:00:00Z", labels: [] }];
     expect(planIssues(SKILL, drift, [], undefined, blip, "acme/shop-plugin", now)[0]!.existing).toBe(7);
-    // Closed two days ago and still drifting: no release follows a close without a fix, so the Drift is live again.
-    for (const closedAt of ["2026-12-16T13:25:00Z", "2026-09-01T00:00:00Z"]) {
+    // Closed more than two days ago and still drifting: no release follows a close without a fix, so the Drift is live again.
+    for (const closedAt of ["2026-12-16T04:00:00Z", "2026-09-01T00:00:00Z"]) {
       const [p] = planIssues(SKILL, drift, [], undefined, [{ ...blip[0]!, closedAt }], "acme/shop-plugin", now);
       expect(p!.existing).toBeUndefined();
       // A stuck release looks the same from here: the body says the close had no released fix, so `fix` checks the release first.

@@ -20,7 +20,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `data` | The twelve areas, the S-train and Metro stations and lines, the hand-made table of places, the Facebook pages to follow (`facebook-pages.json`), and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources since removed from the plugin (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
-A PR that changes only this folder, `GLOSSARY.md` or the root `README.md` needs no version bump.
+A change to only this folder, `GLOSSARY.md` or the root `README.md` makes no release.
 
 ## What it serves
 

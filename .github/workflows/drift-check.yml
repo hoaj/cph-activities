@@ -55,6 +55,16 @@ jobs:
           add drift d93f0b "The site changed away from a Contract (filed by the Feedback skill; fixed by fix)"
           add bug b60205 "A bug in the plugin's own code (filed by the Feedback skill; fixed by fix)"
           add ci-session c5def5 "The daily drift check needs a new CI session for a login skill (see the README)"
+      # The check runs the released binaries: main may hold skills and fixes that no release has yet.
+      - name: Take the skills as the last release has them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(gh release view --json tagName --jq .tagName)"
+          git fetch -q --depth 1 origin "refs/tags/$tag:refs/tags/$tag"
+          rm -r skills
+          git checkout -q "$tag" -- skills
+          echo "the skills of $tag"
       # Since when each skill's sign-in wall has been seen, run after run: the check files one that lasts a day
       # (scripts/drift-check.ts --walls). A new cache each run; restore-keys takes the latest.
       - name: Sign-in walls so far

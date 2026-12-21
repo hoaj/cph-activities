@@ -66,7 +66,7 @@ for n in $issues; do
   case $? in 1) end gave-up "its title or label is not one the fixer takes"; continue;; 2) continue;; esac # 2: drift-check.yml tells the maintainer
   # Its own pull request is open: drift-fixer-report.yml says on the issue how it ended.
   ! grep -q "^$BRANCH_PREFIX$n-" <<<"$prs" || continue
-  # Every fix takes the next version, so they are made one at a time.
+  # Fixes are made one at a time.
   if [ -n "$prs" ]; then end skipped "pull request #$(head -1 <<<"$prs" | cut -d' ' -f2) has to be merged or closed first"; continue; fi
   if grep -qxF fixer-working <<<"$labels"; then
     # Marked less than three hours ago: another session is on it.
