@@ -107,9 +107,9 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
 - "kunst": art and the city's history to look at: a museum, an exhibition, an art installation, a guided tour, a tower climb, a guided walk
   - "udstilling": an exhibition, an opening (fernisering), a gallery, an art installation, an open studio, a museum's own day, free entry, an evening at a museum (a LATE), a museum game
   - "rundvisning": a guided tour inside a building, a museum, a historic home or an exhibition; a tower climb
-  - "byvandring": a walk outdoors with a guide: a city, mystery, history or sound walk, a guided bird or nature walk
+  - "byvandring": a walk outdoors with a guide: a city, mystery or murder, history or sound walk, a guided bird or nature walk
 - "marked": a market with stalls: a Christmas market, a flea or swap market, a craft or design market, a food market
-  - "jul": a Christmas or winter market, a Christmas tree sale with stalls
+  - "jul": a Christmas or winter market, Christmas in Tivoli, a Christmas tree sale with stalls
   - "loppe": a flea market (loppemarked), a swap market (byttemarked), vintage, second hand
   - "design": a craft, art or design market
   - "mad": a food market, street food
@@ -132,7 +132,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "loeb": a run, parkrun, a running club, a social run, a walk to move
   - "dans": dancing yourself: a dance class or workshop, free, morning or conscious dance, dancing with a baby in your arms
   - "traening": training or a sport played yourself: a gym, badminton, table tennis, an open hall, skating, training with a baby
-  - "tilskuer": a match, a race, a final or a battle to watch
+  - "tilskuer": a match, a race, a final, a battle or a contest to watch, a breakdance battle too
 - "spil": games: a quiz (a football quiz too), bingo, banko, board, card and dice games, chess, role-playing, Magic, Warhammer, darts, shuffleboard, pétanque
   - "quiz": a quiz, a pub quiz, bingo, banko, music bingo, drag bingo
   - "braetspil": board games, card and dice games, chess, role-playing and miniature games, a games night
@@ -143,7 +143,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "unge": an open offer only for young people of about 13 to 20, in the holidays too: a youth base (Ungebase), open gaming, a youth dance marathon
 - "andet": meeting people, and anything that fits no other category (subcategory null then): a language café, church coffee, an open church, a community gathering, dating, a festival of mixed things
   - "snak": a language café, a talk club, church coffee, an IT café, an open church, meeting people, a gathering at a church, open on Christmas Eve or Day for those alone
-  - "dating": speed dating, activity dating, a dating or singles event
+  - "dating": speed dating, activity dating, a dating or singles event, a party or a dinner for singles
 forKids: true when it is made for children or families, false when children may come but it is not for them.
 minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9). Made for the whole family or for all ages, with no age given ("for hele familien", "alle aldre", "for store og små", a family show, a family day): 0 and null.
 adultsOnly: true for 18+ or what is plainly only for adults (a whisky tasting, a club night); false otherwise.
