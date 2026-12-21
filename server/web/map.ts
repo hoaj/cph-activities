@@ -123,7 +123,7 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   let flying = false;
   map.on("moveend", () => ((flying = false), fit()));
   map.on("resize", fit);
-  // zoomed out the pins are dots, so that many places close together do not crowd the map; zoomed in they are pins with their numbers
+  // zoomed out the pins are dots, so that many places close together do not crowd the map; zoomed in they are pins
   const scale = () => (container.dataset.zoom = map.getZoom() < 11 ? "far" : map.getZoom() < 13.5 ? "mid" : "near");
   map.on("zoom", scale);
   scale();
@@ -160,8 +160,6 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
         el.classList.toggle("on", on);
         el.classList.toggle("now", now);
         el.style.setProperty("--c", color);
-        // the number of its events on a badge at its corner
-        el.replaceChildren(...(n > 1 ? [Object.assign(document.createElement("b"), { textContent: String(n) })] : []));
         el.setAttribute("aria-label", `${place.name || place.address || t.where}, ${t.pin(n)}`);
         el.style.zIndex = String(on ? 60 : Math.min(n, 40));
       }
