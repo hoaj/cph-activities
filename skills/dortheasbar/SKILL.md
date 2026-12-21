@@ -2,7 +2,7 @@
 name: dortheasbar
 description: "Use when the user asks for a quiz (popquiz, musikquiz), banko, speed dating, the book club, a crafts night or another event at Dorthea's Bar, the neighbourhood bar on Utterslev Torv in Copenhagen NV (Nordvest), or what is on there on a day, a weekend or in a period. Reads the bar's own ticket shop on pretix (billetter.dortheasbar.dk): each event with start, end, ticket price, whether it is sold out, and the ticket link. Read only."
 ---
-<!-- version: 0.73.2 -->
+<!-- version: 0.73.3 -->
 
 # dortheasbar
 

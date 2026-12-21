@@ -2,7 +2,7 @@
 name: bodenhoffs
 description: "Use when the user asks for a social run (Nytårsløbet, a fastelavnsbolle run), a saunagus at SaunaYard in Sydhavn, a baking course (lagkage, kransekage, fastelavnsboller), a Krummeklub event for children or the knitting club (Strikkeklub) of Bodenhoffs Bageri, the Copenhagen bakery chain, or what Bodenhoff holds on a day, a weekend or in a period. Reads the season's calendar on bodenhoffs.dk/events: each date with start, end, place, price per person and where to book; only events in Københavns or Frederiksberg Kommune. Read only."
 ---
-<!-- version: 0.73.2 -->
+<!-- version: 0.73.3 -->
 
 # bodenhoffs
 

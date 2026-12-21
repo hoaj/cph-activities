@@ -1,6 +1,6 @@
 {
   "name": "cph-activities-swingshoes-cli",
-  "version": "0.73.2",
+  "version": "0.73.3",
   "private": true,
   "type": "module",
   "scripts": {
