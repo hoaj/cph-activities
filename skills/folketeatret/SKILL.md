@@ -2,7 +2,7 @@
 name: folketeatret
 description: Use when the user asks whether a show of Folketeatret (Copenhagen) is sold out or cancelled, such as one `teaterbilletter show list` lists with a bookingUrl at billet.folketeatret.dk. Reads each production's booking page at Folketeatret's ticket shop (Tixly): its coming shows, each sold out or not. Read only.
 ---
-<!-- version: 0.71.0 -->
+<!-- version: 0.71.1 -->
 
 # folketeatret
 

@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "frederiksbergbadene",
   repo: "hoaj/cph-activities",
-  version: "0.71.0",
+  version: "0.71.1",
   generatedWith: "0.35.3",
   origin: "https://frederiksbergbadene.halbooking.dk",
   graphqlPath: "/graphql",
