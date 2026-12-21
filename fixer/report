@@ -7,7 +7,7 @@
 #   report labels                  makes sure the labels exist
 #   report <issue> <RESULT line>   RESULT <kind> <why>
 set -uo pipefail
-STOPPED=fixer-stopped; YOU=needs-you; GENERATOR=site-cli-creator; R1=fixer-retry-1; R2=fixer-retry-2; WORKING=fixer-working
+STOPPED=fixer-stopped; YOU=needs-you; GENERATOR=site-cli-creator; R1=fixer-retry-1; R2=fixer-retry-2; WORKING=fixer-working; PASSES=fixer-passes; AGAIN=fixer-seen-again
 R="${GH_REPO:?GH_REPO is owner/name}"; OWNER="${GITHUB_REPOSITORY_OWNER:-${R%%/*}}"
 # Each call to GitHub gets three tries.
 try() { gh "$@" || { sleep "${PAUSE:-5}"; gh "$@"; } || { sleep "${PAUSE:-5}"; gh "$@"; }; }
@@ -19,6 +19,8 @@ if [ "${1:-}" = labels ]; then
   add $GENERATOR 5319e7 "The fault is in the code that site-cli-creator generates"
   add $R1 ededed "The drift fixer met an outage here in its last run"
   add $R2 ededed "The drift fixer met an outage here in its last two runs"
+  add $PASSES ededed "The daily check failed, but not on the fixer's machine: the next daily check settles it"
+  add $AGAIN ededed "Two daily checks found this, though not the fixer's machine: the fixer takes it as real"
   add $WORKING ededed "The drift fixer is working on this issue, or its last run on it did not finish"
   exit $bad
 fi
@@ -37,23 +39,31 @@ relabel() {
   [ -z "$1" ] || try api -X POST "repos/$R/issues/$n/labels" "${put[@]}" >/dev/null || failed
 }
 run="${RUN_URL:-}"; [ -n "$run" ] || [ -z "${GITHUB_RUN_ID:-}" ] || run="${GITHUB_SERVER_URL:-}/${GITHUB_REPOSITORY:-}/actions/runs/$GITHUB_RUN_ID"
+# Neither finish nor note takes fixer-seen-again off: when the maintainer answers, the fixer still knows it is real.
 # finish <label or nothing> <text> [<how to go on>]: a comment, the maintainer assigned (anew, or GitHub says nothing), and
 # the labels, also when something before them failed: an issue gets one try. The red run then tells the maintainer.
 finish() {
   try api -X POST "repos/$R/issues/$n/comments" -f body="$(printf '%s\n\n%s' "$2" "${3:-Comment here to have the maintainer routine try again.}")${run:+$(printf '\n\nRun: %s' "$run")}" >/dev/null || failed
   try api -X DELETE "repos/$R/issues/$n/assignees" -f "assignees[]=$OWNER" >/dev/null || failed
   try api -X POST "repos/$R/issues/$n/assignees" -f "assignees[]=$OWNER" >/dev/null || failed
-  relabel "$STOPPED${1:+,$1}" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING | grep -vxF "${1:--}" | paste -sd, -)"
+  relabel "$STOPPED${1:+,$1}" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING $PASSES | grep -vxF "${1:--}" | paste -sd, -)"
 }
 # note <label or nothing> <text>: a comment and the labels, where the maintainer has nothing to do.
 note() {
   try api -X POST "repos/$R/issues/$n/comments" -f body="$2${run:+$(printf '\n\nRun: %s' "$run")}" >/dev/null || failed
-  relabel "$1" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING | grep -vxF "${1:--}" | paste -sd, -)"
+  relabel "$1" "$(printf '%s\n' $YOU $GENERATOR $R1 $R2 $WORKING $PASSES | grep -vxF "${1:--}" | paste -sd, -)"
 }
 case "$kind" in
   opened) red=0; note $STOPPED "The drift fixer opened $why, and it passed the check against the live site. The fixer merges it once CI is green, and says so here.";;
   merged) red=0; note "" "The drift fixer merged $why.";;
   skipped) red=0; relabel "" "$YOU,$GENERATOR,$R1,$R2,$WORKING";;
+  # not on the fixer's machine: fixer/settle tells after the next daily check, with one of the two below
+  passes) red=0; relabel $PASSES "$YOU,$GENERATOR,$R1,$R2,$WORKING";;
+  again) red=0; try api -X PATCH "repos/$R/issues/$n" -f state=open >/dev/null || failed # first: closed, it would keep the Drift from being filed
+    note $AGAIN "The daily check found this again, though \`check\` did not on the fixer's machine: the fixer now takes it as real.";;
+  green) red=0; note $PASSES "The daily check passes again, so this is closed. It is opened again if the next checks find it."
+    relabel "" "$STOPPED,$AGAIN"
+    try api -X PATCH "repos/$R/issues/$n" -f state=closed >/dev/null || failed;;
   blocked) red=0; finish $YOU "The drift fixer needs you: the site blocks GitHub's machine, which no change of the Contract fixes." "If Chrome gets through, try \`transport: \"browser\"\` in its \`site.ts\` (with \`browserWindow: true\` when the site also refuses headless Chrome). Otherwise leave the skill out of the daily check with \`dailyCheck: false\` there, or leave this issue open. The fixer does not try it.";;
   needs-you) finish $YOU "The drift fixer needs you: $why." "Answer with a comment here: the maintainer routine then takes it again, and reads it. Or fix it yourself.";;
   generator) finish $GENERATOR "The drift fixer stopped: $why.";;

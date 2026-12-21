@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "vega",
   repo: "hoaj/cph-activities",
-  version: "0.72.0",
+  version: "0.72.1",
   generatedWith: "0.35.3",
   origin: "https://vega.dk",
   graphqlPath: "/graphql",

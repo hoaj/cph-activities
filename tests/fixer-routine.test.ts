@@ -147,6 +147,40 @@ describe("next", () => {
   });
 });
 
+describe("next, on the fixer's own check", () => {
+  // stand-ins for what check_repo runs: `check` answers CHECK and exits CHECK_EXIT
+  const tool = (name: string, text: string) => { writeFileSync(join(dir, name), `#!/bin/bash\n${text}\n`); chmodSync(join(dir, name), 0o755); };
+  const TOOLS = ["bun", "timeout"];
+  beforeEach(() => { pulls(); tool("bun", "exit 0"); tool("timeout", `printf '%s' "$CHECK"; exit "$CHECK_EXIT"`); });
+  afterAll(() => TOOLS.forEach((t) => rmSync(join(dir, t), { force: true })));
+  const PASSES = { CHECK: '{"ok":true}', CHECK_EXIT: "0" };
+  const drift = (fingerprint: string) => ({ CHECK: JSON.stringify({ ok: false, error: { kind: "drift", drifts: [{ fingerprint }] } }), CHECK_EXIT: "3" });
+  test("the same Drift here: handed out", () => {
+    issues(issue(7));
+    const r = run(["next"], drift(TITLE));
+    expect(r.out).toStartWith("FIX 7\n");
+    expect(r.out).toContain("`check --writes` exit 3, its envelope");
+  });
+  for (const [what, env] of [["passes", PASSES], ["fails otherwise", drift("cph-activities:shop:other:zod:y:z")]] as const) {
+    test(`check ${what} here: left to the next daily check, not stopped`, () => {
+      issues(issue(7));
+      expect(run(["next"], env).out).toBe("NONE\n");
+      expect(calls()).toBe("POST repos/owner/repo/issues/7/labels labels[]=fixer-passes\n");
+    });
+    test(`check ${what} here, but the daily check found it again: handed out, and said`, () => {
+      issues(issue(7, ["drift", "fixer-seen-again"]));
+      const r = run(["next"], env);
+      expect(r.out).toStartWith("FIX 7\n");
+      expect(r.out).toContain("WITHOUT this failure");
+    });
+  }
+  test("one that waits for the daily check is not taken", () => {
+    issues(issue(7, ["drift", "fixer-passes"]));
+    expect(run(["next"], drift(TITLE)).out).toBe("NONE\n");
+    expect(calls()).toBe("");
+  });
+});
+
 describe("open-pr", () => {
   // What next hands out for issue 7.
   const handOut = () => {

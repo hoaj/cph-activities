@@ -23,6 +23,10 @@ To merge, run `fixer/merge <n>` with the Bash tool's longest timeout (10 minutes
 
 Then run `fixer/next` again. Spend at most about 45 minutes on fixing one issue; then `fixer/stop <n> gave-up`.
 
+## Seen again
+
+When the `check:` line of `FIX <n>` says that main's `check` ran WITHOUT this failure, two daily checks on GitHub's machine have found it and yours did not. Do not end it because `check` passes here. The site may answer you from an old cache, or answer GitHub's machine otherwise (salsaacademy, December 2026: its page was rebuilt, and the cache gave the old one for hours). Read what the Operation's Contract needs, then look at the live page or response in other ways: a query that misses the cache, another user agent, a fresh capture. When you find the changed answer, fix it; `drift-fixer.yml` checks the fix on GitHub's machine. When the site gives GitHub's machine alone something else (a bot wall that reads as Drift, as parkrun's), end with `fixer/stop <n> decision`; when you find nothing, with `fixer/stop <n> gave-up`.
+
 ## Limits
 
 - **GitHub.** `fixer/next`, `fixer/open-pr`, `fixer/merge` and `fixer/stop` are the only things that write to GitHub. Do not push, and write nothing with `gh` yourself: no `gh api` POST, PATCH or DELETE, no comment, label, issue or pull request. Reading is fine, with `gh api` (REST): `gh issue` and `gh pr` do not work here, since the GitHub proxy refuses GraphQL. fix.md's searches for duplicates are `gh api 'search/issues?q=repo:hoaj/cph-activities+in:title+"<key>"'`; close no duplicate, but name it in your report.

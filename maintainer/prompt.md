@@ -17,13 +17,13 @@ In `/home/user/cph-activities`, run `maintainer/next`. It prints one of
 
 - `NONE`: you are done. Write the report (below).
 - `BUSY`: another run is on an issue. Stop; that run takes the rest.
-- `<n> <kind>`, and lines about the issue: `answered:` (the maintainer commented since it was labelled `needs-you`, `waiting` or `fixer-stopped`: read their comments first, they say how to go on), `pull request: #<pr> is open` (yours, from an earlier run: finish it with `maintainer/merge <pr>` before anything else), `left:` (a run took it and did not end it: see what it left on the issue and on its branch, and when you get no further either, ask). An issue taken twice without an end is not handed out a third time: `next` asks the maintainer on it itself.
+- `<n> <kind>`, and lines about the issue: `answered:` (the maintainer commented since it was labelled `needs-you`, `waiting`, `fixer-stopped` or `fixer-passes`: read their comments first, they say how to go on), `pull request: #<pr> is open` (yours, from an earlier run: finish it with `maintainer/merge <pr>` before anything else), `left:` (a run took it and did not end it: see what it left on the issue and on its branch, and when you get no further either, ask). An issue taken twice without an end is not handed out a third time: `next` asks the maintainer on it itself.
 
 Handle the issue by its kind (below), end it, and run `maintainer/next` again. Spend about 60 minutes on one issue at most; then end it with `maintainer/ask` (what you would need) or `maintainer/later` (when it is worth another try).
 
 ### drift: the daily check's Drift or failed check
 
-Follow `fixer/prompt.md` for this issue, with two changes: run `fixer/next <n>` (this issue only) instead of `fixer/next`, and you run on Opus. Its own scripts end it (`fixer/open-pr` and `fixer/merge`, or `fixer/stop`); then go back to `maintainer/next`, not `fixer/next`. When `fixer/next <n>` prints `NONE` and the issue is still open without `fixer-stopped`, end it with `maintainer/later <n> <tomorrow> "<why>"`.
+Follow `fixer/prompt.md` for this issue, with two changes: run `fixer/next <n>` (this issue only) instead of `fixer/next`, and you run on Opus. Its own scripts end it (`fixer/open-pr` and `fixer/merge`, or `fixer/stop`); then go back to `maintainer/next`, not `fixer/next`. When `fixer/next <n>` prints `NONE` and the issue is still open without `fixer-stopped` or `fixer-passes` (the next daily check settles that one), end it with `maintainer/later <n> <tomorrow> "<why>"`.
 
 ### crash: the website down, or a collector's bug, crash, timeout, input or failed
 
