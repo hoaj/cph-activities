@@ -105,7 +105,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "opera": opera, operetta, ballet and dance to watch, a musical on a stage, and opera or ballet broadcast on a cinema screen
   - "foredrag": a talk, a debate, a lecture, a conversation on a stage, an author meeting, a book launch, reading aloud (højtlæsning, fælleslæsning), a book club, poetry, a poetry slam, story time, a planetarium show
 - "kunst": art and the city's history to look at: a museum, an exhibition, an art installation, a guided tour, a tower climb, a guided walk
-  - "udstilling": an exhibition, an opening (fernisering), a gallery, an art installation, an open studio, a museum's own day, free entry, an evening at a museum (a LATE), a museum game
+  - "udstilling": an exhibition, an opening (fernisering), a gallery, an art installation, an open studio to see artists' work, a museum's own day, free entry, an evening at a museum (a LATE), a museum game; also an exhibition of a painting group's work («Kunstgruppen X udstiller»)
   - "rundvisning": a guided tour inside a building, a museum, a historic home or an exhibition; a tower climb
   - "byvandring": a walk outdoors with a guide: a city, mystery or murder, history or sound walk, a guided bird or nature walk
 - "marked": a market with stalls: a Christmas market, a flea or swap market, a craft or design market, a food market
@@ -118,8 +118,8 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
   - "smagning": a tasting of wine, champagne, beer, spirits or food
   - "middag": a dinner, a brunch, a New Year's menu or a feast to book, a food experience
   - "kursus": a one-time cooking, baking or chocolate course
-- "workshop": making an object yourself: crafts, painting, drawing, ceramics, sewing, knitting, writing, a repair café. Not cooking (mad), not dance (sport), not yoga (wellness)
-  - "tegning": drawing, painting, croquis, print making, watercolour, paint and wine
+- "workshop": making an object yourself: crafts, painting, drawing, ceramics, sewing, knitting, writing, a repair café; also a painting or drawing group's own meeting to paint or draw together, even with no teacher («Vi maler…», «kom og vær med»). Not cooking (mad), not dance (sport), not yoga (wellness)
+  - "tegning": drawing, painting, croquis, print making, watercolour, paint and wine, a painting or drawing group's meeting to paint
   - "keramik": ceramics, clay, pottery
   - "tekstil": knitting, crochet, sewing, embroidery, weaving, a knitting café, mending, a repair café, upcycling
   - "skrivning": a writing workshop or circle, songwriting

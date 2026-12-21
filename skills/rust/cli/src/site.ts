@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "rust",
   repo: "hoaj/cph-activities",
-  version: "0.70.0",
+  version: "0.70.1",
   generatedWith: "0.35.3",
   origin: "https://rust.dk",
   graphqlPath: "/graphql",

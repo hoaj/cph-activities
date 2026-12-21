@@ -26,7 +26,7 @@ describe("kbhbadeklub", () => {
       expect.objectContaining({
         id: "kbhbadeklub:90001", source: "kbhbadeklub", kind: "event", title: "Guest gus", date: DATE, time: "19:00", endTime: "20:00", venue: VENUE, address: ADDRESS, area: "cph",
         priceText: "130 kr.", priceMin: 130, priceMax: 130, free: false, ageFrom: 18, audience: [], categories: ["Saunagus"], indoor: true,
-        url: "https://kbhbadeklub.dk/da/activities/90001", extra: { description: expect.stringContaining("skriver ikke hvilken"), onSale: null },
+        url: "https://kbhbadeklub.dk/da/activities/90001", extra: { description: expect.stringMatching(/også uden medlemskab.*skriver ikke hvilken/), onSale: null },
       }),
     ]);
   });
@@ -61,7 +61,7 @@ describe("kbhbadeklub", () => {
     expect(urls.map((u) => new URL(u).origin + new URL(u).pathname)).toEqual(["https://kbhbadeklub.dk/web/api/v1/group/36/website/activities"]);
     expect(new URL(urls[0]!).searchParams.get("from")).toBe(DATE);
     expect(r.items).toMatchObject([
-      { id: "kbhbadeklub:90001", title: "Guest gus", time: "19:00", endTime: "20:00", venue: VENUE, address: ADDRESS, priceMin: 130, categories: ["Saunagus"], extra: { description: expect.stringContaining("skriver ikke hvilken"), onSale: null } },
+      { id: "kbhbadeklub:90001", title: "Guest gus", time: "19:00", endTime: "20:00", venue: VENUE, address: ADDRESS, priceMin: 130, categories: ["Saunagus"], extra: { description: expect.stringMatching(/også uden medlemskab.*skriver ikke hvilken/), onSale: null } },
       { id: "kbhbadeklub:90002", time: "20:30", extra: { onSale: false } },
     ]);
   });
