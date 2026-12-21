@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "femoeren",
   repo: "hoaj/cph-activities",
-  version: "0.70.2",
+  version: "0.71.0",
   generatedWith: "0.35.3",
   origin: "https://5oeren.dk",
   graphqlPath: "/graphql",

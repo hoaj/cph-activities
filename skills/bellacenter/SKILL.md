@@ -2,7 +2,7 @@
 name: bellacenter
 description: Use when the user asks what is on at Bella Center (Bella Center Copenhagen, Ørestad): public fairs, festivals, sports and gaming events on a day or in a period, and with a flag its trade events and congresses. Reads Bella Center's own "Kommende events" page on bellacenter.dk: title, first and last day, description and a link to the organiser's page. Read only.
 ---
-<!-- version: 0.70.2 -->
+<!-- version: 0.71.0 -->
 
 # bellacenter
 

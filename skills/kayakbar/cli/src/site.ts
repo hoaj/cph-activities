@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "kayakbar",
   repo: "hoaj/cph-activities",
-  version: "0.70.2",
+  version: "0.71.0",
   generatedWith: "0.35.3",
   origin: "https://kayakbar.dk",
   graphqlPath: "/graphql",
