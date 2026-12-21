@@ -178,12 +178,12 @@ a.flag { text-decoration: none; }
 #search { flex: 1; min-width: 0; height: 52px; padding: 0 16px 0 46px; border: 2px solid var(--brand); border-radius: 999px; background: var(--bg); font: inherit; font-size: 16px; color: var(--ink); outline: none; }
 :root[data-theme="dark"] #search::placeholder { color: var(--mute); }
 #search::-webkit-search-cancel-button { display: none; }
-/* the search opens out of its button: the field grows from the right, then the rest comes in */
+/* the search opens out of its button: the field grows from the left, where the button is, round its icon, then the rest comes in */
 #searchbar:not([hidden]) #search { animation: search-grow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+#search-cancel { margin-left: auto; }
 #searchbar:not([hidden]) #search-cancel { animation: come-in 0.22s 0.1s ease-out both; }
-#searchbar:not([hidden]) .search > svg { animation: come-in 0.2s 0.16s ease-out both; }
 #searchbar:not([hidden]) .hint, #searchbar:not([hidden]) ~ #results { animation: rise-in 0.25s 0.12s ease-out both; }
-@keyframes search-grow { from { clip-path: inset(0 0 0 calc(100% - 52px) round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+@keyframes search-grow { from { max-width: 52px; } to { max-width: 100%; } }
 @keyframes come-in { from { opacity: 0; transform: translateX(8px); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
 
