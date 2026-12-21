@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/pubquizzer/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /pubquizzer/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "quizforliv.dk",
+      "path": "/pubquizzer/",
+      "file": "GET-pubquizzer.shape.json",
+      "pages": [
+        "/pubquizzer/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

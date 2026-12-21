@@ -1,0 +1,85 @@
+{
+  "operation": "GET /da/sales/api/v2/locales",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "place2book.com",
+  "method": "GET",
+  "path": "/da/sales/api/v2/locales",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "accept-language": null,
+      "access-control-allow-origin": null,
+      "baggage": null,
+      "cookie": null,
+      "key-inflection": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "sentry-trace": null,
+      "traceparent": null,
+      "user-agent": null,
+      "x-place2book-api-v3-type": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "access-control-allow-headers": null,
+        "access-control-allow-methods": null,
+        "access-control-allow-origin": null,
+        "access-control-max-age": null,
+        "age": null,
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "nel": null,
+        "priority": null,
+        "referrer-policy": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-runtime": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "icon": {
+                "type": "string"
+              },
+              "locale": {
+                "type": "string"
+              },
+              "displayName": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 2,
+  "aborted": 0
+}

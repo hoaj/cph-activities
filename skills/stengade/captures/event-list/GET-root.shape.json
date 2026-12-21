@@ -1,0 +1,1296 @@
+{
+  "operation": "GET /",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.stengade.dk",
+  "method": "GET",
+  "path": "/",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "accept-ranges": null,
+        "age": null,
+        "content-encoding": null,
+        "content-length": null,
+        "content-type": "text/html",
+        "date": null,
+        "etag": null,
+        "expires": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-contextid": null
+      },
+      "setCookies": [
+        "crumb"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "html",
+            "classes": [
+              "touch-styles"
+            ],
+            "attrs": [
+              "lang",
+              "xmlns:fb",
+              "xmlns:og"
+            ],
+            "children": [
+              {
+                "tag": "script",
+                "attrs": [
+                  "type"
+                ],
+                "type": "application/ld+json",
+                "json": {
+                  "type": "record",
+                  "values": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                },
+                "many": true
+              },
+              {
+                "tag": "body",
+                "id": ":id",
+                "classes": [
+                  "aspect-ratio-auto",
+                  "button-style-outline",
+                  "collection-show",
+                  "collection-type-events",
+                  "design-slideshow",
+                  "event-date-label",
+                  "event-date-label-time",
+                  "event-excerpts",
+                  "event-icalgcal-links",
+                  "event-item-back-link",
+                  "event-list-address",
+                  "event-list-date",
+                  "event-list-show-cats",
+                  "event-list-time",
+                  "event-thumbnails",
+                  "gallery-auto-crop",
+                  "gallery-controls-arrows",
+                  "gallery-design-grid",
+                  "gallery-show-arrows",
+                  "grid-max-columns-four",
+                  "hide-album-share-link",
+                  "hide-entry-author",
+                  "hide-opentable-icons",
+                  "homepage",
+                  "lightbox-style-dark",
+                  "meta-priority-date",
+                  "mobile-style-available",
+                  "newsletter-style-dark",
+                  "opentable-style-dark",
+                  "show-page-title",
+                  "show-product-item-nav",
+                  "show-product-price",
+                  "slideshow-autoplay",
+                  "transparent-header",
+                  "view-list"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "id": "site",
+                    "children": [
+                      {
+                        "tag": "input",
+                        "id": "mobileNavToggle",
+                        "classes": [
+                          "hidden",
+                          "mobile-nav-toggle-box"
+                        ],
+                        "attrs": [
+                          "name",
+                          "type"
+                        ],
+                        "type": "checkbox"
+                      },
+                      {
+                        "tag": "div",
+                        "id": "overlayNav",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "id": "mobileNavWrapper",
+                            "classes": [
+                              "nav-wrapper"
+                            ],
+                            "children": [
+                              {
+                                "tag": "nav",
+                                "id": "mobileNavigation",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "collection"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ],
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "active",
+                                      "collection",
+                                      "homepage"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "index"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "header",
+                        "id": "header",
+                        "attrs": [
+                          "role"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "header-inner"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": "siteTitleWrapper",
+                                "classes": [
+                                  "title-logo-wrapper"
+                                ],
+                                "attrs": [
+                                  "data-content-field"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "h1",
+                                    "id": "siteTitle",
+                                    "classes": [
+                                      "site-title",
+                                      "tmpl-loading"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "label",
+                                "classes": [
+                                  "mobile-nav-toggle-label",
+                                  "show-on-scroll-mobile"
+                                ],
+                                "attrs": [
+                                  "for"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "top-bar"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "middle-bar"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "bottom-bar"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "id": "headerNav",
+                                "classes": [
+                                  "tmpl-loading"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "id": "mainNavWrapper",
+                                    "classes": [
+                                      "desktop-nav-wrapper",
+                                      "nav-wrapper",
+                                      "show-on-scroll"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "nav",
+                                        "id": "mainNavigation",
+                                        "attrs": [
+                                          "data-content-field"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "collection"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "text": true
+                                              }
+                                            ],
+                                            "many": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "active",
+                                              "collection",
+                                              "homepage"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "text": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "index"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "text": true
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "id": "siteWrapper",
+                        "classes": [
+                          "clearfix"
+                        ],
+                        "children": [
+                          {
+                            "tag": "main",
+                            "id": "page",
+                            "attrs": [
+                              "role"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": "content",
+                                "classes": [
+                                  "main-content"
+                                ],
+                                "attrs": [
+                                  "data-collection-id",
+                                  "data-content-field",
+                                  "data-edit-main-image"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "eventlist"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "article",
+                                            "classes": [
+                                              "eventlist-event",
+                                              "eventlist-event--hasimg",
+                                              "eventlist-hasimg"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "classes": [
+                                                  "content-fill"
+                                                ],
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "img",
+                                                    "classes": [
+                                                      "eventlist-thumbnail"
+                                                    ],
+                                                    "attrs": [
+                                                      "alt",
+                                                      "data-image",
+                                                      "data-image-dimensions",
+                                                      "data-image-focal-point",
+                                                      "data-load",
+                                                      "data-src"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "a",
+                                                "classes": [
+                                                  "eventlist-column-date"
+                                                ],
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-datetag"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "eventlist-datetag-inner"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "eventlist-datetag-time"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "event-time-:idhr"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "eventlist-column-info"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-cats"
+                                                    ],
+                                                    "text": true,
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "attrs": [
+                                                          "href"
+                                                        ],
+                                                        "text": true,
+                                                        "many": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "h1",
+                                                    "classes": [
+                                                      "eventlist-title"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "eventlist-title-link"
+                                                        ],
+                                                        "attrs": [
+                                                          "href"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "ul",
+                                                    "classes": [
+                                                      "event-meta",
+                                                      "eventlist-meta"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "li",
+                                                        "classes": [
+                                                          "event-meta-item",
+                                                          "eventlist-meta-item"
+                                                        ],
+                                                        "text": true,
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "time",
+                                                            "classes": [
+                                                              "event-date"
+                                                            ],
+                                                            "attrs": [
+                                                              "datetime"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "eventlist-meta-time"
+                                                            ],
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "time",
+                                                                "classes": [
+                                                                  "event-time-:idhr"
+                                                                ],
+                                                                "attrs": [
+                                                                  "datetime"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "event-datetime-divider"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href",
+                                                              "target"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "span"
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "event-time-:idhr"
+                                                            ],
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "time",
+                                                                "attrs": [
+                                                                  "datetime"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              },
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "event-datetime-divider"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-excerpt"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "p",
+                                                        "attrs": [
+                                                          "data-rte-preserve-empty"
+                                                        ],
+                                                        "text": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "br"
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "br",
+                                                            "many": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "a",
+                                                    "classes": [
+                                                      "eventlist-button"
+                                                    ],
+                                                    "attrs": [
+                                                      "href"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-actions"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "sqs-simple-like"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-item-id",
+                                                          "data-like-count"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "like-icon"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "like-count"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "inline-style"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-asset-url",
+                                                          "data-full-url",
+                                                          "data-record-type",
+                                                          "data-system-data-id",
+                                                          "data-title"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "clear"
+                                                ]
+                                              }
+                                            ],
+                                            "many": true
+                                          },
+                                          {
+                                            "tag": "hr"
+                                          },
+                                          {
+                                            "tag": "article",
+                                            "classes": [
+                                              "eventlist-event",
+                                              "eventlist-event--hasimg",
+                                              "eventlist-event--past",
+                                              "eventlist-hasimg"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "classes": [
+                                                  "content-fill"
+                                                ],
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "img",
+                                                    "classes": [
+                                                      "eventlist-thumbnail"
+                                                    ],
+                                                    "attrs": [
+                                                      "alt",
+                                                      "data-image",
+                                                      "data-image-dimensions",
+                                                      "data-image-focal-point",
+                                                      "data-load",
+                                                      "data-src"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "a",
+                                                "classes": [
+                                                  "eventlist-column-date"
+                                                ],
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-datetag"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "eventlist-datetag-inner"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "eventlist-datetag-time"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "event-time-:idhr"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "eventlist-column-info"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-cats"
+                                                    ],
+                                                    "text": true,
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "attrs": [
+                                                          "href"
+                                                        ],
+                                                        "text": true,
+                                                        "many": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "h1",
+                                                    "classes": [
+                                                      "eventlist-title"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "eventlist-title-link"
+                                                        ],
+                                                        "attrs": [
+                                                          "href"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "ul",
+                                                    "classes": [
+                                                      "event-meta",
+                                                      "eventlist-meta"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "li",
+                                                        "classes": [
+                                                          "event-meta-item",
+                                                          "eventlist-meta-item"
+                                                        ],
+                                                        "text": true,
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "time",
+                                                            "classes": [
+                                                              "event-date"
+                                                            ],
+                                                            "attrs": [
+                                                              "datetime"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "eventlist-meta-time"
+                                                            ],
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "time",
+                                                                "classes": [
+                                                                  "event-time-:idhr"
+                                                                ],
+                                                                "attrs": [
+                                                                  "datetime"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "event-datetime-divider"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href",
+                                                              "target"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "span"
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "event-time-:idhr"
+                                                            ],
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "time",
+                                                                "attrs": [
+                                                                  "datetime"
+                                                                ],
+                                                                "text": true,
+                                                                "many": true
+                                                              },
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "event-datetime-divider"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-excerpt"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "p",
+                                                        "attrs": [
+                                                          "data-rte-preserve-empty"
+                                                        ],
+                                                        "text": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href",
+                                                              "target"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "br"
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "a",
+                                                    "classes": [
+                                                      "eventlist-button",
+                                                      "sqs-editable-button"
+                                                    ],
+                                                    "attrs": [
+                                                      "href"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "eventlist-actions"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "sqs-simple-like"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-item-id",
+                                                          "data-like-count"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "like-icon"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "like-count"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "inline-style"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-asset-url",
+                                                          "data-full-url",
+                                                          "data-record-type",
+                                                          "data-system-data-id",
+                                                          "data-title"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "clear"
+                                                ]
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "id": "preFooter",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "pre-footer-inner",
+                                  "with-custom"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "id": "preFooterBlocks",
+                                    "classes": [
+                                      "columns-:id",
+                                      "empty",
+                                      "sqs-grid-:id",
+                                      "sqs-layout"
+                                    ],
+                                    "attrs": [
+                                      "data-layout-label",
+                                      "data-type",
+                                      "data-updated-on"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "row",
+                                          "sqs-row"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "col",
+                                              "span-:id",
+                                              "sqs-col-:id"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "footer",
+                            "id": "footer",
+                            "attrs": [
+                              "role"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "footer-inner"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "back-to-top-nav",
+                                      "nav-wrapper"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "nav",
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "back-to-top"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "text": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "id": "siteInfo",
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "site-address"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "site-phone"
+                                        ],
+                                        "attrs": [
+                                          "rel"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "site-email"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "id": "footerBlocks",
+                                    "classes": [
+                                      "columns-:id",
+                                      "sqs-grid-:id",
+                                      "sqs-layout"
+                                    ],
+                                    "attrs": [
+                                      "data-layout-label",
+                                      "data-type",
+                                      "data-updated-on"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "row",
+                                          "sqs-row"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "col",
+                                              "span-:id",
+                                              "sqs-col-:id"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "sqs-block",
+                                                  "website-component-block"
+                                                ],
+                                                "attrs": [
+                                                  "data-block-css",
+                                                  "data-block-scripts",
+                                                  "data-block-type",
+                                                  "data-definition-name",
+                                                  "data-sqsp-block",
+                                                  "data-website-component-id"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "sqs-block-content"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "sqs-svg-icon--outer"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "nav",
+                                                                "classes": [
+                                                                  "sqs-svg-icon--list"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "a",
+                                                                    "classes": [
+                                                                      "sqs-svg-icon--wrapper"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "aria-label",
+                                                                      "href",
+                                                                      "target"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "svg",
+                                                                            "classes": [
+                                                                              "sqs-svg-icon--social"
+                                                                            ],
+                                                                            "attrs": [
+                                                                              "viewbox"
+                                                                            ]
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ],
+                                                                    "many": true
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "svg",
+                    "attrs": [
+                      "data-usage",
+                      "version",
+                      "xmlns"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

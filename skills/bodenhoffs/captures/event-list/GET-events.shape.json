@@ -1,0 +1,4038 @@
+{
+  "operation": "GET /events",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.bodenhoffs.dk",
+  "method": "GET",
+  "path": "/events",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "permissions-policy": null,
+        "pragma": null,
+        "referrer-policy": null,
+        "server": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null
+      },
+      "setCookies": [
+        "ASPSESSIONIDQEBBBRCA"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "script",
+            "attrs": [
+              "type"
+            ],
+            "type": "application/ld+json",
+            "json": {
+              "type": "record",
+              "values": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  {
+                    "type": "record",
+                    "values": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "tag": "script",
+            "jsVars": {
+              "dagensUgetilbud": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "maengdeRabat": {
+                "type": "object",
+                "fields": {}
+              },
+              "dagensTilbudNavn": {
+                "type": "object",
+                "fields": {
+                  "n": {
+                    "type": "string"
+                  }
+                }
+              },
+              "RETRY_DELAYS": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "queue": {
+                "type": "array"
+              },
+              "CFG": {
+                "type": "object",
+                "fields": {
+                  "politik": {
+                    "type": "string"
+                  },
+                  "gtm": {
+                    "type": "boolean"
+                  },
+                  "meta": {
+                    "type": "boolean"
+                  },
+                  "klaviyo": {
+                    "type": "boolean"
+                  },
+                  "visAltid": {
+                    "type": "boolean"
+                  },
+                  "preview": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "kats": {
+                "type": "array"
+              }
+            },
+            "many": true,
+            "jsVarsRepeated": [
+              "kats"
+            ]
+          },
+          {
+            "tag": "body",
+            "classes": [
+              "v2",
+              "v2-has-cartbar",
+              "v2-side-events"
+            ],
+            "children": [
+              {
+                "tag": "a",
+                "classes": [
+                  "v2-skip-link"
+                ],
+                "attrs": [
+                  "href"
+                ],
+                "text": true
+              },
+              {
+                "tag": "div",
+                "id": "spinner",
+                "classes": [
+                  "align-items-center",
+                  "bg-white",
+                  "d-flex",
+                  "justify-content-center",
+                  "position-fixed",
+                  "show",
+                  "start-:id",
+                  "top-:id",
+                  "translate-middle",
+                  "vh-:id",
+                  "w-:id"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "spinner-border",
+                      "text-primary"
+                    ],
+                    "attrs": [
+                      "role"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "v2-utility"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "v2-container",
+                      "v2-row"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "v2-meta"
+                        ],
+                        "children": [
+                          {
+                            "tag": "span",
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-ic",
+                                  "v2-ic-sm"
+                                ],
+                                "attrs": [
+                                  "viewbox"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "classes": [
+                                  "v2-util-adresse"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "a",
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-ic",
+                                  "v2-ic-sm"
+                                ],
+                                "attrs": [
+                                  "viewbox"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "v2-util-telefon"
+                            ],
+                            "attrs": [
+                              "href"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-ic",
+                                  "v2-ic-sm"
+                                ],
+                                "attrs": [
+                                  "viewbox"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "v2-socials"
+                            ],
+                            "children": [
+                              {
+                                "tag": "a",
+                                "attrs": [
+                                  "aria-label",
+                                  "href",
+                                  "target"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "classes": [
+                                      "v2-ic",
+                                      "v2-ic-sm"
+                                    ],
+                                    "attrs": [
+                                      "fill",
+                                      "stroke",
+                                      "viewbox"
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "header",
+                "classes": [
+                  "v2-header"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "v2-container",
+                      "v2-row"
+                    ],
+                    "children": [
+                      {
+                        "tag": "button",
+                        "id": "v2-burger",
+                        "classes": [
+                          "v2-burger",
+                          "v2-icon-btn"
+                        ],
+                        "attrs": [
+                          "aria-controls",
+                          "aria-expanded",
+                          "aria-label"
+                        ],
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "classes": [
+                              "v2-ic"
+                            ],
+                            "attrs": [
+                              "viewbox"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "v2-brand"
+                        ],
+                        "attrs": [
+                          "aria-label",
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "v2-brand-logo"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "role"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "nav",
+                        "classes": [
+                          "v2-nav"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true,
+                            "many": true
+                          },
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "active"
+                            ],
+                            "attrs": [
+                              "href"
+                            ],
+                            "text": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "v2-actions"
+                        ],
+                        "children": [
+                          {
+                            "tag": "button",
+                            "classes": [
+                              "v2-login-btn"
+                            ],
+                            "attrs": [
+                              "data-bs-target",
+                              "data-bs-toggle",
+                              "type"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-ic",
+                                  "v2-ic-sm"
+                                ],
+                                "attrs": [
+                                  "viewbox"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "button",
+                            "id": "loginBtn",
+                            "classes": [
+                              "v2-login-btn"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "data-bs-target",
+                              "data-bs-toggle"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-ic"
+                                ],
+                                "attrs": [
+                                  "viewbox"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "classes": [
+                                  "v2-login-label"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "span",
+                                "id": "loginName",
+                                "classes": [
+                                  "v2-login-name"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "a",
+                            "id": "v2-shopnu",
+                            "classes": [
+                              "v2-login-btn",
+                              "v2-shopnu-btn"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "href"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-ic"
+                                ],
+                                "attrs": [
+                                  "viewbox"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "classes": [
+                                  "v2-login-label"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "span",
+                                "id": "v2-shopnu-badge",
+                                "classes": [
+                                  "v2-badge"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "a",
+                            "id": "v2-kurv-btn",
+                            "classes": [
+                              "navbar-kurv-toggle",
+                              "v2-icon-btn"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "data-bs-target",
+                              "data-bs-toggle",
+                              "data-kurv-href",
+                              "data-produkter-href",
+                              "href"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-ic"
+                                ],
+                                "attrs": [
+                                  "viewbox"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "id": "v2-kurv-badge",
+                                "classes": [
+                                  "v2-badge"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": ":id",
+                "attrs": [
+                  "hidden"
+                ]
+              },
+              {
+                "tag": "aside",
+                "id": "v2-drawer",
+                "classes": [
+                  "v2-drawer"
+                ],
+                "attrs": [
+                  "aria-hidden"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "v2-drawer-head"
+                    ],
+                    "children": [
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "v2-brand"
+                        ],
+                        "attrs": [
+                          "aria-label",
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "v2-brand-logo"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "role"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "id": "v2-drawer-close",
+                        "classes": [
+                          "v2-icon-btn"
+                        ],
+                        "attrs": [
+                          "aria-label"
+                        ],
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "classes": [
+                              "v2-ic"
+                            ],
+                            "attrs": [
+                              "viewbox"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "nav",
+                    "classes": [
+                      "v2-drawer-nav"
+                    ],
+                    "children": [
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href"
+                        ],
+                        "text": true,
+                        "many": true
+                      },
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "active"
+                        ],
+                        "attrs": [
+                          "href"
+                        ],
+                        "text": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "children": [
+                      {
+                        "tag": "button",
+                        "classes": [
+                          "v2-btn",
+                          "v2-btn-ghost"
+                        ],
+                        "attrs": [
+                          "data-bs-target",
+                          "data-bs-toggle",
+                          "type"
+                        ],
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "classes": [
+                              "v2-ic",
+                              "v2-ic-sm"
+                            ],
+                            "attrs": [
+                              "viewbox"
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "text": true
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "v2-drawer-foot"
+                    ],
+                    "children": [
+                      {
+                        "tag": "a",
+                        "classes": [
+                          "v2-util-telefon"
+                        ],
+                        "attrs": [
+                          "href"
+                        ],
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "classes": [
+                              "v2-ic"
+                            ],
+                            "attrs": [
+                              "viewbox"
+                            ]
+                          },
+                          {
+                            "tag": "span",
+                            "text": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href"
+                        ],
+                        "text": true,
+                        "children": [
+                          {
+                            "tag": "svg",
+                            "classes": [
+                              "v2-ic"
+                            ],
+                            "attrs": [
+                              "viewbox"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "butiksvalgModal",
+                "classes": [
+                  "fade",
+                  "modal"
+                ],
+                "attrs": [
+                  "aria-hidden",
+                  "aria-labelledby",
+                  "tabindex"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "modal-dialog",
+                      "modal-dialog-centered",
+                      "modal-lg"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "modal-content"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "modal-header"
+                            ],
+                            "children": [
+                              {
+                                "tag": "h5",
+                                "id": "butiksvalgModalLabel",
+                                "classes": [
+                                  "modal-title"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "button",
+                                "classes": [
+                                  "btn-close"
+                                ],
+                                "attrs": [
+                                  "aria-label",
+                                  "data-bs-dismiss",
+                                  "type"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "modal-body"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "attrs": [
+                                      "fill",
+                                      "stroke",
+                                      "stroke-linecap",
+                                      "stroke-linejoin",
+                                      "stroke-width",
+                                      "viewbox"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "input",
+                                    "id": "butiksvalgSoeg",
+                                    "attrs": [
+                                      "aria-label",
+                                      "autocomplete",
+                                      "placeholder",
+                                      "type"
+                                    ],
+                                    "type": "search"
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "button",
+                                "classes": [
+                                  "v2-btn",
+                                  "v2-btn-ghost"
+                                ],
+                                "attrs": [
+                                  "hidden",
+                                  "type"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "classes": [
+                                      "v2-ic",
+                                      "v2-ic-sm"
+                                    ],
+                                    "attrs": [
+                                      "aria-hidden",
+                                      "viewbox"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "attrs": [
+                                  "hidden"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "id": "butiksvalgEmpty",
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-locations"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "article",
+                                    "classes": [
+                                      "v2-location"
+                                    ],
+                                    "attrs": [
+                                      "data-bv-lat",
+                                      "data-bv-lng",
+                                      "data-bv-lok",
+                                      "data-bv-soeg",
+                                      "data-bv-tider"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "h3",
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "attrs": [
+                                              "data-status",
+                                              "hidden"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "classes": [
+                                                  "v2-status-dot"
+                                                ]
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "text": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-primary"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "svg",
+                                                "classes": [
+                                                  "v2-ic",
+                                                  "v2-ic-sm"
+                                                ],
+                                                "attrs": [
+                                                  "viewbox"
+                                                ]
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "text": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "attrs": [
+                                          "hidden"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "text": true,
+                                            "children": [
+                                              {
+                                                "tag": "br"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "v2-location-map"
+                                            ],
+                                            "attrs": [
+                                              "aria-label",
+                                              "href",
+                                              "rel",
+                                              "target",
+                                              "title"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "svg",
+                                                "attrs": [
+                                                  "fill",
+                                                  "stroke",
+                                                  "stroke-linecap",
+                                                  "stroke-linejoin",
+                                                  "stroke-width",
+                                                  "viewbox"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "table",
+                                        "children": [
+                                          {
+                                            "tag": "tbody",
+                                            "children": [
+                                              {
+                                                "tag": "tr",
+                                                "many": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "th",
+                                                    "attrs": [
+                                                      "scope"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "td",
+                                                    "text": true,
+                                                    "many": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href",
+                                          "rel",
+                                          "target"
+                                        ],
+                                        "text": true,
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "classes": [
+                                              "v2-ic"
+                                            ],
+                                            "attrs": [
+                                              "viewbox"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "script",
+                "attrs": [
+                  "defer"
+                ],
+                "jsVars": {
+                  "kort": {
+                    "type": "array"
+                  },
+                  "spaPages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "spaProdukterPages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "eventVarer": {
+                    "type": "record",
+                    "values": {
+                      "type": "union",
+                      "anyOf": [
+                        {
+                          "type": "boolean"
+                        },
+                        {
+                          "type": "object",
+                          "fields": {
+                            "l": {
+                              "type": "string"
+                            },
+                            "p": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "kurv": {
+                    "type": "object",
+                    "fields": {
+                      "linjer": {
+                        "type": "array"
+                      },
+                      "items": {
+                        "type": "object",
+                        "fields": {}
+                      }
+                    }
+                  },
+                  "productsByVare": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "products": {
+                    "type": "array"
+                  },
+                  "linjerForVare": {
+                    "type": "array"
+                  },
+                  "copy": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "andre": {
+                    "type": "array"
+                  },
+                  "_gaveStatus": {
+                    "type": "array"
+                  },
+                  "aktive": {
+                    "type": "array"
+                  },
+                  "manuel": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "nye": {
+                    "type": "array"
+                  },
+                  "tilfoejet": {
+                    "type": "array"
+                  },
+                  "parts": {
+                    "type": "array"
+                  },
+                  "linjer": {
+                    "type": "array"
+                  },
+                  "thumbs": {
+                    "type": "array"
+                  },
+                  "navne": {
+                    "type": "array"
+                  },
+                  "unikkeErstat": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "valgPrTD": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "nyValgte": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "liste": {
+                    "type": "array"
+                  },
+                  "tilvalg": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "fejl": {
+                    "type": "array"
+                  },
+                  "valgte": {
+                    "type": "array"
+                  },
+                  "eksisterendeTilvalg": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "existingCards": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "firstRects": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "newOrderEls": {
+                    "type": "array"
+                  },
+                  "newIds": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "newCards": {
+                    "type": "array"
+                  },
+                  "removingCards": {
+                    "type": "array"
+                  },
+                  "_lastProdukter": {
+                    "type": "array"
+                  },
+                  "creds": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "_webshopCentrifugeSubs": {
+                    "type": "object",
+                    "fields": {}
+                  }
+                },
+                "many": true,
+                "jsVarsRepeated": [
+                  "kort",
+                  "navne"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "spa-root",
+                "children": [
+                  {
+                    "tag": "main",
+                    "id": "main-content",
+                    "classes": [
+                      "preload",
+                      "v2-blocks"
+                    ],
+                    "children": [
+                      {
+                        "tag": "section",
+                        "classes": [
+                          "v2-bl"
+                        ],
+                        "attrs": [
+                          "data-ev-kalender",
+                          "data-ev-karrusel",
+                          "data-visning"
+                        ],
+                        "many": true,
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "v2-container"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-article",
+                                  "v2-bl-prose"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "evc-wrap"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "evc"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t1"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t2"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t3"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t4"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t5"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t6"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t7"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t8"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t9"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "evc-t:id"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "src"
+                                                ]
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "ev-css"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "img",
+                                    "attrs": [
+                                      "alt",
+                                      "height",
+                                      "onerror",
+                                      "src",
+                                      "width"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "script",
+                                    "jsVars": {
+                                      "kort": {
+                                        "type": "array"
+                                      },
+                                      "grupper": {
+                                        "type": "object",
+                                        "fields": {}
+                                      },
+                                      "ny": {
+                                        "type": "array"
+                                      },
+                                      "synlige": {
+                                        "type": "array"
+                                      },
+                                      "m": {
+                                        "type": "object",
+                                        "fields": {}
+                                      }
+                                    },
+                                    "many": true,
+                                    "jsVarsRepeated": [
+                                      "kort"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-bl-sechead"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-bl-eyebrow"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "h2",
+                                    "classes": [
+                                      "v2-bl-h2"
+                                    ],
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "em",
+                                        "classes": [
+                                          "v2-bl-em"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "v2-bl-sub"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-bl-gallery"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "figure",
+                                    "children": [
+                                      {
+                                        "tag": "img",
+                                        "attrs": [
+                                          "alt",
+                                          "decoding",
+                                          "loading",
+                                          "sizes",
+                                          "src",
+                                          "srcset"
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "figure",
+                                "classes": [
+                                  "v2-bl-image"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "img",
+                                    "attrs": [
+                                      "alt",
+                                      "decoding",
+                                      "loading",
+                                      "sizes",
+                                      "src",
+                                      "srcset"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-bl-tl"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-bl-tl-line"
+                                    ],
+                                    "attrs": [
+                                      "aria-hidden"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-bl-tl-item"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-bl-tl-mid"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "classes": [
+                                              "v2-bl-tl-dot"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "classes": [
+                                              "v2-bl-tl-year"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-bl-tl-text"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "h3",
+                                            "classes": [
+                                              "v2-bl-tl-ct"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "v2-bl-tl-cb"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "p",
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "br",
+                                                    "many": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-bl-tl-media"
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-bl-eyebrow"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "h1",
+                                    "classes": [
+                                      "v2-bl-h1"
+                                    ],
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "em",
+                                        "classes": [
+                                          "v2-bl-em"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-bl-lead"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-bl-herobtns"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "v2-btn",
+                                          "v2-btn-ghost"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-ev-carousel"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "button",
+                                    "classes": [
+                                      "v2-ev-nav"
+                                    ],
+                                    "attrs": [
+                                      "aria-label",
+                                      "data-ev-nav",
+                                      "type"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "i",
+                                        "classes": [
+                                          "bi",
+                                          "bi-chevron-left"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "i",
+                                        "classes": [
+                                          "bi",
+                                          "bi-chevron-right"
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-ev-track"
+                                    ],
+                                    "attrs": [
+                                      "data-ev-track"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "article",
+                                        "classes": [
+                                          "v2-ev-card"
+                                        ],
+                                        "attrs": [
+                                          "data-event-id"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "children": [
+                                                      {
+                                                        "tag": "img",
+                                                        "attrs": [
+                                                          "alt",
+                                                          "loading",
+                                                          "src"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "v2-ev-card-body"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "text": true,
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "i"
+                                                          },
+                                                          {
+                                                            "tag": "button",
+                                                            "classes": [
+                                                              "v2-ev-card-book"
+                                                            ],
+                                                            "attrs": [
+                                                              "aria-expanded",
+                                                              "data-dato",
+                                                              "data-ev-book",
+                                                              "data-ev-flip",
+                                                              "data-vare",
+                                                              "type"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "is-disabled",
+                                                              "v2-ev-card-book"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "button",
+                                                            "classes": [
+                                                              "v2-ev-card-book",
+                                                              "v2-ev-card-more"
+                                                            ],
+                                                            "attrs": [
+                                                              "aria-expanded",
+                                                              "data-ev-flip",
+                                                              "type"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "a",
+                                                            "classes": [
+                                                              "v2-ev-card-book"
+                                                            ],
+                                                            "attrs": [
+                                                              "href",
+                                                              "rel",
+                                                              "target"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "h3",
+                                                        "classes": [
+                                                          "v2-ev-card-name"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "v2-ev-card-when"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "v2-ev-card-info"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "classes": [
+                                                      "v2-ev-card-faa",
+                                                      "v2-ev-card-sold"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "classes": [
+                                                      "v2-ev-card-sold"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "v2-ev-card-back"
+                                                ],
+                                                "attrs": [
+                                                  "aria-hidden"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "text": true,
+                                                    "many": true,
+                                                    "children": [
+                                                      {
+                                                        "tag": "i"
+                                                      },
+                                                      {
+                                                        "tag": "button",
+                                                        "classes": [
+                                                          "v2-ev-card-book"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-dato",
+                                                          "data-ev-book",
+                                                          "data-ev-flip",
+                                                          "data-vare",
+                                                          "type"
+                                                        ],
+                                                        "text": true,
+                                                        "many": true
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "is-disabled",
+                                                          "v2-ev-card-book"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "button",
+                                                        "classes": [
+                                                          "v2-ev-card-book",
+                                                          "v2-ev-card-more"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-ev-flip",
+                                                          "type"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "v2-ev-card-book"
+                                                        ],
+                                                        "attrs": [
+                                                          "href",
+                                                          "rel",
+                                                          "target"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "h3",
+                                                    "classes": [
+                                                      "v2-ev-card-name"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "p",
+                                                    "classes": [
+                                                      "v2-ev-card-when"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "v2-ev-card-text"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "p",
+                                                        "text": true,
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "br",
+                                                            "many": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-ev-toolbar"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "attrs": [
+                                      "aria-label",
+                                      "role"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "button",
+                                        "attrs": [
+                                          "data-ev-view",
+                                          "type"
+                                        ],
+                                        "text": true,
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-ev-view"
+                                ],
+                                "attrs": [
+                                  "data-ev-panel",
+                                  "hidden"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-ev-calwrap"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-ev-cal"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "v2-ev-cal-head"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "button",
+                                                "classes": [
+                                                  "v2-ev-cal-nav"
+                                                ],
+                                                "attrs": [
+                                                  "aria-label",
+                                                  "data-ev-cal",
+                                                  "type"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "i",
+                                                    "classes": [
+                                                      "bi",
+                                                      "bi-chevron-left"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "i",
+                                                    "classes": [
+                                                      "bi",
+                                                      "bi-chevron-right"
+                                                    ]
+                                                  }
+                                                ],
+                                                "many": true
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "v2-ev-cal-title"
+                                                ],
+                                                "attrs": [
+                                                  "data-ev-cal-title"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "v2-ev-cal-grid"
+                                            ],
+                                            "attrs": [
+                                              "data-ev-cal-grid"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-ev-day"
+                                        ],
+                                        "attrs": [
+                                          "data-ev-day"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "ul",
+                                    "classes": [
+                                      "v2-ev-list"
+                                    ],
+                                    "attrs": [
+                                      "data-ev-list"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "v2-ev-tom"
+                                    ],
+                                    "attrs": [
+                                      "data-ev-list-tom",
+                                      "hidden"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-ev-more"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "button",
+                                        "classes": [
+                                          "v2-btn",
+                                          "v2-btn-ghost"
+                                        ],
+                                        "attrs": [
+                                          "data-ev-more",
+                                          "type"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              },
+                              {
+                                "tag": "script",
+                                "attrs": [
+                                  "data-ev-data",
+                                  "type"
+                                ],
+                                "type": "application/json",
+                                "json": {
+                                  "type": "object",
+                                  "fields": {
+                                    "spor": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "id": {
+                                            "type": "number"
+                                          },
+                                          "navn": {
+                                            "type": "string"
+                                          },
+                                          "harSiteTitel": {
+                                            "type": "boolean"
+                                          },
+                                          "farve": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "events": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "id": {
+                                            "type": "number"
+                                          },
+                                          "vare": {
+                                            "type": "number"
+                                          },
+                                          "titel": {
+                                            "type": "string"
+                                          },
+                                          "sted": {
+                                            "type": "string"
+                                          },
+                                          "start": {
+                                            "type": "string",
+                                            "format": "datetime"
+                                          },
+                                          "slut": {
+                                            "type": "string",
+                                            "format": "datetime"
+                                          },
+                                          "pris": {
+                                            "type": "number"
+                                          },
+                                          "enhed": {
+                                            "type": "string"
+                                          },
+                                          "ledige": {
+                                            "type": "union",
+                                            "anyOf": [
+                                              {
+                                                "type": "number"
+                                              },
+                                              {
+                                                "type": "null"
+                                              }
+                                            ]
+                                          },
+                                          "status": {
+                                            "type": "string"
+                                          },
+                                          "venteliste": {
+                                            "type": "boolean"
+                                          },
+                                          "foto": {
+                                            "type": "number"
+                                          },
+                                          "spor": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "number"
+                                            }
+                                          },
+                                          "maerkat": {
+                                            "type": "string"
+                                          },
+                                          "faa": {
+                                            "type": "boolean"
+                                          },
+                                          "afbud": {
+                                            "type": "string"
+                                          },
+                                          "farve": {
+                                            "type": "string"
+                                          },
+                                          "link": {
+                                            "type": "string"
+                                          },
+                                          "partner": {
+                                            "type": "string"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-bl-cardgrid"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "data-cat",
+                                      "href"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "img",
+                                            "attrs": [
+                                              "alt",
+                                              "decoding",
+                                              "loading",
+                                              "sizes",
+                                              "src",
+                                              "srcset"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "h3",
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "p",
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "text": true,
+                                                "many": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "i",
+                                                    "classes": [
+                                                      "bi",
+                                                      "bi-clock"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "i",
+                                                    "classes": [
+                                                      "bi",
+                                                      "bi-bar-chart"
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-bl-cards",
+                                  "v2-bl-cols-4"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-bl-card"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "h3",
+                                        "classes": [
+                                          "v2-bl-card-t"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-bl-card-b"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "p",
+                                            "text": true,
+                                            "many": true
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-bl-split"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "img",
+                                        "attrs": [
+                                          "alt",
+                                          "decoding",
+                                          "loading",
+                                          "sizes",
+                                          "src",
+                                          "srcset"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-bl-eyebrow"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "h2",
+                                        "classes": [
+                                          "v2-bl-h2",
+                                          "v2-bl-h2-left"
+                                        ],
+                                        "text": true,
+                                        "children": [
+                                          {
+                                            "tag": "em",
+                                            "classes": [
+                                              "v2-bl-em"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-bl-body"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "p",
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "v2-bl-btns"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-ghost"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "produktModal",
+                "classes": [
+                  "fade",
+                  "modal",
+                  "v2-modal"
+                ],
+                "attrs": [
+                  "aria-hidden",
+                  "aria-labelledby",
+                  "tabindex"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "modal-dialog",
+                      "modal-dialog-centered"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "modal-content"
+                        ],
+                        "children": [
+                          {
+                            "tag": "button",
+                            "classes": [
+                              "btn-close"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "data-bs-dismiss",
+                              "type"
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "id": "v2-modal-media",
+                            "children": [
+                              {
+                                "tag": "img",
+                                "id": "v2-modal-img",
+                                "attrs": [
+                                  "alt",
+                                  "src"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "id": ":id",
+                                "attrs": [
+                                  "hidden"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "id": ":id",
+                                "classes": [
+                                  "v2-point-bobble"
+                                ],
+                                "attrs": [
+                                  "hidden"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": true,
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "button",
+                                "id": "v2-modal-prev",
+                                "attrs": [
+                                  "aria-label",
+                                  "hidden",
+                                  "type"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "attrs": [
+                                      "fill",
+                                      "stroke",
+                                      "stroke-linecap",
+                                      "stroke-linejoin",
+                                      "stroke-width",
+                                      "viewbox"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "button",
+                                "id": "v2-modal-next",
+                                "attrs": [
+                                  "aria-label",
+                                  "hidden",
+                                  "type"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "attrs": [
+                                      "fill",
+                                      "stroke",
+                                      "stroke-linecap",
+                                      "stroke-linejoin",
+                                      "stroke-width",
+                                      "viewbox"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "id": "v2-modal-dots"
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "id": "v2-modal-thumbs",
+                            "attrs": [
+                              "hidden"
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "id": "produktModalLabel",
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "id": ":id"
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "id": ":id",
+                                    "attrs": [
+                                      "aria-label",
+                                      "hidden",
+                                      "type"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "classes": [
+                                          "v2-ic",
+                                          "v2-ic-sm"
+                                        ],
+                                        "attrs": [
+                                          "fill",
+                                          "stroke",
+                                          "stroke-width",
+                                          "viewbox"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "id": "v2-modal-vaegt",
+                                    "classes": [
+                                      "v2-modal-vaegt"
+                                    ],
+                                    "attrs": [
+                                      "hidden"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "id": "v2-modal-maal",
+                                    "classes": [
+                                      "v2-modal-maal"
+                                    ],
+                                    "attrs": [
+                                      "hidden"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "id": "v2-modal-desc"
+                              },
+                              {
+                                "tag": "div",
+                                "id": ":id",
+                                "attrs": [
+                                  "hidden"
+                                ],
+                                "many": true,
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "attrs": [
+                                      "fill",
+                                      "stroke",
+                                      "stroke-linecap",
+                                      "stroke-width",
+                                      "viewbox"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "strong",
+                                        "id": ":id",
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "id": "v2-modal-pris",
+                                    "classes": [
+                                      "v2-price"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "id": ":id",
+                                    "classes": [
+                                      "v2-price-old"
+                                    ],
+                                    "attrs": [
+                                      "hidden"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "id": "v2-modal-antal",
+                                "classes": [
+                                  "v2-antal"
+                                ],
+                                "attrs": [
+                                  "aria-label",
+                                  "role"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "button",
+                                    "classes": [
+                                      "v2-antal-btn"
+                                    ],
+                                    "attrs": [
+                                      "aria-label",
+                                      "disabled",
+                                      "type"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "classes": [
+                                          "v2-ic",
+                                          "v2-ic-sm"
+                                        ],
+                                        "attrs": [
+                                          "viewbox"
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "id": ":id",
+                                    "classes": [
+                                      "v2-antal-count"
+                                    ],
+                                    "attrs": [
+                                      "aria-live"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "button",
+                                "id": "v2-modal-cta",
+                                "classes": [
+                                  "v2-btn",
+                                  "v2-btn-primary"
+                                ],
+                                "attrs": [
+                                  "type"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "classes": [
+                                      "v2-ic",
+                                      "v2-ic-sm"
+                                    ],
+                                    "attrs": [
+                                      "viewbox"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "text": true
+                                  }
+                                ]
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "offcanvasKurv",
+                "classes": [
+                  "offcanvas",
+                  "offcanvas-end",
+                  "v2-offcanvas"
+                ],
+                "attrs": [
+                  "aria-labelledby",
+                  "tabindex"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "offcanvas-header"
+                    ],
+                    "children": [
+                      {
+                        "tag": "h5",
+                        "id": "offcanvasKurvLabel",
+                        "classes": [
+                          "offcanvas-title"
+                        ],
+                        "text": true
+                      },
+                      {
+                        "tag": "button",
+                        "classes": [
+                          "btn-close",
+                          "text-reset"
+                        ],
+                        "attrs": [
+                          "aria-label",
+                          "data-bs-dismiss",
+                          "type"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "offcanvas-body"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "v2-kurv-empty"
+                        ],
+                        "text": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "offcanvasTilvalg",
+                "classes": [
+                  "offcanvas",
+                  "offcanvas-end",
+                  "v2-offcanvas"
+                ],
+                "attrs": [
+                  "aria-labelledby",
+                  "tabindex"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "offcanvas-header"
+                    ],
+                    "children": [
+                      {
+                        "tag": "h5",
+                        "id": "offcanvasTilvalgLabel",
+                        "classes": [
+                          "offcanvas-title"
+                        ],
+                        "text": true
+                      },
+                      {
+                        "tag": "button",
+                        "classes": [
+                          "btn-close",
+                          "text-reset"
+                        ],
+                        "attrs": [
+                          "aria-label",
+                          "data-bs-dismiss",
+                          "type"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "id": "offcanvasTilvalgBody",
+                    "classes": [
+                      "offcanvas-body"
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "loginModal",
+                "classes": [
+                  "fade",
+                  "modal",
+                  "v2-modal"
+                ],
+                "attrs": [
+                  "aria-hidden",
+                  "aria-labelledby",
+                  "tabindex"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "modal-dialog",
+                      "modal-dialog-centered"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "modal-content"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "modal-header"
+                            ],
+                            "children": [
+                              {
+                                "tag": "h5",
+                                "id": "loginModalLabel",
+                                "classes": [
+                                  "modal-title"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "button",
+                                "classes": [
+                                  "btn-close"
+                                ],
+                                "attrs": [
+                                  "aria-label",
+                                  "data-bs-dismiss",
+                                  "type"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "modal-body"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": "loginMsg",
+                                "classes": [
+                                  "alert"
+                                ]
+                              },
+                              {
+                                "tag": "form",
+                                "id": "loginForm",
+                                "attrs": [
+                                  "action",
+                                  "autocomplete",
+                                  "onsubmit"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "id": "loginStep1",
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "id": "loginIntro",
+                                        "classes": [
+                                          "v2-modal-intro"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "id": "loginIntroMyLoyal",
+                                        "classes": [
+                                          "v2-modal-intro"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "mb-3"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "id": "loginContactLabel",
+                                            "classes": [
+                                              "form-label"
+                                            ],
+                                            "attrs": [
+                                              "for"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "loginContact",
+                                            "classes": [
+                                              "form-control"
+                                            ],
+                                            "attrs": [
+                                              "autocomplete",
+                                              "name",
+                                              "placeholder",
+                                              "type"
+                                            ],
+                                            "type": "text"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "id": "loginPasswordGruppe",
+                                        "classes": [
+                                          "mb-3"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "classes": [
+                                              "form-label"
+                                            ],
+                                            "attrs": [
+                                              "for"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "loginPassword",
+                                            "classes": [
+                                              "form-control"
+                                            ],
+                                            "attrs": [
+                                              "autocomplete",
+                                              "name",
+                                              "placeholder",
+                                              "type"
+                                            ],
+                                            "type": "password"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "align-items-center",
+                                          "d-flex",
+                                          "justify-content-between"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "button",
+                                            "id": "loginSendCode",
+                                            "classes": [
+                                              "v2-btn-link"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "button",
+                                            "id": "loginSubmit",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-primary"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "mt-3",
+                                          "text-center"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "button",
+                                            "id": "loginShowCreate",
+                                            "classes": [
+                                              "v2-btn-link"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "id": "loginStepCreate",
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "classes": [
+                                          "v2-modal-intro"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "mb-3"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "classes": [
+                                              "form-label"
+                                            ],
+                                            "attrs": [
+                                              "for"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "createName",
+                                            "classes": [
+                                              "form-control"
+                                            ],
+                                            "attrs": [
+                                              "autocomplete",
+                                              "name",
+                                              "type"
+                                            ],
+                                            "type": "text"
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "createEmail",
+                                            "classes": [
+                                              "form-control"
+                                            ],
+                                            "attrs": [
+                                              "autocomplete",
+                                              "name",
+                                              "type"
+                                            ],
+                                            "type": "email"
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "createMobile",
+                                            "classes": [
+                                              "form-control"
+                                            ],
+                                            "attrs": [
+                                              "autocomplete",
+                                              "name",
+                                              "type"
+                                            ],
+                                            "type": "tel"
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "createAddress",
+                                            "classes": [
+                                              "form-control"
+                                            ],
+                                            "attrs": [
+                                              "autocomplete",
+                                              "name",
+                                              "type"
+                                            ],
+                                            "type": "text"
+                                          }
+                                        ],
+                                        "many": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "g-2",
+                                          "mb-3",
+                                          "row"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "col-4"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "label",
+                                                "classes": [
+                                                  "form-label"
+                                                ],
+                                                "attrs": [
+                                                  "for"
+                                                ],
+                                                "text": true
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": "createZip",
+                                                "classes": [
+                                                  "form-control"
+                                                ],
+                                                "attrs": [
+                                                  "autocomplete",
+                                                  "inputmode",
+                                                  "maxlength",
+                                                  "name",
+                                                  "type"
+                                                ],
+                                                "type": "text"
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "col-8"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "label",
+                                                "classes": [
+                                                  "form-label"
+                                                ],
+                                                "attrs": [
+                                                  "for"
+                                                ],
+                                                "text": true
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": "createCity",
+                                                "classes": [
+                                                  "form-control"
+                                                ],
+                                                "attrs": [
+                                                  "autocomplete",
+                                                  "readonly",
+                                                  "type"
+                                                ],
+                                                "type": "text"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "id": "createPasswordGruppe",
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "mb-3"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "label",
+                                                "classes": [
+                                                  "form-label"
+                                                ],
+                                                "attrs": [
+                                                  "for"
+                                                ],
+                                                "text": true
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": "createPassword",
+                                                "classes": [
+                                                  "form-control"
+                                                ],
+                                                "attrs": [
+                                                  "autocomplete",
+                                                  "name",
+                                                  "type"
+                                                ],
+                                                "type": "password"
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": "createPassword2",
+                                                "classes": [
+                                                  "form-control"
+                                                ],
+                                                "attrs": [
+                                                  "autocomplete",
+                                                  "name",
+                                                  "type"
+                                                ],
+                                                "type": "password"
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "form-check",
+                                          "mb-3"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "input",
+                                            "id": "createMarketing",
+                                            "classes": [
+                                              "form-check-input"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "type": "checkbox"
+                                          },
+                                          {
+                                            "tag": "label",
+                                            "classes": [
+                                              "form-check-label"
+                                            ],
+                                            "attrs": [
+                                              "for"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "align-items-center",
+                                          "d-flex",
+                                          "justify-content-between"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "button",
+                                            "id": "loginShowLogin",
+                                            "classes": [
+                                              "v2-btn-link"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "button",
+                                            "id": "createSubmit",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-primary"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "id": "loginStepVerify",
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "id": "verifyIntro",
+                                        "classes": [
+                                          "v2-modal-intro"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "mb-3"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "classes": [
+                                              "form-label"
+                                            ],
+                                            "attrs": [
+                                              "for"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "input",
+                                            "id": "verifyCode",
+                                            "classes": [
+                                              "form-control"
+                                            ],
+                                            "attrs": [
+                                              "autocomplete",
+                                              "inputmode",
+                                              "name",
+                                              "placeholder",
+                                              "type"
+                                            ],
+                                            "type": "text"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "align-items-center",
+                                          "d-flex",
+                                          "justify-content-between"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "button",
+                                            "id": "verifyResend",
+                                            "classes": [
+                                              "v2-btn-link"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "button",
+                                            "id": "verifySubmit",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-primary"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "id": "loginLoggedIn",
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "text": true,
+                                        "children": [
+                                          {
+                                            "tag": "strong",
+                                            "id": "loginLoggedInName"
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "d-flex",
+                                          "flex-wrap"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "button",
+                                            "id": "ordersBtn",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-primary"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "a",
+                                            "id": "kundekortBtn",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-ghost"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "button",
+                                            "id": "logoutBtn",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-ghost"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "id": "loginOrders"
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "id": "loginFordele",
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "id": "loginFordeleVelkomst",
+                                        "classes": [
+                                          "v2-modal-intro"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "id": "loginFordeleListe",
+                                        "classes": [
+                                          "mb-3"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "id": "loginFordeleLaaste",
+                                        "classes": [
+                                          "mb-3"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "classes": [
+                                              "form-label",
+                                              "mb-1"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "small",
+                                                "text": true
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "id": "loginFordeleLaasteListe"
+                                          },
+                                          {
+                                            "tag": "p",
+                                            "id": "loginFordeleLaasteTekst",
+                                            "classes": [
+                                              "mb-0",
+                                              "mt-2",
+                                              "small",
+                                              "text-muted"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "id": "loginFordeleWallet",
+                                        "classes": [
+                                          "mb-3",
+                                          "small",
+                                          "text-muted"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "classes": [
+                                          "v2-modal-intro"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "d-flex",
+                                          "justify-content-end"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "button",
+                                            "id": "loginFordeleFortsaet",
+                                            "classes": [
+                                              "v2-btn",
+                                              "v2-btn-primary"
+                                            ],
+                                            "attrs": [
+                                              "type"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "id": "v2-loginpromo",
+                "classes": [
+                  "v2-loginpromo"
+                ],
+                "attrs": [
+                  "data-bs-target",
+                  "data-bs-toggle",
+                  "type"
+                ],
+                "children": [
+                  {
+                    "tag": "span",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "text": true
+                      },
+                      {
+                        "tag": "span",
+                        "text": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "svg",
+                "id": ":id",
+                "attrs": [
+                  "aria-hidden"
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "v2-cartbar",
+                "classes": [
+                  "v2-cartbar"
+                ],
+                "attrs": [
+                  "aria-label",
+                  "role"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "children": [
+                      {
+                        "tag": "strong",
+                        "id": ":id",
+                        "text": true
+                      },
+                      {
+                        "tag": "small",
+                        "id": "v2-cartbar-sub",
+                        "text": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "a",
+                    "classes": [
+                      "v2-btn",
+                      "v2-btn-primary"
+                    ],
+                    "attrs": [
+                      "href"
+                    ],
+                    "text": true,
+                    "children": [
+                      {
+                        "tag": "svg",
+                        "classes": [
+                          "v2-ic",
+                          "v2-ic-sm"
+                        ],
+                        "attrs": [
+                          "viewbox"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "footer",
+                "classes": [
+                  "v2-footer"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "v2-container"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "v2-grid4"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "v2-brand"
+                                ],
+                                "attrs": [
+                                  "aria-label",
+                                  "href"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "v2-brand-logo"
+                                    ],
+                                    "attrs": [
+                                      "aria-label",
+                                      "role"
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "v2-socials-foot"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "aria-label",
+                                      "href",
+                                      "target"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "classes": [
+                                          "v2-ic"
+                                        ],
+                                        "attrs": [
+                                          "fill",
+                                          "stroke",
+                                          "viewbox"
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "paycard-row"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "paycard-logo"
+                                    ],
+                                    "attrs": [
+                                      "aria-label",
+                                      "role",
+                                      "title"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "attrs": [
+                                          "fill",
+                                          "viewbox",
+                                          "xmlns"
+                                        ]
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "h5",
+                                "text": true
+                              },
+                              {
+                                "tag": "ul",
+                                "children": [
+                                  {
+                                    "tag": "li",
+                                    "text": true,
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "form",
+                                "classes": [
+                                  "v2-newsletter"
+                                ],
+                                "attrs": [
+                                  "onsubmit"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "input",
+                                    "id": "footer-newsletter-email",
+                                    "attrs": [
+                                      "aria-label",
+                                      "autocomplete",
+                                      "placeholder",
+                                      "required",
+                                      "type"
+                                    ],
+                                    "type": "email"
+                                  },
+                                  {
+                                    "tag": "button",
+                                    "classes": [
+                                      "v2-btn",
+                                      "v2-btn-primary"
+                                    ],
+                                    "attrs": [
+                                      "type"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "v2-legal"
+                        ],
+                        "children": [
+                          {
+                            "tag": "span",
+                            "text": true,
+                            "many": true
+                          },
+                          {
+                            "tag": "a",
+                            "attrs": [
+                              "data-cookieindstillinger",
+                              "href"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "v2-powered"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "href",
+                              "rel",
+                              "target"
+                            ],
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "v2-powered-logo"
+                                ],
+                                "attrs": [
+                                  "aria-hidden",
+                                  "focusable",
+                                  "role",
+                                  "viewbox",
+                                  "xmlns"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "button",
+                "id": "cb-knap",
+                "attrs": [
+                  "aria-controls",
+                  "type"
+                ],
+                "text": true
+              },
+              {
+                "tag": "div",
+                "id": "cb-vindue",
+                "attrs": [
+                  "aria-label",
+                  "role"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "id": "cb-top",
+                    "children": [
+                      {
+                        "tag": "b",
+                        "text": true
+                      },
+                      {
+                        "tag": "button",
+                        "id": "cb-ny",
+                        "attrs": [
+                          "type"
+                        ],
+                        "text": true
+                      },
+                      {
+                        "tag": "button",
+                        "id": "cb-luk",
+                        "attrs": [
+                          "aria-label",
+                          "type"
+                        ],
+                        "text": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "id": "cb-info",
+                    "text": true,
+                    "children": [
+                      {
+                        "tag": "a",
+                        "attrs": [
+                          "href"
+                        ],
+                        "text": true
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "id": "cb-log",
+                    "attrs": [
+                      "aria-live"
+                    ]
+                  },
+                  {
+                    "tag": "form",
+                    "id": "cb-form",
+                    "attrs": [
+                      "autocomplete"
+                    ],
+                    "children": [
+                      {
+                        "tag": "textarea",
+                        "id": "cb-input",
+                        "attrs": [
+                          "maxlength",
+                          "placeholder"
+                        ]
+                      },
+                      {
+                        "tag": "button",
+                        "id": "cb-send",
+                        "attrs": [
+                          "type"
+                        ],
+                        "text": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "a",
+                "classes": [
+                  "back-to-top",
+                  "btn",
+                  "btn-lg",
+                  "btn-lg-square",
+                  "btn-primary",
+                  "rounded-circle"
+                ],
+                "attrs": [
+                  "aria-label",
+                  "href"
+                ],
+                "children": [
+                  {
+                    "tag": "i",
+                    "classes": [
+                      "bi",
+                      "bi-arrow-up"
+                    ],
+                    "attrs": [
+                      "aria-hidden"
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

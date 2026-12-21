@@ -1,0 +1,246 @@
+{
+  "operation": "GET /classes",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "api.yogo.dk",
+  "method": "GET",
+  "path": "/classes",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "record",
+      "values": {
+        "type": "string"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "vary": null,
+        "x-exit": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "responseType": {
+              "type": "string"
+            },
+            "populate": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "classes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "createdAt": {
+                    "type": "number"
+                  },
+                  "updatedAt": {
+                    "type": "number"
+                  },
+                  "id": {
+                    "type": "number"
+                  },
+                  "archived": {
+                    "type": "number"
+                  },
+                  "date": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "start_time": {
+                    "type": "string"
+                  },
+                  "end_time": {
+                    "type": "string"
+                  },
+                  "subtitle": {
+                    "type": "string"
+                  },
+                  "seats": {
+                    "type": "number"
+                  },
+                  "cancelled": {
+                    "type": "boolean"
+                  },
+                  "free": {
+                    "type": "boolean"
+                  },
+                  "studio_attendance_enabled": {
+                    "type": "boolean"
+                  },
+                  "livestream_enabled": {
+                    "type": "boolean"
+                  },
+                  "classpass_com_enabled": {
+                    "type": "number"
+                  },
+                  "classpass_com_all_seats_allowed": {
+                    "type": "number"
+                  },
+                  "classpass_com_number_of_seats_allowed": {
+                    "type": "number"
+                  },
+                  "bruce_app_enabled": {
+                    "type": "number"
+                  },
+                  "bruce_app_all_seats_allowed": {
+                    "type": "number"
+                  },
+                  "bruce_app_number_of_seats_allowed": {
+                    "type": "number"
+                  },
+                  "urban_sports_club_enabled": {
+                    "type": "number"
+                  },
+                  "urban_sports_club_all_seats_allowed": {
+                    "type": "number"
+                  },
+                  "urban_sports_club_number_of_seats_allowed": {
+                    "type": "number"
+                  },
+                  "urban_sports_club_event_id": {
+                    "type": "null"
+                  },
+                  "urban_sports_club_update_seat_count_checked_at": {
+                    "type": "number"
+                  },
+                  "wellhub_all_seats_allowed": {
+                    "type": "number"
+                  },
+                  "wellhub_enabled": {
+                    "type": "number"
+                  },
+                  "wellhub_number_of_seats_allowed": {
+                    "type": "number"
+                  },
+                  "wellhub_slot_id": {
+                    "type": "null"
+                  },
+                  "wellhub_synced_at": {
+                    "type": "number"
+                  },
+                  "wellhub_seats_released_at": {
+                    "type": "number"
+                  },
+                  "wellhub_gym": {
+                    "type": "null"
+                  },
+                  "room_id": {
+                    "type": "number"
+                  },
+                  "class_type_id": {
+                    "type": "number"
+                  },
+                  "client_id": {
+                    "type": "number"
+                  },
+                  "class_type": {
+                    "type": "object",
+                    "fields": {
+                      "createdAt": {
+                        "type": "number"
+                      },
+                      "updatedAt": {
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "number"
+                      },
+                      "archived": {
+                        "type": "number"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "description": {
+                        "type": "string"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "client": {
+                        "type": "number"
+                      },
+                      "urban_sports_club_event_category_id": {
+                        "type": "null"
+                      },
+                      "signup_flow_visibility_mode": {
+                        "type": "string"
+                      },
+                      "image_id": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "room": {
+                    "type": "object",
+                    "fields": {
+                      "createdAt": {
+                        "type": "number"
+                      },
+                      "updatedAt": {
+                        "type": "number"
+                      },
+                      "id": {
+                        "type": "number"
+                      },
+                      "archived": {
+                        "type": "number"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "client": {
+                        "type": "number"
+                      },
+                      "branch_id": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "signup_count": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

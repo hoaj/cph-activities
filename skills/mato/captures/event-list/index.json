@@ -1,0 +1,40 @@
+{
+  "task": "event-list",
+  "startPath": "/events/copenhagen/:id",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /events/copenhagen/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "ma.to",
+      "path": "/events/copenhagen/:id",
+      "file": "GET-events-copenhagen-id.shape.json",
+      "pages": [
+        "/events/copenhagen/:id"
+      ],
+      "seen": 3,
+      "aborted": 0,
+      "html": true
+    },
+    {
+      "operation": "GET /events/copenhagen/:id/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "ma.to",
+      "path": "/events/copenhagen/:id/:id",
+      "file": "GET-events-copenhagen-id-id.shape.json",
+      "pages": [
+        "/events/copenhagen/:id/:id"
+      ],
+      "seen": 1,
+      "aborted": 0,
+      "html": true
+    }
+  ],
+  "handWritten": "The headless Capture was refused by Cloudflare (403 challenge, and 8 challenge POSTs aborted); the shapes are written by hand from plain fetches, which the site answers with 200."
+}

@@ -1,0 +1,37 @@
+{
+  "task": "event-list",
+  "startPath": "/classes",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /classes",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "api.yogo.dk",
+      "path": "/classes",
+      "file": "GET-classes.shape.json",
+      "pages": [
+        "/classes"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /class-pass-types",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "api.yogo.dk",
+      "path": "/class-pass-types",
+      "file": "GET-class-pass-types.shape.json",
+      "pages": [
+        "/class-pass-types"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "task": "event-list",
+  "startPath": "/da/activities",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /da/activities",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "kbhbadeklub.dk",
+      "path": "/da/activities",
+      "file": "GET-da-activities.shape.json",
+      "pages": [
+        "/da/activities"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /web/api/v1/group/:id/website/activities",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "kbhbadeklub.dk",
+      "path": "/web/api/v1/group/:id/website/activities",
+      "file": "GET-web-api-v1-group-id-website-activities.shape.json",
+      "pages": [
+        "/da/activities"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /web/api/v1/group/:id/website/viewer",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "kbhbadeklub.dk",
+      "path": "/web/api/v1/group/:id/website/viewer",
+      "file": "GET-web-api-v1-group-id-website-viewer.shape.json",
+      "pages": [
+        "/da/activities"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

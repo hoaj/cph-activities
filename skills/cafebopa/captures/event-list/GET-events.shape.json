@@ -1,0 +1,2376 @@
+{
+  "operation": "GET /events",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.cafebopa.dk",
+  "method": "GET",
+  "path": "/events",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "alt-svc": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-length": null,
+        "content-type": "text/html",
+        "date": null,
+        "etag": null,
+        "framer-site-id": null,
+        "last-modified": null,
+        "link": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "div",
+            "id": "main",
+            "attrs": [
+              "data-framer-generated-page",
+              "data-framer-hydrate-v2",
+              "data-framer-page-optimized-at",
+              "data-framer-ssr-released-at"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "framer-KbzwG",
+                  "framer-OsT0J",
+                  "framer-TSYuX",
+                  "framer-czvhi",
+                  "framer-iNEhC"
+                ],
+                "attrs": [
+                  "data-framer-root"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "children": [
+                      {
+                        "tag": "div"
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "ssr-variant"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "framer-HYE:id"
+                            ],
+                            "attrs": [
+                              "data-framer-name",
+                              "data-highlight",
+                              "tabindex"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "framer-mgh5st"
+                                ],
+                                "attrs": [
+                                  "data-highlight",
+                                  "tabindex"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "attrs": [
+                                      "data-framer-name"
+                                    ],
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "framer-1rcoobc",
+                                          "framer-OsT0J",
+                                          "framer-eC:idj",
+                                          "framer-hc:idp",
+                                          "framer-v-hc:idp"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name",
+                                          "data-framer-page-link-current",
+                                          "data-highlight",
+                                          "href",
+                                          "tabindex"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "data-framer-component-type",
+                                              "data-framer-name"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "p",
+                                                "classes": [
+                                                  "framer-text"
+                                                ],
+                                                "attrs": [
+                                                  "data-styles-preset"
+                                                ],
+                                                "text": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-uzer8t"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name",
+                                          "data-highlight",
+                                          "tabindex"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "classes": [
+                                              "framer-OmG2n",
+                                              "framer-dwvv2v"
+                                            ],
+                                            "attrs": [
+                                              "data-framer-name",
+                                              "role",
+                                              "viewbox"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "framer-9ulsgz"
+                                        ],
+                                        "attrs": [
+                                          "as",
+                                          "href"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "data-framer-background-image-wrapper"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "attrs": [
+                                                  "alt",
+                                                  "decoding",
+                                                  "height",
+                                                  "sizes",
+                                                  "src",
+                                                  "srcset",
+                                                  "width"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "framer-:idfxx"
+                                    ],
+                                    "attrs": [
+                                      "as",
+                                      "href"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "attrs": [
+                                          "data-framer-background-image-wrapper"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "img",
+                                            "attrs": [
+                                              "alt",
+                                              "decoding",
+                                              "height",
+                                              "sizes",
+                                              "src",
+                                              "srcset",
+                                              "width"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "framer-qblygf-container"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "framer-1yrtkoa",
+                                          "framer-NI6B2",
+                                          "framer-OsT0J",
+                                          "framer-nEHLh",
+                                          "framer-ulu3d"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name",
+                                          "href"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-g5xsv0"
+                                            ],
+                                            "attrs": [
+                                              "data-framer-component-type"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "p",
+                                                "classes": [
+                                                  "framer-text"
+                                                ],
+                                                "attrs": [
+                                                  "data-styles-preset",
+                                                  "dir"
+                                                ],
+                                                "text": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      }
+                    ],
+                    "many": true
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "framer-1rp8qk0"
+                    ],
+                    "children": [
+                      {
+                        "tag": "section",
+                        "classes": [
+                          "framer-1je6ldk"
+                        ],
+                        "attrs": [
+                          "data-framer-name"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "framer-nzyfw1"
+                            ],
+                            "attrs": [
+                              "data-framer-name"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "framer-:idz7uyx"
+                                ],
+                                "attrs": [
+                                  "data-framer-name"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "framer-sr5vxm"
+                                    ],
+                                    "attrs": [
+                                      "data-framer-component-type"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "h1",
+                                        "classes": [
+                                          "framer-text"
+                                        ],
+                                        "attrs": [
+                                          "data-styles-preset",
+                                          "dir"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "framer-1pcl5sa"
+                                    ],
+                                    "attrs": [
+                                      "data-framer-name"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-m2wgru"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-1sl2ucd"
+                                            ],
+                                            "attrs": [
+                                              "data-framer-component-type"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "p",
+                                                "classes": [
+                                                  "framer-text"
+                                                ],
+                                                "attrs": [
+                                                  "data-styles-preset",
+                                                  "dir"
+                                                ],
+                                                "text": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "classes": [
+                          "framer-gyjy1q"
+                        ],
+                        "attrs": [
+                          "data-framer-name"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "attrs": [
+                              "data-framer-name"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "ssr-variant"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-Edgkl",
+                                          "framer-igbo5u",
+                                          "framer-v-igbo5u"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-:idnc1l"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-1yyfb7e"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "framer-1vxahm0",
+                                                          "framer-3J6nb",
+                                                          "framer-8fvXC",
+                                                          "framer-:idNZ",
+                                                          "framer-:idRx",
+                                                          "framer-:idV4v",
+                                                          "framer-TSYuX",
+                                                          "framer-UIr:id",
+                                                          "framer-ZIHWE",
+                                                          "framer-czvhi",
+                                                          "framer-iNEhC",
+                                                          "framer-kevRq",
+                                                          "framer-skDfq",
+                                                          "framer-vMcoi"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name",
+                                                          "href"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-pmvyef"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-framer-name"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-mvo6sy"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "attrs": [
+                                                                      "data-framer-background-image-wrapper"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "img",
+                                                                        "attrs": [
+                                                                          "alt",
+                                                                          "decoding",
+                                                                          "height",
+                                                                          "sizes",
+                                                                          "src",
+                                                                          "srcset",
+                                                                          "width"
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-:idgxzv"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-framer-name"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1mdfu4t"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-component-type"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "p",
+                                                                    "classes": [
+                                                                      "framer-text"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-styles-preset"
+                                                                    ],
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1luwaqu"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-squ:id"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-name"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-vvbic"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-component-type"
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "p",
+                                                                            "classes": [
+                                                                              "framer-text"
+                                                                            ],
+                                                                            "attrs": [
+                                                                              "data-styles-preset"
+                                                                            ],
+                                                                            "text": true
+                                                                          }
+                                                                        ]
+                                                                      },
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-1ek6h3n"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-name"
+                                                                        ]
+                                                                      },
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-bg:idw"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-component-type"
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "p",
+                                                                            "classes": [
+                                                                              "framer-text"
+                                                                            ],
+                                                                            "attrs": [
+                                                                              "data-styles-preset"
+                                                                            ],
+                                                                            "text": true
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1okxnft"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-component-type"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "p",
+                                                                    "classes": [
+                                                                      "framer-text"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "dir"
+                                                                    ],
+                                                                    "text": true,
+                                                                    "many": true,
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "br",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "many": true
+                                                                      },
+                                                                      {
+                                                                        "tag": "span",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-nested-link",
+                                                                          "href",
+                                                                          "role",
+                                                                          "tabindex"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-f8r7jw"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-border"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-1v:idzjb"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-styles-preset",
+                                                                          "dir"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ],
+                                                "many": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-Edgkl",
+                                          "framer-igbo5u",
+                                          "framer-v-l6sir9"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-:idnc1l"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-1yyfb7e"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "framer-1vxahm0",
+                                                          "framer-3J6nb",
+                                                          "framer-8fvXC",
+                                                          "framer-:idNZ",
+                                                          "framer-:idRx",
+                                                          "framer-:idV4v",
+                                                          "framer-TSYuX",
+                                                          "framer-UIr:id",
+                                                          "framer-ZIHWE",
+                                                          "framer-czvhi",
+                                                          "framer-iNEhC",
+                                                          "framer-kevRq",
+                                                          "framer-skDfq",
+                                                          "framer-vMcoi"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name",
+                                                          "href"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-pmvyef"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-framer-name"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-mvo6sy"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "attrs": [
+                                                                      "data-framer-background-image-wrapper"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "img",
+                                                                        "attrs": [
+                                                                          "alt",
+                                                                          "decoding",
+                                                                          "height",
+                                                                          "sizes",
+                                                                          "src",
+                                                                          "srcset",
+                                                                          "width"
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-:idgxzv"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-framer-name"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1mdfu4t"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-component-type"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "p",
+                                                                    "classes": [
+                                                                      "framer-text"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-styles-preset"
+                                                                    ],
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1luwaqu"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-squ:id"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-name"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-vvbic"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-component-type"
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "p",
+                                                                            "classes": [
+                                                                              "framer-text"
+                                                                            ],
+                                                                            "attrs": [
+                                                                              "data-styles-preset"
+                                                                            ],
+                                                                            "text": true
+                                                                          }
+                                                                        ]
+                                                                      },
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-1ek6h3n"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-name"
+                                                                        ]
+                                                                      },
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-bg:idw"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-component-type"
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "p",
+                                                                            "classes": [
+                                                                              "framer-text"
+                                                                            ],
+                                                                            "attrs": [
+                                                                              "data-styles-preset"
+                                                                            ],
+                                                                            "text": true
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-f8r7jw"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-border"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-1v:idzjb"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-styles-preset",
+                                                                          "dir"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ],
+                                                "many": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-Edgkl",
+                                          "framer-igbo5u"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-:idnc1l"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-1yyfb7e"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "framer-1vxahm0",
+                                                          "framer-3J6nb",
+                                                          "framer-8fvXC",
+                                                          "framer-:idNZ",
+                                                          "framer-:idRx",
+                                                          "framer-:idV4v",
+                                                          "framer-TSYuX",
+                                                          "framer-UIr:id",
+                                                          "framer-ZIHWE",
+                                                          "framer-czvhi",
+                                                          "framer-iNEhC",
+                                                          "framer-kevRq",
+                                                          "framer-skDfq",
+                                                          "framer-v-yguamz",
+                                                          "framer-vMcoi"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name",
+                                                          "href"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-pmvyef"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-framer-name"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-mvo6sy"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "attrs": [
+                                                                      "data-framer-background-image-wrapper"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "img",
+                                                                        "attrs": [
+                                                                          "alt",
+                                                                          "decoding",
+                                                                          "height",
+                                                                          "sizes",
+                                                                          "src",
+                                                                          "srcset",
+                                                                          "width"
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-:idgxzv"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-framer-name"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1mdfu4t"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-component-type"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "p",
+                                                                    "classes": [
+                                                                      "framer-text"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-styles-preset"
+                                                                    ],
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1luwaqu"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-squ:id"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-name"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-vvbic"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-component-type"
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "p",
+                                                                            "classes": [
+                                                                              "framer-text"
+                                                                            ],
+                                                                            "attrs": [
+                                                                              "data-styles-preset"
+                                                                            ],
+                                                                            "text": true
+                                                                          }
+                                                                        ]
+                                                                      },
+                                                                      {
+                                                                        "tag": "div",
+                                                                        "classes": [
+                                                                          "framer-bg:idw"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-framer-component-type"
+                                                                        ],
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "p",
+                                                                            "classes": [
+                                                                              "framer-text"
+                                                                            ],
+                                                                            "attrs": [
+                                                                              "data-styles-preset"
+                                                                            ],
+                                                                            "text": true
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-f8r7jw"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-border"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-1v:idzjb"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-styles-preset",
+                                                                          "dir"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ],
+                                                "many": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "framer-6qcu4r"
+                        ],
+                        "attrs": [
+                          "data-framer-name"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "framer-iv0nzt"
+                            ],
+                            "attrs": [
+                              "data-framer-name"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "framer-1dk5fm5"
+                                ],
+                                "attrs": [
+                                  "data-framer-name"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "framer-1a1ajo7"
+                                    ],
+                                    "attrs": [
+                                      "data-framer-name"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "ssr-variant"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-1stk:idh"
+                                            ],
+                                            "attrs": [
+                                              "data-framer-name"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "attrs": [
+                                                  "data-framer-background-image-wrapper"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "img",
+                                                    "attrs": [
+                                                      "alt",
+                                                      "decoding",
+                                                      "height",
+                                                      "loading",
+                                                      "sizes",
+                                                      "src",
+                                                      "srcset",
+                                                      "width"
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "framer-3gzcer"
+                                    ],
+                                    "attrs": [
+                                      "data-framer-name"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-1cs2cu9"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-1fqrktb"
+                                            ],
+                                            "attrs": [
+                                              "data-framer-component-type",
+                                              "data-framer-name"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "h1",
+                                                "classes": [
+                                                  "framer-text"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "em",
+                                                    "classes": [
+                                                      "framer-text"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-bgpag5"
+                                            ],
+                                            "attrs": [
+                                              "data-framer-name"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-uoqzq8"
+                                                ],
+                                                "attrs": [
+                                                  "data-framer-name"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-:idtek5"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-framer-component-type",
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "h2",
+                                                        "classes": [
+                                                          "framer-text"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-styles-preset",
+                                                          "dir"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "attrs": [
+                                                      "data-framer-component-type",
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "framer-text"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-styles-preset"
+                                                        ],
+                                                        "text": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "strong",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "br",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ]
+                                                          }
+                                                        ],
+                                                        "many": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "ssr-variant"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "children": [
+                                                  {
+                                                    "tag": "a",
+                                                    "classes": [
+                                                      "framer-1yrtkoa",
+                                                      "framer-NI6B2",
+                                                      "framer-OsT0J",
+                                                      "framer-nEHLh",
+                                                      "framer-ulu3d"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-g5xsv0"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-component-type"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "p",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-styles-preset",
+                                                              "dir"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "framer-:idr0zxg"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "ssr-variant"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "framer-3J6nb",
+                                      "framer-CLRJm",
+                                      "framer-FV0z4",
+                                      "framer-NbJv0",
+                                      "framer-kevRq"
+                                    ],
+                                    "attrs": [
+                                      "data-framer-name"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "attrs": [
+                                          "data-framer-background-image-wrapper"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "img",
+                                            "attrs": [
+                                              "alt",
+                                              "decoding",
+                                              "height",
+                                              "loading",
+                                              "sizes",
+                                              "src",
+                                              "srcset",
+                                              "width"
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-1y2o6mz"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "framer-:ido3xwg"
+                                        ],
+                                        "attrs": [
+                                          "data-framer-name"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-1xjxiz5"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-:idwmtx"
+                                                ],
+                                                "attrs": [
+                                                  "data-framer-component-type"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "p",
+                                                    "classes": [
+                                                      "framer-text"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-styles-preset"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-9ofd8s"
+                                                ],
+                                                "attrs": [
+                                                  "data-framer-name"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "many": true,
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-7YT1e",
+                                                          "framer-8fvXC",
+                                                          "framer-:idRx",
+                                                          "framer-:idV4v",
+                                                          "framer-FV0z4",
+                                                          "framer-KECIQ",
+                                                          "framer-OsT0J",
+                                                          "framer-TSYuX",
+                                                          "framer-UIr:id",
+                                                          "framer-ZIHWE",
+                                                          "framer-a:idom",
+                                                          "framer-czvhi",
+                                                          "framer-v-a:idom"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "div"
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-1igzp:id"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-component-type",
+                                                                  "data-framer-name"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "p",
+                                                                    "classes": [
+                                                                      "framer-text"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-styles-preset"
+                                                                    ],
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "div",
+                                                                "classes": [
+                                                                  "framer-7a:iddt"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-name"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-irsg4w"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type",
+                                                                      "data-framer-name"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "text": true,
+                                                                        "children": [
+                                                                          {
+                                                                            "tag": "br",
+                                                                            "classes": [
+                                                                              "framer-text"
+                                                                            ],
+                                                                            "many": true
+                                                                          }
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-1em3dp2"
+                                                    ],
+                                                    "attrs": [
+                                                      "aria-hidden",
+                                                      "data-framer-component-type",
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "svgContainer"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "svg",
+                                                            "attrs": [
+                                                              "viewbox"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-2hyx8k"
+                                                    ],
+                                                    "attrs": [
+                                                      "aria-hidden",
+                                                      "data-framer-component-type",
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "svgContainer"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "svg",
+                                                            "attrs": [
+                                                              "viewbox"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-m:idsr5"
+                                            ],
+                                            "attrs": [
+                                              "data-framer-name"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-lwhgmq"
+                                                ],
+                                                "attrs": [
+                                                  "data-framer-name"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-1sthjwm"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-1qwqjox"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "classes": [
+                                                              "framer-1r8bl0x",
+                                                              "framer-noqa:id"
+                                                            ],
+                                                            "attrs": [
+                                                              "as",
+                                                              "data-framer-name",
+                                                              "href"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "div",
+                                                                "attrs": [
+                                                                  "data-framer-background-image-wrapper"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "img",
+                                                                    "attrs": [
+                                                                      "alt",
+                                                                      "decoding",
+                                                                      "height",
+                                                                      "src",
+                                                                      "width"
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-fwf:id"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-component-type",
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "p",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-styles-preset"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-1upx4fi"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "framer-1r8bl0x"
+                                                        ],
+                                                        "attrs": [
+                                                          "href",
+                                                          "target"
+                                                        ],
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "svg",
+                                                            "classes": [
+                                                              "framer-:idmsh8c",
+                                                              "framer-UHDx1"
+                                                            ],
+                                                            "attrs": [
+                                                              "role",
+                                                              "viewbox"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "svg",
+                                                            "classes": [
+                                                              "framer-SHCqu",
+                                                              "framer-t2sse9"
+                                                            ],
+                                                            "attrs": [
+                                                              "role",
+                                                              "viewbox"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-qdyblu"
+                                                ],
+                                                "attrs": [
+                                                  "data-framer-name"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-:idwfjcc"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-bdhjlv"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-component-type",
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "p",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-pg2cra"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "a",
+                                                                "classes": [
+                                                                  "framer-1ul4x8y",
+                                                                  "framer-FV0z4",
+                                                                  "framer-H2XSB",
+                                                                  "framer-deac8"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-name",
+                                                                  "data-framer-page-link-current",
+                                                                  "data-highlight",
+                                                                  "href",
+                                                                  "tabindex"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-v:idyk"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-styles-preset"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-p3wdt0"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-1arw8e"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-component-type",
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "p",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-uvnydj"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-atpvkv-container"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "a",
+                                                                "classes": [
+                                                                  "framer-1ul4x8y",
+                                                                  "framer-FV0z4",
+                                                                  "framer-H2XSB",
+                                                                  "framer-deac8"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-name",
+                                                                  "data-highlight",
+                                                                  "href",
+                                                                  "tabindex"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-v:idyk"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-styles-preset"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "children": [
+                                                              {
+                                                                "tag": "a",
+                                                                "classes": [
+                                                                  "framer-1ul4x8y",
+                                                                  "framer-FV0z4",
+                                                                  "framer-H2XSB",
+                                                                  "framer-deac8"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-name",
+                                                                  "data-highlight",
+                                                                  "href",
+                                                                  "tabindex"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-v:idyk"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-styles-preset"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "attrs": [
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-:idwxvcy"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-component-type",
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "p",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-ttkobx"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "a",
+                                                                "classes": [
+                                                                  "framer-1ul4x8y",
+                                                                  "framer-FV0z4",
+                                                                  "framer-H2XSB",
+                                                                  "framer-deac8"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-framer-name",
+                                                                  "data-highlight",
+                                                                  "href",
+                                                                  "tabindex"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "div",
+                                                                    "classes": [
+                                                                      "framer-v:idyk"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-framer-component-type"
+                                                                    ],
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "p",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "attrs": [
+                                                                          "data-styles-preset"
+                                                                        ],
+                                                                        "text": true
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-bpcsil"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-framer-name"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-gmgmgb"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-component-type",
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "p",
+                                                            "classes": [
+                                                              "framer-text"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "framer-1hxkb6"
+                                                        ],
+                                                        "attrs": [
+                                                          "data-framer-name"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "framer-aesxvd"
+                                                            ],
+                                                            "attrs": [
+                                                              "data-framer-component-type"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "p",
+                                                                "classes": [
+                                                                  "framer-text"
+                                                                ],
+                                                                "attrs": [
+                                                                  "data-styles-preset"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "a",
+                                                                    "classes": [
+                                                                      "framer-text"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "data-styles-preset",
+                                                                      "href",
+                                                                      "rel",
+                                                                      "target"
+                                                                    ],
+                                                                    "many": true,
+                                                                    "children": [
+                                                                      {
+                                                                        "tag": "span",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ],
+                                                                        "text": true
+                                                                      },
+                                                                      {
+                                                                        "tag": "br",
+                                                                        "classes": [
+                                                                          "framer-text"
+                                                                        ]
+                                                                      }
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "framer-1r8bl0x",
+                                                          "framer-fwmqr"
+                                                        ],
+                                                        "attrs": [
+                                                          "as",
+                                                          "href",
+                                                          "target"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "div",
+                                                            "attrs": [
+                                                              "data-framer-background-image-wrapper"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "img",
+                                                                "attrs": [
+                                                                  "alt",
+                                                                  "decoding",
+                                                                  "height",
+                                                                  "sizes",
+                                                                  "src",
+                                                                  "srcset",
+                                                                  "width"
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "framer-1hpjhfl"
+                                            ],
+                                            "attrs": [
+                                              "data-border",
+                                              "data-framer-name"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "children": [
+                                                  {
+                                                    "tag": "iframe",
+                                                    "attrs": [
+                                                      "allow",
+                                                      "allowfullscreen",
+                                                      "fetchpriority",
+                                                      "loading",
+                                                      "referrerpolicy",
+                                                      "sandbox",
+                                                      "src"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "framer-y5v0bt"
+                                                ],
+                                                "attrs": [
+                                                  "data-framer-name"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "framer-:iddie3u"
+                                                    ],
+                                                    "attrs": [
+                                                      "data-framer-component-type"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "framer-text"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ],
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "id": "overlay"
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "id": "svg-templates",
+            "attrs": [
+              "aria-hidden"
+            ],
+            "children": [
+              {
+                "tag": "svg",
+                "id": ":id",
+                "attrs": [
+                  "display",
+                  "fill",
+                  "height",
+                  "role",
+                  "viewbox",
+                  "width",
+                  "xmlns"
+                ],
+                "many": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

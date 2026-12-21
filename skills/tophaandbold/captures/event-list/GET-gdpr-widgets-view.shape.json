@@ -1,0 +1,727 @@
+{
+  "operation": "GET /gdpr/widgets/view",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "tophaandbold.dk",
+  "method": "GET",
+  "path": "/gdpr/widgets/view",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-requested-with": "XMLHttpRequest"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "access-control-allow-headers": null,
+        "access-control-allow-methods": null,
+        "access-control-allow-origin": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "referrer-policy": null,
+        "server": null,
+        "x-content-type-options": null,
+        "x-fastcgi-cache": null,
+        "x-fastcgi-no-cache": null,
+        "x-frame-options": null,
+        "x-robots-tag": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "div",
+            "classes": [
+              "vm-gdpr"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "container-fluid",
+                  "vm-gdpr__wrapper"
+                ],
+                "attrs": [
+                  "aria-describedby",
+                  "aria-hidden",
+                  "aria-label",
+                  "role",
+                  "tabindex"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "row"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "col-:id",
+                          "col-xs-:id",
+                          "vm-gdpr__logo"
+                        ],
+                        "children": [
+                          {
+                            "tag": "img",
+                            "classes": [
+                              "vm-gdpr__logo__image"
+                            ],
+                            "attrs": [
+                              "alt",
+                              "src",
+                              "width"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "col-:id",
+                          "col-xs-:id",
+                          "vm-gdpr__text"
+                        ],
+                        "children": [
+                          {
+                            "tag": "span",
+                            "id": "gdpr-desc",
+                            "text": true,
+                            "children": [
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "vm-gdpr__text-link"
+                                ],
+                                "attrs": [
+                                  "href",
+                                  "rel",
+                                  "title"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "u",
+                                    "text": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "vm-gdpr__options"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "vm-gdpr__options__link"
+                            ],
+                            "children": [
+                              {
+                                "tag": "button",
+                                "attrs": [
+                                  "aria-label",
+                                  "type"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "button",
+                            "classes": [
+                              "btn",
+                              "vm-gdpr__options__btn"
+                            ],
+                            "attrs": [
+                              "aria-label",
+                              "type"
+                            ],
+                            "text": true,
+                            "many": true
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "vm-gdpr__overlay"
+                ],
+                "attrs": [
+                  "aria-hidden"
+                ]
+              }
+            ]
+          },
+          {
+            "tag": "div",
+            "children": [
+              {
+                "tag": "div",
+                "classes": [
+                  "vm-gdpr__settings__bg"
+                ]
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "vm-gdpr__settings"
+                ],
+                "attrs": [
+                  "aria-hidden",
+                  "aria-label",
+                  "role",
+                  "tabindex"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "col-:id",
+                      "col-xs-:id",
+                      "vm-gdpr__logo"
+                    ],
+                    "children": [
+                      {
+                        "tag": "img",
+                        "classes": [
+                          "vm-gdpr__logo__image"
+                        ],
+                        "attrs": [
+                          "alt",
+                          "height",
+                          "src"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "vm-gdpr__line"
+                    ]
+                  },
+                  {
+                    "tag": "form",
+                    "attrs": [
+                      "accept-charset",
+                      "action",
+                      "method"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "vm-gdpr__settings__tabs"
+                            ],
+                            "children": [
+                              {
+                                "tag": "button",
+                                "classes": [
+                                  "active"
+                                ],
+                                "attrs": [
+                                  "aria-label",
+                                  "data-tab",
+                                  "type"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "id": "tab-info",
+                                "classes": [
+                                  "active"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "br"
+                                  },
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "vm-gdpr__text-link"
+                                    ],
+                                    "attrs": [
+                                      "href",
+                                      "rel",
+                                      "title"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "u",
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "vm-gdpr__line",
+                                  "vm-gdpr__line--top"
+                                ]
+                              },
+                              {
+                                "tag": "button",
+                                "attrs": [
+                                  "aria-label",
+                                  "data-tab",
+                                  "type"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "text": true
+                                  }
+                                ],
+                                "many": true
+                              },
+                              {
+                                "tag": "div",
+                                "id": "tab-0",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "disabled"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "label",
+                                        "attrs": [
+                                          "for"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "attrs": [
+                                              "aria-hidden",
+                                              "data-off-text",
+                                              "data-on-text"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "aria-checked",
+                                              "aria-disabled",
+                                              "aria-label",
+                                              "data-off-text",
+                                              "data-on-text",
+                                              "role",
+                                              "tabindex"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "input",
+                                                "attrs": [
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "hidden"
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": ":id",
+                                                "attrs": [
+                                                  "checked",
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "checkbox"
+                                              },
+                                              {
+                                                "tag": "span"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "br"
+                                  },
+                                  {
+                                    "tag": "h4",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "text": true,
+                                        "many": true
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "vm-gdpr__line"
+                                ],
+                                "many": true
+                              },
+                              {
+                                "tag": "div",
+                                "id": "tab-1",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "label",
+                                        "attrs": [
+                                          "for"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "attrs": [
+                                              "aria-hidden",
+                                              "data-off-text",
+                                              "data-on-text"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "aria-checked",
+                                              "aria-label",
+                                              "data-off-text",
+                                              "data-on-text",
+                                              "role",
+                                              "tabindex"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "input",
+                                                "attrs": [
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "hidden"
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": ":id",
+                                                "attrs": [
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "checkbox"
+                                              },
+                                              {
+                                                "tag": "span"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "text": true,
+                                        "many": true
+                                      }
+                                    ],
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "br"
+                                  },
+                                  {
+                                    "tag": "h4",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "href",
+                                      "rel",
+                                      "target",
+                                      "title"
+                                    ],
+                                    "text": true,
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "id": "tab-2",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "label",
+                                        "attrs": [
+                                          "for"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "attrs": [
+                                              "aria-hidden",
+                                              "data-off-text",
+                                              "data-on-text"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "aria-checked",
+                                              "aria-label",
+                                              "data-off-text",
+                                              "data-on-text",
+                                              "role",
+                                              "tabindex"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "input",
+                                                "attrs": [
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "hidden"
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": ":id",
+                                                "attrs": [
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "checkbox"
+                                              },
+                                              {
+                                                "tag": "span"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "text": true,
+                                        "many": true
+                                      }
+                                    ],
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "br"
+                                  },
+                                  {
+                                    "tag": "h4",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "href",
+                                      "rel",
+                                      "target",
+                                      "title"
+                                    ],
+                                    "text": true,
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "id": "tab-3",
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "label",
+                                        "attrs": [
+                                          "for"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "attrs": [
+                                              "aria-hidden",
+                                              "data-off-text",
+                                              "data-on-text"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "aria-checked",
+                                              "aria-label",
+                                              "data-off-text",
+                                              "data-on-text",
+                                              "role",
+                                              "tabindex"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "input",
+                                                "attrs": [
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "hidden"
+                                              },
+                                              {
+                                                "tag": "input",
+                                                "id": ":id",
+                                                "attrs": [
+                                                  "name",
+                                                  "tabindex",
+                                                  "type",
+                                                  "value"
+                                                ],
+                                                "type": "checkbox"
+                                              },
+                                              {
+                                                "tag": "span"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "strong",
+                                        "text": true
+                                      }
+                                    ],
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "br"
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "children": [
+                              {
+                                "tag": "button",
+                                "classes": [
+                                  "vm-gdpr__btn"
+                                ],
+                                "attrs": [
+                                  "aria-label",
+                                  "type"
+                                ],
+                                "text": true,
+                                "many": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "p"
+                          }
+                        ],
+                        "many": true
+                      },
+                      {
+                        "tag": "input",
+                        "id": "vm-gdpr-accept",
+                        "attrs": [
+                          "name",
+                          "type",
+                          "value"
+                        ],
+                        "type": "hidden"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
