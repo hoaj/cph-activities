@@ -217,7 +217,7 @@ docker run --rm -p 8080:8080 cph-server
 curl localhost:8080/healthz
 ```
 
-The image is `oven/bun:1.4.3-debian` plus `google-chrome-stable` and `fonts-noto-core`, runs as the image's non-root `bun` user and starts `bun server/src/index.ts` on `$PORT`. Each of `server/` and `skills/*/cli` gets its own production `node_modules`.
+The image is `oven/bun:1.4.3-debian` plus `google-chrome-stable` and `fonts-noto-core`, runs as the image's non-root `bun` user and starts `bun server/src/index.ts` on `$PORT`. `server/` has its own production `node_modules`; the skills share one (`server/scripts/install-skills.ts`), since a copy each cost the server about 5 MB of memory a skill.
 
 ## Railway
 
