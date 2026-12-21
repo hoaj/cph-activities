@@ -1,24 +1,46 @@
 /** The map on our own tiles: no key, nothing from outside. Loaded only when it is used. */
-import { layers, namedFlavor } from "@protomaps/basemaps";
+import { layers, namedFlavor, type Flavor } from "@protomaps/basemaps";
 import maplibregl from "maplibre-gl";
 import { Protocol } from "pmtiles";
 import { tag } from "../data/map.json";
 import { lang } from "./i18n";
-import { common, over, SOURCES, TRACKS, wire, type Options } from "./map";
+import { common, FONT, OVER, SOURCES, TRACKS, wire, type Options } from "./map";
+
+const LAND = "#f4f1ef", GREEN = "#b9ebae", WOOD = "#a6e0a0", SAND = "#f7eed3";
+const ROAD = "#c5cbe2", MAIN = "#b4bcda", MINOR = "#d6daea", PATH = "#e6e3e6", EDGE = "#f9f8fa";
+/** Light, with green parks, blue water and roads in a pale lavender: the pins are the strongest colours on it. */
+const FLAVOR: Flavor = {
+  ...namedFlavor("light"),
+  background: LAND, earth: LAND, pier: LAND, military: LAND, water: "#92dcff", buildings: "#e9e0d6",
+  park_a: GREEN, park_b: GREEN, scrub_a: GREEN, scrub_b: GREEN, zoo: GREEN, wood_a: WOOD, wood_b: WOOD, sand: SAND, beach: SAND,
+  hospital: "#f7e9e6", school: "#f5eee0", industrial: "#efecec", pedestrian: "#faf7f5", aerodrome: "#e2e3f3", runway: "#d3d5ea",
+  highway: MAIN, major: ROAD, link: ROAD, minor_a: ROAD, minor_b: MINOR, minor_service: "#dfe1ec", other: PATH, railway: "#d5d2d8",
+  highway_casing_early: EDGE, highway_casing_late: EDGE, major_casing_early: EDGE, major_casing_late: EDGE, link_casing: EDGE, minor_casing: EDGE, minor_service_casing: EDGE,
+  bridges_highway: MAIN, bridges_major: ROAD, bridges_link: ROAD, bridges_minor: ROAD, bridges_other: PATH,
+  bridges_highway_casing: EDGE, bridges_major_casing: EDGE, bridges_link_casing: EDGE, bridges_minor_casing: EDGE, bridges_other_casing: EDGE,
+  tunnel_highway: MINOR, tunnel_major: "#dfe2ee", tunnel_link: "#dfe2ee", tunnel_minor: "#dfe2ee", tunnel_other: "#e8e8ee",
+  city_label: "#3f4354", subplace_label: "#6b7080", ocean_label: "#4a9cc4",
+  // only seen zoomed out past what the page shows, and it would ask for a credit of its own
+  landcover: undefined,
+};
+/** Shops, house numbers, and the roads' names and numbers: the pins and our stations are what the map is for. */
+const HIDDEN = /^(pois|address_label|roads_(oneway|shields|labels_.*))$/;
 
 export function createMap(container: HTMLElement, o: Options) {
   maplibregl.addProtocol("pmtiles", new Protocol().tile);
   const root = `${location.origin}/map/${tag}`;
-  const base = layers("protomaps", namedFlavor("white"), { lang }).filter((l) => l.id !== "pois");
+  const base = layers("protomaps", FLAVOR, { lang })
+    .filter((l) => !HIDDEN.test(l.id))
+    // one font, as each is a file of its own to wait for; zoomed out our areas' names stand for the tiles' many small neighbourhoods
+    .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && { minzoom: 12.5 }) }));
   const labels = base.findIndex((l) => l.type === "symbol");
   const map = new maplibregl.Map({
     container,
     style: {
       version: 8,
       glyphs: `${root}/fonts/{fontstack}/{range}.pbf`,
-      sprite: `${root}/sprites/white`,
       sources: { protomaps: { type: "vector", url: `pmtiles://${root}/copenhagen.pmtiles` }, ...SOURCES },
-      layers: [...base.slice(0, labels), ...TRACKS, ...base.slice(labels), ...over(["Noto Sans Medium"])],
+      layers: [...base.slice(0, labels), ...TRACKS, ...base.slice(labels), ...OVER],
     },
     ...common(o),
   });

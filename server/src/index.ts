@@ -1,5 +1,5 @@
 // Entry point: PORT (default 8080), TRUST_PROXY, DATA_DIR (the collector runs when it is set) and LLM_API_KEY (with
-// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set), MAPBOX_TOKEN (a public token: the page uses Mapbox's map),
+// LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set),
 // ARCHIVE_TOKEN (the weekly judge reads the archive with it) and FACEBOOK_PROXY (Facebook's pages are read through it when
 // Facebook walls the server, and SMK's calendar always). See server/README.md.
 import { mkdirSync } from "node:fs";
@@ -25,7 +25,7 @@ if (dir && !llm) log("warning", { message: "LLM_API_KEY is not set: the analysis
 const collector = dir && store ? createCollector({ store, filer: filerFromEnv(process.env, log), log, stateRoot: join(dir, "state"), llm, facebookProxy: process.env.FACEBOOK_PROXY }) : undefined;
 
 const days = store && createDays(store);
-const site = await buildSite(undefined, process.env.MAPBOX_TOKEN);
+const site = await buildSite();
 const server = startServer({
   port: Number(process.env.PORT ?? 8080),
   log,

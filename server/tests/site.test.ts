@@ -60,23 +60,12 @@ describe("the page", () => {
     expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com;");
     expect(csp.replaceAll(/https:\/\/(static\.)?cloudflareinsights\.com/g, "")).not.toMatch(/https?:|\*/);
   });
-  test("with a Mapbox token, has it and may read Mapbox's map, but run nothing else; each map is loaded only when it is used", async () => {
-    const text = (site: Awaited<ReturnType<typeof buildSite>>, ext: string) => [...site.files].filter(([p]) => p.endsWith(ext)).map(([p, a]) => [p, new TextDecoder().decode(a.body)] as const);
-    const html = (site: Awaited<ReturnType<typeof buildSite>>) => new TextDecoder().decode(site.files.get("/")!.body);
-    const mapbox = await buildSite(map, "pk.planted");
-    const csp = mapbox.headers["content-security-policy"]!;
-    expect(csp).toContain("connect-src 'self' https://api.mapbox.com https://*.tiles.mapbox.com https://events.mapbox.com https://cloudflareinsights.com;");
-    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com;");
-    expect(text(mapbox, ".js").some(([, js]) => js.includes('"pk.planted"'))).toBe(true);
-    // the page names its entry alone; the two maps are chunks of their own
-    const none = await buildSite(map);
-    for (const site of [mapbox, none]) {
-      const entry = html(site).match(/\/assets\/app-[^"]+\.js/)![0];
-      const js = text(site, ".js");
-      expect(js.length).toBeGreaterThanOrEqual(3);
-      expect(js.find(([p]) => p === entry)![1]).not.toMatch(/mapbox:\/\/styles|pmtiles:\/\//);
-    }
-    expect(text(none, ".js").some(([, js]) => js.includes("pk.planted"))).toBe(false);
+  test("the map is a chunk of its own, not in what the page starts with", async () => {
+    const site = await buildSite(map);
+    const text = (path: string) => new TextDecoder().decode(site.files.get(path)!.body);
+    const entry = text("/").match(/\/assets\/app-[^"]+\.js/)![0];
+    expect(text(entry)).not.toContain("pmtiles://");
+    expect([...site.files.keys()].some((p) => p.endsWith(".js") && text(p).includes("pmtiles://"))).toBe(true);
   });
   test("shows the credit for the map", async () => {
     const html = await (await fetch(base + "/")).text();
