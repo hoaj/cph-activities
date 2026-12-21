@@ -133,7 +133,10 @@ describe("served", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("text/html; charset=utf-8");
     expect(res.headers.get("content-security-policy")).toContain("default-src 'none'");
-    expect(await res.text()).toContain("Julekoncert");
+    const html = await res.text();
+    expect(html).toContain("Julekoncert");
+    // the theme chosen on the map page is this page's too: its script may run
+    expect(res.headers.get("content-security-policy")).toContain(`'sha256-${new Bun.CryptoHasher("sha256").update(html.match(/<script>(.*?)<\/script>/)![1]!).digest("base64")}'`);
     expect(await (await get("/i-dag?lang=en")).text()).toContain('<html lang="en">');
   });
 

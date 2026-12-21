@@ -117,6 +117,8 @@ export const da = {
   goingAt: (t: string) => `I gang kl. ${t}`,
   noTime: "Ingen begivenheder i det tidsrum.",
   zoomOut: "Zoom ud",
+  toDark: "Mørkt tema",
+  toLight: "Lyst tema",
   /** The map's «3D» button: whether a pressed place is flown to in 3D. */
   /** Under the first events of a pin under the mouse. */
   peekMore: (n: number) => `+${n} mere`,
@@ -275,6 +277,8 @@ export const en: typeof da = {
   goingAt: (t) => `On at ${t}`,
   noTime: "No events in that time.",
   zoomOut: "Zoom out",
+  toDark: "Dark theme",
+  toLight: "Light theme",
   peekMore: (n) => `+${n} more`,
   reportAny: "Report a bug or a missing event",
   when: "When are you heading out?",

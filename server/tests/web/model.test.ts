@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
@@ -11,6 +13,8 @@ const ev = (o: Partial<Event> = {}): Event => ({ id: "a", title: "Planted", star
 const pl = (o: Partial<Place> = {}): Place => ({ id: "p", name: "Planted Hus", address: "Planted Gade 1, 2500 Valby", point: { lat: 55.66, lng: 12.51 }, area: "5", ...o });
 const of = (...p: Place[]) => new Map(p.map((x) => [x.id, x]));
 const cost = (kind: "free" | "known" | "unknown", min: number | null = null, max: number | null = null, text: string | null = null) => price(ev({ price: { kind, min, max, text } }));
+
+const css = readFileSync(join(import.meta.dir, "..", "..", "web", "style.css"), "utf8");
 
 describe("the day", () => {
   test("until 05:00 it is the day before, and a night", () => {
@@ -253,11 +257,15 @@ describe("the filters", () => {
     expect(meta(ev({ analysis: { ...A, category: "scene", subcategory: "comedy" } }), pl())).toMatch(/^Stand-up og comedy/);
     expect(subName({ ...A, category: "scene", subcategory: "comedy" })).toBe("Stand-up og comedy");
     expect([subName({ ...A, category: "scene", subcategory: null }), subName({ ...A, category: "scene", subcategory: "jazz" }), subName(null)]).toEqual(["", "", ""]);
-    expect([colorOf(jazz), colorOf(fresh)]).toEqual(["#a21caf", "#94a3b8"]);
+    expect([colorOf(jazz), colorOf(fresh)]).toEqual(["var(--koncert)", "var(--none)"]);
   });
   test("each category has a colour of its own, not the grey of one not yet analysed, and a name in both languages", () => {
-    const colours = Object.values(COLORS);
-    expect(new Set([...colours, "#94a3b8"]).size).toBe(CATEGORIES.length + 1);
+    expect(Object.keys(COLORS)).toEqual([...CATEGORIES]);
+    for (const theme of [":root", ':root[data-theme="dark"]']) {
+      const block = css.slice(css.indexOf(`${theme} {`)).split("}")[0]!;
+      const colours = CATEGORIES.map((c) => block.match(new RegExp(`--${c}: (#[0-9a-f]{6});`))![1]!);
+      expect(new Set([...colours, "#94a3b8"]).size).toBe(CATEGORIES.length + 1);
+    }
     expect(KINDS()).toEqual([...CATEGORIES]);
     for (const lang of [da, en]) for (const c of CATEGORIES) expect([lang.categories[c], lang.kindShort[c], lang.kindAbout[c]].every(Boolean)).toBe(true);
   });
