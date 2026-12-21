@@ -43,7 +43,7 @@ export default defineOperation({
         venue: z.union([venue, z.array(z.unknown()).max(0)]).nullable().optional(),
       }),
     ),
-    total: z.number(),
+    total: z.string(),
     total_pages: z.number(),
   }),
   needs: { start_date: { value: "2026-12-01" }, end_date: { value: "2027-12-31" }, per_page: { value: "50" }, page: { value: "1" } },
