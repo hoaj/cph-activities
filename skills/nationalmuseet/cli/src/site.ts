@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "nationalmuseet",
   repo: "hoaj/cph-activities",
-  version: "0.72.2",
+  version: "0.73.0",
   generatedWith: "0.35.3",
   origin: "https://nationalmuseet.dk",
   graphqlPath: "/graphql",

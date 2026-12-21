@@ -1,0 +1,353 @@
+{
+  "task": "event-list",
+  "startPath": "/events/:id",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /events/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "rsc": true,
+      "html": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id",
+      "file": "GET-events-id.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 12,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/nav-cities",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/api/nav-cities",
+      "file": "GET-api-nav-cities.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /guides",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/guides",
+      "file": "GET-guides.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /places",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/places",
+      "file": "GET-places.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events",
+      "file": "GET-events.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/",
+      "file": "GET-root.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /guides/:id",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/guides/:id",
+      "file": "GET-guides-id.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /guides/:id/restaurants",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/guides/:id/restaurants",
+      "file": "GET-guides-id-restaurants.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /guides/:id/parks",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/guides/:id/parks",
+      "file": "GET-guides-id-parks.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/today",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/today",
+      "file": "GET-events-id-today.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/tomorrow",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/tomorrow",
+      "file": "GET-events-id-tomorrow.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/this-weekend",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/this-weekend",
+      "file": "GET-events-id-this-weekend.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/this-week",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/this-week",
+      "file": "GET-events-id-this-week.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/music",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/music",
+      "file": "GET-events-id-music.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/food",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/food",
+      "file": "GET-events-id-food.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/outdoors",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/outdoors",
+      "file": "GET-events-id-outdoors.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/art",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/art",
+      "file": "GET-events-id-art.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/books",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/books",
+      "file": "GET-events-id-books.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/parties",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/parties",
+      "file": "GET-events-id-parties.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/:id/comedy",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/:id/comedy",
+      "file": "GET-events-id-comedy.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /events/quiz-night-taphouse",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/events/quiz-night-taphouse",
+      "file": "GET-events-quiz-night-taphouse.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /privacy-policy",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/privacy-policy",
+      "file": "GET-privacy-policy.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /places/:id",
+      "kind": "rest",
+      "effect": "read",
+      "rsc": true,
+      "method": "GET",
+      "host": "polomaps.com",
+      "path": "/places/:id",
+      "file": "GET-places-id.shape.json",
+      "pages": [
+        "/events/:id"
+      ],
+      "seen": 2,
+      "aborted": 0
+    }
+  ]
+}
