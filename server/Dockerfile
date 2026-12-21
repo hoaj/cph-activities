@@ -20,14 +20,15 @@ WORKDIR /app
 RUN mkdir -p /tmp/cph-state && chown -R bun:bun /app /tmp/cph-state
 USER bun
 
-# The collector imports each skill's cli/src by path, so the image holds server/ and skills/. Each package
-# keeps its own node_modules (production only). Dependencies are installed before the sources are copied
+# The collector imports each skill's cli/src by path, so the image holds server/ and skills/. The server has
+# its own node_modules and the skills share one (install-skills.ts), production only. Dependencies are installed before the sources are copied
 # where a lockfile is enough, so a code change does not reinstall them.
 COPY --chown=bun:bun package.json bun.lock ./
 COPY --chown=bun:bun server/package.json server/bun.lock server/
 RUN cd server && bun install --frozen-lockfile --production
 COPY --chown=bun:bun skills/ skills/
-RUN set -e; for d in skills/*/cli; do (cd "$d" && bun install --frozen-lockfile --production); done
+COPY --chown=bun:bun server/scripts/install-skills.ts server/scripts/
+RUN bun server/scripts/install-skills.ts
 COPY --chown=bun:bun server/ server/
 # The map data (tiles, fonts, sprites) is a release asset, pinned by tag and SHA-256 in server/data/map.json. After the
 # COPY, so that a server/map/ on the machine that builds never stands in for the pinned one.
