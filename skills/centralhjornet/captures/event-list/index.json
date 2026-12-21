@@ -1,0 +1,37 @@
+{
+  "task": "event-list",
+  "startPath": "/kalender.aspx",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /kalender.aspx",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.centralhjornet.dk",
+      "path": "/kalender.aspx",
+      "file": "GET-kalender.aspx.shape.json",
+      "pages": [
+        "/kalender.aspx"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /Handlers/:id",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "www.centralhjornet.dk",
+      "path": "/Handlers/:id",
+      "file": "POST-Handlers-id.shape.json",
+      "pages": [
+        "/kalender.aspx"
+      ],
+      "seen": 1,
+      "aborted": 1
+    }
+  ]
+}

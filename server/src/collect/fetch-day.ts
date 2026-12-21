@@ -68,6 +68,13 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   nationalmuseet: () => load(import("../../../skills/nationalmuseet/cli/src/main"), import("../../../skills/nationalmuseet/cli/src/site"), import("../../../skills/nationalmuseet/cli/src/registry")),
   rust: () => load(import("../../../skills/rust/cli/src/main"), import("../../../skills/rust/cli/src/site"), import("../../../skills/rust/cli/src/registry")),
   smk: () => load(import("../../../skills/smk/cli/src/main"), import("../../../skills/smk/cli/src/site"), import("../../../skills/smk/cli/src/registry")),
+  knockknock: () => load(import("../../../skills/knockknock/cli/src/main"), import("../../../skills/knockknock/cli/src/site"), import("../../../skills/knockknock/cli/src/registry")),
+  tivoli: () => load(import("../../../skills/tivoli/cli/src/main"), import("../../../skills/tivoli/cli/src/site"), import("../../../skills/tivoli/cli/src/registry")),
+  salsavida: () => load(import("../../../skills/salsavida/cli/src/main"), import("../../../skills/salsavida/cli/src/site"), import("../../../skills/salsavida/cli/src/registry")),
+  rundetaarn: () => load(import("../../../skills/rundetaarn/cli/src/main"), import("../../../skills/rundetaarn/cli/src/site"), import("../../../skills/rundetaarn/cli/src/registry")),
+  sjaellandsgadebad: () => load(import("../../../skills/sjaellandsgadebad/cli/src/main"), import("../../../skills/sjaellandsgadebad/cli/src/site"), import("../../../skills/sjaellandsgadebad/cli/src/registry")),
+  centralhjornet: () => load(import("../../../skills/centralhjornet/cli/src/main"), import("../../../skills/centralhjornet/cli/src/site"), import("../../../skills/centralhjornet/cli/src/registry")),
+  ungdomshuset: () => load(import("../../../skills/ungdomshuset/cli/src/main"), import("../../../skills/ungdomshuset/cli/src/site"), import("../../../skills/ungdomshuset/cli/src/registry")),
   understory: () => load(import("../../../skills/understory/cli/src/main"), import("../../../skills/understory/cli/src/site"), import("../../../skills/understory/cli/src/registry")),
   billetten: () => load(import("../../../skills/billetten/cli/src/main"), import("../../../skills/billetten/cli/src/site"), import("../../../skills/billetten/cli/src/registry")),
   folketeatret: () => load(import("../../../skills/folketeatret/cli/src/main"), import("../../../skills/folketeatret/cli/src/site"), import("../../../skills/folketeatret/cli/src/registry")),
@@ -300,6 +307,27 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "smk":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.smk(o, D)); } });
+      break;
+    case "knockknock":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.knockknock(o, D)); } });
+      break;
+    case "tivoli":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.tivoli(o, D)); } });
+      break;
+    case "salsavida":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.salsavida(o, D)); } });
+      break;
+    case "rundetaarn":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.rundetaarn(o, D)); } });
+      break;
+    case "sjaellandsgadebad":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.sjaellandsgadebad(o, D)); } });
+      break;
+    case "centralhjornet":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.centralhjornet(o, D)); } });
+      break;
+    case "ungdomshuset":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ungdomshuset(o, D)); } });
       break;
     case "ffi":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.ffi(o, D)); } });

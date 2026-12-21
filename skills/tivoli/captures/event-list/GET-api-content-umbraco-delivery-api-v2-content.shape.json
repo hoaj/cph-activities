@@ -1,0 +1,2668 @@
+{
+  "operation": "GET /api/content/umbraco/delivery/api/v2/content",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "www.tivoli.dk",
+  "method": "GET",
+  "path": "/api/content/umbraco/delivery/api/v2/content",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "accept-language": null,
+      "baggage": null,
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "sentry-trace": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "expand": {
+          "type": "string"
+        },
+        "filter": {
+          "type": "string"
+        },
+        "sort": {
+          "type": "string"
+        },
+        "take": {
+          "type": "string"
+        },
+        "lang": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "content-security-policy": null,
+        "content-type": "application/json",
+        "date": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-azure-ref": null,
+        "x-cache": null,
+        "x-content-type-options": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "total": {
+              "type": "number"
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "contentType": {
+                    "type": "string"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "createDate": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "updateDate": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "route": {
+                    "type": "object",
+                    "fields": {
+                      "path": {
+                        "type": "string"
+                      },
+                      "queryString": {
+                        "type": "null"
+                      },
+                      "startItem": {
+                        "type": "object",
+                        "fields": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "id": {
+                    "type": "string"
+                  },
+                  "properties": {
+                    "type": "object",
+                    "fields": {
+                      "tags": {
+                        "type": "object",
+                        "fields": {
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "fields": {
+                                "content": {
+                                  "type": "object",
+                                  "fields": {
+                                    "contentType": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "properties": {
+                                      "type": "object",
+                                      "fields": {
+                                        "tag": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "fields": {
+                                              "contentType": {
+                                                "type": "string"
+                                              },
+                                              "name": {
+                                                "type": "string"
+                                              },
+                                              "createDate": {
+                                                "type": "string",
+                                                "format": "datetime"
+                                              },
+                                              "updateDate": {
+                                                "type": "string",
+                                                "format": "datetime"
+                                              },
+                                              "route": {
+                                                "type": "object",
+                                                "fields": {
+                                                  "path": {
+                                                    "type": "string"
+                                                  },
+                                                  "queryString": {
+                                                    "type": "null"
+                                                  },
+                                                  "startItem": {
+                                                    "type": "object",
+                                                    "fields": {
+                                                      "id": {
+                                                        "type": "string"
+                                                      },
+                                                      "path": {
+                                                        "type": "string"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "properties": {
+                                                "type": "object",
+                                                "fields": {}
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "descriptionOverrideDa": {
+                                          "type": "null"
+                                        },
+                                        "descriptionOverrideEn": {
+                                          "type": "null"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "settings": {
+                                  "type": "null"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "entityName": {
+                        "type": "string"
+                      },
+                      "headline": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "shortDescription": {
+                        "type": "string"
+                      },
+                      "mediumDescription": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "fields": {
+                              "markup": {
+                                "type": "string"
+                              },
+                              "blocks": {
+                                "type": "array"
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "longDescription": {
+                        "type": "object",
+                        "fields": {
+                          "markup": {
+                            "type": "string"
+                          },
+                          "blocks": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "fields": {
+                                "content": {
+                                  "type": "object",
+                                  "fields": {
+                                    "contentType": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "properties": {
+                                      "type": "object",
+                                      "fields": {
+                                        "text": {
+                                          "type": "string"
+                                        },
+                                        "htmlTag": {
+                                          "type": "string"
+                                        },
+                                        "visualSize": {
+                                          "type": "string"
+                                        },
+                                        "font": {
+                                          "type": "string"
+                                        },
+                                        "alignment": {
+                                          "type": "string"
+                                        },
+                                        "anchorId": {
+                                          "type": "null"
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "settings": {
+                                  "type": "null"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "heroMedia": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "extension": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": "union",
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "height": {
+                              "type": "union",
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "bytes": {
+                              "type": "number"
+                            },
+                            "properties": {
+                              "type": "object",
+                              "fields": {
+                                "creditsDa": {
+                                  "type": "null"
+                                },
+                                "creditsEn": {
+                                  "type": "null"
+                                },
+                                "altDa": {
+                                  "type": "null"
+                                },
+                                "altEn": {
+                                  "type": "null"
+                                },
+                                "mediaBankId": {
+                                  "type": "null"
+                                },
+                                "posterTimestamp": {
+                                  "type": "null"
+                                },
+                                "posterImage": {
+                                  "type": "null"
+                                }
+                              },
+                              "optional": [
+                                "posterImage",
+                                "posterTimestamp"
+                              ]
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "mediaType": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "muxAssetId": {
+                              "type": "union",
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            },
+                            "muxPlaybackId": {
+                              "type": "union",
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "string"
+                                }
+                              ]
+                            },
+                            "focalPoint": {
+                              "type": "null"
+                            },
+                            "crops": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "fields": {
+                                  "alias": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "coordinates": {
+                                    "type": "null"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "heroMediaAltText": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "teaserImage": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "extension": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": "number"
+                            },
+                            "height": {
+                              "type": "number"
+                            },
+                            "bytes": {
+                              "type": "number"
+                            },
+                            "properties": {
+                              "type": "object",
+                              "fields": {
+                                "creditsDa": {
+                                  "type": "null"
+                                },
+                                "creditsEn": {
+                                  "type": "null"
+                                },
+                                "altDa": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "altEn": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "mediaBankId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "mediaType": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "muxAssetId": {
+                              "type": "null"
+                            },
+                            "muxPlaybackId": {
+                              "type": "null"
+                            },
+                            "focalPoint": {
+                              "type": "union",
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "object",
+                                  "fields": {
+                                    "left": {
+                                      "type": "number"
+                                    },
+                                    "top": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "crops": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "fields": {
+                                  "alias": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "coordinates": {
+                                    "type": "null"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "teaserAltText": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "umbracoUrlName": {
+                        "type": "null"
+                      },
+                      "excludeSearchResult": {
+                        "type": "boolean"
+                      },
+                      "meta_title": {
+                        "type": "string"
+                      },
+                      "meta_description": {
+                        "type": "string"
+                      },
+                      "meta_image": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "extension": {
+                              "type": "string"
+                            },
+                            "width": {
+                              "type": "number"
+                            },
+                            "height": {
+                              "type": "number"
+                            },
+                            "bytes": {
+                              "type": "number"
+                            },
+                            "properties": {
+                              "type": "object",
+                              "fields": {
+                                "creditsDa": {
+                                  "type": "null"
+                                },
+                                "creditsEn": {
+                                  "type": "null"
+                                },
+                                "altDa": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "altEn": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "mediaBankId": {
+                                  "type": "null"
+                                }
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "mediaType": {
+                              "type": "string"
+                            },
+                            "url": {
+                              "type": "string"
+                            },
+                            "muxAssetId": {
+                              "type": "null"
+                            },
+                            "muxPlaybackId": {
+                              "type": "null"
+                            },
+                            "focalPoint": {
+                              "type": "union",
+                              "anyOf": [
+                                {
+                                  "type": "null"
+                                },
+                                {
+                                  "type": "object",
+                                  "fields": {
+                                    "left": {
+                                      "type": "number"
+                                    },
+                                    "top": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "crops": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "fields": {
+                                  "alias": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "number"
+                                  },
+                                  "height": {
+                                    "type": "number"
+                                  },
+                                  "coordinates": {
+                                    "type": "null"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "schema": {
+                        "type": "null"
+                      },
+                      "crmData": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "contentType": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "createDate": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "updateDate": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "route": {
+                              "type": "object",
+                              "fields": {
+                                "path": {
+                                  "type": "string"
+                                },
+                                "queryString": {
+                                  "type": "null"
+                                },
+                                "startItem": {
+                                  "type": "object",
+                                  "fields": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "path": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "properties": {
+                              "type": "object",
+                              "fields": {
+                                "crmID": {
+                                  "type": "string"
+                                },
+                                "internalName": {
+                                  "type": "string"
+                                },
+                                "category": {
+                                  "type": "string"
+                                },
+                                "locationId": {
+                                  "type": "string",
+                                  "format": "numeric"
+                                },
+                                "timeslots": {
+                                  "type": "object",
+                                  "fields": {
+                                    "items": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "content": {
+                                            "type": "object",
+                                            "fields": {
+                                              "contentType": {
+                                                "type": "string"
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "properties": {
+                                                "type": "object",
+                                                "fields": {
+                                                  "startTime": {
+                                                    "type": "string",
+                                                    "format": "datetime"
+                                                  },
+                                                  "endTime": {
+                                                    "type": "string",
+                                                    "format": "datetime"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "settings": {
+                                            "type": "null"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "eventType": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "contentType": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "createDate": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "updateDate": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "route": {
+                              "type": "object",
+                              "fields": {
+                                "path": {
+                                  "type": "string"
+                                },
+                                "queryString": {
+                                  "type": "null"
+                                },
+                                "startItem": {
+                                  "type": "object",
+                                  "fields": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "path": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "properties": {
+                              "type": "object",
+                              "fields": {
+                                "description": {
+                                  "type": "null"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "place": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "fields": {
+                            "contentType": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "createDate": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "updateDate": {
+                              "type": "string",
+                              "format": "datetime"
+                            },
+                            "route": {
+                              "type": "object",
+                              "fields": {
+                                "path": {
+                                  "type": "string"
+                                },
+                                "queryString": {
+                                  "type": "null"
+                                },
+                                "startItem": {
+                                  "type": "object",
+                                  "fields": {
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "path": {
+                                      "type": "string"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "id": {
+                              "type": "string"
+                            },
+                            "properties": {
+                              "type": "object",
+                              "fields": {
+                                "tags": {
+                                  "type": "object",
+                                  "fields": {
+                                    "items": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "content": {
+                                            "type": "object",
+                                            "fields": {
+                                              "contentType": {
+                                                "type": "string"
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "properties": {
+                                                "type": "object",
+                                                "fields": {
+                                                  "tag": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "object",
+                                                      "fields": {
+                                                        "contentType": {
+                                                          "type": "string"
+                                                        },
+                                                        "name": {
+                                                          "type": "string"
+                                                        },
+                                                        "createDate": {
+                                                          "type": "string",
+                                                          "format": "datetime"
+                                                        },
+                                                        "updateDate": {
+                                                          "type": "string",
+                                                          "format": "datetime"
+                                                        },
+                                                        "route": {
+                                                          "type": "object",
+                                                          "fields": {
+                                                            "path": {
+                                                              "type": "string"
+                                                            },
+                                                            "queryString": {
+                                                              "type": "null"
+                                                            },
+                                                            "startItem": {
+                                                              "type": "object",
+                                                              "fields": {
+                                                                "id": {
+                                                                  "type": "string"
+                                                                },
+                                                                "path": {
+                                                                  "type": "string"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        },
+                                                        "id": {
+                                                          "type": "string"
+                                                        },
+                                                        "properties": {
+                                                          "type": "object",
+                                                          "fields": {}
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "descriptionOverrideDa": {
+                                                    "type": "null"
+                                                  },
+                                                  "descriptionOverrideEn": {
+                                                    "type": "null"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "settings": {
+                                            "type": "null"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "entityName": {
+                                  "type": "string"
+                                },
+                                "headline": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "string"
+                                    }
+                                  ]
+                                },
+                                "shortDescription": {
+                                  "type": "string"
+                                },
+                                "mediumDescription": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "object",
+                                      "fields": {
+                                        "markup": {
+                                          "type": "string"
+                                        },
+                                        "blocks": {
+                                          "type": "array"
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "longDescription": {
+                                  "type": "object",
+                                  "fields": {
+                                    "markup": {
+                                      "type": "string"
+                                    },
+                                    "blocks": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "content": {
+                                            "type": "object",
+                                            "fields": {
+                                              "contentType": {
+                                                "type": "string"
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "properties": {
+                                                "type": "object",
+                                                "fields": {
+                                                  "buttons": {
+                                                    "type": "object",
+                                                    "fields": {
+                                                      "items": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "object",
+                                                          "fields": {
+                                                            "content": {
+                                                              "type": "object",
+                                                              "fields": {
+                                                                "contentType": {
+                                                                  "type": "string"
+                                                                },
+                                                                "id": {
+                                                                  "type": "string"
+                                                                },
+                                                                "properties": {
+                                                                  "type": "object",
+                                                                  "fields": {
+                                                                    "link": {
+                                                                      "type": "object",
+                                                                      "fields": {
+                                                                        "key": {
+                                                                          "type": "string"
+                                                                        },
+                                                                        "overrideTitle": {
+                                                                          "type": "string"
+                                                                        },
+                                                                        "name": {
+                                                                          "type": "string"
+                                                                        },
+                                                                        "target": {
+                                                                          "type": "null"
+                                                                        },
+                                                                        "type": {
+                                                                          "type": "string"
+                                                                        },
+                                                                        "udi": {
+                                                                          "type": "object",
+                                                                          "fields": {
+                                                                            "uriValue": {
+                                                                              "type": "string"
+                                                                            },
+                                                                            "entityType": {
+                                                                              "type": "string"
+                                                                            },
+                                                                            "isRoot": {
+                                                                              "type": "boolean"
+                                                                            }
+                                                                          }
+                                                                        },
+                                                                        "url": {
+                                                                          "type": "string"
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "type": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "feature": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "appButtonLink": {
+                                                                      "type": "null"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "settings": {
+                                                              "type": "null"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "stacking": {
+                                                    "type": "string"
+                                                  },
+                                                  "alignment": {
+                                                    "type": "string"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "settings": {
+                                            "type": "null"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "heroMedia": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "fields": {
+                                      "extension": {
+                                        "type": "string"
+                                      },
+                                      "width": {
+                                        "type": "number"
+                                      },
+                                      "height": {
+                                        "type": "number"
+                                      },
+                                      "bytes": {
+                                        "type": "number"
+                                      },
+                                      "properties": {
+                                        "type": "object",
+                                        "fields": {}
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "mediaType": {
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "type": "string"
+                                      },
+                                      "muxAssetId": {
+                                        "type": "null"
+                                      },
+                                      "muxPlaybackId": {
+                                        "type": "null"
+                                      },
+                                      "focalPoint": {
+                                        "type": "union",
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "fields": {
+                                              "left": {
+                                                "type": "number"
+                                              },
+                                              "top": {
+                                                "type": "number"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "crops": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "fields": {
+                                            "alias": {
+                                              "type": "string"
+                                            },
+                                            "width": {
+                                              "type": "number"
+                                            },
+                                            "height": {
+                                              "type": "number"
+                                            },
+                                            "coordinates": {
+                                              "type": "null"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "heroMediaAltText": {
+                                  "type": "null"
+                                },
+                                "teaserImage": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "fields": {
+                                      "extension": {
+                                        "type": "string"
+                                      },
+                                      "width": {
+                                        "type": "number"
+                                      },
+                                      "height": {
+                                        "type": "number"
+                                      },
+                                      "bytes": {
+                                        "type": "number"
+                                      },
+                                      "properties": {
+                                        "type": "object",
+                                        "fields": {}
+                                      },
+                                      "id": {
+                                        "type": "string"
+                                      },
+                                      "name": {
+                                        "type": "string"
+                                      },
+                                      "mediaType": {
+                                        "type": "string"
+                                      },
+                                      "url": {
+                                        "type": "string"
+                                      },
+                                      "muxAssetId": {
+                                        "type": "null"
+                                      },
+                                      "muxPlaybackId": {
+                                        "type": "null"
+                                      },
+                                      "focalPoint": {
+                                        "type": "union",
+                                        "anyOf": [
+                                          {
+                                            "type": "object",
+                                            "fields": {
+                                              "left": {
+                                                "type": "number"
+                                              },
+                                              "top": {
+                                                "type": "number"
+                                              }
+                                            }
+                                          },
+                                          {
+                                            "type": "null"
+                                          }
+                                        ]
+                                      },
+                                      "crops": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "fields": {
+                                            "alias": {
+                                              "type": "string"
+                                            },
+                                            "width": {
+                                              "type": "number"
+                                            },
+                                            "height": {
+                                              "type": "number"
+                                            },
+                                            "coordinates": {
+                                              "type": "null"
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "teaserAltText": {
+                                  "type": "null"
+                                },
+                                "crmId": {
+                                  "type": "null"
+                                },
+                                "crmLocationId": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "format": "numeric"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "meta_title": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "meta_description": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "meta_image": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "extension": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "bytes": {
+                                            "type": "number"
+                                          },
+                                          "properties": {
+                                            "type": "object",
+                                            "fields": {}
+                                          },
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "mediaType": {
+                                            "type": "string"
+                                          },
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "muxAssetId": {
+                                            "type": "null"
+                                          },
+                                          "muxPlaybackId": {
+                                            "type": "null"
+                                          },
+                                          "focalPoint": {
+                                            "type": "null"
+                                          },
+                                          "crops": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "fields": {
+                                                "alias": {
+                                                  "type": "string"
+                                                },
+                                                "width": {
+                                                  "type": "number"
+                                                },
+                                                "height": {
+                                                  "type": "number"
+                                                },
+                                                "coordinates": {
+                                                  "type": "null"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "schema": {
+                                  "type": "null"
+                                },
+                                "umbracoUrlName": {
+                                  "type": "null"
+                                },
+                                "excludeSearchResult": {
+                                  "type": "boolean"
+                                },
+                                "showInWeb": {
+                                  "type": "boolean"
+                                },
+                                "showInApp": {
+                                  "type": "boolean"
+                                },
+                                "venueType": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "contentType": {
+                                            "type": "string"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "createDate": {
+                                            "type": "string",
+                                            "format": "datetime"
+                                          },
+                                          "updateDate": {
+                                            "type": "string",
+                                            "format": "datetime"
+                                          },
+                                          "route": {
+                                            "type": "object",
+                                            "fields": {
+                                              "path": {
+                                                "type": "string"
+                                              },
+                                              "queryString": {
+                                                "type": "null"
+                                              },
+                                              "startItem": {
+                                                "type": "object",
+                                                "fields": {
+                                                  "id": {
+                                                    "type": "string"
+                                                  },
+                                                  "path": {
+                                                    "type": "string"
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "properties": {
+                                            "type": "object",
+                                            "fields": {}
+                                          }
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "blocks": {
+                                  "type": "object",
+                                  "fields": {
+                                    "items": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "content": {
+                                            "type": "object",
+                                            "fields": {
+                                              "contentType": {
+                                                "type": "string"
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "properties": {
+                                                "type": "object",
+                                                "fields": {
+                                                  "internalName": {
+                                                    "type": "union",
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "string"
+                                                      },
+                                                      {
+                                                        "type": "null"
+                                                      }
+                                                    ]
+                                                  },
+                                                  "headlineSize": {
+                                                    "type": "string"
+                                                  },
+                                                  "showLabel": {
+                                                    "type": "boolean"
+                                                  },
+                                                  "showHeroDescription": {
+                                                    "type": "boolean"
+                                                  },
+                                                  "height": {
+                                                    "type": "string"
+                                                  },
+                                                  "width": {
+                                                    "type": "string"
+                                                  },
+                                                  "colorTheme": {
+                                                    "type": "string"
+                                                  },
+                                                  "colorThemeForeground": {
+                                                    "type": "string"
+                                                  },
+                                                  "backgroundOpacity": {
+                                                    "type": "number"
+                                                  },
+                                                  "brandAsset": {
+                                                    "type": "object",
+                                                    "fields": {
+                                                      "items": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "object",
+                                                          "fields": {
+                                                            "content": {
+                                                              "type": "object",
+                                                              "fields": {
+                                                                "contentType": {
+                                                                  "type": "string"
+                                                                },
+                                                                "id": {
+                                                                  "type": "string"
+                                                                },
+                                                                "properties": {
+                                                                  "type": "object",
+                                                                  "fields": {
+                                                                    "asset": {
+                                                                      "type": "array",
+                                                                      "items": {
+                                                                        "type": "object",
+                                                                        "fields": {
+                                                                          "extension": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "width": {
+                                                                            "type": "number"
+                                                                          },
+                                                                          "height": {
+                                                                            "type": "number"
+                                                                          },
+                                                                          "bytes": {
+                                                                            "type": "number"
+                                                                          },
+                                                                          "properties": {
+                                                                            "type": "object",
+                                                                            "fields": {}
+                                                                          },
+                                                                          "id": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "name": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "mediaType": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "url": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "muxAssetId": {
+                                                                            "type": "null"
+                                                                          },
+                                                                          "muxPlaybackId": {
+                                                                            "type": "null"
+                                                                          },
+                                                                          "focalPoint": {
+                                                                            "type": "null"
+                                                                          },
+                                                                          "crops": {
+                                                                            "type": "array",
+                                                                            "items": {
+                                                                              "type": "object",
+                                                                              "fields": {
+                                                                                "alias": {
+                                                                                  "type": "string"
+                                                                                },
+                                                                                "width": {
+                                                                                  "type": "number"
+                                                                                },
+                                                                                "height": {
+                                                                                  "type": "number"
+                                                                                },
+                                                                                "coordinates": {
+                                                                                  "type": "null"
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "display": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "alignment": {
+                                                                      "type": "string"
+                                                                    }
+                                                                  }
+                                                                }
+                                                              }
+                                                            },
+                                                            "settings": {
+                                                              "type": "null"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "maxItems": {
+                                                    "type": "null"
+                                                  },
+                                                  "itemsPerPagination": {
+                                                    "type": "null"
+                                                  },
+                                                  "resultSortOrder": {
+                                                    "type": "string"
+                                                  },
+                                                  "extraFilters": {
+                                                    "type": "object",
+                                                    "fields": {
+                                                      "items": {
+                                                        "type": "array",
+                                                        "items": {
+                                                          "type": "object",
+                                                          "fields": {
+                                                            "content": {
+                                                              "type": "object",
+                                                              "fields": {
+                                                                "contentType": {
+                                                                  "type": "string"
+                                                                },
+                                                                "id": {
+                                                                  "type": "string"
+                                                                },
+                                                                "properties": {
+                                                                  "type": "object",
+                                                                  "fields": {
+                                                                    "comparison": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "value": {
+                                                                      "type": "array",
+                                                                      "items": {
+                                                                        "type": "object",
+                                                                        "fields": {
+                                                                          "contentType": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "name": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "createDate": {
+                                                                            "type": "string",
+                                                                            "format": "datetime"
+                                                                          },
+                                                                          "updateDate": {
+                                                                            "type": "string",
+                                                                            "format": "datetime"
+                                                                          },
+                                                                          "route": {
+                                                                            "type": "object",
+                                                                            "fields": {
+                                                                              "path": {
+                                                                                "type": "string"
+                                                                              },
+                                                                              "queryString": {
+                                                                                "type": "null"
+                                                                              },
+                                                                              "startItem": {
+                                                                                "type": "object",
+                                                                                "fields": {
+                                                                                  "id": {
+                                                                                    "type": "string"
+                                                                                  },
+                                                                                  "path": {
+                                                                                    "type": "string"
+                                                                                  }
+                                                                                }
+                                                                              }
+                                                                            }
+                                                                          },
+                                                                          "id": {
+                                                                            "type": "string"
+                                                                          },
+                                                                          "properties": {
+                                                                            "type": "object",
+                                                                            "fields": {}
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    },
+                                                                    "startFrom": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "startUnit": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "startOffset": {
+                                                                      "type": "number"
+                                                                    },
+                                                                    "endFrom": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "endOffset": {
+                                                                      "type": "number"
+                                                                    },
+                                                                    "endUnit": {
+                                                                      "type": "string"
+                                                                    }
+                                                                  },
+                                                                  "optional": [
+                                                                    "comparison",
+                                                                    "endFrom",
+                                                                    "endOffset",
+                                                                    "endUnit",
+                                                                    "startFrom",
+                                                                    "startOffset",
+                                                                    "startUnit",
+                                                                    "value"
+                                                                  ]
+                                                                }
+                                                              }
+                                                            },
+                                                            "settings": {
+                                                              "type": "null"
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "exposedFilters": {
+                                                    "type": "null"
+                                                  },
+                                                  "headline": {
+                                                    "type": "string"
+                                                  },
+                                                  "body": {
+                                                    "type": "union",
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "null"
+                                                      },
+                                                      {
+                                                        "type": "object",
+                                                        "fields": {
+                                                          "markup": {
+                                                            "type": "string"
+                                                          },
+                                                          "blocks": {
+                                                            "type": "array",
+                                                            "items": {
+                                                              "type": "object",
+                                                              "fields": {
+                                                                "content": {
+                                                                  "type": "object",
+                                                                  "fields": {
+                                                                    "contentType": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "id": {
+                                                                      "type": "string"
+                                                                    },
+                                                                    "properties": {
+                                                                      "type": "object",
+                                                                      "fields": {
+                                                                        "body": {
+                                                                          "type": "object",
+                                                                          "fields": {
+                                                                            "markup": {
+                                                                              "type": "string"
+                                                                            },
+                                                                            "blocks": {
+                                                                              "type": "array"
+                                                                            }
+                                                                          }
+                                                                        }
+                                                                      }
+                                                                    }
+                                                                  }
+                                                                },
+                                                                "settings": {
+                                                                  "type": "null"
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    ]
+                                                  },
+                                                  "moduleTopAlignment": {
+                                                    "type": "string"
+                                                  },
+                                                  "content": {
+                                                    "type": "string"
+                                                  },
+                                                  "label": {
+                                                    "type": "null"
+                                                  },
+                                                  "media": {
+                                                    "type": "array",
+                                                    "items": {
+                                                      "type": "object",
+                                                      "fields": {
+                                                        "extension": {
+                                                          "type": "string"
+                                                        },
+                                                        "width": {
+                                                          "type": "number"
+                                                        },
+                                                        "height": {
+                                                          "type": "number"
+                                                        },
+                                                        "bytes": {
+                                                          "type": "number"
+                                                        },
+                                                        "properties": {
+                                                          "type": "object",
+                                                          "fields": {}
+                                                        },
+                                                        "id": {
+                                                          "type": "string"
+                                                        },
+                                                        "name": {
+                                                          "type": "string"
+                                                        },
+                                                        "mediaType": {
+                                                          "type": "string"
+                                                        },
+                                                        "url": {
+                                                          "type": "string"
+                                                        },
+                                                        "muxAssetId": {
+                                                          "type": "null"
+                                                        },
+                                                        "muxPlaybackId": {
+                                                          "type": "null"
+                                                        },
+                                                        "focalPoint": {
+                                                          "type": "null"
+                                                        },
+                                                        "crops": {
+                                                          "type": "array",
+                                                          "items": {
+                                                            "type": "object",
+                                                            "fields": {
+                                                              "alias": {
+                                                                "type": "string"
+                                                              },
+                                                              "width": {
+                                                                "type": "number"
+                                                              },
+                                                              "height": {
+                                                                "type": "number"
+                                                              },
+                                                              "coordinates": {
+                                                                "type": "null"
+                                                              }
+                                                            }
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "altText": {
+                                                    "type": "null"
+                                                  },
+                                                  "showCredits": {
+                                                    "type": "boolean"
+                                                  },
+                                                  "autoPlay": {
+                                                    "type": "boolean"
+                                                  },
+                                                  "mediaAspectRatio": {
+                                                    "type": "string"
+                                                  },
+                                                  "mediaPosition": {
+                                                    "type": "string"
+                                                  },
+                                                  "buttons": {
+                                                    "type": "null"
+                                                  }
+                                                },
+                                                "optional": [
+                                                  "altText",
+                                                  "autoPlay",
+                                                  "backgroundOpacity",
+                                                  "body",
+                                                  "brandAsset",
+                                                  "buttons",
+                                                  "colorThemeForeground",
+                                                  "content",
+                                                  "exposedFilters",
+                                                  "extraFilters",
+                                                  "headline",
+                                                  "headlineSize",
+                                                  "height",
+                                                  "itemsPerPagination",
+                                                  "label",
+                                                  "maxItems",
+                                                  "media",
+                                                  "mediaAspectRatio",
+                                                  "mediaPosition",
+                                                  "moduleTopAlignment",
+                                                  "resultSortOrder",
+                                                  "showCredits",
+                                                  "showHeroDescription",
+                                                  "showLabel",
+                                                  "width"
+                                                ]
+                                              }
+                                            }
+                                          },
+                                          "settings": {
+                                            "type": "object",
+                                            "fields": {
+                                              "contentType": {
+                                                "type": "string"
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "properties": {
+                                                "type": "object",
+                                                "fields": {
+                                                  "anchorId": {
+                                                    "type": "union",
+                                                    "anyOf": [
+                                                      {
+                                                        "type": "null"
+                                                      },
+                                                      {
+                                                        "type": "string"
+                                                      }
+                                                    ]
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "illustration": {
+                                  "type": "string"
+                                },
+                                "latitude": {
+                                  "type": "string",
+                                  "format": "numeric"
+                                },
+                                "longitude": {
+                                  "type": "string",
+                                  "format": "numeric"
+                                },
+                                "capacityPersons": {
+                                  "type": "null"
+                                },
+                                "capacitySquareMeters": {
+                                  "type": "null"
+                                },
+                                "phone": {
+                                  "type": "null"
+                                },
+                                "email": {
+                                  "type": "null"
+                                },
+                                "emailLabel": {
+                                  "type": "null"
+                                },
+                                "website": {
+                                  "type": "null"
+                                },
+                                "mapDisplayName": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "appListName": {
+                                  "type": "string"
+                                },
+                                "includeInMap": {
+                                  "type": "boolean"
+                                },
+                                "mapHighlight": {
+                                  "type": "string"
+                                },
+                                "appImages": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "null"
+                                    },
+                                    {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "extension": {
+                                            "type": "string"
+                                          },
+                                          "width": {
+                                            "type": "number"
+                                          },
+                                          "height": {
+                                            "type": "number"
+                                          },
+                                          "bytes": {
+                                            "type": "number"
+                                          },
+                                          "properties": {
+                                            "type": "object",
+                                            "fields": {}
+                                          },
+                                          "id": {
+                                            "type": "string"
+                                          },
+                                          "name": {
+                                            "type": "string"
+                                          },
+                                          "mediaType": {
+                                            "type": "string"
+                                          },
+                                          "url": {
+                                            "type": "string"
+                                          },
+                                          "muxAssetId": {
+                                            "type": "null"
+                                          },
+                                          "muxPlaybackId": {
+                                            "type": "null"
+                                          },
+                                          "focalPoint": {
+                                            "type": "null"
+                                          },
+                                          "crops": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "fields": {
+                                                "alias": {
+                                                  "type": "string"
+                                                },
+                                                "width": {
+                                                  "type": "number"
+                                                },
+                                                "height": {
+                                                  "type": "number"
+                                                },
+                                                "coordinates": {
+                                                  "type": "null"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "appShortDescription": {
+                                  "type": "union",
+                                  "anyOf": [
+                                    {
+                                      "type": "string"
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                },
+                                "pageText": {
+                                  "type": "object",
+                                  "fields": {
+                                    "markup": {
+                                      "type": "string"
+                                    },
+                                    "blocks": {
+                                      "type": "array"
+                                    }
+                                  }
+                                },
+                                "appBanner": {
+                                  "type": "object",
+                                  "fields": {
+                                    "items": {
+                                      "type": "array"
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "showInWeb": {
+                        "type": "boolean"
+                      },
+                      "showInApp": {
+                        "type": "boolean"
+                      },
+                      "blocks": {
+                        "type": "object",
+                        "fields": {
+                          "items": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "fields": {
+                                "content": {
+                                  "type": "object",
+                                  "fields": {
+                                    "contentType": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "properties": {
+                                      "type": "object",
+                                      "fields": {
+                                        "internalName": {
+                                          "type": "union",
+                                          "anyOf": [
+                                            {
+                                              "type": "null"
+                                            },
+                                            {
+                                              "type": "string"
+                                            }
+                                          ]
+                                        },
+                                        "headline": {
+                                          "type": "string"
+                                        },
+                                        "headlineStyle": {
+                                          "type": "string"
+                                        },
+                                        "label": {
+                                          "type": "null"
+                                        },
+                                        "body": {
+                                          "type": "null"
+                                        },
+                                        "colorTheme": {
+                                          "type": "string"
+                                        },
+                                        "backgroundMedia": {
+                                          "type": "array",
+                                          "items": {
+                                            "type": "object",
+                                            "fields": {
+                                              "extension": {
+                                                "type": "string"
+                                              },
+                                              "width": {
+                                                "type": "number"
+                                              },
+                                              "height": {
+                                                "type": "number"
+                                              },
+                                              "bytes": {
+                                                "type": "number"
+                                              },
+                                              "properties": {
+                                                "type": "object",
+                                                "fields": {}
+                                              },
+                                              "id": {
+                                                "type": "string"
+                                              },
+                                              "name": {
+                                                "type": "string"
+                                              },
+                                              "mediaType": {
+                                                "type": "string"
+                                              },
+                                              "url": {
+                                                "type": "string"
+                                              },
+                                              "muxAssetId": {
+                                                "type": "null"
+                                              },
+                                              "muxPlaybackId": {
+                                                "type": "null"
+                                              },
+                                              "focalPoint": {
+                                                "type": "null"
+                                              },
+                                              "crops": {
+                                                "type": "array",
+                                                "items": {
+                                                  "type": "object",
+                                                  "fields": {
+                                                    "alias": {
+                                                      "type": "string"
+                                                    },
+                                                    "width": {
+                                                      "type": "number"
+                                                    },
+                                                    "height": {
+                                                      "type": "number"
+                                                    },
+                                                    "coordinates": {
+                                                      "type": "null"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "backgroundMediaAlt": {
+                                          "type": "string"
+                                        },
+                                        "height": {
+                                          "type": "string"
+                                        },
+                                        "width": {
+                                          "type": "string"
+                                        },
+                                        "tone": {
+                                          "type": "string"
+                                        },
+                                        "opacity": {
+                                          "type": "number"
+                                        },
+                                        "foregroundImage": {
+                                          "type": "null"
+                                        },
+                                        "maxWidth": {
+                                          "type": "null"
+                                        },
+                                        "maxHeight": {
+                                          "type": "null"
+                                        },
+                                        "CTAs": {
+                                          "type": "null"
+                                        },
+                                        "brandAsset": {
+                                          "type": "object",
+                                          "fields": {
+                                            "items": {
+                                              "type": "array"
+                                            }
+                                          }
+                                        },
+                                        "moduleTopAlignment": {
+                                          "type": "string"
+                                        },
+                                        "headlineSize": {
+                                          "type": "string"
+                                        },
+                                        "showLabel": {
+                                          "type": "boolean"
+                                        },
+                                        "showHeroDescription": {
+                                          "type": "boolean"
+                                        },
+                                        "colorThemeForeground": {
+                                          "type": "string"
+                                        },
+                                        "backgroundOpacity": {
+                                          "type": "number"
+                                        }
+                                      },
+                                      "optional": [
+                                        "CTAs",
+                                        "backgroundMedia",
+                                        "backgroundMediaAlt",
+                                        "backgroundOpacity",
+                                        "body",
+                                        "brandAsset",
+                                        "colorThemeForeground",
+                                        "foregroundImage",
+                                        "headline",
+                                        "headlineSize",
+                                        "headlineStyle",
+                                        "height",
+                                        "label",
+                                        "maxHeight",
+                                        "maxWidth",
+                                        "moduleTopAlignment",
+                                        "opacity",
+                                        "showHeroDescription",
+                                        "showLabel",
+                                        "tone",
+                                        "width"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "settings": {
+                                  "type": "object",
+                                  "fields": {
+                                    "contentType": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": "string"
+                                    },
+                                    "properties": {
+                                      "type": "object",
+                                      "fields": {
+                                        "anchorId": {
+                                          "type": "null"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "minAge": {
+                        "type": "null"
+                      },
+                      "minAgeExtraInfo": {
+                        "type": "null"
+                      },
+                      "priceLow": {
+                        "type": "null"
+                      },
+                      "priceHigh": {
+                        "type": "null"
+                      },
+                      "priceExtraInfo": {
+                        "type": "null"
+                      },
+                      "ticketLink": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "fields": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "overrideTitle": {
+                                "type": "union",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "target": {
+                                "type": "null"
+                              },
+                              "type": {
+                                "type": "string"
+                              },
+                              "udi": {
+                                "type": "object",
+                                "fields": {
+                                  "uriValue": {
+                                    "type": "string"
+                                  },
+                                  "entityType": {
+                                    "type": "string"
+                                  },
+                                  "isRoot": {
+                                    "type": "boolean"
+                                  }
+                                }
+                              },
+                              "url": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "website": {
+                        "type": "null"
+                      },
+                      "appImages": {
+                        "type": "null"
+                      },
+                      "appShortDescription": {
+                        "type": "null"
+                      },
+                      "pageText": {
+                        "type": "null"
+                      },
+                      "appLinks": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "fields": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "overrideTitle": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "target": {
+                                  "type": "null"
+                                },
+                                "type": {
+                                  "type": "string"
+                                },
+                                "udi": {
+                                  "type": "object",
+                                  "fields": {
+                                    "uriValue": {
+                                      "type": "string"
+                                    },
+                                    "entityType": {
+                                      "type": "string"
+                                    },
+                                    "isRoot": {
+                                      "type": "boolean"
+                                    }
+                                  }
+                                },
+                                "url": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          }
+                        ]
+                      },
+                      "banner": {
+                        "type": "object",
+                        "fields": {
+                          "items": {
+                            "type": "array"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "cultures": {
+                    "type": "object",
+                    "fields": {
+                      "en-us": {
+                        "type": "object",
+                        "fields": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "queryString": {
+                            "type": "null"
+                          },
+                          "startItem": {
+                            "type": "object",
+                            "fields": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "da-dk": {
+                        "type": "object",
+                        "fields": {
+                          "path": {
+                            "type": "string"
+                          },
+                          "queryString": {
+                            "type": "null"
+                          },
+                          "startItem": {
+                            "type": "object",
+                            "fields": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "path": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "items[].properties.mediumDescription.markup",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "items[].properties.longDescription.markup",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                },
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "span",
+                  "text": true
+                }
+              ]
+            },
+            {
+              "tag": "umb-rte-block",
+              "attrs": [
+                "data-content-id"
+              ]
+            }
+          ]
+        },
+        {
+          "path": "items[].properties.place[].properties.mediumDescription.markup",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "items[].properties.place[].properties.longDescription.markup",
+          "outline": [
+            {
+              "tag": "p",
+              "classes": [
+                "dropcap"
+              ],
+              "text": true
+            },
+            {
+              "tag": "umb-rte-block",
+              "attrs": [
+                "data-content-id"
+              ]
+            },
+            {
+              "tag": "p",
+              "text": true,
+              "many": true
+            }
+          ]
+        },
+        {
+          "path": "items[].properties.place[].properties.blocks.items[].content.properties.body.markup",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true
+            },
+            {
+              "tag": "umb-rte-block",
+              "attrs": [
+                "data-content-id"
+              ]
+            },
+            {
+              "tag": "h3",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "items[].properties.place[].properties.blocks.items[].content.properties.body.blocks[].content.properties.body.markup",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true
+            }
+          ]
+        },
+        {
+          "path": "items[].properties.place[].properties.pageText.markup",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "many": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

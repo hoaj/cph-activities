@@ -696,3 +696,132 @@ export function facebook(raw: Raw, date: string): Item[] {
       }),
     );
 }
+
+/** A stand-up comedy show at Knock Knock Comedy Club on Strøget, from the programme on its own front page: open mics, Mandags Grin, Knock Knock Night, Late Night Comedy, some in English. The price has Wix's service fee in it; two prices are in the text only. */
+export function knockknock(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const p = parsePrice(e.priceText);
+      return base({
+        id: `knockknock:${e.id}`, source: "knockknock", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Knock Knock Comedy Club",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK) ?? p.min, priceMax: num(e.priceDKK) ?? p.max, free: e.free ?? null,
+        categories: ["Comedy"], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** An event in Tivoli's own programme (/program/events): the fireworks, the illuminations on the lake, Santa's house, light installations; in the park, behind its paid entrance. One row a day, at its first start, the day's other starts in the text. */
+export function tivoli(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const text = `${e.title} ${e.description ?? ""}`;
+      return base({
+        id: `tivoli:${e.id}`, source: "tivoli", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Tivoli",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: /julemand/i.test(e.title) ? ["børn"] : [],
+        categories: /fyrværkeri/i.test(e.title) ? ["Fyrværkeri"] : /illumination|lysinstallation|lysspil|lysende|projektion/i.test(text) ? ["Lysshow"] : [],
+        // Santa's house is a room; the rest is out in the park
+        indoor: /(?<!\p{L})hus(?!\p{L})/iu.test(e.title), url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** The days a weekly social is listed by Salsa Vida but hardly held: Christmas Eve and Day, New Year's Eve and Day. */
+const SALSA_HOLIDAYS = /-(?:12-2[45]|12-31|01-01)$/;
+
+/** A salsa or bachata social in Copenhagen or Frederiksberg, from Salsa Vida's guide: mostly a drop-in class, then the social. A weekly series is listed every week, also on a holiday, so the organiser's own page goes beside it, and its holidays are left out. */
+export function salsavida(raw: Raw, date: string): Item[] {
+  if (SALSA_HOLIDAYS.test(date)) return [];
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `salsavida:${e.id}`, source: "salsavida", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
+        address: e.address ?? null, point: e.point ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK),
+        free: e.free ?? null, audience: /(?<!\p{L})(?:kids|børn)(?!\p{L})/iu.test(e.title) ? ["børn"] : [], categories: [...(e.dances ?? []), ...(e.format ? [e.format] : [])],
+        indoor: /(?<!\p{L})(?:outdoors?|open[- ]air|udendørs)(?!\p{L})/iu.test(`${e.title} ${e.description ?? ""}`) ? null : true, url: e.url ?? null,
+        extra: { ...describe(e.description), home: e.organiserUrl ?? null, onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const RUNDETAARN_KIDS = /for børn|i børnehøjde|børnefamilie|familie(?:dag|workshop|forestilling)/i;
+
+/**
+ * An event at Rundetaarn, the Round Tower, from its own "Det sker" pages: a concert, a talk, or an evening the observatory
+ * on top is open (one row per evening). Indoors; "Inkluderet i entré" is not free, since the entrance is paid: the price text says it.
+ */
+export function rundetaarn(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) =>
+      base({
+        id: `rundetaarn:${e.id}`, source: "rundetaarn", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Rundetaarn",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: RUNDETAARN_KIDS.test(`${e.title} ${e.description ?? ""}`) ? ["børn"] : [], categories: e.category ? [e.category] : [], indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
+const SJB_GUS = /gus(?:en)?(?!\p{L})|midnatsbad/iu;
+
+/** A showing at Sjællandsgade Bad, the bath house an association runs on Nørrebro, from its ticket list on place2book: a saunagus (by its own word: Søndagsgus, Julegus, Metal-Gus), Midnatsbadet with gus all evening, the run club, croquis. The list gives no price and no text. A gus for women or for men is open to all of that group. */
+export function sjaellandsgadebad(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const run = /run club|løb/i.test(e.title);
+      return base({
+        id: `sjaellandsgadebad:${e.id}`, source: "sjaellandsgadebad", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Sjællandsgade Bad",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        audience: [],
+        categories: SJB_GUS.test(e.title) ? ["Saunagus"] : run ? ["Løb"] : [], indoor: !run, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/**
+ * A show at Centralhjørnet, the gay bar in Kattesundet, from its own calendar page: drag shows, revue songs and
+ * sing-along afternoons on its small stage, Christmas evenings, the daily draw of its Christmas package calendar and a
+ * lunch; indoors, no tickets (a table is booked by mail, a lunch in the bar).
+ */
+const CH_DRAG = /(?<!\p{L})drag/iu;
+export function centralhjornet(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      const text = `${e.title} ${e.description ?? ""}`;
+      const age = /fyldt (\d{2}) år/i.exec(text)?.[1];
+      return base({
+        id: `centralhjornet:${e.id}`, source: "centralhjornet", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Centralhjørnet",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null,
+        ageFrom: age ? Number(age) : null, audience: [],
+        categories: CH_DRAG.test(text) ? ["Dragshow"] : /revy/i.test(text) ? ["Revy"] : /pakkekalender|lodtrækning/i.test(text) ? ["Lodtrækning"] : /frokost/i.test(e.title) ? ["Frokost"] : [],
+        indoor: true, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}
+
+/** An item in the calendar of Ungdomshuset, the user-run youth house on Dortheavej 61 in Nordvest: a punk or hardcore concert, a talk, a folk kitchen, a festival day, a demonstration that starts elsewhere. The house's own event type is the category; the weekly meetings and training are not in the calendar. */
+export function ungdomshuset(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date)
+    .map((e: Raw) => {
+      // two prices ("70 / 200 kr (valgfri)") give no priceDKK: the text has both
+      const p = typeof e.priceDKK === "number" ? { min: e.priceDKK, max: e.priceDKK } : parsePrice(e.priceText);
+      return base({
+        id: `ungdomshuset:${e.id}`, source: "ungdomshuset", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Ungdomshuset",
+        address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: p.min, priceMax: p.max, free: e.free ?? null,
+        audience: /børn|famil/i.test(e.category ?? "") ? ["børn"] : [], categories: e.category ? [/^koncert/i.test(e.category) ? "Koncert" : e.category] : [],
+        indoor: e.venue === "Ungdomshuset" ? true : null, url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      });
+    });
+}

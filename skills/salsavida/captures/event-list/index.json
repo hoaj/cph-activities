@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/guides/denmark/copenhagen/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /guides/denmark/copenhagen/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.salsavida.com",
+      "path": "/guides/denmark/copenhagen/",
+      "file": "GET-guides-denmark-copenhagen.shape.json",
+      "pages": [
+        "/guides/denmark/copenhagen/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "task": "event-list",
+  "startPath": "/da/sw2/sales/event_list/:id",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /da/sw2/sales/event_list/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "place2book.com",
+      "path": "/da/sw2/sales/event_list/:id",
+      "file": "GET-da-sw2-sales-event_list-id.shape.json",
+      "pages": [
+        "/da/sw2/sales/event_list/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /cdn-cgi/challenge-platform/h/g/precursor/:id/:id/:id",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "place2book.com",
+      "path": "/cdn-cgi/challenge-platform/h/g/precursor/:id/:id/:id",
+      "file": "POST-cdn-cgi-challenge-platform-h-g-precursor-id-id-id.shape.json",
+      "pages": [
+        "/da/sw2/sales/event_list/:id"
+      ],
+      "seen": 1,
+      "aborted": 1
+    },
+    {
+      "operation": "GET /da/sales/api/v2/translations",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "place2book.com",
+      "path": "/da/sales/api/v2/translations",
+      "file": "GET-da-sales-api-v2-translations.shape.json",
+      "pages": [
+        "/da/sw2/sales/event_list/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /da/sales/api/v2/initializers/event_lists/:id",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "place2book.com",
+      "path": "/da/sales/api/v2/initializers/event_lists/:id",
+      "file": "GET-da-sales-api-v2-initializers-event_lists-id.shape.json",
+      "pages": [
+        "/da/sw2/sales/event_list/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /da/sales/api/v2/locales",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "place2book.com",
+      "path": "/da/sales/api/v2/locales",
+      "file": "GET-da-sales-api-v2-locales.shape.json",
+      "pages": [
+        "/da/sw2/sales/event_list/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /sales/api/v3/events/settings",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "place2book.com",
+      "path": "/sales/api/v3/events/settings",
+      "file": "GET-sales-api-v3-events-settings.shape.json",
+      "pages": [
+        "/da/sw2/sales/event_list/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /sales/api/v3/events",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "place2book.com",
+      "path": "/sales/api/v3/events",
+      "file": "GET-sales-api-v3-events.shape.json",
+      "pages": [
+        "/da/sw2/sales/event_list/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

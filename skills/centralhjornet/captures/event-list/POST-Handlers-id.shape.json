@@ -1,0 +1,53 @@
+{
+  "operation": "POST /Handlers/:id",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "xhr",
+  "host": "www.centralhjornet.dk",
+  "method": "POST",
+  "path": "/Handlers/:id",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cache-control": null,
+      "content-type": "application/x-www-form-urlencoded",
+      "cookie": null,
+      "origin": null,
+      "pragma": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "form",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "Command": {
+            "type": "string"
+          },
+          "PageId": {
+            "type": "string"
+          },
+          "ScreenWidth": {
+            "type": "string"
+          },
+          "ScreenHeight": {
+            "type": "string"
+          },
+          "ReferrerUrl": {
+            "type": "string"
+          },
+          "SearchQuery": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 1,
+  "aborted": 1
+}

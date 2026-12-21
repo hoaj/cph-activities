@@ -1,0 +1,39 @@
+{
+  "task": "event-list",
+  "startPath": "/det-sker/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /det-sker/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.rundetaarn.dk",
+      "path": "/det-sker/",
+      "file": "GET-det-sker.shape.json",
+      "pages": [
+        "/det-sker/"
+      ],
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /event/:id/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.rundetaarn.dk",
+      "path": "/event/:id/",
+      "file": "GET-event-id.shape.json",
+      "pages": [
+        "/event/:id/"
+      ],
+      "seen": 2,
+      "aborted": 0
+    }
+  ]
+}
