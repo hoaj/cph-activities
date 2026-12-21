@@ -243,9 +243,9 @@ function inWeek(a = areas): Event[] {
 }
 /** The day's, or the days', in an area and the time chosen, with the filters. */
 const answered = (a = areas) => (single() ? filtered(inTime(a), byId, filters) : filtered(inWeek(a), placesNow(), filters));
-/** What the list shows: a place's coming days; what the search finds in the 14 days; the day's, or the 14 days', in the area and the time chosen; then the filters. */
+/** What the list shows: all of a place's coming days, whatever is chosen; what the search finds in the 14 days; the day's, or the 14 days', in the area and the time chosen, with the filters. */
 function listed(): Event[] {
-  if (venue) return filtered(venue.events, venuePlaces(), atVenue(filters));
+  if (venue) return filtered(venue.events, venuePlaces(), NO_FILTERS);
   if (view === "search") return query.trim() && week ? filtered(inArea(week.events, week.places, areas), week.places, { ...NO_FILTERS, q: query }) : [];
   return answered();
 }
@@ -638,11 +638,9 @@ for (const [id, key] of FLAGS) {
   // a link pressed as a button: Space too, as Enter
   $(id).onkeydown = (e) => { if (e.key === " " && $(id).tagName === "A") { e.preventDefault(); $(id).click(); } };
 }
-/** What the counts are of: a place's coming days, else the day's or the days' in the area and the time chosen. */
-const pool = (): Event[] => (venue ? venue.events : single() ? inTime() : inWeek());
-/** A place's days have no categories to choose, so none chosen hides any of its events. */
-const atVenue = (f: Filters): Filters => (venue ? { ...f, kinds: [], subs: [] } : f);
-const countOf = (f: Filters): number => filtered(pool(), placesNow(), atVenue(f)).length;
+/** What the counts are of: the day's or the days' in the area and the time chosen. */
+const pool = (): Event[] => (single() ? inTime() : inWeek());
+const countOf = (f: Filters): number => filtered(pool(), placesNow(), f).length;
 /** How many there would be with the flag on, «For børn» and «For voksne» each without the other. */
 const withFlag = (key: "free" | "kids" | "adults"): Filters => toggled({ ...filters, [key]: false }, key);
 /** A flag in the categories' box, as under the map. */
@@ -701,8 +699,8 @@ $("failed").append(failedText, " ", h("button", { type: "button", class: "link",
 function renderOverview(): void {
   const shown = venue ? "list" : view;
   side.dataset.view = shown;
-  side.toggleAttribute("data-venue", !!venue);
-  $("overview").hidden = view === "search" && !venue;
+  // a place's coming days have no search and no filters
+  $("overview").hidden = view === "search" || !!venue;
   $("searchbar").hidden = view !== "search" || !!venue;
   $("results").hidden = PHONE.matches && shown === "map";
   const state = loadState();
@@ -712,6 +710,7 @@ function renderOverview(): void {
   $("failed").hidden = (state !== "failed" && !outdated()) || !!venue;
   $("to-list").replaceChildren(icon(20, view === "map" ? LIST : MAP));
   $("to-list").setAttribute("aria-label", view === "map" ? t.toList : t.toMap);
+  if (venue) return;
   $("f-kids").querySelector("span")!.textContent = kidsName(filters);
   $("f-kids").setAttribute("aria-expanded", String(pop === "kids"));
   for (const [id, key] of FLAGS) {
@@ -771,6 +770,8 @@ function exitVenue(): void {
   const focused = $("venue").contains(document.activeElement);
   venue = null;
   clear();
+  // the bar's height is the overview's, which a place's days hide
+  renderOverview();
   if (PHONE.matches) setSheet(listSheet());
   render();
   map?.areas(areas);
@@ -784,7 +785,7 @@ function renderVenue(): void {
   if (!venue) return box.replaceChildren();
   const p = venue.place;
   const bar = h("div", { class: "placebar" },
-    h("div", {}, h("small", {}, t.venueKicker, venue.state === "done" && ` · ${t.venueCount(venue.events.length)}`), h("b", { class: "name" }, p.name || t.unnamed), h("span", {}, whereMore(p))),
+    h("div", {}, h("small", {}, venue.state === "done" ? t.venueCount(venue.events.length) : t.venueKicker), h("b", { class: "name" }, p.name || t.unnamed), h("span", {}, whereMore(p))),
     sharePlace(p),
     h("button", { type: "button", class: "close", "aria-label": t.closePlace, click: exitVenue }, icon(18, CLOSE)));
   if (!box.firstElementChild?.isEqualNode(bar)) {
@@ -872,8 +873,8 @@ function renderNone(): void {
   let help: (HTMLElement | false)[] = [];
   if (venue) {
     const v = venue;
-    say = v.state === "loading" ? t.loading : v.state === "failed" ? t.failed : v.events.length ? t.noMatch : t.venueNone;
-    help = [v.state === "failed" ? button(t.retry, () => void enterVenue(v.place.id)) : v.events.length > 0 && filtersOn(filters) > 0 && button(t.reset, () => setFilters(NO_FILTERS))];
+    say = v.state === "loading" ? t.loading : v.state === "failed" ? t.failed : t.venueNone;
+    if (v.state === "failed") help = [button(t.retry, () => void enterVenue(v.place.id))];
   } else if (multi() && week?.state !== "done") {
     say = week?.state === "failed" ? t.failed : t.loading;
     if (week?.state === "failed") help = [button(t.retry, () => void loadWeek(true))];
