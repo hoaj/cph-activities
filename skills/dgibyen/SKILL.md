@@ -2,7 +2,7 @@
 name: dgibyen
 description: "Use when the user asks for a saunagus (sauna ritual with a gusmester) at DGI Byen, in Saunahuset of Vandkulturhuset (Tietgensgade 65, Copenhagen V by the Central Station), or what saunagus is on there on a day, a weekend or in a period: the regular 40, 60 and 80 minute classes and the themed saunagus events such as the New Year ones. Reads DGI Byen's own booking list on Halbooking: each class with start, end, gusmester, drop-in price and whether it is full. Read only."
 ---
-<!-- version: 0.73.2 -->
+<!-- version: 0.73.3 -->
 
 # dgibyen
 
