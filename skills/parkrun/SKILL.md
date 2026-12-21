@@ -2,7 +2,7 @@
 name: parkrun
 description: Use when the user asks for parkrun in Copenhagen (Fælledparken, Amager Fælled, Amager Strandpark, Damhusengen), or for a free morning run or walk on a Saturday or an extra day such as New Year's Day. Reads parkrun.dk's own event pages: the coming dates of each event, its 09:00 start, cancellations and a link to the event's page. Read only.
 ---
-<!-- version: 0.70.0 -->
+<!-- version: 0.71.0 -->
 
 # parkrun
 

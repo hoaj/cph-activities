@@ -2,7 +2,7 @@
 name: stengade
 description: Use when the user asks for a concert, a club night or a DJ at Spillestedet Stengade (Stengade 18, Nørrebro, Copenhagen), the music venue with a bar, or what is on there on a day, a weekend or in a period: punk, metal, hardcore, rap, indie, the Vinterjazz nights and the free NATFEST DJ nights in the bar. Reads the venue's own programme on stengade.dk: start and end, whether entry is free, the venue's categories, and links to the event and its tickets. Read only.
 ---
-<!-- version: 0.70.0 -->
+<!-- version: 0.71.0 -->
 
 # stengade
 

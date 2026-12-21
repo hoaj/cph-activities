@@ -2,7 +2,7 @@
 name: tivoli
 description: Use when the user asks what is on in Tivoli (Vesterbrogade 3, Copenhagen V) on a day, a weekend or in a period, or when a park event is: the Christmas and New Year's fireworks, the illuminations on the lake, Santa's house (Julemanden), the light installations and the other events included in the entrance. Reads Tivoli's own events programme on tivoli.dk: one row a day per event, at its first start, with the day's other starts and the price. Read only.
 ---
-<!-- version: 0.70.0 -->
+<!-- version: 0.71.0 -->
 
 # tivoli
 
