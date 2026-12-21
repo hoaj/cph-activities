@@ -1,8 +1,8 @@
 ---
 name: rallys
-description: Use when the user asks what is on at Rallys, the café and craft beer bar on Mozartsvej in Sydhavnen (Copenhagen), on a day or in a period: pub quizzes, tap takeovers, pub crawls. Reads the events list on rallys.dk: start, place, price, the host's text and the event's Facebook link when given. Read only.
+description: "Use when the user asks what is on at Rallys, the café and craft beer bar on Mozartsvej in Sydhavnen (Copenhagen), on a day or in a period: pub quizzes, tap takeovers, pub crawls. Reads the events list on rallys.dk: start, place, price, the host's text and the event's Facebook link when given. Read only."
 ---
-<!-- version: 0.71.0 -->
+<!-- version: 0.71.1 -->
 
 # rallys
 

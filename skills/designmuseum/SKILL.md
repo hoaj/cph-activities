@@ -1,8 +1,8 @@
 ---
 name: designmuseum
-description: Use when the user asks for a guided tour (omvisning) in Danish or English, a morning talk (MORGENFORMAT), a talk show, a workshop (værksted), the knitting club, a family day or another event at Designmuseum Danmark, the design museum (Bredgade 68, Copenhagen K), or what is on there on a day, a weekend or in a period. Reads the museum's own calendar on designmuseum.dk and each event's page: every showing with start, end, room, price and the ticket link. Read only.
+description: "Use when the user asks for a guided tour (omvisning) in Danish or English, a morning talk (MORGENFORMAT), a talk show, a workshop (værksted), the knitting club, a family day or another event at Designmuseum Danmark, the design museum (Bredgade 68, Copenhagen K), or what is on there on a day, a weekend or in a period. Reads the museum's own calendar on designmuseum.dk and each event's page: every showing with start, end, room, price and the ticket link. Read only."
 ---
-<!-- version: 0.71.0 -->
+<!-- version: 0.71.1 -->
 
 # designmuseum
 

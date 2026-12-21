@@ -1,8 +1,8 @@
 ---
 name: pylonen
-description: Use when the user asks what is on at Pylonen, the cultural free zone under Langebro (Christians Brygge, Copenhagen): parties, concerts, markets, talks and get-togethers on a day, a weekend or in a period. Reads Pylonen's own events page on pylonen.horse: start and end, organiser, entrance price, the event's text, and links to its page and tickets. Read only.
+description: "Use when the user asks what is on at Pylonen, the cultural free zone under Langebro (Christians Brygge, Copenhagen): parties, concerts, markets, talks and get-togethers on a day, a weekend or in a period. Reads Pylonen's own events page on pylonen.horse: start and end, organiser, entrance price, the event's text, and links to its page and tickets. Read only."
 ---
-<!-- version: 0.71.0 -->
+<!-- version: 0.71.1 -->
 
 # pylonen
 

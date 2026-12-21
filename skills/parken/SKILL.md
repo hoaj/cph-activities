@@ -1,8 +1,8 @@
 ---
 name: parken
-description: Use when the user asks what is on at Parken (Parken Stadion, Østerbro, Copenhagen): F.C. København's matches there, stadium concerts and other events on a day or in a period. Reads Parken's own calendar on parkenstadion.dk: title, date, start time and a link to the event's page. Read only.
+description: "Use when the user asks what is on at Parken (Parken Stadion, Østerbro, Copenhagen): F.C. København's matches there, stadium concerts and other events on a day or in a period. Reads Parken's own calendar on parkenstadion.dk: title, date, start time and a link to the event's page. Read only."
 ---
-<!-- version: 0.71.0 -->
+<!-- version: 0.71.1 -->
 
 # parken
 

@@ -1,8 +1,8 @@
 ---
 name: quizforliv
-description: Use when the user asks for a pub quiz in Copenhagen, a football quiz (fodboldquiz, DM i Fodboldquiz), a sports or cycling quiz or a general knowledge quiz (almen viden) in a bar, or for a Quiz For Liv quiz at Pub & Sport (Vester Voldgade) or ØB-Ølbar (Østerbrogade) on a day, a weekend or in a period. Reads the organiser's own list on quizforliv.dk: each quiz with start, end, bar, the price of a team ticket and the page that sells it. Read only.
+description: "Use when the user asks for a pub quiz in Copenhagen, a football quiz (fodboldquiz, DM i Fodboldquiz), a sports or cycling quiz or a general knowledge quiz (almen viden) in a bar, or for a Quiz For Liv quiz at Pub & Sport (Vester Voldgade) or ØB-Ølbar (Østerbrogade) on a day, a weekend or in a period. Reads the organiser's own list on quizforliv.dk: each quiz with start, end, bar, the price of a team ticket and the page that sells it. Read only."
 ---
-<!-- version: 0.71.0 -->
+<!-- version: 0.71.1 -->
 
 # quizforliv
 

@@ -1,8 +1,8 @@
 ---
 name: sjaellandsgadebad
-description: Use when the user asks for saunagus (a guided sauna session, aufguss), a sauna evening or another event at Sjællandsgade Bad, the bath house an association runs at Sjællandsgade 12A on Nørrebro, Copenhagen, or what is on there on a day, a weekend or in a period: the Sunday and Thursday gus for all genders, the Tuesday gus for women and for men, holiday and themed gus, Midnatsbadet, Queer Run Club, croquis, foot bath and sing-along. Reads the bath's ticket list on place2book: each showing with start, end, sold-out state and its ticket page. Read only.
+description: "Use when the user asks for saunagus (a guided sauna session, aufguss), a sauna evening or another event at Sjællandsgade Bad, the bath house an association runs at Sjællandsgade 12A on Nørrebro, Copenhagen, or what is on there on a day, a weekend or in a period: the Sunday and Thursday gus for all genders, the Tuesday gus for women and for men, holiday and themed gus, Midnatsbadet, Queer Run Club, croquis, foot bath and sing-along. Reads the bath's ticket list on place2book: each showing with start, end, sold-out state and its ticket page. Read only."
 ---
-<!-- version: 0.71.0 -->
+<!-- version: 0.71.1 -->
 
 # sjaellandsgadebad
 
