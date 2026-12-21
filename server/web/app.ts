@@ -554,25 +554,6 @@ reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 
 reportAny.title = t.reportAny;
 reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)])));
 $("zoom-out").onclick = () => map?.areas(areas);
-// «3D»: a pressed place is flown to, close and tilted among the buildings, or the map only moves to it; off until the visitor turns it on, and remembered.
-// Shown only while the map is at a pressed place: elsewhere it would change nothing that is seen.
-const TILT_KEY = "tilt";
-const tiltButton = $<HTMLButtonElement>("tilt");
-// the map at a pressed place, and a card or a place's coming days open: a card can go without the map leaving (a search, a filter)
-let atPlace = false;
-const showTilt = () => (tiltButton.hidden = !(map?.tilts && atPlace && isOpen()));
-let flyIn = stored(TILT_KEY) === "on";
-function setTilt(on: boolean): void {
-  flyIn = on;
-  tiltButton.setAttribute("aria-pressed", String(on));
-  tiltButton.title = on ? t.tiltOn : t.tiltOff;
-  map?.fly(on);
-}
-setTilt(flyIn);
-tiltButton.onclick = () => {
-  setTilt(!flyIn);
-  store(TILT_KEY, flyIn ? "on" : "off");
-};
 // a crosshair: where the visitor is; faint while it is looked for, and off once they have said no
 const locate = $<HTMLButtonElement>("locate");
 locate.prepend(icon(TOOL_ICON, '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'));
@@ -931,10 +912,8 @@ function select(): void {
   renderPins(at);
   syncUrl();
 }
-/** Nothing is pressed. A card closed in any way, by its button or by another day, time, filter or view, takes the map back from 3D to where it was;
- * in a place's coming days the map stays at the place. */
+/** Nothing is pressed. */
 function clear(): void {
-  if ((eventId || placeId) && !venue) map?.level();
   eventId = placeId = opener = cardFrom = null;
 }
 function close(): void {
@@ -1034,7 +1013,6 @@ function renderCard(pinMap: Map<string, Event[]>): void {
   const at = (!venue && p && pinMap.get(p.id)) || [];
   if (!e) eventId = null;
   const card = e ? eventCard(e, at) : placeId && p && at.length ? placeCard(p, at) : null;
-  showTilt();
   const onMap = !PHONE.matches && !!p?.point && !!map;
   const host = !card ? "" : PHONE.matches ? "panel" : onMap ? "map" : "corner";
   const old = cardOf();
@@ -1178,8 +1156,6 @@ foldCredit();
 
 // --- start, and the time that passes
 
-/** Put in when the page is bundled (src/site.ts): the server's MAPBOX_TOKEN, or "". */
-declare const MAPBOX_TOKEN: string;
 /** A pin under the mouse: its place and first events, so they are seen before the map flies there. */
 const PEEK = 3;
 function peekOf(id: string): HTMLElement | null {
@@ -1193,17 +1169,14 @@ function peekOf(id: string): HTMLElement | null {
     ...at.slice(0, PEEK).map((e) => h("p", {}, dot(colorOf(e)), h("b", {}, when(e)), h("span", {}, e.title))),
     ...(at.length > PEEK ? [h("small", {}, t.peekMore(at.length - PEEK))] : []));
 }
-const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf, onEmpty: () => performance.now() - popClosedAt > 500 && (foldCredit(), close()), onPlace: (here: boolean) => ((atPlace = here), showTilt()) };
-/** Mapbox's map when the server has its token, else ours, and ours when Mapbox's cannot be had. Each is loaded only when it is used. */
-async function startMap(mapbox: boolean): Promise<void> {
-  map = null;
+const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf, onEmpty: () => performance.now() - popClosedAt > 500 && (foldCredit(), close()) };
+async function startMap(): Promise<void> {
   try {
-    map = mapbox ? (await import("./mapbox")).createMapbox($("map"), mapOptions, MAPBOX_TOKEN, () => void startMap(false)) : (await import("./maplibre")).createMap($("map"), mapOptions);
+    map = (await import("./maplibre")).createMap($("map"), mapOptions);
   } catch {
     // what a library that could not start left in it
     $("map").replaceChildren();
     $("map").className = "";
-    if (mapbox) return startMap(false);
     // no WebGL: the list is the page
     $("map").replaceChildren(h("p", { class: "nomap" }, t.noMap));
     $("zoom-out").hidden = true;
@@ -1211,14 +1184,12 @@ async function startMap(mapbox: boolean): Promise<void> {
     return;
   }
   // what was chosen while it loaded
-  showTilt();
-  map.fly(flyIn);
   if (areas.length) map.areas(areas);
   const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
   if (p?.point) map.show(p, true, PHONE.matches || venue ? 0 : 250);
   select();
 }
-void startMap(MAPBOX_TOKEN !== "");
+void startMap();
 function tick(): void {
   if (document.hidden) return;
   const before = now;

@@ -119,9 +119,6 @@ export const da = {
   noTime: "Ingen begivenheder i det tidsrum.",
   zoomOut: "Zoom ud",
   /** The map's «3D» button: whether a pressed place is flown to in 3D. */
-  tilt: "3D-zoom",
-  tiltOn: "3D-zoom er slået til: når du trykker på et sted, flyver kortet ind til det i 3D. Tryk for at slå det fra",
-  tiltOff: "3D-zoom er slået fra: når du trykker på et sted, flytter kortet sig kun hen til det. Tryk for at slå det til",
   /** Under the first events of a pin under the mouse. */
   peekMore: (n: number) => `+${n} mere`,
   /** The map's button: a GitHub issue about something wrong, or an event the page does not have. */
@@ -280,9 +277,6 @@ export const en: typeof da = {
   goingAt: (t) => `On at ${t}`,
   noTime: "No events in that time.",
   zoomOut: "Zoom out",
-  tilt: "3D zoom",
-  tiltOn: "3D zoom is on: when you press a place, the map flies in to it in 3D. Press to turn it off",
-  tiltOff: "3D zoom is off: when you press a place, the map only moves to it. Press to turn it on",
   peekMore: (n) => `+${n} more`,
   reportAny: "Report a bug or a missing event",
   when: "When are you heading out?",

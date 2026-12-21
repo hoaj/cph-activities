@@ -1,5 +1,4 @@
 @import "maplibre-gl/dist/maplibre-gl.css";
-@import "mapbox-gl/dist/mapbox-gl.css";
 @font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url("/fonts/space-grotesk.woff2") format("woff2"); }
 
@@ -227,10 +226,8 @@ a.tool { color: var(--ink); text-decoration: none; }
 .lang { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
 .tool.busy, .tool:disabled { color: var(--mute); }
 .tool:disabled { background-color: #fff; cursor: default; }
-/* «3D», off: faint and struck through */
-#tilt[aria-pressed="false"] { color: var(--mute); text-decoration: line-through; }
 /* the map's own button for where the visitor is: #locate presses it */
-.maplibregl-ctrl-top-right, .mapboxgl-ctrl-top-right { display: none; }
+.maplibregl-ctrl-top-right { display: none; }
 /* each pin in its first event's colour */
 .pin { --c: var(--brand); width: 22px; height: 22px; padding: 0; border: 2px solid #fff; border-radius: 99px; background: var(--c); box-shadow: 0 1px 6px rgb(15 23 42 / 0.4); }
 .pin.now { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 18%, transparent), 0 1px 6px rgb(15 23 42 / 0.4); }
@@ -240,24 +237,23 @@ a.tool { color: var(--ink); text-decoration: none; }
 [data-zoom="far"] .pin:not(.on) { width: 12px; height: 12px; border-width: 2px; box-shadow: 0 1px 3px rgb(15 23 42 / 0.35); }
 [data-zoom="mid"] .pin:not(.on) { width: 16px; height: 16px; }
 /* where the visitor is: sky blue, the colour of no category's pin */
-.maplibregl-user-location-dot, .maplibregl-user-location-dot::before, .mapboxgl-user-location-dot, .mapboxgl-user-location-dot::before { background-color: #0ea5e9; }
-.maplibregl-popup, .mapboxgl-popup { z-index: 70; }
+.maplibregl-user-location-dot, .maplibregl-user-location-dot::before { background-color: #0ea5e9; }
+.maplibregl-popup { z-index: 70; }
 /* a pin under the mouse: its place and first events, small, over the pin; the mouse goes through it */
 .peek { pointer-events: none; }
-.peek .maplibregl-popup-content, .peek .mapboxgl-popup-content { padding: 10px 14px; border-radius: 14px; box-shadow: 0 8px 24px rgb(15 23 42 / 0.22); }
+.peek .maplibregl-popup-content { padding: 10px 14px; border-radius: 14px; box-shadow: 0 8px 24px rgb(15 23 42 / 0.22); }
 .peek strong { display: block; margin-bottom: 4px; font-size: 14px; color: var(--ink); }
 .peek p { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 13px; line-height: 1.35; color: var(--text); }
 .peek p span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .peek p b { flex: none; font-weight: 600; color: var(--ink); }
 .peek small { display: block; margin-top: 4px; font-size: 12px; color: var(--mute); }
 /* the card's shell, at its pin and in the map's corner */
-.maplibregl-popup-content, .mapboxgl-popup-content, #corner { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
-.maplibregl-popup-content, .mapboxgl-popup-content { padding: 0; }
-.maplibregl-popup-tip, .mapboxgl-popup-tip { display: none; }
+.maplibregl-popup-content, #corner { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 20px 48px rgb(15 23 42 / 0.24); }
+.maplibregl-popup-content { padding: 0; }
+.maplibregl-popup-tip { display: none; }
 #stage .card { width: 400px; max-width: calc(100vw - 32px); max-height: var(--card); }
 #corner { position: absolute; left: 16px; top: 80px; max-width: calc(100% - 32px); z-index: 4; }
 .nomap { position: absolute; inset: 0; margin: auto; height: fit-content; padding: 24px; text-align: center; color: var(--mute); }
-/* clear of Mapbox's logo and credit at the bottom left */
 #credit { position: absolute; right: 0; bottom: 0; max-width: calc(100% - 140px); padding: 3px 8px; background: rgb(255 255 255 / 0.9); font-size: 12px; z-index: 2; }
 #credit a { color: inherit; }
 #credit p { margin: 0; }
@@ -328,8 +324,6 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
   #stage { position: absolute; inset: 0 0 calc(var(--under) - 24px); }
   .tools { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); }
-  /* Mapbox's logo and credit over the sheet's round corners */
-  .mapboxgl-ctrl-bottom-left { bottom: 24px; }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: 0 -6px 24px rgb(15 23 42 / 0.14); }
   #side.slides:not(.dragged) { transition: height 0.25s ease; }
   /* all the way down the grip alone is over the map */
@@ -338,7 +332,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
   #to-list { display: inline-flex; }
   /* over the list the map's own buttons would do nothing that is seen */
-  body[data-covered] :is(#locate, #zoom-out, #tilt) { display: none; }
+  body[data-covered] :is(#locate, #zoom-out) { display: none; }
   /* under the map, the overview alone, with its grip: the list is a drag or a button away */
   /* 20 px at the sides, as close to the card's 24 as the chips allow without a row more */
   #overview { gap: 10px; padding: 0 20px max(16px, env(safe-area-inset-bottom)); border-bottom: 0; }

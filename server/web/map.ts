@@ -1,4 +1,4 @@
-/** The map, on our own tiles (maplibre.ts) or Mapbox's (mapbox.ts): the areas, the stations, the pins and the card at a pin. */
+/** What is on the map (maplibre.ts): the areas, the stations, the pins and the card at a pin. */
 import type maplibregl from "maplibre-gl";
 import type { LayerSpecification } from "maplibre-gl";
 import areas from "../data/areas-simple.geojson" with { type: "json" };
@@ -11,7 +11,7 @@ type Box = [number, number, number, number];
 /** The box around the areas chosen; none chosen is the whole city. */
 const frameOf = (ids: string[]): Box => AREAS.filter((a) => !ids.length || ids.includes(a.id)).reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
 const CITY = frameOf([]);
-/** What there are tiles for: west, south, east, north. Outside it our map is empty, and Mapbox's is kept to it too. */
+/** What there are tiles for: west, south, east, north. Outside it the map is empty. */
 const BOX: Box = [12.42, 55.58, 12.77, 55.75];
 const CARD = 520;
 /** Between the pin and the card. */
@@ -47,22 +47,30 @@ function badge(mode: string): ImageData {
   return g.getImageData(0, 0, c.width, c.height);
 }
 
-/** Ours, on either map. */
-export const SOURCES = { areas: { type: "geojson", data: areas as any }, stations: { type: "geojson", data: stations as any }, lines: { type: "geojson", data: lines as any } } as const;
+/** Each area's name, in the middle of its frame. */
+const names = { type: "FeatureCollection", features: AREAS.map(({ name, frame: [w, s, e, n] }) => ({ type: "Feature", properties: { name }, geometry: { type: "Point", coordinates: [(w + e) / 2, (s + n) / 2] } })) };
+export const SOURCES = { names: { type: "geojson", data: names as any }, areas: { type: "geojson", data: areas as any }, stations: { type: "geojson", data: stations as any }, lines: { type: "geojson", data: lines as any } } as const;
 /** The S-train's and the Metro's tracks, thin and under the base map's labels; the Metro's dashed, as it runs underground. */
 export const TRACKS = ["S", "M"].map((mode): LayerSpecification => ({
   id: `lines-${mode}`, type: "line", source: "lines", filter: ["==", ["get", "mode"], mode], layout: { "line-join": "round" },
   paint: { "line-color": LINE[mode]!, "line-opacity": 0.4, "line-width": ["interpolate", ["linear"], ["zoom"], 11, 1, 16, 2.5], ...(mode === "M" && { "line-dasharray": [3, 2] }) },
 }));
-/** Over the base map's labels: the areas, the chosen one, and the S-train and Metro stations, with their names when zoomed in. `font` is one the style has glyphs for. */
-export const over = (font: string[]): LayerSpecification[] => [
+/** The one font on the map, which its own glyphs have. */
+export const FONT = ["Noto Sans Medium"];
+/** Over the base map's labels: the areas and, zoomed out, their names, the chosen one, and the S-train and Metro stations, with their names when zoomed in. */
+export const OVER: LayerSpecification[] = [
   { id: "areas", type: "line", source: "areas", paint: { "line-color": "#16142b", "line-opacity": 0.22, "line-width": 1 } },
+  {
+    id: "names", type: "symbol", source: "names", maxzoom: 12.5,
+    layout: { "text-field": ["get", "name"], "text-font": FONT, "text-size": 12, "text-transform": "uppercase", "text-letter-spacing": 0.1, "text-max-width": 8 },
+    paint: { "text-color": "#6b7080", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
+  },
   { id: "area", type: "line", source: "areas", filter: ["==", ["get", "id"], ""], paint: { "line-color": "#ff5a4e", "line-width": 2.5 } },
   {
     id: "stations", type: "symbol", source: "stations", minzoom: 11,
     layout: {
       "icon-image": ["get", "mode"], "icon-size": ["interpolate", ["linear"], ["zoom"], 11, 0.7, 14, 1], "icon-allow-overlap": true,
-      "text-field": ["step", ["zoom"], "", 13, ["get", "name"]], "text-font": font, "text-size": 11,
+      "text-field": ["step", ["zoom"], "", 13, ["get", "name"]], "text-font": FONT, "text-size": 11,
       "text-anchor": "top", "text-offset": [0, 0.8], "text-optional": true,
     },
     paint: { "text-color": "#5b6779", "text-halo-color": "#ffffff", "text-halo-width": 1.5 },
@@ -71,30 +79,24 @@ export const over = (font: string[]): LayerSpecification[] => [
 
 interface Padding { top: number; right: number; bottom: number; left: number }
 interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
-/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. `peek`: what a pin under the mouse shows of its place, before it is pressed; null, nothing. `onPlace`: the map now is at a pressed place, or no longer. */
-export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void; peek: (id: string) => HTMLElement | null; onPlace: (here: boolean) => void }
+/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. `peek`: what a pin under the mouse shows of its place, before it is pressed; null, nothing. */
+export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void; peek: (id: string) => HTMLElement | null }
 
-/** What both maps are made with, whichever draws them. */
+/** What the map is made with, beside its style. */
 export const common = (o: Options) => ({
   bounds: CITY,
   fitBoundsOptions: { padding: o.padding() },
   // a phone's map is a strip over the sheet: the city fits under the buttons only if the map may show more than the tiles
   maxBounds: matchMedia("(max-width: 760px)").matches ? [BOX[0] - 0.2, BOX[1] - 0.08, BOX[2] + 0.2, BOX[3] + 0.08] as Box : BOX,
-  attributionControl: false as const, // index.html has ours; mapbox.ts adds Mapbox's
+  attributionControl: false as const, // index.html has ours
   dragRotate: false,
   pitchWithRotate: false,
   touchPitch: false,
   locale: { "Map.Title": t.mapTitle },
 });
 
-/** The parts of MapLibre that Mapbox has as well: the page uses no more. */
-export type Lib = Pick<typeof maplibregl, "Marker" | "Popup" | "GeolocateControl">;
-
-/** Close, tilted and turned a little, where a map has buildings in 3D: they are seen then. */
-const TILTED = { zoom: 16.4, pitch: 60, bearing: -20 };
-
-/** The pins, the card and the moves, on a map either library has made. `tilt`: it has buildings in 3D (Mapbox's). */
-export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: Options, tilt = false) {
+/** The pins, the card and the moves. `lib` is given, so that this file is not what loads it. */
+export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTMLElement, o: Options) {
   map.touchZoomRotate.disableRotation();
   map.on("styleimagemissing", ({ id }) => /^(S|M|SM)$/.test(id) && map.addImage(id, badge(id), { pixelRatio: 2 }));
   // where the visitor is: asked for only when the round button over the map is pressed (the control's own is hidden); outside the tiles the map stays where it is
@@ -108,14 +110,8 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
   const outline = () => ready && map.setFilter("area", ["in", ["get", "id"], ["literal", outlined]]);
   map.once("load", () => ((ready = true), outline()));
 
-  /** Where the map was before it flew to a place in 3D: it goes back there when the card is closed. */
-  let before: { center: maplibregl.LngLat; zoom: number; pitch: number; bearing: number } | null = null;
   const markers = new Map<string, maplibregl.Marker>();
   let popup: maplibregl.Popup | null = null;
-  /** The place the map was moved to, and how far below it, until the map leaves it: «3D» turned on there flies to it. */
-  let at: { place: Place; down: number } | null = null;
-  /** Whether a pressed place is flown to in 3D, where the map can: the visitor's choice. Off, the map only moves to it, as ours does. */
-  let flyIn = false;
   /** The place under the mouse, and what it shows of it. */
   let peeked: { id: string; popup: maplibregl.Popup } | null = null;
   const unpeek = () => (peeked?.popup.remove(), (peeked = null));
@@ -175,55 +171,25 @@ export function wire(lib: Lib, map: maplibregl.Map, container: HTMLElement, o: O
     /** Moves the place to the middle of what is seen of the map; `down`: so far below it, for the card above the pin. */
     show(place: Place, closer: boolean, down: number): void {
       const p = o.padding();
-      at = { place, down };
-      o.onPlace(true);
       const offset: [number, number] = [0, down + (p.top - p.bottom) / 2];
       flying = !still.matches;
       fit();
-      if (!tilt || !flyIn) return void map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: ms(350) });
-      before ??= { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
-      map.flyTo({ center: place.point!, ...TILTED, offset, duration: ms(1600) });
-    },
-    /** Whether this map can fly to a place in 3D. */
-    tilts: tilt,
-    /** Flies to a pressed place in 3D, or not; turned off while it is there, the map lies flat again, turned on, it flies there; either way it goes back when the card is closed. */
-    fly(on: boolean): void {
-      if (on === flyIn) return;
-      flyIn = on;
-      if (!on && before) map.easeTo({ pitch: 0, bearing: 0, duration: ms(600) });
-      if (on && at && tilt) this.show(at.place, true, at.down);
-    },
-    /** Back to where the map was before it flew to a place. */
-    level(): void {
-      if (before) map.easeTo({ ...before, duration: ms(1200) });
-      before = null;
-      at = null;
-      o.onPlace(false);
+      map.easeTo({ center: place.point!, zoom: Math.max(map.getZoom(), closer ? 14 : 0), offset, duration: ms(350) });
     },
     /** To its box; `grown`: the box grew down by so much, and what was on the map stays where it was. */
     resize(grown = 0): void {
       map.resize();
-      // not while it eases somewhere, as back from 3D when a card is closed: a pan would stop it half way, tilted
+      // not while it eases somewhere: a pan would stop it half way
       if (grown && !map.isEasing()) map.panBy([0, grown / 2], { duration: 0 });
       // drawn at once: a map made another size is blank, grey, until it is drawn, which it would do a frame later.
-      // MapLibre's redraw; Mapbox has none, but its own frame, which its types name
-      const m = map as unknown as { redraw?: () => void; _frame?: { cancel(): void } | null; _render?: (at: number) => void };
-      if (m.redraw) m.redraw();
-      else if (m._render) {
-        m._frame?.cancel();
-        m._frame = null;
-        m._render(performance.now());
-      }
+      map.redraw();
     },
     /** Looks for where the visitor is; false: the map is not ready to. */
     locate: (): boolean => geolocate.trigger(),
     areas(ids: string[]): void {
       outlined = ids;
       outline();
-      before = null;
-      at = null;
-      o.onPlace(false);
-      map.fitBounds(frameOf(ids), { padding: o.padding(), duration: ms(400), ...(tilt && { pitch: 0, bearing: 0 }) });
+      map.fitBounds(frameOf(ids), { padding: o.padding(), duration: ms(400) });
     },
   };
 }
