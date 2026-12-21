@@ -33,13 +33,14 @@ SOURCES_FILE = "server/src/collect/types.ts"
 
 
 def belonging(commit):
-    """What decides in the analysis whether an event belongs: the prompt's `reason` and `access`, and each line that names access or belongs."""
+    """What decides in the analysis whether an event belongs: the prompt's `reason` and `access`, and each line that names access, one
+    of its answers ("open", "members" …) or belongs."""
     try:
         text = git("show", f"{commit}:{ANALYSIS}").decode("utf-8", "replace")
     except subprocess.CalledProcessError:
         return None
     m = re.search(r"^reason: .*?(?=^startTime: )", text, re.S | re.M)
-    return (m[0], re.findall(r".*(?:access|belongs).*", text, re.I)) if m else None
+    return (m[0], re.findall(r'.*(?:\b(?:access|belongs)\b|"(?:open|members|course|service|aid|advert)").*', text, re.I)) if m else None
 
 
 def skills(commit):
