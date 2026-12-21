@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 // a Sunday: the tours are on Sundays
 const DATE = "2030-12-15";
@@ -15,13 +15,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   room: "Omvisningen starter i museets forhal", address: "Bredgade 68, 1260 København K", area: "cph", priceDKK: null, free: null, priceText: "Omvisningen kræver en entrébillet til museet eller årskort.",
   soldOut: null, cancelled: false, url: "https://designmuseum.dk/event/gratis-soendagsomvisning/", ticketUrl: null, description: "Et planted tema", ...over,
 });
-const one = (over: Record<string, unknown>) => N.designmuseum({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("designmuseum", { events: [row(over)] }, DATE)[0]!;
 
 describe("designmuseum", () => {
   test("is a source", () => expect(SOURCES).toContain("designmuseum"));
 
   test("a tour, not free since the entrance is paid; only the asked day", () => {
-    expect(N.designmuseum({ events: [row(), row({ date: "2030-12-22" })] }, DATE)).toEqual([
+    expect(itemsOf("designmuseum", { events: [row(), row({ date: "2030-12-22" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `designmuseum:gratis-soendagsomvisning-${DATE}-1400`, source: "designmuseum", kind: "event", title: "Gratis omvisninger: Planted", date: DATE, time: "14:00", endTime: "15:00",
         venue: "Designmuseum Danmark", address: "Bredgade 68, 1260 København K", priceText: "Omvisningen kræver en entrébillet til museet eller årskort.", priceMin: null, priceMax: null, free: null,

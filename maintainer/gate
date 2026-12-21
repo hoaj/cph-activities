@@ -29,7 +29,7 @@ GENERATED = re.compile(rb"skills/[^/]+/(cli/(src/runtime/.+|src/main\.ts|build\.
 # the analysis, such as the categories, is the routine's own to fix.
 SCOPE = b"server/src/events/scope.ts"
 ANALYSIS = "server/src/analyse/index.ts"
-SOURCES_FILE = "server/src/collect/types.ts"
+SOURCES_FILE = "server/src/collect/sources/index.ts"
 
 
 def belonging(commit):
@@ -67,7 +67,7 @@ for meta, path in zip(raw[0::2], raw[1::2]):
         found.append(f"{name}: decides which events belong on the map")
 
 
-# A source removed: a skill's folder gone, or a name gone from SOURCES.
+# A source removed: a skill's folder gone, or a name gone from ALL.
 found += [f"{s.decode('utf-8', 'replace')}: a skill removed" for s in sorted(old_skills - new_skills)]
 
 
@@ -76,15 +76,15 @@ def sources(commit):
         text = git("show", f"{commit}:{SOURCES_FILE}").decode("utf-8", "replace")
     except subprocess.CalledProcessError:
         return None
-    m = re.search(r"export const SOURCES = \[([^\]]*)\] as const;", text)
+    m = re.search(r"^const ALL = \{\n(.*?)^\};", text, re.S | re.M)
     # a name in a comment is no source
-    return set(re.findall(r'"([^"]*)"', re.sub(r"//[^\n]*|/\*.*?\*/", "", m[1], flags=re.S))) if m else None
+    return set(re.findall(r"\w+", re.sub(r"//[^\n]*|/\*.*?\*/", "", m[1], flags=re.S))) if m else None
 
 
 before, after = sources(base), sources(head)
 if before is not None:
     if after is None:
-        found.append(f"{SOURCES_FILE}: SOURCES can no longer be read")
+        found.append(f"{SOURCES_FILE}: ALL can no longer be read")
     else:
         found += [f"{SOURCES_FILE}: the source {s} removed" for s in sorted(before - after)]
 print("\n".join(found))

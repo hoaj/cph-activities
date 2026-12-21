@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-swingshoes-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   id: "9001", title: "Planted Social Dance", kind: "dance", genres: ["Lindy hop"], organiser: "SwingShoes", date: DATE, time: "19:30", endTime: "22:00", venue: "Planted Hall", address: "Haveselskabetsvej 3A, 1823 Frederiksberg",
   point: { lat: 55.67, lng: 12.54 }, area: "cph", priceDKK: 0, free: true, priceText: "Free", soldOut: null, cancelled: false, url: URL_, ticketUrl: null, description: "No class, just dancing.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.swingshoes({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("swingshoes", { events: [row(over)] }, DATE)[0]!;
 
 describe("swingshoes", () => {
   test("is a source", () => expect(SOURCES).toContain("swingshoes"));
 
   test("a free social dance; only the asked day", () => {
-    expect(N.swingshoes({ events: [row(), row({ id: "9002", date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("swingshoes", { events: [row(), row({ id: "9002", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "swingshoes:9001", source: "swingshoes", kind: "event", title: "Planted Social Dance", date: DATE, time: "19:30", endTime: "22:00", venue: "Planted Hall", address: "Haveselskabetsvej 3A, 1823 Frederiksberg",
         point: { lat: 55.67, lng: 12.54 }, priceText: "Free", priceMin: 0, priceMax: 0, free: true, audience: [], categories: ["Social dans", "Lindy hop"], indoor: true, url: URL_,

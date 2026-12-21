@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-centralhjornet-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://www.centralhjornet.dk/kalender.aspx", ticketUrl: null,
   description: "Dansktop dragshow på Store Scene.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.centralhjornet({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("centralhjornet", { events: [row(over)] }, DATE)[0]!;
 
 describe("centralhjornet", () => {
   test("is a source", () => expect(SOURCES).toContain("centralhjornet"));
 
   test("a drag show, indoors, with no price the page names; only the asked day", () => {
-    expect(N.centralhjornet({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("centralhjornet", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `centralhjornet:9001-${DATE}-2000`, source: "centralhjornet", kind: "event", title: "PLANTED – med det hele", date: DATE, time: "20:00", endTime: null, venue: "Centralhjørnet",
         address: "Kattesundet 18, 1458 København K", priceText: null, priceMin: null, priceMax: null, free: null, ageFrom: null, audience: [], categories: ["Dragshow"], indoor: true,

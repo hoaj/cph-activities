@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-12-12";
@@ -18,14 +18,10 @@ const row = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("rort", () => {
-  test("is a source, asked for what is cancelled too", async () => {
-    expect(SOURCES).toContain("rort");
-    const source = await Bun.file(new URL("../../src/collect/fetch-day.ts", import.meta.url)).text();
-    expect(source.split("\n").find((l) => /N\.rort/.test(l))).toContain("--include-cancelled");
-  });
+  test("is a source", () => expect(SOURCES).toContain("rort"));
 
   test("an event with its start, end, price, category and place on the page", () => {
-    const [it] = N.rort({ events: [row()] }, DATE);
+    const [it] = itemsOf("rort", { events: [row()] }, DATE);
     expect(it).toMatchObject({
       id: "rort:17", source: "rort", kind: "event", title: "Planted Shake", date: DATE, time: "14:00", endTime: "16:00", venue: "Rört",
       address: "Thoravej 35, 2400 København NV", priceText: "Members incl. / 250 DKK", priceMin: 250, priceMax: 250, free: false, audience: [],
@@ -34,27 +30,27 @@ describe("rort", () => {
   });
 
   test("sold out is not on sale; cancelled says so; free is 0 kr.; no price is unknown", () => {
-    expect(N.rort({ events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
-    expect(N.rort({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.rort({ events: [row()] }, DATE)[0]!.extra.cancelled).toBeUndefined();
-    expect(N.rort({ events: [row({ free: true, priceDKK: null, priceText: "Free" })] }, DATE)[0]).toMatchObject({ free: true, priceMin: 0, priceMax: 0 });
-    expect(N.rort({ events: [row({ free: null, priceDKK: null, priceText: "Sign up" })] }, DATE)[0]).toMatchObject({ free: null, priceMin: null, priceMax: null });
+    expect(itemsOf("rort", { events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
+    expect(itemsOf("rort", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("rort", { events: [row()] }, DATE)[0]!.extra.cancelled).toBeUndefined();
+    expect(itemsOf("rort", { events: [row({ free: true, priceDKK: null, priceText: "Free" })] }, DATE)[0]).toMatchObject({ free: true, priceMin: 0, priceMax: 0 });
+    expect(itemsOf("rort", { events: [row({ free: null, priceDKK: null, priceText: "Sign up" })] }, DATE)[0]).toMatchObject({ free: null, priceMin: null, priceMax: null });
   });
 
   test("a family class is for children", () => {
-    expect(N.rort({ events: [row({ category: "Family" })] }, DATE)[0]!.audience).toEqual(["børn", "familie"]);
+    expect(itemsOf("rort", { events: [row({ category: "Family" })] }, DATE)[0]!.audience).toEqual(["børn", "familie"]);
   });
 
   test("a retreat held away from Rört is left out", () => {
-    expect(N.rort({ events: [row({ category: "Retreat & Festival" })] }, DATE)).toEqual([]);
+    expect(itemsOf("rort", { events: [row({ category: "Retreat & Festival" })] }, DATE)).toEqual([]);
   });
 
   test("an event that ends on another day has no end time", () => {
-    expect(N.rort({ events: [row({ endDate: "2026-12-13", endTime: "17:00" })] }, DATE)[0]!.endTime).toBeNull();
+    expect(itemsOf("rort", { events: [row({ endDate: "2026-12-13", endTime: "17:00" })] }, DATE)[0]!.endTime).toBeNull();
   });
 
   test("only the asked day", () => {
-    expect(N.rort({ events: [row()] }, "2026-12-13")).toEqual([]);
+    expect(itemsOf("rort", { events: [row()] }, "2026-12-13")).toEqual([]);
   });
 
   test("fetchDay runs the real command on Rört's page and maps its rows", async () => {

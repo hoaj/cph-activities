@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const GATE = join(import.meta.dir, "../maintainer/gate");
-const TYPES = "server/src/collect/types.ts";
+const INDEX = "server/src/collect/sources/index.ts";
 const ANALYSIS = "server/src/analyse/index.ts";
 let repo: string;
 
@@ -32,7 +32,7 @@ beforeAll(() => {
     put(`skills/${s}/cli/src/commands/x.ts`, "1\n");
     put(`skills/${s}/cli/src/runtime/check.ts`, "1\n");
   }
-  put(TYPES, 'export const SOURCES = [\n  "vega",\n  "shop",\n] as const;\n');
+  put(INDEX, 'const ALL = {\n  // venues\n  vega,\n  shop,\n};\n');
   put("server/src/app.ts", "1\n");
   put(ANALYSIS, readFileSync(join(import.meta.dir, "..", ANALYSIS), "utf8"));
   put("server/src/events/scope.ts", "1\n");
@@ -65,10 +65,10 @@ describe("merged by the routine", () => {
   const cases: [string, () => void][] = [
     ["a fix of the server, with a test", () => { put("server/src/app.ts", "2\n"); put("server/tests/app.test.ts", "1\n"); }],
     ["a skill's commands, and its SKILL.md", () => { put("skills/vega/cli/src/commands/x.ts", "2\n"); put("skills/vega/SKILL.md", "---\n---\nMore.\n"); }],
-    ["a source added", () => { swap(TYPES, '"shop",', '"shop",\n  "new",'); }],
+    ["a source added", () => { swap(INDEX, '  shop,', '  shop,\n  fresh,'); }],
     ["a new skill with its generated files, and its source", () => {
       for (const f of ["cli/src/runtime/check.ts", "cli/src/main.ts", "cli/build.ts", "install.sh", "Dockerfile", "cli/src/commands/x.ts", "SKILL.md"]) put(`skills/new/${f}`, "1\n");
-      swap(TYPES, '"shop",', '"shop",\n  "new",');
+      swap(INDEX, '  shop,', '  shop,\n  fresh,');
     }],
     ["a category's words in the analysis's prompt, and its version (#359, #364)", () => {
       swap(ANALYSIS, '  - "tegning": drawing,', '  - "tegning": a painting group, accessories, drawing,');
@@ -107,9 +107,9 @@ describe("asks the maintainer", () => {
     ["an analysis whose prompt the gate cannot read", () => put(ANALYSIS, "1\n"), "decides which events belong on the map"],
     ["the rules of scope", () => put("server/src/events/scope.ts", "2\n"), "decides which events belong on the map"],
     ["a skill removed", () => git("rm", "-qr", "skills/shop"), "skills/shop: a skill removed"],
-    ["a source removed from SOURCES", () => swap(TYPES, '  "shop",\n', ""), "the source shop removed"],
-    ["a source commented out of SOURCES", () => swap(TYPES, '  "shop",\n', '  // "shop",\n'), "the source shop removed"],
-    ["SOURCES unreadable", () => swap(TYPES, "export const SOURCES", "export let SOURCES"), "SOURCES can no longer be read"],
+    ["a source removed from ALL", () => swap(INDEX, '  shop,\n', ""), "the source shop removed"],
+    ["a source commented out of ALL", () => swap(INDEX, '  shop,\n', '  // shop,\n'), "the source shop removed"],
+    ["ALL unreadable", () => swap(INDEX, "const ALL", "let ALL"), "ALL can no longer be read"],
     ["a symlink", () => symlinkSync("/etc/passwd", join(repo, "server/src/x.ts")), "a link or a submodule"],
   ];
   for (const [name, change, why] of cases) test(name, () => expect(gate(change)).toContain(why));

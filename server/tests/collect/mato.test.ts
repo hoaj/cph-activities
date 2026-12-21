@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-mato-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: 85, free: false, priceText: "85 kr.", soldOut: null, cancelled: false, url: "https://www.instagram.com/p/PlAnTeD123/", ticketUrl: null, categories: ["Wellness"],
   description: "A planted sauna evening.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.mato({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("mato", { events: [row(over)] }, DATE)[0]!;
 
 describe("mato", () => {
   test("is a source", () => expect(SOURCES).toContain("mato"));
 
   test("an evening at a sauna, MATO's own category, linking to the Instagram post; only the asked day", () => {
-    expect(N.mato({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("mato", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "mato:planted-1", source: "mato", kind: "event", title: "Planted Saunagus", date: DATE, time: "17:15", endTime: "20:00", venue: "Planted Sauna",
         address: "Plantevej 23, 2400 København NV", priceText: "85 kr.", priceMin: 85, priceMax: 85, free: false, audience: [], categories: ["Wellness"], indoor: null,
@@ -37,7 +37,7 @@ describe("mato", () => {
     expect(one({ cancelled: true }).extra).toMatchObject({ cancelled: true });
     const linked = one({ url: "https://www.instagram.com/plantedsauna/", ticketUrl: "https://tickets.example/planted" });
     expect(linked.url).toBe("https://www.instagram.com/plantedsauna/");
-    expect(JSON.stringify(N.mato({ events: [row(), row({ id: "2", ticketUrl: "https://tickets.example/1" })] }, DATE))).not.toContain("ma.to");
+    expect(JSON.stringify(itemsOf("mato", { events: [row(), row({ id: "2", ticketUrl: "https://tickets.example/1" })] }, DATE))).not.toContain("ma.to");
   });
 
   test("fetchDay runs the real command on the day's listing and the night before's, and maps its rows", async () => {

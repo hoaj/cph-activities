@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-18";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-cafeen-test-"));
@@ -14,7 +14,7 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://cafeen.org/event/fb-9000001", ticketUrl: null,
   description: "Bring your team and your brain", ...over,
 });
-const one = (over: Record<string, unknown>) => N.cafeen({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("cafeen", { events: [row(over)] }, DATE)[0]!;
 
 /** A value as React Router's turbo-stream writes it: one flat array, objects and lists pointing at entries by index. */
 function turbo(root: unknown): unknown[] {
@@ -37,7 +37,7 @@ describe("cafeen", () => {
   test("is a source", () => expect(SOURCES).toContain("cafeen"));
 
   test("the pub quiz, no price said; only the asked day", () => {
-    expect(N.cafeen({ events: [row(), row({ id: "fb-9000002", date: "2030-12-25" })] }, DATE)).toEqual([
+    expect(itemsOf("cafeen", { events: [row(), row({ id: "fb-9000002", date: "2030-12-25" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "cafeen:fb-9000001", source: "cafeen", kind: "event", title: "Planted Pub Quiz Night", date: DATE, time: "17:15", endTime: null, venue: "Caféen?",
         address: "Universitetsparken 15C, 2100 København Ø", priceText: null, priceMin: null, priceMax: null, free: null, audience: [], categories: ["Quiz"], indoor: true,

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-salsavida-test-"));
@@ -15,18 +15,18 @@ const row = (over: Record<string, unknown> = {}) => ({
   url: "https://www.salsavida.com/event/denmark/copenhagen/planted-sundays/", ticketUrl: "https://planted.example/sundays/", organiser: "Planted Club", organiserUrl: "https://planted.example/",
   description: "Planted hosts a social every Sunday.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.salsavida({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("salsavida", { events: [row(over)] }, DATE)[0]!;
 
 describe("salsavida", () => {
   test("a weekly social listed on Christmas Eve, Christmas Day, New Year's Eve or New Year's Day is left out", () => {
-    for (const d of ["2030-12-24", "2030-12-25", "2030-12-31", "2031-01-01"]) expect(N.salsavida({ events: [row({ date: d })] }, d)).toEqual([]);
-    expect(N.salsavida({ events: [row({ date: "2030-12-26" })] }, "2030-12-26")).toHaveLength(1);
+    for (const d of ["2030-12-24", "2030-12-25", "2030-12-31", "2031-01-01"]) expect(itemsOf("salsavida", { events: [row({ date: d })] }, d)).toEqual([]);
+    expect(itemsOf("salsavida", { events: [row({ date: "2030-12-26" })] }, "2030-12-26")).toHaveLength(1);
   });
 
   test("is a source", () => expect(SOURCES).toContain("salsavida"));
 
   test("a social with its dances, its place and the organiser's page; only the asked day", () => {
-    expect(N.salsavida({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("salsavida", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `salsavida:24093-${DATE}-1830`, source: "salsavida", kind: "event", title: "Planted Salsa Sundays", date: DATE, time: "18:30", endTime: "23:00", venue: "Planted Hall",
         address: "Plantevej 75A, 2000 Frederiksberg", point: { lat: 55.68, lng: 12.52 }, priceText: "80 DKK", priceMin: 80, priceMax: 80, free: false, audience: [],

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay, type Visit } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-17";
@@ -24,7 +24,7 @@ describe("bartof", () => {
   });
 
   test("the open mic: free, comedy, indoors, linked to the programme", () => {
-    expect(N.bartof({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("bartof", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `bartof:${DATE}-2000-stand-up-comedy-open-mic-december-2030`, source: "bartof", kind: "event", title: "Stand Up Comedy – Open Mic – December 2030",
         date: DATE, time: "20:00", venue: "Bartof Café", address: "Nordre Fasanvej 46, 2000 Frederiksberg", area: "cph", priceText: "Gratis",
@@ -35,7 +35,7 @@ describe("bartof", () => {
   });
 
   test("a sold-out concert links to its tickets; a cancelled one says so; only the asked day", () => {
-    const [concert, cancelled] = N.bartof(
+    const [concert, cancelled] = itemsOf("bartof", 
       {
         events: [
           row({ id: "a", title: "Planted Trio – jazz", priceMinDKK: 150, priceMaxDKK: 150, free: false, priceText: "150 DKK", soldOut: true, ticketUrl: BILLETTO }),
@@ -46,11 +46,11 @@ describe("bartof", () => {
     );
     expect(concert).toMatchObject({ categories: ["Koncert"], priceMin: 150, free: false, url: BILLETTO, extra: { onSale: false } });
     expect(cancelled).toMatchObject({ extra: { cancelled: true } });
-    expect(N.bartof({ events: [row()] }, "2030-12-18")).toEqual([]);
+    expect(itemsOf("bartof", { events: [row()] }, "2030-12-18")).toEqual([]);
   });
 
   test("Koncert only when the title or text says music; Comedy only for stand-up, an open mic or a comedy show", () => {
-    const cats = (title: string, description: string | null = null) => N.bartof({ events: [row({ title, description })] }, DATE)[0]!.categories;
+    const cats = (title: string, description: string | null = null) => itemsOf("bartof", { events: [row({ title, description })] }, DATE)[0]!.categories;
     expect(cats("Planted Trio – swing")).toEqual(["Koncert"]);
     expect(cats("Planted – Vinterjazz 2030")).toEqual(["Koncert"]);
     expect(cats("Dobbeltkoncert med Planted")).toEqual(["Koncert"]);

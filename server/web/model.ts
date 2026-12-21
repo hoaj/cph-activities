@@ -3,6 +3,8 @@ import areas from "../data/areas-simple.geojson" with { type: "json" };
 import type { Category } from "../src/analyse";
 import type { Day, Event, Place, Source } from "../src/api";
 import { cleanText } from "../src/collect/normalise";
+// run when the page is bundled: the page holds the names, not the sources' code
+import { sourceNames } from "../src/collect/sources/names" with { type: "macro" };
 import { addDays, copenhagen, days } from "../src/clock";
 import { dayOfTime } from "../src/events/showings";
 import { t } from "./i18n";
@@ -12,10 +14,7 @@ export type { Category, Day, Event, Place };
 export const AREAS = areas.features.map((f) => f.properties);
 export const areaName = (id: string | null): string => AREAS.find((a) => a.id === id)?.name ?? "";
 
-export const SOURCE_NAMES: Record<Source, string> = {
-  kulturkbh: "KulturKBH", billetto: "Billetto", kultunaut: "KultuNaut", brugbyen: "Brug Byen", teaterbilletter: "Teaterbilletter",
-  kglteater: "Det Kgl. Teater", absalon: "Absalon", visitorservice: "Visitor Service", culturebox: "Culture Box", hangaren: "Hangaren", vega: "VEGA", parken: "Parken", rort: "Rört", thepond: "The Pond", salsaacademy: "Copenhagen Salsa Academy", jernbanecafeen: "Jernbanecaféen", pylonen: "Pylonen", rallys: "Rallys", femoeren: "5-øren", ffi: "Folkekirken for Internationals", bellacenter: "Bella Center", bartof: "Bartof Café", citizen: "Citizen", dyremark: "Børnenes Dyremark", parkrun: "parkrun", cykom: "CYKOM", sydhavnensvinbar: "Sydhavnens Vinbar", forelsketienfart: "Forelsket i en fart", mojo: "Mojo Blues Bar", nationalmuseet: "Nationalmuseet", rust: "RUST", smk: "SMK", knockknock: "Knock Knock Comedy Club", tivoli: "Tivoli", salsavida: "Salsa Vida", rundetaarn: "Rundetaarn", sjaellandsgadebad: "Sjællandsgade Bad", centralhjornet: "Centralhjørnet", stengade: "Stengade", tapperietbrus: "Tapperiet BRUS", dialektbar: "Dialekt Beer Bar", cafebopa: "Café Bopa", kayakbar: "Kayak Bar", taphouse: "Taphouse", dortheasbar: "Dorthea's Bar", kareten: "Kareten", nordhus: "Nordhus", yogo: "YOGO", inipi: "Inipi", frederiksbergbadene: "Frederiksberg Badene", dgibyen: "DGI Byen", kbhbadeklub: "Københavns Badeklub", saunasvala: "Sauna Svala", luma: "Luma", bodenhoffs: "Bodenhoffs Bageri", amagerrecords: "Amager Records", cafeen: "Caféen?", mato: "MATO", kellervenner: "Kellervenner", quizforliv: "Quiz For Liv", kappabar: "Kappa Bar", theglobe: "The Globe", dac: "Dansk Arkitektur Center", designmuseum: "Designmuseum Danmark", nordatlantens: "Nordatlantens Brygge", vartov: "Vartov", swingshoes: "SwingShoes", tangodk: "Tango.dk", empirebio: "Empire Bio", tophaandbold: "Tophåndbold", kbhallen: "K.B. Hallen", ungdomshuset: "Ungdomshuset", loppemarkeder: "Loppemarkeder.dk", facebook: "Facebook", migogkbh: "MigogKBH", icc: "ICC Improv Comedy",
-};
+export const SOURCE_NAMES = sourceNames();
 const and = (names: string[]): string => names.join(", ").replace(/, ([^,]*)$/, ` ${t.and} $1`);
 
 /** Copenhagen's time, "2026-12-05T13:12". Every time here is one, so they are compared as text. */

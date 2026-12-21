@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-tangodk-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   id: `7001-${DATE}`, title: "Planted Milonga", kind: "milonga", date: DATE, time: "20:00", endTime: "23:59", venue: "Kedelhallen", address: "Nyelandsvej 75C, 2000 Frederiksberg", area: "cph",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: URL_OF, ticketUrl: null, description: null, ...over,
 });
-const one = (over: Record<string, unknown>) => N.tangodk({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("tangodk", { events: [row(over)] }, DATE)[0]!;
 
 describe("tangodk", () => {
   test("is a source", () => expect(SOURCES).toContain("tangodk"));
 
   test("a milonga, whose price the calendar page does not give; only the asked day", () => {
-    expect(N.tangodk({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("tangodk", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `tangodk:7001-${DATE}`, source: "tangodk", kind: "event", title: "Planted Milonga", date: DATE, time: "20:00", endTime: "23:59", venue: "Kedelhallen",
         address: "Nyelandsvej 75C, 2000 Frederiksberg", priceText: null, priceMin: null, priceMax: null, free: null, audience: [], categories: ["Tango", "Milonga"], indoor: true, url: URL_OF,

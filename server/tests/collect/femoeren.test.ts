@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-04-07";
@@ -23,7 +23,7 @@ describe("femoeren", () => {
   });
 
   test("a concert with its time, place, price range, text and page, indoors", () => {
-    expect(N.femoeren({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("femoeren", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "femoeren:9879", source: "femoeren", kind: "event", title: "Planted Band (US)", date: DATE, time: "20:00", endTime: null,
         venue: "Kulturhuset Islands Brygge", address: null, area: "cph", priceText: "Ståpladser 305,- DKK + gebyr i forsalg 320,- DKK i døren", priceMin: 305, priceMax: 320,
@@ -34,11 +34,11 @@ describe("femoeren", () => {
   });
 
   test("sold out is off sale, cancelled says so, outside Copenhagen stays outside; only the asked day", () => {
-    expect(N.femoeren({ events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
-    expect(N.femoeren({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.femoeren({ events: [row({ area: "outside", venue: "Aulaen, Skottegårdsskolen", address: "Saltværksvej 65, 2770 Kastrup" })] }, DATE)[0]!.area).toBe("outside");
-    expect(N.femoeren({ events: [row({ price: null })] }, DATE)[0]).toMatchObject({ priceText: null, priceMin: null, priceMax: null });
-    expect(N.femoeren({ events: [row()] }, "2030-04-08")).toEqual([]);
+    expect(itemsOf("femoeren", { events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
+    expect(itemsOf("femoeren", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("femoeren", { events: [row({ area: "outside", venue: "Aulaen, Skottegårdsskolen", address: "Saltværksvej 65, 2770 Kastrup" })] }, DATE)[0]!.area).toBe("outside");
+    expect(itemsOf("femoeren", { events: [row({ price: null })] }, DATE)[0]).toMatchObject({ priceText: null, priceMin: null, priceMax: null });
+    expect(itemsOf("femoeren", { events: [row()] }, "2030-04-08")).toEqual([]);
   });
 
   test("fetchDay runs the real command against the calendar's API and maps its rows", async () => {

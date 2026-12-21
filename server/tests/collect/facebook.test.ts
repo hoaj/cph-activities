@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { facebookArgs } from "../../src/collect/facebook";
 import { FACEBOOK_PAGES, runSkill } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-12-06";
@@ -41,7 +41,7 @@ describe("facebook", () => {
   });
 
   test("an event with its place, start and Facebook link; price, kind and indoors unknown", () => {
-    const [it] = N.facebook({ events: [row()] }, DATE);
+    const [it] = itemsOf("facebook", { events: [row()] }, DATE);
     expect(it).toMatchObject({
       id: "facebook:111", source: "facebook", kind: "event", title: "Planted Funk", date: DATE, time: "14:00", venue: "Planted Café",
       address: "Plantevej 1, 2450 København SV, Danmark", priceText: null, priceMin: null, free: null, categories: [], indoor: null,
@@ -50,12 +50,12 @@ describe("facebook", () => {
   });
 
   test("cancelled says so; no address is none", () => {
-    expect(N.facebook({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.facebook({ events: [row({ address: null })] }, DATE)[0]!.address).toBeNull();
+    expect(itemsOf("facebook", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("facebook", { events: [row({ address: null })] }, DATE)[0]!.address).toBeNull();
   });
 
   test("only the asked day", () => {
-    expect(N.facebook({ events: [row()] }, "2026-12-07")).toEqual([]);
+    expect(itemsOf("facebook", { events: [row()] }, "2026-12-07")).toEqual([]);
   });
 
   test("the collector's command runs for real over one page and the website's dates, and maps its rows", async () => {
@@ -70,6 +70,6 @@ describe("facebook", () => {
     if (!r.ok) throw new Error(r.error.message);
     expect(urls.map((u) => new URL(u).pathname)).toEqual(["/plantedcafe/upcoming_hosted_events"]);
     expect(r.output.wholeBefore).toBeNull();
-    expect(N.facebook(r.output, DATE)).toMatchObject([{ id: "facebook:111", source: "facebook", title: "Planted Funk", time: "14:00", venue: "Planted Café" }]);
+    expect(itemsOf("facebook", r.output, DATE)).toMatchObject([{ id: "facebook:111", source: "facebook", title: "Planted Funk", time: "14:00", venue: "Planted Café" }]);
   });
 });

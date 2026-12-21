@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-dgibyen-test-"));
@@ -15,13 +15,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   url: "https://dgi-byen.halbooking.dk/newlook/proc_vishold.asp?hold=70001", ticketUrl: "https://dgi-byen.halbooking.dk/newlook/proc_vishold.asp?hold=70001",
   description: "Vandkulturhuset: Saunahuset. Gusmester: Planted Gusmester", ...over,
 });
-const one = (over: Record<string, unknown>) => N.dgibyen({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("dgibyen", { events: [row(over)] }, DATE)[0]!;
 
 describe("dgibyen", () => {
   test("is a source", () => expect(SOURCES).toContain("dgibyen"));
 
   test("a saunagus class with its drop-in price, indoors, from 16; only the asked day", () => {
-    expect(N.dgibyen({ events: [row(), row({ id: "70002", date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("dgibyen", { events: [row(), row({ id: "70002", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "dgibyen:70001", source: "dgibyen", kind: "event", title: "Saunagus 60 min.", date: DATE, time: "14:45", endTime: "15:45", venue: "DGI Byen",
         address: "Tietgensgade 65, 1704 København V", priceText: "200 kr. inkl. adgang til Vandkulturhuset", priceMin: 200, priceMax: 200, free: false, ageFrom: 16, audience: [],

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-12-06";
@@ -23,7 +23,7 @@ describe("loppemarkeder", () => {
   });
 
   test("a flea market with its hours, place, the organiser's page and its own", () => {
-    const [it] = N.loppemarkeder({ events: [market()] }, DATE);
+    const [it] = itemsOf("loppemarkeder", { events: [market()] }, DATE);
     expect(it).toMatchObject({
       id: "loppemarkeder:7-2026-12-06", source: "loppemarkeder", kind: "event", title: "Planted Loppemarked", date: DATE, time: "10:00", endTime: "16:00",
       venue: "Planted Hal", address: "Planted Hal, Plantedvej 1, 2100 Kbh Ø", priceText: null, priceMin: null, free: null, categories: ["Loppemarked"], indoor: null,
@@ -32,17 +32,17 @@ describe("loppemarkeder", () => {
   });
 
   test("the site's Julemarked is a Christmas market; cancelled says so; no organiser's page is null", () => {
-    expect(N.loppemarkeder({ events: [market({ categories: ["Julemarked", "Storkøbenhavn"] })] }, DATE)[0]!.categories).toEqual(["Julemarked"]);
-    expect(N.loppemarkeder({ events: [market({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.loppemarkeder({ events: [market({ website: null })] }, DATE)[0]!.extra.home).toBeNull();
+    expect(itemsOf("loppemarkeder", { events: [market({ categories: ["Julemarked", "Storkøbenhavn"] })] }, DATE)[0]!.categories).toEqual(["Julemarked"]);
+    expect(itemsOf("loppemarkeder", { events: [market({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("loppemarkeder", { events: [market({ website: null })] }, DATE)[0]!.extra.home).toBeNull();
   });
 
   test("a place that is only a street keeps it as both", () => {
-    expect(N.loppemarkeder({ events: [market({ venue: "Vanløse Torv", address: "Vanløse Torv" })] }, DATE)[0]).toMatchObject({ venue: "Vanløse Torv", address: "Vanløse Torv" });
+    expect(itemsOf("loppemarkeder", { events: [market({ venue: "Vanløse Torv", address: "Vanløse Torv" })] }, DATE)[0]).toMatchObject({ venue: "Vanløse Torv", address: "Vanløse Torv" });
   });
 
   test("only the asked day", () => {
-    expect(N.loppemarkeder({ events: [market()] }, "2026-12-07")).toEqual([]);
+    expect(itemsOf("loppemarkeder", { events: [market()] }, "2026-12-07")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the calendar's API and maps the asked day of a market over two days", async () => {

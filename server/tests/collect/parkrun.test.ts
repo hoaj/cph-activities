@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FROM_CHROME } from "../../src/collect/collector";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-21";
@@ -21,11 +20,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe("parkrun", () => {
   test("is a source, read with plain fetch", () => {
     expect(SOURCES).toContain("parkrun");
-    expect(FROM_CHROME).not.toContain("parkrun");
+    expect(SOURCE_DEFS.parkrun.fromChrome).toBeUndefined();
   });
 
   test("a run is free, outdoors, at 09:00 and at the event's own point", () => {
-    expect(N.parkrun({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("parkrun", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `parkrun:faelledparken-${DATE}`, source: "parkrun", kind: "event", title: "Fælledparken parkrun", date: DATE, time: "09:00",
         venue: "Fælledparken", address: "Fælledparken på Østerbro, København", point: { lat: 55.701775, lng: 12.568917 }, area: "cph",
@@ -36,8 +35,8 @@ describe("parkrun", () => {
   });
 
   test("a cancelled run says so; only the asked day", () => {
-    expect(N.parkrun({ events: [row({ cancelled: true })] }, DATE)[0]).toMatchObject({ extra: { cancelled: true } });
-    expect(N.parkrun({ events: [row()] }, "2030-12-28")).toEqual([]);
+    expect(itemsOf("parkrun", { events: [row({ cancelled: true })] }, DATE)[0]).toMatchObject({ extra: { cancelled: true } });
+    expect(itemsOf("parkrun", { events: [row()] }, "2030-12-28")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the cancellations page and the four rosters, and maps its rows", async () => {

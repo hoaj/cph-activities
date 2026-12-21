@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-10";
@@ -23,7 +23,7 @@ describe("migogkbh", () => {
   });
 
   test("an event with its house, start and end, the cheapest ticket, the site's categories and its page", () => {
-    const [it] = N.migogkbh({ events: [event()] }, DATE);
+    const [it] = itemsOf("migogkbh", { events: [event()] }, DATE);
     expect(it).toMatchObject({
       id: "migogkbh:planted-workshop", source: "migogkbh", kind: "event", title: "Planted Workshop", date: DATE, time: "16:00", endTime: "18:00",
       venue: "Broens Skøjtebane", address: null, priceText: "Fra 120 kr.", priceMin: 120, priceMax: null, free: null, audience: ["børn"],
@@ -33,18 +33,18 @@ describe("migogkbh", () => {
   });
 
   test("an event placed only in a district is left out: the map could not place it", () => {
-    expect(N.migogkbh({ events: [event({ venue: null, district: "København S" })] }, DATE)).toEqual([]);
-    expect(N.migogkbh({ events: [event({ venue: "  " })] }, DATE)).toEqual([]);
+    expect(itemsOf("migogkbh", { events: [event({ venue: null, district: "København S" })] }, DATE)).toEqual([]);
+    expect(itemsOf("migogkbh", { events: [event({ venue: "  " })] }, DATE)).toEqual([]);
   });
 
   test("free is free; no price is unknown; cancelled says so", () => {
-    expect(N.migogkbh({ events: [event({ priceDKK: 0, free: true })] }, DATE)[0]).toMatchObject({ priceText: "Gratis", priceMin: 0, priceMax: 0, free: true });
-    expect(N.migogkbh({ events: [event({ priceDKK: null })] }, DATE)[0]).toMatchObject({ priceText: null, priceMin: null, free: null });
-    expect(N.migogkbh({ events: [event({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("migogkbh", { events: [event({ priceDKK: 0, free: true })] }, DATE)[0]).toMatchObject({ priceText: "Gratis", priceMin: 0, priceMax: 0, free: true });
+    expect(itemsOf("migogkbh", { events: [event({ priceDKK: null })] }, DATE)[0]).toMatchObject({ priceText: null, priceMin: null, free: null });
+    expect(itemsOf("migogkbh", { events: [event({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
   });
 
   test("only the asked day", () => {
-    expect(N.migogkbh({ events: [event()] }, "2030-12-11")).toEqual([]);
+    expect(itemsOf("migogkbh", { events: [event()] }, "2030-12-11")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the calendar, its details and its event pages, and maps its rows", async () => {

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-22";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-nationalmuseet-test-"));
@@ -24,7 +24,7 @@ describe("nationalmuseet", () => {
   test("is a source", () => expect(SOURCES).toContain("nationalmuseet"));
 
   test("a tour with its start and end, its type as category and no price; only the asked day", () => {
-    expect(N.nationalmuseet({ events: [row(), row({ date: "2030-12-23" })] }, DATE)).toEqual([
+    expect(itemsOf("nationalmuseet", { events: [row(), row({ date: "2030-12-23" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `nationalmuseet:planted-tour-${DATE}-1100`, source: "nationalmuseet", kind: "event", title: "Planted tour", date: DATE, time: "11:00", endTime: "12:00", venue: "Nationalmuseet",
         address: "Ny Vestergade 10, 1471 København K", priceText: null, priceMin: null, free: null, audience: [], categories: ["Rundvisning"], indoor: true,
@@ -34,7 +34,7 @@ describe("nationalmuseet", () => {
   });
 
   test("a family tour is for children too", () => {
-    expect(N.nationalmuseet({ events: [row({ types: ["Familierundvisning"] })] }, DATE)[0]).toMatchObject({ audience: ["børn"], categories: ["Familierundvisning"] });
+    expect(itemsOf("nationalmuseet", { events: [row({ types: ["Familierundvisning"] })] }, DATE)[0]).toMatchObject({ audience: ["børn"], categories: ["Familierundvisning"] });
   });
 
   test("fetchDay runs the real command on the calendar and maps its rows", async () => {
