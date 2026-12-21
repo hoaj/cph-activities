@@ -1066,8 +1066,8 @@ export function kbhbadeklub(raw: Raw, date: string): Item[] {
         id: `kbhbadeklub:${e.id}`, source: "kbhbadeklub", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? "Københavns Badeklub",
         address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK), free: e.free ?? null, ageFrom: 18,
         audience: [], categories: ["Saunagus"], indoor: true, url: e.url ?? null,
-        // the list never says which of the club's two saunas; the public one is at Fisketorvet
-        extra: { ...describe(e.description ?? "Klubben har saunaer ved Fisketorvet og Islands Brygge og skriver ikke hvilken: se stedet, når du booker."), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+        // the list never says which of the club's two saunas; the public one is at Fisketorvet. That guests may come is said, or the analysis takes a club's gus for members only
+        extra: { ...describe(e.description ?? "Saunagus for gæster: alle over 18 kan købe billet, også uden medlemskab. Klubben har saunaer ved Fisketorvet og Islands Brygge og skriver ikke hvilken: se stedet, når du booker."), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
       }),
     );
 }
