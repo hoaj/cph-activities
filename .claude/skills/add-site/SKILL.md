@@ -69,7 +69,8 @@ export default source;
 ```
 
 - **`row`** gives only what differs from the standard item (`standard` in `source.ts`, which reads the fields of step 3): nearly always `categories`, often `audience`, and `indoor` when it is not simply indoors. A field you do not name keeps its standard value. `extra` is replaced whole: a `row` that sets it must repeat the description, `onSale` and `cancelled` (see `culturebox.ts`), or a cancelled event stays on the map.
-- **`items`** replaces `row` only when a row is not one event of the standard shape (several rows joined, some left out). It must keep only the asked date's events, since the collector asks once for all of a visit's dates (`tests/collect/visit.test.ts`); else set `perDate: true`.
+- **`keep`** says which rows count, when some are to be left out (`polomaps.ts`).
+- **`items`** replaces `row` only when a row is not one event of the standard shape (several rows joined, say). It must keep only the asked date's events, since the collector asks once for all of a visit's dates (`tests/collect/visit.test.ts`); else set `perDate: true`.
 - **`command`** only when it is not `event list --from D --to D --limit 300 --include-cancelled`.
 - **How it is asked:** `crawlDelayMs` when its robots.txt has a Crawl-delay, `throughProxy` when the site refuses the server's address, `fromChrome` when the skill has `transport: "browser"`.
 - **The line in `ALL`** decides who leads an event that several sources have: a venue's own programme goes with the venues, above the ticket sellers and the calendars.

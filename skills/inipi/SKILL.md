@@ -2,7 +2,7 @@
 name: inipi
 description: "Use when the user asks for a saunagus (a guided sauna session) at Inipi on Amager Strand (Amagerstrand, Havkajakvej, Copenhagen), such as its Julegus and Nytårsgus, on a day, a weekend or in a period. Reads the public booking list behind inipi.dk: each session anyone can book, with start, end, price and whether it is sold out. Read only."
 ---
-<!-- version: 0.72.2 -->
+<!-- version: 0.73.0 -->
 
 # inipi
 

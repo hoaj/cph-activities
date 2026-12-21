@@ -20,7 +20,7 @@ interface SkillApp {
   operations: unknown;
   commands: unknown;
 }
-/** The skills sit in this repo's `skills/`; each is imported by path and keeps its own node_modules. */
+/** The skills sit in this repo's `skills/`; each is imported by path, with its own node_modules, or in the server's image one they share (scripts/install-skills.ts). */
 async function load(skill: Skill): Promise<SkillApp> {
   const src = `../../../skills/${skill}/cli/src`;
   const [main, site, registry] = await Promise.all([import(`${src}/main`), import(`${src}/site`), import(`${src}/registry`)]);

@@ -79,6 +79,7 @@ import migogkbh from "./migogkbh";
 import brugbyen from "./brugbyen";
 import loppemarkeder from "./loppemarkeder";
 import mato from "./mato";
+import polomaps from "./polomaps";
 import type { Item, Source } from "../types";
 import { toItems, type Raw, type SourceDef } from "./source";
 
@@ -162,6 +163,7 @@ const ALL = {
   brugbyen,
   loppemarkeder,
   mato,
+  polomaps,
 };
 export type SourceName = keyof typeof ALL;
 export const SOURCE_DEFS: Record<SourceName, SourceDef> = ALL;

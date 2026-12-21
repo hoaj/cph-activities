@@ -9,6 +9,8 @@ export interface SourceDef {
   name: string;
   /** The place of an event whose row names none. */
   venue?: string;
+  /** Which of the asked date's rows count. Default: all. */
+  keep?: (e: Raw) => boolean;
   /** What differs from the standard item (`standard`), for one row of the command's answer (`raw`). */
   row?: (e: Raw, raw: Raw) => Partial<Item>;
   /** Instead of `row`, when the rows are not the standard ones: the whole answer to items. Only the asked date's, or `perDate`. */
@@ -41,4 +43,4 @@ const standard = (source: Source, def: SourceDef, e: Raw): Item =>
 export const toItems = (source: Source, def: SourceDef, raw: Raw, date: string, ...more: unknown[]): Item[] =>
   def.items
     ? def.items(raw, date, ...more)
-    : (raw?.events ?? []).filter((e: Raw) => e.date === date).map((e: Raw) => ({ ...standard(source, def, e), ...def.row?.(e, raw) }));
+    : (raw?.events ?? []).filter((e: Raw) => e.date === date && (def.keep?.(e) ?? true)).map((e: Raw) => ({ ...standard(source, def, e), ...def.row?.(e, raw) }));
