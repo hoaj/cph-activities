@@ -1,0 +1,38 @@
+{
+  "task": "event-list",
+  "startPath": "/experience/:id.data",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /experience/:id.data",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "sauna-svala.understory.io",
+      "path": "/experience/:id.data",
+      "file": "GET-experience-id.data.shape.json",
+      "pages": [
+        "/experience/:id.data"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "sauna-svala.understory.io",
+      "path": "/",
+      "file": "GET-root.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

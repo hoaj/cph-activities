@@ -1,0 +1,260 @@
+{
+  "operation": "GET /web/api/v1/group/:id/website/activities",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "kbhbadeklub.dk",
+  "method": "GET",
+  "path": "/web/api/v1/group/:id/website/activities",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "cookie": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-xsrf-token": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "sort": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "cache-control": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-ratelimit-limit": null,
+        "x-ratelimit-remaining": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "XSRF-TOKEN",
+        "eu_sport_cookie"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "data": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "slug": {
+                    "type": "string"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "categoryColor": {
+                    "type": "string"
+                  },
+                  "allDay": {
+                    "type": "boolean"
+                  },
+                  "start": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "deadline": {
+                    "type": "null"
+                  },
+                  "location": {
+                    "type": "null"
+                  },
+                  "image": {
+                    "type": "string"
+                  },
+                  "skillChecked": {
+                    "type": "boolean"
+                  },
+                  "rating_requirement": {
+                    "type": "null"
+                  },
+                  "trainers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "image": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "paid": {
+                    "type": "boolean"
+                  },
+                  "price": {
+                    "type": "number"
+                  },
+                  "wholeSeries": {
+                    "type": "boolean"
+                  },
+                  "sessions": {
+                    "type": "null"
+                  },
+                  "spots": {
+                    "type": "number"
+                  },
+                  "taken": {
+                    "type": "number"
+                  },
+                  "full": {
+                    "type": "boolean"
+                  },
+                  "waitingList": {
+                    "type": "boolean"
+                  },
+                  "waiting": {
+                    "type": "number"
+                  },
+                  "guestsAllowed": {
+                    "type": "boolean"
+                  },
+                  "membersOnly": {
+                    "type": "boolean"
+                  },
+                  "hasRequirements": {
+                    "type": "boolean"
+                  },
+                  "ended": {
+                    "type": "boolean"
+                  },
+                  "ownClub": {
+                    "type": "boolean"
+                  },
+                  "joined": {
+                    "type": "boolean"
+                  },
+                  "onWaitingList": {
+                    "type": "boolean"
+                  },
+                  "inBasket": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "meta": {
+              "type": "object",
+              "fields": {
+                "total": {
+                  "type": "number"
+                },
+                "page": {
+                  "type": "number"
+                },
+                "perPage": {
+                  "type": "number"
+                },
+                "lastPage": {
+                  "type": "number"
+                },
+                "categories": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "fields": {
+                      "value": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                "trainers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "fields": {
+                      "value": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                },
+                "currency": {
+                  "type": "string"
+                },
+                "timezone": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

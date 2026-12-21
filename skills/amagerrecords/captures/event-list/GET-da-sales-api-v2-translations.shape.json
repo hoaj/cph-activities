@@ -1,0 +1,1613 @@
+{
+  "operation": "GET /da/sales/api/v2/translations",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "place2book.com",
+  "method": "GET",
+  "path": "/da/sales/api/v2/translations",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "accept-language": null,
+      "access-control-allow-origin": null,
+      "baggage": null,
+      "cookie": null,
+      "key-inflection": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "sentry-trace": null,
+      "traceparent": null,
+      "user-agent": null,
+      "x-place2book-api-v3-type": null
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "contentType": "application/json",
+      "headers": {
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "nel": null,
+        "priority": null,
+        "referrer-policy": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-runtime": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "basket": {
+              "type": "object",
+              "fields": {
+                "discount": {
+                  "type": "string"
+                },
+                "giftCertificate": {
+                  "type": "string"
+                },
+                "securityDepositStatement": {
+                  "type": "object",
+                  "fields": {
+                    "refundedDeposit": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "common": {
+              "type": "object",
+              "fields": {
+                "accept": {
+                  "type": "string"
+                },
+                "cancel": {
+                  "type": "string"
+                },
+                "close": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "next": {
+                  "type": "string"
+                },
+                "of": {
+                  "type": "string"
+                },
+                "previous": {
+                  "type": "string"
+                },
+                "showMore": {
+                  "type": "string"
+                },
+                "tickets": {
+                  "type": "object",
+                  "fields": {
+                    "one": {
+                      "type": "string"
+                    },
+                    "other": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "cookie": {
+              "type": "object",
+              "fields": {
+                "savePersonalInformationText": {
+                  "type": "string"
+                }
+              }
+            },
+            "customerProfile": {
+              "type": "object",
+              "fields": {
+                "addAddress": {
+                  "type": "string"
+                },
+                "addCreditCard": {
+                  "type": "string"
+                },
+                "address": {
+                  "type": "object",
+                  "fields": {
+                    "address": {
+                      "type": "string"
+                    },
+                    "modal": {
+                      "type": "object",
+                      "fields": {
+                        "address": {
+                          "type": "string"
+                        },
+                        "address1": {
+                          "type": "string"
+                        },
+                        "address2": {
+                          "type": "string"
+                        },
+                        "cancel": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": "string"
+                        },
+                        "create": {
+                          "type": "string"
+                        },
+                        "edit": {
+                          "type": "string"
+                        },
+                        "postalCode": {
+                          "type": "string"
+                        },
+                        "save": {
+                          "type": "string"
+                        },
+                        "saving": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "backToProfile": {
+                  "type": "string"
+                },
+                "beginsAt": {
+                  "type": "string"
+                },
+                "connectSocialMedia": {
+                  "type": "string"
+                },
+                "connectSocialMediaTitle": {
+                  "type": "string"
+                },
+                "creditCards": {
+                  "type": "string"
+                },
+                "customerEvents": {
+                  "type": "string"
+                },
+                "customerOrders": {
+                  "type": "string"
+                },
+                "disconnectSocialMedia": {
+                  "type": "string"
+                },
+                "downloadTickets": {
+                  "type": "string"
+                },
+                "edit": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "events": {
+                  "type": "string"
+                },
+                "firstName": {
+                  "type": "string"
+                },
+                "header": {
+                  "type": "string"
+                },
+                "howManyHourBefore": {
+                  "type": "string"
+                },
+                "lastName": {
+                  "type": "string"
+                },
+                "logOut": {
+                  "type": "string"
+                },
+                "orders": {
+                  "type": "string"
+                },
+                "postal": {
+                  "type": "string"
+                },
+                "profile": {
+                  "type": "string"
+                },
+                "reminderSmsBefore": {
+                  "type": "string"
+                },
+                "save": {
+                  "type": "string"
+                },
+                "saving": {
+                  "type": "string"
+                },
+                "sendTicketsEmail": {
+                  "type": "string"
+                },
+                "sendTicketsSms": {
+                  "type": "string"
+                },
+                "settings": {
+                  "type": "string"
+                },
+                "validationPresence": {
+                  "type": "string"
+                }
+              }
+            },
+            "downloadPage": {
+              "type": "object",
+              "fields": {
+                "allTicketsMissing": {
+                  "type": "string"
+                },
+                "downloadTickets": {
+                  "type": "string"
+                },
+                "someTicketsMissing": {
+                  "type": "string"
+                }
+              }
+            },
+            "errors": {
+              "type": "object",
+              "fields": {
+                "anErrorOccurred": {
+                  "type": "string"
+                },
+                "eventsOrEventMakerNotFound": {
+                  "type": "string"
+                },
+                "eventsOrEventMakerNotFoundDescription": {
+                  "type": "string"
+                },
+                "missingExcludedEventsOrEventMaker": {
+                  "type": "string"
+                },
+                "missingExcludedEventsOrEventMakerDescription": {
+                  "type": "string"
+                },
+                "noFakePayment": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "object",
+                  "fields": {
+                    "informationMissing": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "payment": {
+                  "type": "object",
+                  "fields": {
+                    "abandonedOrder": {
+                      "type": "string"
+                    },
+                    "abandonedOrderDescription": {
+                      "type": "string"
+                    },
+                    "abandonedPayment": {
+                      "type": "string"
+                    },
+                    "invalidPaymentOption": {
+                      "type": "string"
+                    },
+                    "retryPayment": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "paymentForOrderIsNotAllowed": {
+                  "type": "string"
+                }
+              }
+            },
+            "eventAdmin": {
+              "type": "object",
+              "fields": {
+                "eventMaker": {
+                  "type": "object",
+                  "fields": {
+                    "eventMakerWidget": {
+                      "type": "object",
+                      "fields": {
+                        "eventListConfigurator": {
+                          "type": "object",
+                          "fields": {
+                            "tabName": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "eventListWidget": {
+                          "type": "object",
+                          "fields": {
+                            "objectName": {
+                              "type": "object",
+                              "fields": {
+                                "one": {
+                                  "type": "string"
+                                },
+                                "other": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "tabName": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "eventMakerList": {
+                          "type": "object",
+                          "fields": {
+                            "descriptionHtml": {
+                              "type": "string"
+                            },
+                            "title": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "genericWidget": {
+                          "type": "object",
+                          "fields": {
+                            "descriptionHtml": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "giftCertificateConfigurator": {
+                          "type": "object",
+                          "fields": {
+                            "tabName": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "giftCertificateWidget": {
+                          "type": "object",
+                          "fields": {
+                            "objectName": {
+                              "type": "object",
+                              "fields": {
+                                "one": {
+                                  "type": "string"
+                                },
+                                "other": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "tabName": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "eventMakerWidgets": {
+                      "type": "object",
+                      "fields": {
+                        "title": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "fastTicket": {
+              "type": "object",
+              "fields": {
+                "amount": {
+                  "type": "string"
+                },
+                "back": {
+                  "type": "string"
+                },
+                "confirm": {
+                  "type": "string"
+                },
+                "cvrNumber": {
+                  "type": "string"
+                },
+                "error": {
+                  "type": "object",
+                  "fields": {
+                    "defaultMessage": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "ferryOfficer": {
+                  "type": "object",
+                  "fields": {
+                    "departure": {
+                      "type": "string"
+                    },
+                    "enterPincode": {
+                      "type": "string"
+                    },
+                    "loginFailed": {
+                      "type": "string"
+                    },
+                    "logout": {
+                      "type": "string"
+                    },
+                    "markingTicketAsScanned": {
+                      "type": "string"
+                    },
+                    "markTicketAsScanned": {
+                      "type": "string"
+                    },
+                    "pageTitle": {
+                      "type": "string"
+                    },
+                    "ticketIsScanned": {
+                      "type": "string"
+                    },
+                    "wrongPincode": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "forward": {
+                  "type": "string"
+                },
+                "header": {
+                  "type": "object",
+                  "fields": {
+                    "noreceipt": {
+                      "type": "object",
+                      "fields": {
+                        "ticket": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "orderOverview": {
+                      "type": "string"
+                    },
+                    "receipt": {
+                      "type": "object",
+                      "fields": {
+                        "ticket": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "ticketType": {
+                      "type": "string"
+                    },
+                    "vehicles": {
+                      "type": "string"
+                    },
+                    "yourTicket": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "info": {
+                  "type": "object",
+                  "fields": {
+                    "info": {
+                      "type": "string"
+                    },
+                    "mailReceipt": {
+                      "type": "string"
+                    },
+                    "multipleVehicles": {
+                      "type": "string"
+                    },
+                    "qrTicket": {
+                      "type": "string"
+                    },
+                    "screenLight": {
+                      "type": "string"
+                    },
+                    "sms": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "mailError": {
+                  "type": "object",
+                  "fields": {
+                    "invalidMail": {
+                      "type": "string"
+                    },
+                    "mailNotCompleted": {
+                      "type": "string"
+                    },
+                    "receiptNotSend": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "mobileNumber": {
+                  "type": "string"
+                },
+                "phoneNumber": {
+                  "type": "string"
+                },
+                "poweredBy": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "string"
+                },
+                "privacyPolicy": {
+                  "type": "string"
+                },
+                "receipt": {
+                  "type": "object",
+                  "fields": {
+                    "error": {
+                      "type": "object",
+                      "fields": {
+                        "payment": {
+                          "type": "object",
+                          "fields": {
+                            "missingLink": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "phoneNumber": {
+                          "type": "object",
+                          "fields": {
+                            "fetch": {
+                              "type": "string"
+                            },
+                            "invalid": {
+                              "type": "string"
+                            },
+                            "required": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "notFound": {
+                      "type": "string"
+                    },
+                    "search": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "return": {
+                  "type": "string"
+                },
+                "single": {
+                  "type": "string"
+                },
+                "ticket": {
+                  "type": "object",
+                  "fields": {
+                    "return": {
+                      "type": "string"
+                    },
+                    "single": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "ticketType": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "string"
+                },
+                "vat": {
+                  "type": "string"
+                },
+                "yourEmail": {
+                  "type": "string"
+                }
+              }
+            },
+            "inactiveEvent": {
+              "type": "object",
+              "fields": {
+                "checkOutOtherEventsFrom": {
+                  "type": "string"
+                },
+                "evended": {
+                  "type": "string"
+                },
+                "eventEnded": {
+                  "type": "string"
+                },
+                "eventIsInactive": {
+                  "type": "string"
+                },
+                "seatsIoOffline": {
+                  "type": "string"
+                }
+              }
+            },
+            "notSupportedView": {
+              "type": "object",
+              "fields": {
+                "browserNotSupported": {
+                  "type": "string"
+                },
+                "browserNotSupportedInfo": {
+                  "type": "string"
+                }
+              }
+            },
+            "orderSummary": {
+              "type": "record",
+              "values": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "fields": {
+                      "body": {
+                        "type": "string"
+                      },
+                      "header": {
+                        "type": "string"
+                      },
+                      "yourOrderAreReady": {
+                        "type": "string"
+                      }
+                    },
+                    "optional": [
+                      "body",
+                      "header",
+                      "yourOrderAreReady"
+                    ]
+                  }
+                ]
+              }
+            },
+            "passiveEvent": {
+              "type": "object",
+              "fields": {
+                "eventIsPassive": {
+                  "type": "string"
+                }
+              }
+            },
+            "reservationHall": {
+              "type": "object",
+              "fields": {
+                "actions": {
+                  "type": "object",
+                  "fields": {
+                    "addPromotionCode": {
+                      "type": "string"
+                    },
+                    "header": {
+                      "type": "string"
+                    },
+                    "hideSeats": {
+                      "type": "string"
+                    },
+                    "lockSeats": {
+                      "type": "string"
+                    },
+                    "removePromotionCode": {
+                      "type": "string"
+                    },
+                    "showSeats": {
+                      "type": "string"
+                    },
+                    "unlockSeats": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "salesWorkflow": {
+              "type": "record",
+              "values": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "fields": {
+                      "description": {
+                        "type": "string"
+                      },
+                      "header": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "weekShorthand": {
+                        "type": "string"
+                      },
+                      "accept": {
+                        "type": "string"
+                      },
+                      "showOrderLines": {
+                        "type": "string"
+                      },
+                      "noLimit": {
+                        "type": "string"
+                      },
+                      "errors": {
+                        "type": "object",
+                        "fields": {
+                          "conflict": {
+                            "type": "string"
+                          },
+                          "genericError": {
+                            "type": "string"
+                          },
+                          "loadFailed": {
+                            "type": "string"
+                          },
+                          "tooManyRequests": {
+                            "type": "string"
+                          },
+                          "invalidEmail": {
+                            "type": "string"
+                          },
+                          "notFound": {
+                            "type": "string"
+                          }
+                        },
+                        "optional": [
+                          "invalidEmail",
+                          "loadFailed",
+                          "notFound"
+                        ]
+                      },
+                      "acceptNoCookies": {
+                        "type": "string"
+                      },
+                      "approveChosen": {
+                        "type": "string"
+                      },
+                      "approveConditions": {
+                        "type": "string"
+                      },
+                      "content": {
+                        "type": "string"
+                      },
+                      "marketingCookies": {
+                        "type": "string"
+                      },
+                      "required": {
+                        "type": "string"
+                      },
+                      "firstName": {
+                        "type": "string"
+                      },
+                      "lastName": {
+                        "type": "string"
+                      },
+                      "otherPleaseSpecify": {
+                        "type": "string"
+                      },
+                      "selectionLimitsHint": {
+                        "type": "string"
+                      },
+                      "discountCannotBeUsedWithGiftCertificate": {
+                        "type": "string"
+                      },
+                      "exception": {
+                        "type": "object",
+                        "fields": {
+                          "discountAlreadyUsed": {
+                            "type": "string"
+                          },
+                          "discountExpired": {
+                            "type": "string"
+                          },
+                          "discountNotAvailable": {
+                            "type": "string"
+                          },
+                          "discountNotFound": {
+                            "type": "string"
+                          },
+                          "giftCertificateDeactivated": {
+                            "type": "string"
+                          },
+                          "giftCertificateIsInvalid": {
+                            "type": "string"
+                          },
+                          "keyAlreadyUsed": {
+                            "type": "string"
+                          },
+                          "keyNotFound": {
+                            "type": "string"
+                          },
+                          "missingVoucherOrDiscount": {
+                            "type": "string"
+                          },
+                          "noDiscountCodesAdded": {
+                            "type": "string"
+                          },
+                          "priceModifierCapacityExceeded": {
+                            "type": "string"
+                          }
+                        },
+                        "optional": [
+                          "discountAlreadyUsed",
+                          "discountExpired",
+                          "discountNotAvailable",
+                          "discountNotFound",
+                          "giftCertificateDeactivated",
+                          "giftCertificateIsInvalid",
+                          "keyAlreadyUsed",
+                          "missingVoucherOrDiscount",
+                          "noDiscountCodesAdded",
+                          "priceModifierCapacityExceeded"
+                        ]
+                      },
+                      "giftCertificateCannotBeUsedWithDiscount": {
+                        "type": "string"
+                      },
+                      "noDiscountCodesAdded": {
+                        "type": "string"
+                      },
+                      "noGiftCertificateCodesAdded": {
+                        "type": "string"
+                      },
+                      "companyAddress": {
+                        "type": "object",
+                        "fields": {
+                          "buildingNumber": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": "string"
+                          },
+                          "countryCode": {
+                            "type": "string"
+                          },
+                          "street": {
+                            "type": "string"
+                          },
+                          "zipCode": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "companyIdentification": {
+                        "type": "string"
+                      },
+                      "companyName": {
+                        "type": "string"
+                      },
+                      "confirm": {
+                        "type": "string"
+                      },
+                      "contactPerson": {
+                        "type": "object",
+                        "fields": {
+                          "email": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "phone": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "cvr": {
+                        "type": "string"
+                      },
+                      "cvrNumber": {
+                        "type": "string"
+                      },
+                      "ean": {
+                        "type": "string"
+                      },
+                      "eanNumber": {
+                        "type": "string"
+                      },
+                      "fetchData": {
+                        "type": "string"
+                      },
+                      "poNumber": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "applyFilters": {
+                        "type": "string"
+                      },
+                      "clearFilters": {
+                        "type": "string"
+                      },
+                      "noEventsFound": {
+                        "type": "string"
+                      },
+                      "business": {
+                        "type": "string"
+                      },
+                      "private": {
+                        "type": "string"
+                      },
+                      "purchaseFee": {
+                        "type": "string"
+                      },
+                      "extendOrderTimeout": {
+                        "type": "object",
+                        "fields": {
+                          "accept": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "utcWarning": {
+                        "type": "object",
+                        "fields": {
+                          "accept": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "button": {
+                        "type": "string"
+                      },
+                      "confirmationSent": {
+                        "type": "string"
+                      },
+                      "join": {
+                        "type": "string"
+                      },
+                      "successfulSignup": {
+                        "type": "string"
+                      },
+                      "anErrorOccurred": {
+                        "type": "string"
+                      },
+                      "noFakePayment": {
+                        "type": "string"
+                      },
+                      "paymentForOrderIsNotAllowed": {
+                        "type": "string"
+                      },
+                      "retryPayment": {
+                        "type": "string"
+                      },
+                      "hours": {
+                        "type": "string"
+                      },
+                      "phoneNumber": {
+                        "type": "string"
+                      },
+                      "addMoreCodes": {
+                        "type": "string"
+                      },
+                      "maxTickets": {
+                        "type": "string"
+                      },
+                      "maxTicketsReached": {
+                        "type": "string"
+                      },
+                      "noCodesAdded": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "one": {
+                        "type": "string"
+                      },
+                      "other": {
+                        "type": "string"
+                      },
+                      "order": {
+                        "type": "object",
+                        "fields": {
+                          "notOpen": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "price": {
+                        "type": "object",
+                        "fields": {
+                          "priceNotFound": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "ticket": {
+                        "type": "object",
+                        "fields": {
+                          "maxCountReached": {
+                            "type": "string"
+                          },
+                          "noMoreAvailableTickets": {
+                            "type": "string"
+                          },
+                          "reservationLimitExceeded": {
+                            "type": "string"
+                          },
+                          "reserverLimitExceeded": {
+                            "type": "string"
+                          },
+                          "ticketSaleClosedError": {
+                            "type": "string"
+                          },
+                          "ticketSelectionInvalid": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "close": {
+                        "type": "string"
+                      },
+                      "consecutiveSeats": {
+                        "type": "string"
+                      },
+                      "fee": {
+                        "type": "string"
+                      },
+                      "feeInformation": {
+                        "type": "string"
+                      },
+                      "noOrphanSeats": {
+                        "type": "string"
+                      },
+                      "seatSelectionMismatch": {
+                        "type": "string"
+                      },
+                      "buttons": {
+                        "type": "object",
+                        "fields": {
+                          "cancelAllItems": {
+                            "type": "string"
+                          },
+                          "cancelMarkedItems": {
+                            "type": "string"
+                          },
+                          "creditAllItems": {
+                            "type": "string"
+                          },
+                          "creditMarkedItems": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "cancel": {
+                        "type": "object",
+                        "fields": {
+                          "description": {
+                            "type": "string"
+                          },
+                          "enabledUntil": {
+                            "type": "string"
+                          },
+                          "noRefundNotice": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "credit": {
+                        "type": "object",
+                        "fields": {
+                          "description": {
+                            "type": "string"
+                          },
+                          "enabledUntil": {
+                            "type": "string"
+                          },
+                          "feeSurpassesAmountToBeCredited": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "expired": {
+                        "type": "string"
+                      },
+                      "selfCreditInfoBody": {
+                        "type": "string"
+                      },
+                      "selfCreditInfoHeader": {
+                        "type": "string"
+                      },
+                      "selfCreditInfoSummary": {
+                        "type": "string"
+                      },
+                      "no": {
+                        "type": "string"
+                      },
+                      "off": {
+                        "type": "string"
+                      },
+                      "on": {
+                        "type": "string"
+                      },
+                      "yes": {
+                        "type": "string"
+                      },
+                      "noTicketGeneration": {
+                        "type": "string"
+                      },
+                      "tickets": {
+                        "type": "string"
+                      },
+                      "noneAvailable": {
+                        "type": "string"
+                      },
+                      "noneAvailablePromotionCode": {
+                        "type": "string"
+                      },
+                      "acceptConditions": {
+                        "type": "string"
+                      },
+                      "acceptNewsletter": {
+                        "type": "string"
+                      },
+                      "acceptPlace2bookMarketing": {
+                        "type": "string"
+                      },
+                      "addCcEmailInfo": {
+                        "type": "string"
+                      },
+                      "approveWaitingListSignup": {
+                        "type": "string"
+                      },
+                      "doYouHaveADiscountCode": {
+                        "type": "string"
+                      },
+                      "doYouHaveAGiftCertificate": {
+                        "type": "string"
+                      },
+                      "doYouHaveAPromotionCode": {
+                        "type": "string"
+                      },
+                      "leaveMessage": {
+                        "type": "string"
+                      },
+                      "noTicketsNotification": {
+                        "type": "string"
+                      },
+                      "printTicket": {
+                        "type": "string"
+                      },
+                      "savePersonalInfo": {
+                        "type": "string"
+                      },
+                      "smsLink": {
+                        "type": "string"
+                      },
+                      "smsReminder": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "type": "string"
+                      },
+                      "errorMessage": {
+                        "type": "string"
+                      },
+                      "unsubscribed": {
+                        "type": "string"
+                      }
+                    },
+                    "optional": [
+                      "accept",
+                      "acceptConditions",
+                      "acceptNewsletter",
+                      "acceptNoCookies",
+                      "acceptPlace2bookMarketing",
+                      "addCcEmailInfo",
+                      "addMoreCodes",
+                      "anErrorOccurred",
+                      "applyFilters",
+                      "approveChosen",
+                      "approveConditions",
+                      "approveWaitingListSignup",
+                      "body",
+                      "business",
+                      "button",
+                      "buttons",
+                      "cancel",
+                      "clearFilters",
+                      "close",
+                      "companyAddress",
+                      "companyIdentification",
+                      "companyName",
+                      "confirm",
+                      "confirmationSent",
+                      "consecutiveSeats",
+                      "contactPerson",
+                      "content",
+                      "credit",
+                      "cvr",
+                      "cvrNumber",
+                      "description",
+                      "discountCannotBeUsedWithGiftCertificate",
+                      "doYouHaveADiscountCode",
+                      "doYouHaveAGiftCertificate",
+                      "doYouHaveAPromotionCode",
+                      "ean",
+                      "eanNumber",
+                      "errorMessage",
+                      "errors",
+                      "exception",
+                      "expired",
+                      "extendOrderTimeout",
+                      "fee",
+                      "feeInformation",
+                      "fetchData",
+                      "firstName",
+                      "giftCertificateCannotBeUsedWithDiscount",
+                      "header",
+                      "hours",
+                      "join",
+                      "label",
+                      "lastName",
+                      "leaveMessage",
+                      "marketingCookies",
+                      "maxTickets",
+                      "maxTicketsReached",
+                      "no",
+                      "noCodesAdded",
+                      "noDiscountCodesAdded",
+                      "noEventsFound",
+                      "noFakePayment",
+                      "noGiftCertificateCodesAdded",
+                      "noLimit",
+                      "noOrphanSeats",
+                      "noTicketGeneration",
+                      "noTicketsNotification",
+                      "noneAvailable",
+                      "noneAvailablePromotionCode",
+                      "off",
+                      "on",
+                      "one",
+                      "order",
+                      "other",
+                      "otherPleaseSpecify",
+                      "paymentForOrderIsNotAllowed",
+                      "phoneNumber",
+                      "poNumber",
+                      "price",
+                      "printTicket",
+                      "private",
+                      "purchaseFee",
+                      "required",
+                      "retryPayment",
+                      "savePersonalInfo",
+                      "seatSelectionMismatch",
+                      "selectionLimitsHint",
+                      "selfCreditInfoBody",
+                      "selfCreditInfoHeader",
+                      "selfCreditInfoSummary",
+                      "showOrderLines",
+                      "smsLink",
+                      "smsReminder",
+                      "successfulSignup",
+                      "text",
+                      "ticket",
+                      "tickets",
+                      "title",
+                      "unsubscribed",
+                      "utcWarning",
+                      "weekShorthand",
+                      "yes"
+                    ]
+                  },
+                  {
+                    "type": "record",
+                    "values": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              }
+            },
+            "scrollIndicator": {
+              "type": "object",
+              "fields": {
+                "scrollDown": {
+                  "type": "string"
+                }
+              }
+            },
+            "seatsIo": {
+              "type": "object",
+              "fields": {
+                "chartManager": {
+                  "type": "object",
+                  "fields": {
+                    "close": {
+                      "type": "string"
+                    },
+                    "defineChartRules": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "unknownEventmaker": {
+              "type": "object",
+              "fields": {
+                "info": {
+                  "type": "object",
+                  "fields": {
+                    "body": {
+                      "type": "string"
+                    },
+                    "header": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "unknownEvent": {
+              "type": "object",
+              "fields": {
+                "unknownEventHeader": {
+                  "type": "string"
+                },
+                "unknownEventInfo": {
+                  "type": "string"
+                }
+              }
+            },
+            "unknownGiftCertificate": {
+              "type": "object",
+              "fields": {
+                "unknownGiftCertificateHeader": {
+                  "type": "string"
+                },
+                "unknownGiftCertificateInfo": {
+                  "type": "string"
+                }
+              }
+            },
+            "validations": {
+              "type": "object",
+              "fields": {
+                "barcode": {
+                  "type": "string"
+                },
+                "cvr": {
+                  "type": "string"
+                },
+                "ean": {
+                  "type": "string"
+                },
+                "email": {
+                  "type": "object",
+                  "fields": {
+                    "domain": {
+                      "type": "object",
+                      "fields": {
+                        "invalid": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "invalid": {
+                      "type": "string"
+                    },
+                    "legacy": {
+                      "type": "string"
+                    },
+                    "notGmailCom": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "maxLength15": {
+                  "type": "string"
+                },
+                "maxSelections": {
+                  "type": "string"
+                },
+                "minSelections": {
+                  "type": "string"
+                },
+                "phone": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "string"
+                },
+                "salesWorkflow": {
+                  "type": "object",
+                  "fields": {
+                    "emailNotGmailCom": {
+                      "type": "string"
+                    },
+                    "emailNotValid": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "smsForm": {
+                  "type": "object",
+                  "fields": {
+                    "hoursCantBeBlank": {
+                      "type": "string"
+                    },
+                    "hoursMustBePositive": {
+                      "type": "string"
+                    },
+                    "phoneNumberTooLong": {
+                      "type": "string"
+                    },
+                    "phoneNumberTooShort": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "url": {
+                  "type": "object",
+                  "fields": {
+                    "invalid": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "view": {
+              "type": "object",
+              "fields": {
+                "error": {
+                  "type": "object",
+                  "fields": {
+                    "orderNotFound": {
+                      "type": "string"
+                    },
+                    "tryUpdating": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "order": {
+                  "type": "object",
+                  "fields": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "registration": {
+                  "type": "object",
+                  "fields": {
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "sales": {
+                  "type": "object",
+                  "fields": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "eventAdmin.eventMaker.eventMakerWidget.eventMakerList.descriptionHtml",
+          "outline": [
+            {
+              "tag": "span",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "eventAdmin.eventMaker.eventMakerWidget.genericWidget.descriptionHtml",
+          "outline": [
+            {
+              "tag": "span",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "path": "salesWorkflow.ieDeprecationWarningHtml",
+          "outline": [
+            {
+              "tag": "span",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 2,
+  "aborted": 0
+}

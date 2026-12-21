@@ -1,0 +1,443 @@
+{
+  "operation": "GET /da/sales/api/v2/events/:id",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "place2book.com",
+  "method": "GET",
+  "path": "/da/sales/api/v2/events/:id",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "accept-language": null,
+      "access-control-allow-origin": null,
+      "baggage": null,
+      "cookie": null,
+      "key-inflection": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "sentry-trace": null,
+      "traceparent": null,
+      "user-agent": null,
+      "x-place2book-api-v3-type": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "alt-svc": null,
+        "cache-control": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "nel": null,
+        "priority": null,
+        "referrer-policy": null,
+        "report-to": null,
+        "server": null,
+        "server-timing": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-permitted-cross-domain-policies": null,
+        "x-request-id": null,
+        "x-runtime": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "id": {
+              "type": "number"
+            },
+            "type": {
+              "type": "string"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "beginAt": {
+              "type": "string",
+              "format": "datetime"
+            },
+            "endAt": {
+              "type": "string",
+              "format": "datetime"
+            },
+            "saleOpenAt": {
+              "type": "null"
+            },
+            "saleCloseAt": {
+              "type": "null"
+            },
+            "timezone": {
+              "type": "string"
+            },
+            "currencyUnit": {
+              "type": "string"
+            },
+            "customFields": {
+              "type": "array"
+            },
+            "eventDetail": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "number"
+                },
+                "capacity": {
+                  "type": "number"
+                },
+                "descriptionLong": {
+                  "type": "string"
+                },
+                "descriptionShort": {
+                  "type": "null"
+                }
+              }
+            },
+            "eventMaker": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "seccode": {
+                  "type": "string"
+                }
+              }
+            },
+            "administrationFeePercentage": {
+              "type": "string"
+            },
+            "p2bAdministrationMinimumFeeAmount": {
+              "type": "number"
+            },
+            "fee": {
+              "type": "number"
+            },
+            "hasPromotionCodes": {
+              "type": "boolean"
+            },
+            "name": {
+              "type": "string"
+            },
+            "phoneNumberRequired": {
+              "type": "boolean"
+            },
+            "product": {
+              "type": "object",
+              "fields": {}
+            },
+            "purchaseMaxCount": {
+              "type": "number"
+            },
+            "showSalesPeriod": {
+              "type": "boolean"
+            },
+            "seccode": {
+              "type": "string"
+            },
+            "services": {
+              "type": "array"
+            },
+            "state": {
+              "type": "string"
+            },
+            "showDiscountVoucherField": {
+              "type": "boolean"
+            },
+            "showTicketCodeField": {
+              "type": "boolean"
+            },
+            "showGiftCertificateField": {
+              "type": "boolean"
+            },
+            "tickets": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "number"
+                  },
+                  "priceType": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "null"
+                  },
+                  "quantities": {
+                    "type": "number"
+                  },
+                  "maxcount": {
+                    "type": "null"
+                  },
+                  "mincount": {
+                    "type": "number"
+                  },
+                  "soldOut": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "position": {
+                    "type": "number"
+                  },
+                  "priceAmount": {
+                    "type": "number"
+                  },
+                  "vatAmount": {
+                    "type": "number"
+                  },
+                  "promotionCodes": {
+                    "type": "null"
+                  },
+                  "fee": {
+                    "type": "number"
+                  },
+                  "totalAmount": {
+                    "type": "number"
+                  },
+                  "category": {
+                    "type": "string"
+                  },
+                  "ticketsDisabled": {
+                    "type": "boolean"
+                  },
+                  "remainingTickets": {
+                    "type": "number"
+                  },
+                  "groupNo": {
+                    "type": "number"
+                  },
+                  "securityDepositEnabled": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "venue": {
+              "type": "object",
+              "fields": {
+                "id": {
+                  "type": "number"
+                },
+                "address1": {
+                  "type": "string"
+                },
+                "address2": {
+                  "type": "string"
+                },
+                "city": {
+                  "type": "string"
+                },
+                "county": {
+                  "type": "null"
+                },
+                "globalizeCountryCode": {
+                  "type": "string"
+                },
+                "phoneCountryCode": {
+                  "type": "null"
+                },
+                "phoneNumber": {
+                  "type": "null"
+                },
+                "postal": {
+                  "type": "string",
+                  "format": "numeric"
+                },
+                "mapsLink": {
+                  "type": "string"
+                }
+              }
+            },
+            "venueName": {
+              "type": "string"
+            },
+            "allowMobileTickets": {
+              "type": "boolean"
+            },
+            "allowEventMessage": {
+              "type": "boolean"
+            },
+            "allowCcEmail": {
+              "type": "boolean"
+            },
+            "ccEmailRequired": {
+              "type": "boolean"
+            },
+            "personalInformationSettings": {
+              "type": "string"
+            },
+            "eventWebsiteOrganizerName": {
+              "type": "string"
+            },
+            "salesWorkflowBackground": {
+              "type": "null"
+            },
+            "salesWorkflowBanner": {
+              "type": "null"
+            },
+            "salesWorkflowLogo": {
+              "type": "string"
+            },
+            "salesWorkflowEventImage": {
+              "type": "string"
+            },
+            "salesWorkflowPersonalInformationPhoto": {
+              "type": "null"
+            },
+            "salesWorkflowAdditionalsImage": {
+              "type": "null"
+            },
+            "templateBackground": {
+              "type": "null"
+            },
+            "allowNewsletterAcceptance": {
+              "type": "boolean"
+            },
+            "allowPlace2bookMarketingConsent": {
+              "type": "boolean"
+            },
+            "facebookPixelId": {
+              "type": "string",
+              "format": "numeric"
+            },
+            "metaPixelId": {
+              "type": "string",
+              "format": "numeric"
+            },
+            "showRemainingTickets": {
+              "type": "boolean"
+            },
+            "showMoreFromEm": {
+              "type": "boolean"
+            },
+            "dayTicketsEnabled": {
+              "type": "boolean"
+            },
+            "contactInfo": {
+              "type": "string"
+            },
+            "soldOut": {
+              "type": "boolean"
+            },
+            "acceptTermsUrl": {
+              "type": "string"
+            },
+            "selfCreditingEnabled": {
+              "type": "boolean"
+            },
+            "remainingTickets": {
+              "type": "number"
+            },
+            "showCapacity": {
+              "type": "boolean"
+            },
+            "reminderSmsFeePrice": {
+              "type": "number"
+            },
+            "mobileTicketSmsPrice": {
+              "type": "number"
+            },
+            "openHoursEnabled": {
+              "type": "boolean"
+            },
+            "opensTime": {
+              "type": "null"
+            },
+            "closesTime": {
+              "type": "null"
+            },
+            "doorsOpenEnabled": {
+              "type": "boolean"
+            },
+            "doorsOpenAt": {
+              "type": "string",
+              "format": "datetime"
+            },
+            "saleClosed": {
+              "type": "boolean"
+            },
+            "theme": {
+              "type": "object",
+              "fields": {
+                "color": {
+                  "type": "string"
+                },
+                "bodyFontFamily": {
+                  "type": "null"
+                },
+                "headerFontFamily": {
+                  "type": "null"
+                }
+              }
+            },
+            "waitingListHeader": {
+              "type": "null"
+            },
+            "waitingListText": {
+              "type": "null"
+            },
+            "priceDetails": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "name": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "number"
+                  },
+                  "mincount": {
+                    "type": "number"
+                  },
+                  "maxcount": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "eventDetail.descriptionLong",
+          "outline": [
+            {
+              "tag": "p",
+              "text": true,
+              "children": [
+                {
+                  "tag": "br",
+                  "many": true
+                }
+              ],
+              "many": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
