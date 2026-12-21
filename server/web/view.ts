@@ -16,7 +16,7 @@ export interface View { center: [number, number]; zoom: number }
 /** What each picture of the map shows, and the zoom it is made at (scripts/make-pictures.ts), near the ones its screens open at, so that its names are nearly their right size. A phone's map is tall and shows a little past the box. */
 export const PICTURED: Record<"phone" | "desk", { zoom: number; box: Box }> = { phone: { zoom: 10.45, box: [BOX[0], BOX[1] - 0.03, BOX[2], BOX[3] + 0.03] }, desk: { zoom: 11.3, box: BOX } };
 
-/** The visitor chose the dark theme (src/theme.ts). */
+/** The page is dark, as the system is or by the visitor's choice (src/theme.ts). */
 export const isDark = () => document.documentElement.dataset.theme === "dark";
 
 export interface Padding { top: number; right: number; bottom: number; left: number }
