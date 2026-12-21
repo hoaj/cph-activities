@@ -1,8 +1,8 @@
 ---
 name: citizen
-description: Use when the user asks what is on at Citizen, the cocktail bar on Valkendorfsgade in the city centre of Copenhagen, on a day or in a period: stand-up comedy nights in Danish and English (Cocktails & Comedy), live podcasts, the odd party. Reads its upcoming-events page on citizencph.dk: start, cheapest ticket, sold out or not, and the booking link. Read only.
+description: "Use when the user asks what is on at Citizen, the cocktail bar on Valkendorfsgade in the city centre of Copenhagen, on a day or in a period: stand-up comedy nights in Danish and English (Cocktails & Comedy), live podcasts, the odd party. Reads its upcoming-events page on citizencph.dk: start, cheapest ticket, sold out or not, and the booking link. Read only."
 ---
-<!-- version: 0.71.1 -->
+<!-- version: 0.71.2 -->
 
 # citizen
 

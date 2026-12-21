@@ -1,8 +1,8 @@
 ---
 name: theglobe
-description: Use when the user asks for a pub quiz in English, live music, or a party such as St. Patrick's Day at The Globe, the Irish pub at Nørregade 43 by Nørreport (Copenhagen K), or what is on there on a day or in a period. Reads the pub's own events page on the-globe.dk: Big Quiz Night every other Thursday, Guinness Pub Quiz, live music when there is any, with start, price per person and the pub's text. The football and rugby on its screens are left out. Read only.
+description: "Use when the user asks for a pub quiz in English, live music, or a party such as St. Patrick's Day at The Globe, the Irish pub at Nørregade 43 by Nørreport (Copenhagen K), or what is on there on a day or in a period. Reads the pub's own events page on the-globe.dk: Big Quiz Night every other Thursday, Guinness Pub Quiz, live music when there is any, with start, price per person and the pub's text. The football and rugby on its screens are left out. Read only."
 ---
-<!-- version: 0.71.1 -->
+<!-- version: 0.71.2 -->
 
 # theglobe
 

@@ -1,8 +1,8 @@
 ---
 name: migogkbh
-description: Use when the user asks what is on in Copenhagen on a day, a weekend or in a period, as MigogKBH's events calendar (migogkbh.dk/kalender) lists it: concerts, talks, markets, family, food and Christmas events, often small ones other calendars miss. Gives time, place (or only the district when the calendar names no house), categories, the cheapest ticket price and links to the event and its ticket seller. Single-day events only. Read only.
+description: "Use when the user asks what is on in Copenhagen on a day, a weekend or in a period, as MigogKBH's events calendar (migogkbh.dk/kalender) lists it: concerts, talks, markets, family, food and Christmas events, often small ones other calendars miss. Gives time, place (or only the district when the calendar names no house), categories, the cheapest ticket price and links to the event and its ticket seller. Single-day events only. Read only."
 ---
-<!-- version: 0.71.1 -->
+<!-- version: 0.71.2 -->
 
 # migogkbh
 

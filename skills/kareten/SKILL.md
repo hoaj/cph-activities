@@ -1,8 +1,8 @@
 ---
 name: kareten
-description: Use when the user asks what is on at Restaurant Kareten or its cellar bar Kellervenner (Hollænderdybet 1, Amagerbro), or for a stand-up night, a bingo night, Burns Night or a ticketed Christmas Eve or New Year's Eve dinner on Amager, on a day, a weekend or in a period. Reads the restaurant's own calendar on kareten.dk: its ticketed events, with start, sold out, the price when the text gives it, the event's text and the ticket link. Read only.
+description: "Use when the user asks what is on at Restaurant Kareten or its cellar bar Kellervenner (Hollænderdybet 1, Amagerbro), or for a stand-up night, a bingo night, Burns Night or a ticketed Christmas Eve or New Year's Eve dinner on Amager, on a day, a weekend or in a period. Reads the restaurant's own calendar on kareten.dk: its ticketed events, with start, sold out, the price when the text gives it, the event's text and the ticket link. Read only."
 ---
-<!-- version: 0.71.1 -->
+<!-- version: 0.71.2 -->
 
 # kareten
 

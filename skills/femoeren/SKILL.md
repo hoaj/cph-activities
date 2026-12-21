@@ -1,8 +1,8 @@
 ---
 name: femoeren
-description: Use when the user asks for concerts of Musikforeningen 5-øren, the music association on Amager that puts on rock, blues, jazz and tribute concerts at Poolen, Kulturhuset Islands Brygge, Skottegårdsskolen and other halls, on a day, a weekend or in a period. Reads the association's concert calendar on 5oeren.dk: time, place, price, sold out, the concert's text, and links to its page and tickets. Read only.
+description: "Use when the user asks for concerts of Musikforeningen 5-øren, the music association on Amager that puts on rock, blues, jazz and tribute concerts at Poolen, Kulturhuset Islands Brygge, Skottegårdsskolen and other halls, on a day, a weekend or in a period. Reads the association's concert calendar on 5oeren.dk: time, place, price, sold out, the concert's text, and links to its page and tickets. Read only."
 ---
-<!-- version: 0.71.1 -->
+<!-- version: 0.71.2 -->
 
 # femoeren
 

@@ -1,8 +1,8 @@
 ---
 name: bartof
-description: Use when the user asks for stand-up comedy, an open mic, a jazz or blues concert or a cosy café evening at Bartof Café (Nordre Fasanvej 46, Frederiksberg), or what is on there on a day, a weekend or in a period. Reads the café's own programme on bartofcafe.dk: the free weekly stand-up open mic and the Vinterjazz and other concerts, with start, price, the event's text and the ticket link. Read only.
+description: "Use when the user asks for stand-up comedy, an open mic, a jazz or blues concert or a cosy café evening at Bartof Café (Nordre Fasanvej 46, Frederiksberg), or what is on there on a day, a weekend or in a period. Reads the café's own programme on bartofcafe.dk: the free weekly stand-up open mic and the Vinterjazz and other concerts, with start, price, the event's text and the ticket link. Read only."
 ---
-<!-- version: 0.71.1 -->
+<!-- version: 0.71.2 -->
 
 # bartof
 
