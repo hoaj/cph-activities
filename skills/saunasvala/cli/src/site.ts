@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "saunasvala",
   repo: "hoaj/cph-activities",
-  version: "0.70.1",
+  version: "0.70.2",
   generatedWith: "0.35.3",
   origin: "https://sauna-svala.understory.io",
   graphqlPath: "/graphql",

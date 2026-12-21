@@ -2,7 +2,7 @@
 name: nordatlantens
 description: Use when the user asks for something Nordic in Copenhagen, about Iceland, Greenland or the Faroe Islands: an author evening in the literary salon NordOrd, a concert, a talk, a knitting workshop, the Nordatlantiske Filmdage, Arktisk Festival, Pakhusstrik or another event at Nordatlantens Brygge (Strandgade 91, Christianshavn), or what is on there on a day, a weekend or in a period. Reads the house's own calendar on nordatlantens.dk: each showing with start, end, price, the text and the ticket link. Read only.
 ---
-<!-- version: 0.70.1 -->
+<!-- version: 0.70.2 -->
 
 # nordatlantens
 

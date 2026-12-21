@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "nordhus",
   repo: "hoaj/cph-activities",
-  version: "0.70.1",
+  version: "0.70.2",
   generatedWith: "0.35.3",
   origin: "https://nordhus.dk",
   graphqlPath: "/graphql",

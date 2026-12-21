@@ -2,7 +2,7 @@
 name: mato
 description: Use when the user asks what is on in Copenhagen that venues and organisers announce on Instagram (bar and club nights, saunagus and wellness, workshops, food and drink evenings, film, sport, markets), or what MATO (ma.to) lists on a day, a weekend or in a period. Reads MATO's Copenhagen listing; every row links to the event's Instagram post (or the account), never to ma.to. Read only.
 ---
-<!-- version: 0.70.1 -->
+<!-- version: 0.70.2 -->
 
 # mato
 
