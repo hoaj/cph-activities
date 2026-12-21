@@ -259,31 +259,65 @@ let asked: string | null = null;
 async function load(): Promise<void> {
   const n = ++loading;
   const wanted = (asked = day());
+  const path = `/api/days/${wanted}`;
+  const answer = fetch(path, { signal: AbortSignal.timeout(30_000) }).then((r) => (r.ok ? r : null)).catch(() => null);
   if (data?.day !== wanted) {
     data = null;
     byId = new Map();
     render();
+    // as it was when it was last seen here, until the answer is in
+    const seen = await lastSeen(path);
+    const was = (await seen?.json().catch(() => null)) as Day | null | undefined;
+    if (n !== loading) return;
+    if (was) show(was, seen!.headers.get("etag"));
   }
   let got: Day | null = null;
   let tag: string | null = null;
+  const res = await answer;
   try {
-    const res = await fetch(`/api/days/${wanted}`, { signal: AbortSignal.timeout(30_000) });
-    if (!res.ok) throw new Error(String(res.status));
-    tag = res.headers.get("etag");
-    // the same day as is shown is not read again
-    got = data !== null && tag !== null && tag === etag ? data : await res.json();
+    if (res) {
+      tag = res.headers.get("etag");
+      // the same day as is shown is not read again
+      if (data !== null && tag !== null && tag === etag) got = data;
+      else {
+        const copy = res.clone();
+        got = await res.json();
+        void keepSeen(path, copy);
+      }
+    }
   } catch {}
   if (n !== loading) return;
   asked = null;
   loadedAt = Date.now();
   // what is shown stays; only a day with nothing to show says so
   if (!got) return data ? renderNotes() : render();
-  if (data !== null && tag !== null && tag === etag) return renderNotes();
+  if (got === data) renderNotes();
+  else show(got, tag);
+  // not in what was last seen: the event may be newer
+  openLinked();
+}
+function show(got: Day, tag: string | null): void {
   etag = tag;
   data = got;
   byId = new Map(got.places.map((p) => [p.id, p]));
   render();
-  openLinked();
+  // from here on the sheet slides to a new height; before, it only gets its first one
+  requestAnimationFrame(() => side.classList.add("slides"));
+}
+/** The days seen here before, each as it last was, so that the page has its events at once; the server's answer then takes their place. */
+const SEEN = "days";
+const lastSeen = async (path: string): Promise<Response | undefined> => {
+  try {
+    return await (await caches.open(SEEN)).match(path);
+  } catch {} // none in a private window or without https
+};
+async function keepSeen(path: string, res: Response): Promise<void> {
+  try {
+    const cache = await caches.open(SEEN);
+    await cache.put(path, res);
+    // the days gone by
+    for (const { url } of await cache.keys()) if (url.slice(-10) < today()) await cache.delete(url);
+  } catch {}
 }
 
 /** Today and the 13 days after, each null when it could not be had. */
@@ -1195,6 +1229,8 @@ function tick(): void {
 setInterval(tick, 5_000);
 document.addEventListener("visibilitychange", tick);
 void load();
+// the overview has its chips now: the sheet gets its height before it is first seen, not a frame after
+if (PHONE.matches) setSheet(sheet);
 if (multi()) void loadWeek();
 if (linkedPlace) void openLinkedPlace(linkedPlace);
 registerTools(showEvent, timeNow);
