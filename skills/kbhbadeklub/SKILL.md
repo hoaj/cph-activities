@@ -2,7 +2,7 @@
 name: kbhbadeklub
 description: "Use when the user asks for a saunagus (aufguss, a guided sauna session) by the harbour, a sauna evening at Fisketorvet, or Københavns Badeklub, the sauna and winter-bathing club with floating saunas at Havnebadet Fisketorvet and Islands Brygge, Copenhagen; or what guest gus sessions are on there on a day or in a period. Reads the club's own activity list on kbhbadeklub.dk: each Guest gus that non-members can book, with start, end, price and whether it is full. Read only."
 ---
-<!-- version: 0.72.1 -->
+<!-- version: 0.73.0 -->
 
 # kbhbadeklub
 

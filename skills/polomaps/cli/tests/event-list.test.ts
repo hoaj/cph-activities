@@ -60,10 +60,14 @@ describe("event list", () => {
     expect(out.complete).toBe(true);
   });
 
-  test("asks one page per venue, and a page that fails costs only the point", async () => {
+  test("asks one page per venue, and a page that is gone costs only the point", async () => {
     const { out, paths } = await run([event(), event({ id: "2", title: "Second", slug: "second" }), event({ id: "3", title: "Third", slug: "third", location: { name: "Elsewhere" } })], undefined, [], () => new Response("gone", { status: 404 }));
     expect(paths).toEqual(["/events/copenhagen", "/events/planted-night", "/events/third"]);
     expect(out.events.map((e: any) => e.point)).toEqual([null, null, null]);
+  });
+
+  test("a site that stops answering fails the run, so no row loses its point", async () => {
+    await expect(run([event()], undefined, [], () => new Response("busy", { status: 503 }))).rejects.toMatchObject({ kind: "network" });
   });
 
   test("one event from two posts is one row", async () => {

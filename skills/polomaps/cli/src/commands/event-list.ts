@@ -81,8 +81,9 @@ export default defineCommand({
       try {
         points.set(place, (await call(showEvent, { slug })).point);
       } catch (e) {
-        // a page that is gone costs its event the point, not the run its events
-        if (!(e instanceof Failure)) throw e;
+        // A page that is gone (404 is Drift) costs its event the point. When the site stops answering the run fails, so
+        // the map keeps the rows and points it has.
+        if (!(e instanceof Failure) || e.kind !== "drift") throw e;
         points.set(place, null);
       }
     }
