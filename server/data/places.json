@@ -60,5 +60,7 @@
   { "key": "a:sjællandsgade 12a", "name": "Sjællandsgade Bad", "lat": 55.693479, "lng": 12.553423 },
   { "key": "a:kattesundet 18", "name": "Centralhjørnet", "lat": 55.676762, "lng": 12.572058 },
   { "key": "a:dortheavej 61", "name": "Ungdomshuset", "lat": 55.708802, "lng": 12.523442 },
-  { "key": "n:sidste mole", "source": "facebook", "name": "Sidste Mole, Sydløbsvej", "lat": 55.636732, "lng": 12.540743 }
+  { "key": "n:sidste mole", "source": "facebook", "name": "Sidste Mole, Sydløbsvej", "lat": 55.636732, "lng": 12.540743 },
+  { "key": "n:rain dogs nv", "source": "facebook", "name": "Rain Dogs NV, Borgskrivervej 1", "lat": 55.709005, "lng": 12.538672 },
+  { "key": "a:borgskrivervej 1", "name": "Rain Dogs NV", "lat": 55.709005, "lng": 12.538672 }
 ]
