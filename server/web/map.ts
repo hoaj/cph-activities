@@ -1,4 +1,4 @@
-/** What is on the map (maplibre.ts): the areas, the stations, the pins and the card at a pin. */
+/** What is on the live map (maplibre.ts): the areas, the stations, the pins and the card at a pin. */
 import type maplibregl from "maplibre-gl";
 import type { LayerSpecification } from "maplibre-gl";
 import areas from "../data/areas-simple.geojson" with { type: "json" };
@@ -6,13 +6,8 @@ import stations from "../data/stations.geojson" with { type: "json" };
 import lines from "../data/transit-lines.geojson" with { type: "json" };
 import { t } from "./i18n";
 import { AREAS, type Place } from "./model";
+import { dress, frameOf, pinButton, type Options, type Pin } from "./view";
 
-type Box = [number, number, number, number];
-/** The box around the areas chosen; none chosen is the whole city. */
-const frameOf = (ids: string[]): Box => AREAS.filter((a) => !ids.length || ids.includes(a.id)).reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
-const CITY = frameOf([]);
-/** What there are tiles for: west, south, east, north. Outside it the map is empty. */
-const BOX: Box = [12.42, 55.58, 12.77, 55.75];
 const CARD = 520;
 /** Between the pin and the card. */
 const GAP = 20;
@@ -25,7 +20,7 @@ const pointer = matchMedia("(hover: hover) and (pointer: fine)");
 /** The S-train's and the Metro's colours, for their stations and lines; quieter than the events' pins. */
 const LINE: Record<string, string> = { S: "#c0392b", M: "#475569" };
 /** A station's badge by its mode: a white disc with a thin ring and its letter, side by side at a station of both. */
-function badge(mode: string): ImageData {
+export function badge(mode: string): ImageData {
   const d = 26; // 13 px at pixelRatio 2
   const c = document.createElement("canvas");
   c.width = d * mode.length + 2 * (mode.length - 1);
@@ -77,24 +72,6 @@ export const OVER: LayerSpecification[] = [
   },
 ];
 
-interface Padding { top: number; right: number; bottom: number; left: number }
-interface Pin { place: Place; n: number; on: boolean; color: string; now: boolean }
-/** `onLocated`: the visitor's place was looked for; `denied`: they said no, and the map will not get it. `peek`: what a pin under the mouse shows of its place, before it is pressed; null, nothing. */
-export interface Options { padding: () => Padding; onPin: (id: string) => void; onEmpty: () => void; onLocated: (denied: boolean) => void; peek: (id: string) => HTMLElement | null }
-
-/** What the map is made with, beside its style. */
-export const common = (o: Options) => ({
-  bounds: CITY,
-  fitBoundsOptions: { padding: o.padding() },
-  // a phone's map is a strip over the sheet: the city fits under the buttons only if the map may show more than the tiles
-  maxBounds: matchMedia("(max-width: 760px)").matches ? [BOX[0] - 0.2, BOX[1] - 0.08, BOX[2] + 0.2, BOX[3] + 0.08] as Box : BOX,
-  attributionControl: false as const, // index.html has ours
-  dragRotate: false,
-  pitchWithRotate: false,
-  touchPitch: false,
-  locale: { "Map.Title": t.mapTitle },
-});
-
 /** The pins, the card and the moves. `lib` is given, so that this file is not what loads it. */
 export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTMLElement, o: Options) {
   map.touchZoomRotate.disableRotation();
@@ -134,14 +111,13 @@ export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTM
       const ids = new Set(pins.map((p) => p.place.id));
       for (const [id, m] of markers) if (!ids.has(id)) (m.remove(), markers.delete(id));
       if (peeked && !ids.has(peeked.id)) unpeek();
-      for (const { place, n, on, color, now } of pins) {
+      for (const pin of pins) {
+        const { place } = pin;
         const { lng, lat } = place.point!;
         let m = markers.get(place.id);
         if (!m) {
-          const el = document.createElement("button");
-          el.type = "button";
-          el.dataset.place = place.id;
-          el.addEventListener("click", (e) => (e.stopPropagation(), unpeek(), o.onPin(place.id)));
+          const el = pinButton(place.id, o);
+          el.addEventListener("click", unpeek);
           el.addEventListener("mouseenter", () => {
             const content = pointer.matches && !el.classList.contains("on") ? o.peek(place.id) : null;
             unpeek();
@@ -151,13 +127,7 @@ export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTM
           m = new lib.Marker({ element: el }).setLngLat([lng, lat]).addTo(map);
           markers.set(place.id, m);
         }
-        const el = m.setLngLat([lng, lat]).getElement();
-        el.classList.add("pin");
-        el.classList.toggle("on", on);
-        el.classList.toggle("now", now);
-        el.style.setProperty("--c", color);
-        el.setAttribute("aria-label", `${place.name || place.address || t.where}, ${t.pin(n)}`);
-        el.style.zIndex = String(on ? 60 : Math.min(n, 40));
+        dress(m.setLngLat([lng, lat]).getElement(), pin);
       }
     },
     /** The card at a pin, or none. */
