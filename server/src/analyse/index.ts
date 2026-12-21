@@ -10,27 +10,33 @@ import type { Log } from "../log";
 import { placedDay, type PlacedDay } from "../places";
 import type { Store } from "../store";
 
-export const CATEGORIES = ["koncert", "klub", "scene", "kunst", "film", "marked", "mad", "workshop", "sport", "spil", "andet"] as const;
+export const CATEGORIES = ["koncert", "klub", "scene", "kunst", "marked", "mad", "workshop", "wellness", "sport", "spil", "leg", "andet"] as const;
 export type Category = (typeof CATEGORIES)[number];
 /** Each category's kinds, the chips inside it on the page; an event of none of them has none. */
 export const SUBCATEGORIES = {
-  koncert: ["rock-pop", "jazz", "klassisk", "faellessang", "hiphop", "folk"],
+  koncert: ["rock-pop", "jazz", "klassisk", "faellessang", "folk"],
   klub: ["klubnat", "fest", "dansefest"],
-  scene: ["teater", "comedy", "dans", "opera", "foredrag", "litteratur"],
-  kunst: ["udstilling", "museum", "rundvisning", "byvandring"],
-  film: ["biograf", "opera", "festival"],
+  scene: ["teater", "comedy", "opera", "foredrag"],
+  kunst: ["udstilling", "rundvisning", "byvandring"],
   marked: ["jul", "loppe", "design", "mad"],
   mad: ["faellesspisning", "smagning", "middag", "kursus"],
-  workshop: ["tegning", "keramik", "tekstil", "reparation", "skrivning", "krea"],
-  sport: ["yoga", "dans", "meditation", "loeb", "traening", "tilskuer"],
-  spil: ["quiz", "bingo", "braetspil", "barspil"],
-  andet: ["snak", "dating", "legestue", "ceremoni"],
+  workshop: ["tegning", "keramik", "tekstil", "skrivning", "krea"],
+  wellness: ["yoga", "sauna", "meditation"],
+  sport: ["loeb", "dans", "traening", "tilskuer"],
+  spil: ["quiz", "braetspil", "barspil"],
+  leg: ["legestue", "ferie", "unge"],
+  andet: ["snak", "dating"],
 } as const satisfies Record<Category, readonly string[]>;
-/** A category of the prompt before 9, and where it is now: answers under the prompt before are served until asked again. */
-const BEFORE: Record<string, [Category, string | null]> = { comedy: ["scene", "comedy"], foredrag: ["scene", "foredrag"], udstilling: ["kunst", null] };
+/** A category, or a category's kind, of an older prompt, and where it is now: answers under the prompt before are served until asked again. Before 9: comedy, foredrag, udstilling; before 11: film, and the kinds that moved or merged. */
+const BEFORE: Record<string, [Category, string | null]> = {
+  comedy: ["scene", "comedy"], foredrag: ["scene", "foredrag"], udstilling: ["kunst", null],
+  film: ["scene", null], "film/opera": ["scene", "opera"], "koncert/hiphop": ["koncert", "rock-pop"], "scene/dans": ["scene", "opera"], "scene/litteratur": ["scene", "foredrag"],
+  "kunst/museum": ["kunst", "udstilling"], "workshop/reparation": ["workshop", "tekstil"], "spil/bingo": ["spil", "quiz"],
+  "sport/yoga": ["wellness", "yoga"], "sport/meditation": ["wellness", "meditation"], "andet/ceremoni": ["wellness", "meditation"], "andet/legestue": ["leg", "legestue"],
+};
 /** An answer under an older prompt in today's categories; today's as it is. */
 export function upgraded<A extends { category: string; subcategory?: string | null }>(a: A): A & { category: Category; subcategory: string | null } {
-  const [category, subcategory] = BEFORE[a.category] ?? [a.category as Category, a.subcategory ?? null];
+  const [category, subcategory] = BEFORE[`${a.category}/${a.subcategory}`] ?? BEFORE[a.category] ?? [a.category as Category, a.subcategory ?? null];
   return { ...a, category, subcategory };
 }
 export const LANGUAGES = ["da", "en", "none"] as const;
@@ -76,75 +82,68 @@ export interface LlmConfig {
 }
 
 /** Raised when the prompt or the answer's shape changes, so every event is asked again. */
-export const PROMPT_VERSION = 10;
+export const PROMPT_VERSION = 11;
 const TEXT_MAX = 1500;
 
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
 {"category": string, "subcategory": string|null, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "reason": string, "access": "open"|"members"|"course"|"service"|"aid"|"advert", "startTime": string|null}
 
 category, exactly one of, each thing in one only; subcategory, exactly one of those listed under it, or null when none fits:
-- "koncert": music to listen to or to sing along: a concert, live music, a jazz night, a choir's concert, a sing-along
-  - "rock-pop": rock, pop, indie, punk, metal, singer-songwriter, a band at a music venue, a tribute band
-  - "jazz": jazz, blues, soul, funk, swing, a big band, a jam session
-  - "klassisk": classical music, an orchestra, chamber music, opera arias in concert, a choir's concert, organ and church music, a Christmas concert in a church
-  - "faellessang": singing together: a sing-along (fællessang), morning song (morgensang), højskolesang, a choir or song circle one joins to sing in
-  - "hiphop": hip hop, rap, electronic music played live
-  - "folk": folk, world music, a fiddler (spillemand), music of a country or a people
-- "klub": nightlife only: a club night, a DJ, a party, a dance night. A church's, seniors' or youth club is not klub
-  - "klubnat": a club night with DJs: techno, house, electronic, a rave
-  - "fest": a party at a bar or a venue, a Christmas or New Year's party, a bar night with a DJ
-  - "dansefest": a dance night to dance in pairs or together: salsa, swing, tango, a ball (bal), reggaeton
-- "scene": live on a stage, to watch or to listen to: theatre, comedy, dance, opera, a talk, a reading
-  - "teater": theatre, a comic play (komedie, farce), children's and family theatre even when funny or improvised, a revue (revy), a drag show, circus, a performance
-  - "comedy": comedy to watch: stand-up, a comedy club night, a comedy open mic, improv comedy, a comedian's show or a roast, a live comedy podcast recording. Not a comic play (teater), not a drag show (teater), not drag bingo (spil)
-  - "dans": dance and ballet to watch
-  - "opera": opera, operetta and musical on a stage
-  - "foredrag": a talk, a debate, a lecture, a conversation on a stage, a book launch, an author meeting, a city guide's talk indoors
-  - "litteratur": reading together or aloud (fælleslæsning, højtlæsning), a book club, poetry, a poetry slam, story time
-- "kunst": art and the city's history to look at: a museum, an exhibition, an art installation, a guided tour, a city walk (byvandring), a tower climb, a mystery or history walk
-  - "udstilling": an exhibition, an opening (fernisering), a gallery, an art installation, an open studio
-  - "museum": a museum's own day, free entry, an evening at a museum (a LATE)
-  - "rundvisning": a guided tour of a building, a museum or an exhibition, a tower climb
-  - "byvandring": a walk with a guide through the city, a mystery, history or sound walk
-- "film": any screening in a cinema, an opera or ballet broadcast too
-  - "biograf": a film, a film club, a children's film
-  - "opera": an opera, ballet or theatre broadcast on the screen
-  - "festival": a film festival, a premiere, a screening with a talk after
-- "marked": a flea market, a Christmas market, a craft or design market, a food market
-  - "jul": a Christmas or winter market
+- "koncert": music to listen to: a concert, live music, a jazz night, a choir's concert. File a Christmas or New Year's concert by its music, not by the season or the church it is in. A DJ night is klub; a sound bath or a ceremonial song circle is wellness
+  - "rock-pop": rock, pop, indie, punk, metal, a band at a music venue, a tribute band, hip hop, rap, electronic music played live, a pop singer's Christmas concert
+  - "jazz": jazz, blues, soul, funk, swing, a big band, a jam session, a jazz singer's Christmas concert
+  - "klassisk": an orchestra, chamber music, a choir's concert, organ and church music, opera arias or tenor songs in concert, Messiah, a classical New Year's gala
+  - "faellessang": only when the audience sings: fællessang, morgensang, højskolesang, karaoke, babysalmesang, a children's sing-along, a band that plays for the room to sing. A concert by a singer is not faellessang, even a cosy Christmas one
+  - "folk": folk, world music, a fiddler (spillemand), viser, Nordic, Arabic or Latin music, an acoustic singer-songwriter, a listening room
+- "klub": nightlife only: a club night, a DJ, a party, a social dance night. A church's, seniors' or youth club is not klub; a dinner with no party after is mad
+  - "klubnat": at a nightclub or with a DJ line-up: techno, house, trance, a rave, a nightclub's New Year. The place decides: a nightclub is klubnat, anywhere else is fest
+  - "fest": a party at a bar, a restaurant, a hotel, a university or a venue that is not a nightclub: a New Year's Eve party, a julefrokost or Christmas party anyone may buy a ticket to
+  - "dansefest": a social dance night: salsa, bachata, swing, tango, a ball (bal), a dance jam, also with a short class first. A dance class alone is sport
+- "scene": live on a stage, to watch or to listen to: theatre, comedy, opera, ballet, a musical, a talk, a reading; also any screening: a film, a film club, a church cinema, a children's film (subcategory null), an opera or ballet broadcast on a cinema screen (opera), and a planetarium show
+  - "teater": theatre, a comic play (komedie, farce), children's and family theatre even when funny or improvised, a musical story for children, a revue (revy), a drag show, circus, a performance
+  - "comedy": comedy to watch: stand-up, a comedy club night, a comedy open mic, improv comedy, a comedian's show or a roast, a satirical music act, a live comedy podcast recording. Not a comic play (teater), not a drag show (teater), not drag bingo (spil)
+  - "opera": opera, operetta, ballet and dance to watch, a musical on a stage, and opera or ballet broadcast on a cinema screen
+  - "foredrag": a talk, a debate, a lecture, a conversation on a stage, an author meeting, a book launch, reading aloud (højtlæsning, fælleslæsning), a book club, poetry, a poetry slam, story time, a planetarium show
+- "kunst": art and the city's history to look at: a museum, an exhibition, an art installation, a guided tour, a tower climb, a guided walk
+  - "udstilling": an exhibition, an opening (fernisering), a gallery, an art installation, an open studio, a museum's own day, free entry, an evening at a museum (a LATE), a museum game
+  - "rundvisning": a guided tour inside a building, a museum, a historic home or an exhibition; a tower climb
+  - "byvandring": a walk outdoors with a guide: a city, mystery or murder, history or sound walk, a guided bird or nature walk
+- "marked": a market with stalls: a Christmas market, a flea or swap market, a craft or design market, a food market
+  - "jul": a Christmas or winter market, Christmas in Tivoli, a Christmas tree sale with stalls
   - "loppe": a flea market (loppemarked), a swap market (byttemarked), vintage, second hand
   - "design": a craft, art or design market
   - "mad": a food market, street food
-- "mad": food or drink: a tasting, a dinner, a baking or cooking course (never workshop)
-  - "faellesspisning": eating together: fællesspisning, a folk kitchen (folkekøkken), a long table, a community dinner
-  - "smagning": a tasting of wine, beer, spirits or food
-  - "middag": a dinner, a brunch or a feast to book, a food experience
-  - "kursus": a cooking or baking course
-- "workshop": making an object yourself: crafts, painting, drawing, ceramics, sewing, knitting, a repair café. Not cooking (mad), not dance or yoga (sport)
-  - "tegning": drawing, painting, croquis, print making, collage, watercolour
+- "mad": food or drink is the point: a tasting, a dinner, eating together, a baking or cooking course (never workshop)
+  - "faellesspisning": eating together: fællesspisning, a folk kitchen (folkekøkken), a long table, a community dinner, a Christmas Eve dinner open to all
+  - "smagning": a tasting of wine, champagne, beer, spirits or food
+  - "middag": a dinner, a brunch, a New Year's menu or a feast to book, a food experience
+  - "kursus": a one-time cooking, baking or chocolate course
+- "workshop": making an object yourself: crafts, painting, drawing, ceramics, sewing, knitting, writing, a repair café. Not cooking (mad), not dance (sport), not yoga (wellness)
+  - "tegning": drawing, painting, croquis, print making, watercolour, paint and wine
   - "keramik": ceramics, clay, pottery
-  - "tekstil": knitting, crochet, sewing, embroidery, weaving, a knitting café
-  - "reparation": a repair café, mending, upcycling, recycling
-  - "skrivning": a writing workshop
-  - "krea": an open workshop, crafts and decorations, paper flowers, beads, a krea café, a family workshop
-- "sport": sport and the body: exercise, a run, a walk to move, yoga, pilates, a dance class, meditation, a sound bath, breathwork, a sauna ritual, and a match to watch
-  - "yoga": yoga, pilates
-  - "dans": dancing yourself: a dance class, a dance workshop, free dance, conscious dance
-  - "meditation": meditation, mindfulness, a sound bath, breathwork, a retreat day, a silent walk
-  - "loeb": a run, a running club, a walk to move
-  - "traening": training and games played yourself: a gym, badminton, an open hall, a holiday sports camp, winter bathing
-  - "tilskuer": a match or a race to watch
-- "spil": games: board games, card and dice games, chess, darts, Magic, Warhammer, a quiz (a football quiz too), bingo, banko, drag bingo
-  - "quiz": a quiz
-  - "bingo": bingo, banko, drag bingo, music bingo
+  - "tekstil": knitting, crochet, sewing, embroidery, weaving, a knitting café, mending, a repair café, upcycling
+  - "skrivning": a writing workshop or circle, songwriting
+  - "krea": an open workshop, crafts and decorations, paper flowers, beads, collage, flowers, a krea café, a family workshop
+- "wellness": calm for body and mind: yoga and pilates of any kind, a sauna or a saunagus (aufguss), a bath house, winter or ice bathing, spa, massage, meditation, mindfulness, breathwork, a retreat, a sound bath, a cacao or other ceremony. Never sport, even at a gym, a sports centre or a sports hall
+  - "yoga": yoga and pilates, whatever the pace (yin, flow, power), also with a walk or mindfulness
+  - "sauna": a sauna, a saunagus, a bath house, a spa, massage, winter bathing, an ice bath, a morning dip in the harbour
+  - "meditation": meditation, mindfulness, breathwork, a retreat day, a silent walk, a sound bath or sound journey, a cacao or other ceremony, a spiritual session, a ceremonial song circle
+- "sport": moving your body for sport or play, and a match to watch: a run, a run club, a walk to move, a dance class, a gym, a ball game, skating. Yoga, pilates, sauna and meditation are wellness; a holiday camp or a youth base is leg, whatever it does
+  - "loeb": a run, parkrun, a running club, a social run, a walk to move
+  - "dans": dancing yourself: a dance class or workshop, free, morning or conscious dance, dancing with a baby in your arms
+  - "traening": training or a sport played yourself: a gym, badminton, table tennis, an open hall, skating, training with a baby
+  - "tilskuer": a match, a race, a final, a battle or a contest to watch, a breakdance battle too
+- "spil": games: a quiz (a football quiz too), bingo, banko, board, card and dice games, chess, role-playing, Magic, Warhammer, darts, shuffleboard, pétanque
+  - "quiz": a quiz, a pub quiz, bingo, banko, music bingo, drag bingo
   - "braetspil": board games, card and dice games, chess, role-playing and miniature games, a games night
-  - "barspil": darts, shuffleboard, pétanque, billiards
-- "andet": anything else: a play room, a festival of mixed things, a language café
-  - "snak": a language café, a talk club, church coffee, an IT café, meeting people
-  - "dating": speed dating, a dating event
-  - "legestue": a play room, a holiday camp, a children's afternoon at a library
-  - "ceremoni": a ceremony, a cacao ceremony, a spiritual session
-
+  - "barspil": darts, shuffleboard, pétanque, billiards, table football
+- "leg": only play, or a holiday or youth programme, for children or young people that is not one activity of another category: a play room, a baby or toddler session, a children's Christmas party, a holiday camp, a youth base. A holiday camp or a youth base is leg whatever it does (sport, dance, crafts); children's theatre is scene, a family workshop workshop, a children's concert koncert
+  - "legestue": a play room, a toddler or baby session (tumlestue, babyrytmik), a children's Christmas party (juletræsfest), a treasure hunt or a children's afternoon at a library
+  - "ferie": a holiday camp or holiday programme for children up to about 12 (FerieCamp, LæseCamp), a sports or dance camp in the holidays
+  - "unge": an open offer only for young people of about 13 to 20, in the holidays too: a youth base (Ungebase), open gaming
+- "andet": meeting people, and anything that fits no other category (subcategory null then): a language café, church coffee, an open church, a community gathering, dating, a festival of mixed things
+  - "snak": a language café, a talk club, church coffee, an IT café, an open church, meeting people, a gathering at a church, open on Christmas Eve or Day for those alone
+  - "dating": speed dating, activity dating, a dating or singles event, a party or a dinner for singles
 forKids: true when it is made for children or families, false when children may come but it is not for them.
 minAge and maxAge: the youngest and the oldest age it is for, in whole years, each when the text says or plainly shows it, else null (a play for 3-8 years: 3 and 8; "fra 5 år": 5 and null; "for 4-10-årige": 4 and 10). Ages in months are not years: a month count is the age in whole years it falls in (babies 3-7 months: 0 and 0; 9-15 months: 0 and 1; 18-36 mdr.: 1 and 3). A school grade is its age (0. klasse is 6, 3. klasse is 9). Made for the whole family or for all ages, with no age given ("for hele familien", "alle aldre", "for store og små", a family show, a family day): 0 and null.
 adultsOnly: true for 18+ or what is plainly only for adults (a whisky tasting, a club night); false otherwise.

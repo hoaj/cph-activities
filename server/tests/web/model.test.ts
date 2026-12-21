@@ -175,9 +175,9 @@ describe("the filters", () => {
     expect(kindChosen(one, "spil")).toEqual({ whole: false, some: 1 });
     expect(toggleWhole(one, "spil")).toMatchObject({ kinds: ["spil"], subs: [] });
     expect(toggleWhole(toggleWhole(one, "spil"), "spil")).toMatchObject({ kinds: [], subs: [] });
-    const allBut = toggleSub({ ...NO_FILTERS, kinds: ["spil"] }, "spil", "bingo");
-    expect([allBut.kinds, allBut.subs]).toEqual([[], ["spil/quiz", "spil/braetspil", "spil/barspil"]]);
-    expect(toggleSub(allBut, "spil", "bingo")).toMatchObject({ kinds: ["spil"], subs: [] });
+    const allBut = toggleSub({ ...NO_FILTERS, kinds: ["spil"] }, "spil", "barspil");
+    expect([allBut.kinds, allBut.subs]).toEqual([[], ["spil/quiz", "spil/braetspil"]]);
+    expect(toggleSub(allBut, "spil", "barspil")).toMatchObject({ kinds: ["spil"], subs: [] });
     expect(toggleSub(one, "spil", "quiz")).toMatchObject({ kinds: [], subs: [] });
     expect(whatLabel({ ...NO_FILTERS, subs: ["scene/comedy"] })).toBe("Stand-up og comedy");
   });
@@ -231,7 +231,7 @@ describe("the filters", () => {
     expect(filtersOn({ ...NO_FILTERS, q: "jazz", kinds: ["koncert", "scene"], free: true })).toBe(4);
   });
   test("«Hvad?» answered: the first category and how many more, then for kids and free; nothing is everything", () => {
-    expect([whatLabel(NO_FILTERS), whatLabel({ ...NO_FILTERS, kinds: ["koncert"] }), whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene", "film"] })]).toEqual(["Alt", "Koncert", "Koncert +2"]);
+    expect([whatLabel(NO_FILTERS), whatLabel({ ...NO_FILTERS, kinds: ["koncert"] }), whatLabel({ ...NO_FILTERS, kinds: ["koncert", "scene", "wellness"] })]).toEqual(["Alt", "Koncert", "Koncert +2"]);
     expect([whatLabel({ ...NO_FILTERS, kinds: ["koncert"], kids: true, free: true }), whatLabel({ ...NO_FILTERS, free: true })]).toEqual(["Koncert, for børn, gratis", "Gratis"]);
     expect([areasFrom("9,frederiksberg,1,x"), areasFrom(""), areasFrom(null)]).toEqual([["1", "frederiksberg", "9"], [], []]);
     expect([whereLabel([]), whereLabel([AREAS[0]!.id]), whereLabel([AREAS[0]!.id, AREAS[1]!.id])]).toEqual(["Hele byen", AREAS[0]!.name, `${AREAS[0]!.name} +1`]);

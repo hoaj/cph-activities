@@ -26,7 +26,7 @@ describe("the answer", () => {
     expect(parseAnalysis(JSON.stringify(ANSWER))).toEqual(ANSWER);
     expect(parseAnalysis("```json\n" + JSON.stringify({ ...ANSWER, minAge: 3.4 }) + "\n```")).toEqual({ ...ANSWER, minAge: 3 });
   });
-  test("has one of the eleven categories, and one of its own kinds or none", () => {
+  test("has one of the twelve categories, and one of its own kinds or none", () => {
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "spil", subcategory: "quiz" }))).toMatchObject({ category: "spil", subcategory: "quiz" });
     expect(parseAnalysis(JSON.stringify({ ...ANSWER, category: "scene", subcategory: "comedy" }))).toMatchObject({ category: "scene", subcategory: "comedy" });
     // a kind of another category, or none it knows, is none; the answer stands
@@ -51,6 +51,25 @@ describe("the answer", () => {
     expect(upgraded({ category: "udstilling" })).toEqual({ category: "kunst", subcategory: null });
     expect(upgraded({ category: "koncert" })).toEqual({ category: "koncert", subcategory: null });
     expect(upgraded({ category: "spil", subcategory: "quiz" })).toEqual({ category: "spil", subcategory: "quiz" });
+  });
+  test("an answer under the prompt before 11 is read in today's categories: yoga and meditation as wellness, play rooms as play, film and the merged kinds where they went", () => {
+    const moved = (category: string, subcategory: string | null) => { const a = upgraded({ category, subcategory }); return [a.category, a.subcategory]; };
+    expect(moved("sport", "yoga")).toEqual(["wellness", "yoga"]);
+    expect(moved("sport", "meditation")).toEqual(["wellness", "meditation"]);
+    expect(moved("andet", "ceremoni")).toEqual(["wellness", "meditation"]);
+    expect(moved("andet", "legestue")).toEqual(["leg", "legestue"]);
+    expect(moved("film", "opera")).toEqual(["scene", "opera"]);
+    expect(moved("film", "biograf")).toEqual(["scene", null]);
+    expect([moved("koncert", "hiphop"), moved("scene", "dans"), moved("scene", "litteratur"), moved("kunst", "museum"), moved("workshop", "reparation"), moved("spil", "bingo")]).toEqual([["koncert", "rock-pop"], ["scene", "opera"], ["scene", "foredrag"], ["kunst", "udstilling"], ["workshop", "tekstil"], ["spil", "quiz"]]);
+    // what did not move stays, its kind too
+    expect([moved("sport", "loeb"), moved("andet", "dating"), moved("andet", null)]).toEqual([["sport", "loeb"], ["andet", "dating"], ["andet", null]]);
+    // every answer of the prompt before lands in a category and a kind of today's
+    for (const [c, ks] of Object.entries({ koncert: ["rock-pop", "jazz", "klassisk", "faellessang", "hiphop", "folk"], klub: ["klubnat", "fest", "dansefest"], scene: ["teater", "comedy", "dans", "opera", "foredrag", "litteratur"], kunst: ["udstilling", "museum", "rundvisning", "byvandring"], film: ["biograf", "opera", "festival"], marked: ["jul", "loppe", "design", "mad"], mad: ["faellesspisning", "smagning", "middag", "kursus"], workshop: ["tegning", "keramik", "tekstil", "reparation", "skrivning", "krea"], sport: ["yoga", "dans", "meditation", "loeb", "traening", "tilskuer"], spil: ["quiz", "bingo", "braetspil", "barspil"], andet: ["snak", "dating", "legestue", "ceremoni"] }))
+      for (const k of [...ks, null]) {
+        const [cat, sub] = moved(c, k);
+        expect(CATEGORIES).toContain(cat as never);
+        if (sub !== null) expect(SUBCATEGORIES[cat as keyof typeof SUBCATEGORIES] as readonly string[]).toContain(sub);
+      }
   });
   test("has the ages it is for in whole years, the oldest too", () => {
     const ages = (minAge: unknown, maxAge: unknown) => parseAnalysis(JSON.stringify({ ...ANSWER, forKids: true, minAge, maxAge }));
