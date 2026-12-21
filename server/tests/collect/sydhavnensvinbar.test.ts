@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FROM_CHROME } from "../../src/collect/collector";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2031-01-22";
@@ -21,11 +20,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe("sydhavnensvinbar", () => {
   test("is a source, read with plain fetch", () => {
     expect(SOURCES).toContain("sydhavnensvinbar");
-    expect(FROM_CHROME).not.toContain("sydhavnensvinbar");
+    expect(SOURCE_DEFS.sydhavnensvinbar.fromChrome).toBeUndefined();
   });
 
   test("a wine quiz at 99 kr., indoors, linking the page with its date chosen", () => {
-    expect(N.sydhavnensvinbar({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("sydhavnensvinbar", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "sydhavnensvinbar:900", source: "sydhavnensvinbar", kind: "event", title: "Planted VinQuiz", date: DATE, time: "18:00",
         venue: "Sydhavnens Vinbar", address: "Borgbjergsvej 52, 2450 København SV", area: "cph", priceMin: 99, free: false,
@@ -36,9 +35,9 @@ describe("sydhavnensvinbar", () => {
   });
 
   test("a sold-out tasting is not on sale; a cancelled one says so; another event has no category; only the asked day", () => {
-    expect(N.sydhavnensvinbar({ events: [row({ title: "Planted Champagnesmagning", soldOut: true })] }, DATE)[0]).toMatchObject({ categories: ["Wine tasting"], extra: { onSale: false } });
-    expect(N.sydhavnensvinbar({ events: [row({ title: "Planted Strikkeklub", cancelled: true })] }, DATE)[0]).toMatchObject({ categories: [], extra: { cancelled: true } });
-    expect(N.sydhavnensvinbar({ events: [row()] }, "2031-01-23")).toEqual([]);
+    expect(itemsOf("sydhavnensvinbar", { events: [row({ title: "Planted Champagnesmagning", soldOut: true })] }, DATE)[0]).toMatchObject({ categories: ["Wine tasting"], extra: { onSale: false } });
+    expect(itemsOf("sydhavnensvinbar", { events: [row({ title: "Planted Strikkeklub", cancelled: true })] }, DATE)[0]).toMatchObject({ categories: [], extra: { cancelled: true } });
+    expect(itemsOf("sydhavnensvinbar", { events: [row()] }, "2031-01-23")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the shop's events collection and maps its rows", async () => {

@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-12-18";
@@ -23,7 +23,7 @@ describe("icc", () => {
   });
 
   test("a show with its venue, start and end, age, text and own page, indoors, with no price", () => {
-    const [it] = N.icc({ events: [show()] }, DATE);
+    const [it] = itemsOf("icc", { events: [show()] }, DATE);
     expect(it).toMatchObject({
       id: "icc:P1@2026-12-18T20:00", source: "icc", kind: "event", title: "Planted Improv", date: DATE, time: "20:00", endTime: "21:30",
       venue: "The ICC Theatre", address: "Frederiksholms Kanal 2, 1220 København K", priceText: null, priceMin: null, free: null, ageFrom: 15,
@@ -32,12 +32,12 @@ describe("icc", () => {
   });
 
   test("sold out is not on sale; cancelled says so", () => {
-    expect(N.icc({ events: [show({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
-    expect(N.icc({ events: [show({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("icc", { events: [show({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
+    expect(itemsOf("icc", { events: [show({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
   });
 
   test("only the asked day", () => {
-    expect(N.icc({ events: [show()] }, "2026-12-19")).toEqual([]);
+    expect(itemsOf("icc", { events: [show()] }, "2026-12-19")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the shows page and maps its rows", async () => {

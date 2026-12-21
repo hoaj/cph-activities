@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-inipi-test-"));
@@ -18,7 +18,7 @@ describe("inipi", () => {
   test("is a source", () => expect(SOURCES).toContain("inipi"));
 
   test("a saunagus with its price, indoors; only the asked day; a sold-out one", () => {
-    expect(N.inipi({ events: [row(), row({ id: "planted-2", date: "2030-12-21" }), row({ id: "planted-3", title: "Julegus", soldOut: true })] }, DATE)).toEqual([
+    expect(itemsOf("inipi", { events: [row(), row({ id: "planted-2", date: "2030-12-21" }), row({ id: "planted-3", title: "Julegus", soldOut: true })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "inipi:planted-1", source: "inipi", kind: "event", title: "Saunagus", date: DATE, time: "17:00", endTime: "18:00", venue: "Inipi Amagerstrand",
         address: "Havkajakvej 8, 2300 København S", priceText: "200 kr.", priceMin: 200, priceMax: 200, free: false, audience: [], categories: ["Saunagus"], indoor: true,
@@ -29,10 +29,10 @@ describe("inipi", () => {
   });
 
   test("two at the same start are sold out only when both are", () => {
-    const sale = (...sold: (true | null)[]) => N.inipi({ events: sold.map((soldOut, i) => row({ id: `p${i}`, soldOut })) }, DATE).map((i) => i.extra.onSale);
+    const sale = (...sold: (true | null)[]) => itemsOf("inipi", { events: sold.map((soldOut, i) => row({ id: `p${i}`, soldOut })) }, DATE).map((i) => i.extra.onSale);
     expect(sale(true, null)).toEqual([null, null]);
     expect(sale(true, true)).toEqual([false, false]);
-    expect(N.inipi({ events: [row({ soldOut: true }), row({ id: "p2", time: "19:00" })] }, DATE).map((i) => i.extra.onSale)).toEqual([false, null]);
+    expect(itemsOf("inipi", { events: [row({ soldOut: true }), row({ id: "p2", time: "19:00" })] }, DATE).map((i) => i.extra.onSale)).toEqual([false, null]);
   });
 
   test("fetchDay runs the real command and maps its rows", async () => {

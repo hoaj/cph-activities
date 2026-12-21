@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-06";
@@ -23,7 +23,7 @@ describe("jernbanecafeen", () => {
   });
 
   test("an evening of live music with its start, end, place, text and page, indoors", () => {
-    expect(N.jernbanecafeen({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("jernbanecafeen", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "jernbanecafeen:planted-aften", source: "jernbanecafeen", kind: "event", title: "Live Music - Planted Band", date: DATE, time: "19:00", endTime: "22:00",
         venue: "Jernbanecaféen", address: "Reventlowsgade 16, 1651 København V", area: "cph", priceText: null, priceMin: null, priceMax: null, free: null,
@@ -34,13 +34,13 @@ describe("jernbanecafeen", () => {
   });
 
   test("a pub quiz with its fee", () => {
-    const [it] = N.jernbanecafeen({ events: [row({ title: "Tirsdags Pub-Quiz", priceMinDKK: 30, priceMaxDKK: 30, free: false, priceText: "Det koster 30 kr. at være med." })] }, DATE);
+    const [it] = itemsOf("jernbanecafeen", { events: [row({ title: "Tirsdags Pub-Quiz", priceMinDKK: 30, priceMaxDKK: 30, free: false, priceText: "Det koster 30 kr. at være med." })] }, DATE);
     expect(it).toMatchObject({ categories: ["Quiz"], priceMin: 30, priceMax: 30, free: false, priceText: "Det koster 30 kr. at være med." });
   });
 
   test("cancelled says so; only the asked day", () => {
-    expect(N.jernbanecafeen({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.jernbanecafeen({ events: [row()] }, "2030-12-07")).toEqual([]);
+    expect(itemsOf("jernbanecafeen", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("jernbanecafeen", { events: [row()] }, "2030-12-07")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the calendar page and maps its rows", async () => {

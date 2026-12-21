@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-frederiksbergbadene-test-"));
@@ -15,13 +15,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: 195, free: false, priceText: "DKK 195,00", soldOut: null, cancelled: false, url: "https://frederiksbergbadene.frederiksberg.dk/gus-gus-gus", ticketUrl: LIST,
   description: "Kurbad (65 minutter) med 3 saunagus. Kun onlinekøb. 12 ledige pladser.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.frederiksbergbadene({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("frederiksbergbadene", { events: [row(over)] }, DATE)[0]!;
 
 describe("frederiksbergbadene", () => {
   test("is a source", () => expect(SOURCES).toContain("frederiksbergbadene"));
 
   test("a saunagus session indoors, from 16, with its price; only the asked day", () => {
-    expect(N.frederiksbergbadene({ events: [row(), row({ id: "98683", date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("frederiksbergbadene", { events: [row(), row({ id: "98683", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "frederiksbergbadene:98682", source: "frederiksbergbadene", kind: "event", title: "Gus-gus-gus", date: DATE, time: "17:00", endTime: "18:05",
         venue: "Frederiksberg Svømmehal", address: "Helgesvej 29, 2000 Frederiksberg", priceText: "DKK 195,00", priceMin: 195, priceMax: 195, free: false, ageFrom: 16,

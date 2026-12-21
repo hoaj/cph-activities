@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-18";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-kappabar-test-"));
@@ -13,13 +13,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   id: "1913", title: "Planted Quiz", date: DATE, time: "19:00", endTime: null, venue: "Kappa Bar CPH", address: "Rådhusstræde 4A, 1466 København K", area: "cph",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://kappabar.dk/copenhagen/events/#post-1913", ticketUrl: null, description: null, ...over,
 });
-const one = (over: Record<string, unknown>) => N.kappabar({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("kappabar", { events: [row(over)] }, DATE)[0]!;
 
 describe("kappabar", () => {
   test("is a source", () => expect(SOURCES).toContain("kappabar"));
 
   test("a quiz, whose price the page does not state; only the asked day", () => {
-    expect(N.kappabar({ events: [row(), row({ id: "1916", date: "2030-12-25" })] }, DATE)).toEqual([
+    expect(itemsOf("kappabar", { events: [row(), row({ id: "1916", date: "2030-12-25" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "kappabar:1913", source: "kappabar", kind: "event", title: "Planted Quiz", date: DATE, time: "19:00", endTime: null, venue: "Kappa Bar CPH",
         address: "Rådhusstræde 4A, 1466 København K", priceText: null, priceMin: null, priceMax: null, free: null, audience: [], categories: ["Quiz"], indoor: true,

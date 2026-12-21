@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-11-21";
@@ -30,7 +30,7 @@ describe("club nights", () => {
   });
 
   test("culturebox: a night with its lineup, price, house age and own page, indoors", () => {
-    const [it] = N.culturebox({ houseAgeFrom: 18, events: [box()] }, DATE);
+    const [it] = itemsOf("culturebox", { houseAgeFrom: 18, events: [box()] }, DATE);
     expect(it).toMatchObject({
       id: "culturebox:11", source: "culturebox", kind: "event", title: "Planted Box Night", date: DATE, time: "23:00", endTime: "06:00", venue: "Planted Box",
       address: "Planted Gade 2", priceText: "120 kr.", priceMin: 120, priceMax: 150, free: false, ageFrom: 18, categories: ["Natklub"], indoor: true,
@@ -39,31 +39,31 @@ describe("club nights", () => {
   });
 
   test("culturebox: a night's own age limit beats the house limit", () => {
-    expect(N.culturebox({ houseAgeFrom: 18, events: [box({ ageFrom: 21 })] }, DATE)[0]!.ageFrom).toBe(21);
+    expect(itemsOf("culturebox", { houseAgeFrom: 18, events: [box({ ageFrom: 21 })] }, DATE)[0]!.ageFrom).toBe(21);
   });
 
   test("hangaren: the price text, the stated age, and indoor stays unknown", () => {
-    const [it] = N.hangaren({ events: [hangar()] }, DATE);
+    const [it] = itemsOf("hangaren", { events: [hangar()] }, DATE);
     expect(it).toMatchObject({ id: "hangaren:22", source: "hangaren", priceText: "100-140 kr.", priceMin: 100, priceMax: 140, ageFrom: 20, indoor: null, categories: ["Natklub"] });
     expect(it!.extra.description).toBe("Artist Four");
   });
 
   test("hangaren: an unstated age is not invented", () => {
-    expect(N.hangaren({ events: [hangar({ ageFrom: null })] }, DATE)[0]!.ageFrom).toBeNull();
+    expect(itemsOf("hangaren", { events: [hangar({ ageFrom: null })] }, DATE)[0]!.ageFrom).toBeNull();
   });
 
   test("a night belongs to the date it opens, not the morning it ends", () => {
-    expect(N.culturebox({ events: [box()] }, "2026-11-22")).toEqual([]);
-    expect(N.hangaren({ events: [hangar()] }, "2026-11-22")).toEqual([]);
+    expect(itemsOf("culturebox", { events: [box()] }, "2026-11-22")).toEqual([]);
+    expect(itemsOf("hangaren", { events: [hangar()] }, "2026-11-22")).toEqual([]);
   });
 
   test("a cancelled night says so", () => {
-    expect(N.hangaren({ events: [hangar({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.hangaren({ events: [hangar()] }, DATE)[0]!.extra.cancelled).toBeUndefined();
+    expect(itemsOf("hangaren", { events: [hangar({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("hangaren", { events: [hangar()] }, DATE)[0]!.extra.cancelled).toBeUndefined();
   });
 
   test("a free night costs 0", () => {
-    expect(N.hangaren({ events: [hangar({ free: true, priceMinDKK: null, priceMaxDKK: null })] }, DATE)[0]).toMatchObject({ free: true, priceMin: 0, priceMax: 0 });
+    expect(itemsOf("hangaren", { events: [hangar({ free: true, priceMinDKK: null, priceMaxDKK: null })] }, DATE)[0]).toMatchObject({ free: true, priceMin: 0, priceMax: 0 });
   });
 
   for (const source of ["culturebox", "hangaren"] as const) {

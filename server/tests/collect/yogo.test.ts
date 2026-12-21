@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-yogo-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: 125, free: false, priceText: "125 kr.", soldOut: null, cancelled: false, url: "https://sidstemole.dk", ticketUrl: "https://sidstesauna.yogo.dk/frontend/index.html#/schedule",
   description: "Planted gus med dukkert i havnen.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.yogo({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("yogo", { events: [row(over)] }, DATE)[0]!;
 
 describe("yogo", () => {
   test("is a source", () => expect(SOURCES).toContain("yogo"));
 
   test("a saunagus with its ticket price, indoors; only the asked day", () => {
-    expect(N.yogo({ events: [row(), row({ id: "sidstesauna-9002", date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("yogo", { events: [row(), row({ id: "sidstesauna-9002", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "yogo:sidstesauna-9001", source: "yogo", kind: "event", title: "Sauna Gus", date: DATE, time: "18:00", endTime: "19:15", venue: "Sidste Mole",
         address: "Sydløbsvej 3, 2450 København SV", priceText: "125 kr.", priceMin: 125, priceMax: 125, free: false, audience: [], categories: ["Saunagus"], indoor: true,

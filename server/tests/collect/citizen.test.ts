@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FROM_CHROME } from "../../src/collect/collector";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-18";
@@ -22,11 +21,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe("citizen", () => {
   test("is a source, read with plain fetch", () => {
     expect(SOURCES).toContain("citizen");
-    expect(FROM_CHROME).not.toContain("citizen");
+    expect(SOURCE_DEFS.citizen.fromChrome).toBeUndefined();
   });
 
   test("a comedy night at Citizen, from 75 kr., comedy, indoors", () => {
-    expect(N.citizen({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("citizen", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "citizen:ev1", source: "citizen", kind: "event", title: "Cocktails & Comedy - Dansk", date: DATE, time: "18:00",
         venue: "Citizen", address: "Valkendorfsgade 22, 1151 København K", area: "cph", priceText: "Fra 75 kr.", priceMin: 75, priceMax: null, free: false,
@@ -37,10 +36,10 @@ describe("citizen", () => {
   });
 
   test("a sold-out live podcast is a podcast not on sale; a party has no category; only the asked day", () => {
-    const [podcast] = N.citizen({ events: [row({ title: "Live Podcast - Hr & Fru Fuhlendorff", soldOut: true })] }, DATE);
+    const [podcast] = itemsOf("citizen", { events: [row({ title: "Live Podcast - Hr & Fru Fuhlendorff", soldOut: true })] }, DATE);
     expect(podcast).toMatchObject({ categories: ["Podcast"], extra: { onSale: false } });
-    expect(N.citizen({ events: [row({ title: "NYTÅRSAFTEN x Citizen" })] }, DATE)[0]).toMatchObject({ categories: [] });
-    expect(N.citizen({ events: [row()] }, "2030-12-19")).toEqual([]);
+    expect(itemsOf("citizen", { events: [row({ title: "NYTÅRSAFTEN x Citizen" })] }, DATE)[0]).toMatchObject({ categories: [] });
+    expect(itemsOf("citizen", { events: [row()] }, "2030-12-19")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the upcoming-events page and maps its rows", async () => {

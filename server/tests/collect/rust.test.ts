@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-rust-test-"));
@@ -25,7 +25,7 @@ describe("rust", () => {
   test("is a source", () => expect(SOURCES).toContain("rust"));
 
   test("a concert, linked to its tickets; only the asked day", () => {
-    expect(N.rust({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("rust", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "rust:8001", source: "rust", kind: "event", title: "Planted Band (UK)", date: DATE, time: "20:00", venue: "RUST", address: "Guldbergsgade 8, 2200 København N",
         priceText: "160 kr.", priceMin: 160, priceMax: 160, free: false, ageFrom: null, categories: ["Koncert"], indoor: true, url: "https://tickets.example/1",
@@ -35,10 +35,10 @@ describe("rust", () => {
   });
 
   test("the nightclub, a concert in another house, sold out and cancelled", () => {
-    expect(N.rust({ events: [row({ category: "NATKLUB", ageFrom: 21, ticketUrl: null })] }, DATE)[0]).toMatchObject({ categories: ["Natklub"], ageFrom: 21, url: "https://rust.dk/#event-8001" });
-    expect(N.rust({ events: [row({ venue: "Planted Kirke", address: null })] }, DATE)[0]).toMatchObject({ venue: "Planted Kirke", address: null });
-    expect(N.rust({ events: [row({ soldOut: true })] }, DATE)[0]!.extra).toMatchObject({ onSale: false });
-    expect(N.rust({ events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
+    expect(itemsOf("rust", { events: [row({ category: "NATKLUB", ageFrom: 21, ticketUrl: null })] }, DATE)[0]).toMatchObject({ categories: ["Natklub"], ageFrom: 21, url: "https://rust.dk/#event-8001" });
+    expect(itemsOf("rust", { events: [row({ venue: "Planted Kirke", address: null })] }, DATE)[0]).toMatchObject({ venue: "Planted Kirke", address: null });
+    expect(itemsOf("rust", { events: [row({ soldOut: true })] }, DATE)[0]!.extra).toMatchObject({ onSale: false });
+    expect(itemsOf("rust", { events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
   });
 
   test("fetchDay runs the real command on the front page and maps its rows", async () => {

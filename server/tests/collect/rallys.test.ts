@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FROM_CHROME } from "../../src/collect/collector";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-18";
@@ -21,11 +20,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe("rallys", () => {
   test("is a source, read from Chrome", () => {
     expect(SOURCES).toContain("rallys");
-    expect(FROM_CHROME).toContain("rallys");
+    expect(SOURCE_DEFS.rallys.fromChrome).toBe(true);
   });
 
   test("the quiz at Rallys, free, a quiz, indoors", () => {
-    expect(N.rallys({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("rallys", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `rallys:${DATE}-1830-rallys-quiz`, source: "rallys", kind: "event", title: "Rallys Quiz", date: DATE, time: "18:30",
         venue: "Rallys", address: "Mozartsvej 9, 2450 København SV", area: "cph", priceText: "GRATIS", priceMin: 0, priceMax: 0, free: true,
@@ -36,9 +35,9 @@ describe("rallys", () => {
   });
 
   test("an event elsewhere has no address and no indoor guess; only the asked day", () => {
-    const [crawl] = N.rallys({ events: [row({ title: "Pubcrawl", venue: "Sydhavnen", address: null, priceDKK: 125, free: false, priceText: "125 Kr" })] }, DATE);
+    const [crawl] = itemsOf("rallys", { events: [row({ title: "Pubcrawl", venue: "Sydhavnen", address: null, priceDKK: 125, free: false, priceText: "125 Kr" })] }, DATE);
     expect(crawl).toMatchObject({ venue: "Sydhavnen", address: null, indoor: null, categories: [], priceMin: 125 });
-    expect(N.rallys({ events: [row()] }, "2030-12-19")).toEqual([]);
+    expect(itemsOf("rallys", { events: [row()] }, "2030-12-19")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the front page and maps its rows", async () => {

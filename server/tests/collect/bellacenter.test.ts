@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-18";
@@ -23,7 +23,7 @@ describe("bellacenter", () => {
   });
 
   test("one day of a fair at Bella Center, indoors, with no clock", () => {
-    expect(N.bellacenter({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("bellacenter", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `bellacenter:testmesse-2030-2030-12-17-${DATE}`, source: "bellacenter", kind: "event", title: "Testmesse 2030", date: DATE, time: null,
         venue: "Bella Center Copenhagen", address: "Center Boulevard 5, 2300 København S", area: "cph", indoor: true, url: "https://testmesse.dk/",
@@ -33,8 +33,8 @@ describe("bellacenter", () => {
   });
 
   test("only the asked day; a cancelled event says so", () => {
-    expect(N.bellacenter({ events: [row()] }, "2030-12-19")).toEqual([]);
-    expect(N.bellacenter({ events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
+    expect(itemsOf("bellacenter", { events: [row()] }, "2030-12-19")).toEqual([]);
+    expect(itemsOf("bellacenter", { events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
   });
 
   test("fetchDay runs the real command on the events page and maps the public events of the day", async () => {

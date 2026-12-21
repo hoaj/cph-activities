@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-06";
@@ -22,7 +22,7 @@ describe("parken", () => {
   });
 
   test("a match with its start, place and page", () => {
-    expect(N.parken({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("parken", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "parken:fck-testby", source: "parken", kind: "event", title: "F.C. København-FC Testby", date: DATE, time: "18:45", venue: "Parken",
         address: "Per Henrik Lings Allé 2, 2100 København Ø", area: "cph", priceText: null, priceMin: null, categories: ["Fodbold"],
@@ -33,18 +33,18 @@ describe("parken", () => {
 
   test("a national-team match is football too", () => {
     for (const title of ["Danmark-Skotland", "Landskamp: Danmark - England", "Kvindelandskamp Danmark–Sverige"]) {
-      expect(N.parken({ events: [row({ title })] }, DATE)[0]!.categories).toEqual(["Fodbold"]);
+      expect(itemsOf("parken", { events: [row({ title })] }, DATE)[0]!.categories).toEqual(["Fodbold"]);
     }
   });
 
   test("a concert has no football category; cancelled says so", () => {
-    expect(N.parken({ events: [row({ title: "Planted Band" })] }, DATE)[0]!.categories).toEqual([]);
-    expect(N.parken({ events: [row({ title: "FCKing Band" })] }, DATE)[0]!.categories).toEqual([]);
-    expect(N.parken({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("parken", { events: [row({ title: "Planted Band" })] }, DATE)[0]!.categories).toEqual([]);
+    expect(itemsOf("parken", { events: [row({ title: "FCKing Band" })] }, DATE)[0]!.categories).toEqual([]);
+    expect(itemsOf("parken", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
   });
 
   test("only the asked day", () => {
-    expect(N.parken({ events: [row()] }, "2030-12-07")).toEqual([]);
+    expect(itemsOf("parken", { events: [row()] }, "2030-12-07")).toEqual([]);
   });
 
   test("fetchDay runs the real command on Parken's calendar page and maps its rows", async () => {

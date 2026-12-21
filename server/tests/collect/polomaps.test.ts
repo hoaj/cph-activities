@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-polomaps-test-"));
@@ -18,16 +18,16 @@ describe("polomaps", () => {
   test("is a source", () => expect(SOURCES).toContain("polomaps"));
 
   test("an evening at its venue's point, linking to the Instagram post; only the asked day", () => {
-    expect(N.polomaps({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("polomaps", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "polomaps:p1", source: "polomaps", title: "Planted Night", date: DATE, time: "20:00", venue: "Planted Bar", point: { lat: 55.7, lng: 12.5 }, categories: ["music"],
         url: "https://www.instagram.com/p/PlAnTeD123/", extra: { description: "A planted evening.", onSale: null },
       }),
     ]);
-    expect(N.polomaps({ events: [row({ soldOut: true, cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ onSale: false, cancelled: true });
+    expect(itemsOf("polomaps", { events: [row({ soldOut: true, cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ onSale: false, cancelled: true });
   });
 
-  test("leaves out venues whose own programme is a source", () => expect(N.polomaps({ events: [row({ account: "vegacph" })] }, DATE)).toEqual([]));
+  test("leaves out venues whose own programme is a source", () => expect(itemsOf("polomaps", { events: [row({ account: "vegacph" })] }, DATE)).toEqual([]));
 
   test("fetchDay runs the real command on the list and the event's page, and maps its rows", async () => {
     const event = { id: "p1", slug: "planted-night", title: "Planted Night", description: "Short", date: DATE, endDate: null, startTime: "19:00", location: { name: "Planted Bar" }, categories: ["food"], sourceUrl: "https://www.instagram.com/p/PlAnTeD123/", account: "plantedbar" };

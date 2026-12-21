@@ -3,9 +3,8 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FROM_CHROME } from "../../src/collect/collector";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-15";
@@ -21,11 +20,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 describe("ffi", () => {
   test("is a source, read with plain fetch", () => {
     expect(SOURCES).toContain("ffi");
-    expect(FROM_CHROME).not.toContain("ffi");
+    expect(SOURCE_DEFS.ffi.fromChrome).toBeUndefined();
   });
 
   test("a service at Eliaskirken, its type as category, indoors", () => {
-    expect(N.ffi({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("ffi", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `ffi:e1:${DATE}:1300`, source: "ffi", kind: "event", title: "Sunday Jazz Service", date: DATE, time: "13:00", endTime: "14:00",
         venue: "Eliaskirken", address: "Vesterbrogade 49, 1620 København", area: "cph", free: null, audience: [], categories: ["Sunday service"],
@@ -36,11 +35,11 @@ describe("ffi", () => {
   });
 
   test("a family event is for children; free, cancelled and sold out carry over; a place with no address has no indoor guess; only the asked day", () => {
-    const [play] = N.ffi({ events: [row({ title: "Playroom", types: ["Kids and families"], free: true, cancelled: true })] }, DATE);
+    const [play] = itemsOf("ffi", { events: [row({ title: "Playroom", types: ["Kids and families"], free: true, cancelled: true })] }, DATE);
     expect(play).toMatchObject({ audience: ["børn"], free: true, extra: { cancelled: true } });
-    const [dinner] = N.ffi({ events: [row({ soldOut: true, venue: "Amager Strand", address: null })] }, DATE);
+    const [dinner] = itemsOf("ffi", { events: [row({ soldOut: true, venue: "Amager Strand", address: null })] }, DATE);
     expect(dinner).toMatchObject({ indoor: null, venue: "Amager Strand", extra: { onSale: false } });
-    expect(N.ffi({ events: [row()] }, "2030-12-16")).toEqual([]);
+    expect(itemsOf("ffi", { events: [row()] }, "2030-12-16")).toEqual([]);
   });
 
   test("fetchDay runs the real command against the widget's service and maps its rows", async () => {

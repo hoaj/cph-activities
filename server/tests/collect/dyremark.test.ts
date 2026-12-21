@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-07";
@@ -23,7 +23,7 @@ describe("dyremark", () => {
   });
 
   test("a day of an event with its hours, place, page and text, outdoors", () => {
-    expect(N.dyremark({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("dyremark", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `dyremark:3411@${DATE}`, source: "dyremark", kind: "event", title: "Planted Juletræssalg", date: DATE, time: "10:00", endTime: "17:00",
         venue: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV", area: "cph", priceText: null, priceMin: null, priceMax: null,
@@ -33,9 +33,9 @@ describe("dyremark", () => {
   });
 
   test("a price is read, cancelled says so; only the asked day", () => {
-    expect(N.dyremark({ events: [row({ price: "50 kr." })] }, DATE)[0]).toMatchObject({ priceText: "50 kr.", priceMin: 50, priceMax: 50 });
-    expect(N.dyremark({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
-    expect(N.dyremark({ events: [row()] }, "2030-12-08")).toEqual([]);
+    expect(itemsOf("dyremark", { events: [row({ price: "50 kr." })] }, DATE)[0]).toMatchObject({ priceText: "50 kr.", priceMin: 50, priceMax: 50 });
+    expect(itemsOf("dyremark", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("dyremark", { events: [row()] }, "2030-12-08")).toEqual([]);
   });
 
   test("fetchDay runs the real command against the calendar's API: a day of a long event, never the waitlist sign-up", async () => {

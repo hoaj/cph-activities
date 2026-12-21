@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2026-11-21";
@@ -17,7 +17,7 @@ const row = (over: Record<string, unknown> = {}) => ({
   venue: "Planted Plads", address: "Planted Gade 1", postcode: "1000", district: "Indre By", area: "cph", indoor: null,
   price: "25 kr.", free: false, url: "https://visitorservice.kk.dk/planted", ...over,
 });
-const market = (over: Record<string, unknown> = {}, date = DATE) => N.visitorservice({ markets: [row(over)] }, date);
+const market = (over: Record<string, unknown> = {}, date = DATE) => itemsOf("visitorservice", { markets: [row(over)] }, date);
 
 describe("visitorservice", () => {
   test("is a source", () => {

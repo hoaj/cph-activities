@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 // The page gives a card's day without a year, which the command reads near today: the planted day is in 20 days.
 const TODAY = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -17,13 +17,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: 60, free: false, priceText: "60 kr. pr. deltager", soldOut: null, cancelled: false, url: "https://taphouse.dk/events#event-Planted1", ticketUrl: null,
   facebookUrl: "https://www.facebook.com/events/9001", description: "A planted quiz.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.taphouse({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("taphouse", { events: [row(over)] }, DATE)[0]!;
 
 describe("taphouse", () => {
   test("is a source", () => expect(SOURCES).toContain("taphouse"));
 
   test("the quiz, with its price per head, at the bar's address; only the asked day", () => {
-    expect(N.taphouse({ events: [row(), row({ date: day(21) })] }, DATE)).toEqual([
+    expect(itemsOf("taphouse", { events: [row(), row({ date: day(21) })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `taphouse:9001-${DATE}-2000`, source: "taphouse", kind: "event", title: "Quiz på Taphouse - Planted", date: DATE, time: "20:00", endTime: null, venue: "Taphouse",
         address: "Lavendelstræde 15, 1462 København K", priceText: "60 kr. pr. deltager", priceMin: 60, priceMax: 60, free: false, audience: [], categories: ["Quiz"], indoor: true,

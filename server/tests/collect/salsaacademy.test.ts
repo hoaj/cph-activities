@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-14";
@@ -23,7 +23,7 @@ describe("salsaacademy", () => {
   });
 
   test("a social with its start, price, place and ticket page", () => {
-    expect(N.salsaacademy({ events: [row()] }, DATE)).toEqual([
+    expect(itemsOf("salsaacademy", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "salsaacademy:2326", source: "salsaacademy", kind: "event", title: "CSA Latin Social: Workshop & Party", date: DATE, time: "19:15",
         venue: "Copenhagen Salsa Academy", address: "Kastanie Alle 20, 2720 Vanløse", area: "cph", priceText: "70,- kr; 225,- kr DROP IN", priceMin: 70,
@@ -34,18 +34,18 @@ describe("salsaacademy", () => {
   });
 
   test("kids' events are for children; sold out and cancelled say so", () => {
-    expect(N.salsaacademy({ events: [row({ title: "CSA Kids: Dance & Play" })] }, DATE)[0]!.audience).toEqual(["børn"]);
-    expect(N.salsaacademy({ events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
-    expect(N.salsaacademy({ events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
+    expect(itemsOf("salsaacademy", { events: [row({ title: "CSA Kids: Dance & Play" })] }, DATE)[0]!.audience).toEqual(["børn"]);
+    expect(itemsOf("salsaacademy", { events: [row({ soldOut: true })] }, DATE)[0]!.extra.onSale).toBe(false);
+    expect(itemsOf("salsaacademy", { events: [row({ cancelled: true })] }, DATE)[0]!.extra.cancelled).toBe(true);
   });
 
   test("an evening the calendar puts elsewhere keeps its own place and no school address", () => {
-    expect(N.salsaacademy({ events: [row({ title: "Palladium Salsa Night @ Folketeatret", venue: "Folketeatret", address: null })] }, DATE)[0]).toMatchObject({ venue: "Folketeatret", address: null });
+    expect(itemsOf("salsaacademy", { events: [row({ title: "Palladium Salsa Night @ Folketeatret", venue: "Folketeatret", address: null })] }, DATE)[0]).toMatchObject({ venue: "Folketeatret", address: null });
   });
 
   test("without a ticket page the calendar is the link; only the asked day", () => {
-    expect(N.salsaacademy({ events: [row({ ticketUrl: null })] }, DATE)[0]!.url).toBe("https://copenhagensalsaacademy.dk/events-kalender/");
-    expect(N.salsaacademy({ events: [row()] }, "2030-12-15")).toEqual([]);
+    expect(itemsOf("salsaacademy", { events: [row({ ticketUrl: null })] }, DATE)[0]!.url).toBe("https://copenhagensalsaacademy.dk/events-kalender/");
+    expect(itemsOf("salsaacademy", { events: [row()] }, "2030-12-15")).toEqual([]);
   });
 
   test("fetchDay runs the real command on the calendar page and maps its rows", async () => {

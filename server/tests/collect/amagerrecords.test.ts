@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-amagerrecords-test-"));
@@ -14,13 +14,13 @@ const row = (over: Record<string, unknown> = {}) => ({
   priceDKK: 100, free: false, priceText: "100 kr. + 6,94 kr. gebyr", soldOut: null, cancelled: false, url: "https://place2book.com/da/sw2/sales/plant3d001",
   ticketUrl: "https://place2book.com/da/sw2/sales/plant3d001", description: "En intim koncert med jazzens stille sider.", ...over,
 });
-const one = (over: Record<string, unknown>) => N.amagerrecords({ events: [row(over)] }, DATE)[0]!;
+const one = (over: Record<string, unknown>) => itemsOf("amagerrecords", { events: [row(over)] }, DATE)[0]!;
 
 describe("amagerrecords", () => {
   test("is a source", () => expect(SOURCES).toContain("amagerrecords"));
 
   test("a concert with its ticket price; only the asked day", () => {
-    expect(N.amagerrecords({ events: [row(), row({ id: "900002", date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("amagerrecords", { events: [row(), row({ id: "900002", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "amagerrecords:900001", source: "amagerrecords", kind: "event", title: "Planted Trio", date: DATE, time: "19:30", endTime: null, venue: "Amager Records",
         address: "Amagerbrogade 135, 2300 København S", priceText: "100 kr. + 6,94 kr. gebyr", priceMin: 100, priceMax: 100, free: false, audience: [], categories: ["Koncert"],

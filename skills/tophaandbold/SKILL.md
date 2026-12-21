@@ -2,7 +2,7 @@
 name: tophaandbold
 description: "Use when the user asks for a handball match in Copenhagen, live elite women's sport in a hall, or when København Håndbold (Kvindeligaen, Frederiksberg-Hallerne) or Ajax København (1. division, Bavnehøj Arena) plays at home, on a day, a weekend or in a period. Reads the match programme of Danish top handball on tophaandbold.dk: opponent, start, hall, league and round, and København Håndbold's ticket shop. Read only."
 ---
-<!-- version: 0.73.1 -->
+<!-- version: 0.73.2 -->
 
 # tophaandbold
 

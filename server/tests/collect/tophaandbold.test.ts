@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fetchDay } from "../../src/collect/fetch-day";
-import * as N from "../../src/collect/normalise";
+import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-tophaandbold-test-"));
@@ -19,7 +19,7 @@ describe("tophaandbold", () => {
   test("is a source", () => expect(SOURCES).toContain("tophaandbold"));
 
   test("a match, linked to the club's tickets; only the asked day", () => {
-    expect(N.tophaandbold({ events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
+    expect(itemsOf("tophaandbold", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "tophaandbold:9001", source: "tophaandbold", kind: "event", title: "København Håndbold – Planted HK", date: DATE, time: "18:30", endTime: null, venue: "Frederiksberg-Hallerne",
         address: "Jens Jessens Vej 20, 2000 Frederiksberg", priceText: null, priceMin: null, priceMax: null, free: false, audience: [], categories: ["Håndbold"], indoor: true,
@@ -29,8 +29,8 @@ describe("tophaandbold", () => {
   });
 
   test("a match with no ticket shop links to the league's page; a called-off one", () => {
-    expect(N.tophaandbold({ events: [row({ free: null, ticketUrl: null })] }, DATE)[0]).toMatchObject({ free: null, url: "https://tophaandbold.dk/match/9001" });
-    expect(N.tophaandbold({ events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
+    expect(itemsOf("tophaandbold", { events: [row({ free: null, ticketUrl: null })] }, DATE)[0]).toMatchObject({ free: null, url: "https://tophaandbold.dk/match/9001" });
+    expect(itemsOf("tophaandbold", { events: [row({ cancelled: true })] }, DATE)[0]!.extra).toMatchObject({ cancelled: true });
   });
 
   test("fetchDay runs the real command on the two clubs' programmes and maps the day's match", async () => {
