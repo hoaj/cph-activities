@@ -88,7 +88,7 @@ const TEXT_MAX = 1500;
 export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
 {"category": string, "subcategory": string|null, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "reason": string, "access": "open"|"members"|"course"|"service"|"aid"|"advert", "startTime": string|null}
 
-category, exactly one of, each thing in one only, by what is done at it, not by the room it is in or a word in its title: a reading, a talk or a concert held in a sauna is scene or koncert, not wellness; subcategory, exactly one of those listed under it, or null when none fits:
+category, exactly one of, each thing in one only; subcategory, exactly one of those listed under it, or null when none fits:
 - "koncert": music to listen to: a concert, live music, a jazz night, a choir's concert. File a Christmas or New Year's concert by its music, not by the season or the church it is in. A DJ night is klub; a sound bath or a ceremonial song circle is wellness
   - "rock-pop": rock, pop, indie, punk, metal, a band at a music venue, a tribute band, hip hop, rap, electronic music played live, a pop singer's Christmas concert
   - "jazz": jazz, blues, soul, funk, swing, a big band, a jam session, a jazz singer's Christmas concert
@@ -124,7 +124,7 @@ category, exactly one of, each thing in one only, by what is done at it, not by 
   - "tekstil": knitting, crochet, sewing, embroidery, weaving, a knitting café, mending, a repair café, upcycling
   - "skrivning": a writing workshop or circle, songwriting
   - "krea": an open workshop, crafts and decorations, paper flowers, beads, collage, flowers, a krea café, a family workshop
-- "wellness": calm for body and mind: yoga and pilates of any kind, a sauna or a saunagus (aufguss), a bath house, winter or ice bathing, spa, massage, meditation, mindfulness, breathwork, a retreat, a sound bath, a cacao or other ceremony. Never sport, even at a gym, a sports centre or a sports hall
+- "wellness": calm for body and mind: yoga and pilates of any kind, a sauna or a saunagus (aufguss), a bath house, winter or ice bathing, spa, massage, meditation, mindfulness, breathwork, a retreat, a sound bath, a cacao or other ceremony. Never sport, even at a gym, a sports centre or a sports hall. A reading, a talk or a concert one comes to listen to is scene or koncert even when it is held in a sauna or calls itself a badstue; a saunagus with music, a story or a theme is still sauna
   - "yoga": yoga and pilates, whatever the pace (yin, flow, power), also with a walk or mindfulness
   - "sauna": a sauna, a saunagus, a bath house, a spa, massage, winter bathing, an ice bath, a morning dip in the harbour
   - "meditation": meditation, mindfulness, breathwork, a retreat day, a silent walk, a sound bath or sound journey, a cacao or other ceremony, a spiritual session, a ceremonial song circle

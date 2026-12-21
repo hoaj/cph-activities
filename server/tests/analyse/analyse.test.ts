@@ -47,7 +47,10 @@ describe("the answer", () => {
   });
   test("an event is filed by what is done at it, not the room it is in: a reading in a sauna is a talk, not sauna (#359)", () => {
     expect(PROMPT_VERSION).toBeGreaterThanOrEqual(12);
-    expect(PROMPT).toContain("a reading, a talk or a concert held in a sauna is scene or koncert, not wellness");
+    const wellness = PROMPT.split("\n").find((l) => l.startsWith('- "wellness":'))!;
+    expect(wellness).toContain("A reading, a talk or a concert one comes to listen to is scene or koncert even when it is held in a sauna");
+    // the other way round stays sauna: a gus with music is no concert
+    expect(wellness).toContain("a saunagus with music, a story or a theme is still sauna");
   });
   test("an answer under the prompt before is read in today's categories: stand-up and talks on the stage, exhibitions as art", () => {
     expect(upgraded({ category: "comedy", forKids: false })).toEqual({ category: "scene", subcategory: "comedy", forKids: false });
