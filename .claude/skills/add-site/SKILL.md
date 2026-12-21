@@ -26,6 +26,12 @@ Done when the user has seen the numbers and asked for the source.
 
 Run the `site-cli-creator` skill at the version in `generated.json` (`generatedWith`). An older installed version gives older tools and guidance: update the plugin first (`claude plugin marketplace update hoaj && claude plugin update site-cli-creator@hoaj`). A newer one runs its `upgrade` mode on this repo first, as its own PR, so the Starter code matches.
 
+Read the generator's open issues before you build: a problem you meet may already have a workaround there.
+
+```sh
+gh issue list --repo hoaj/site-cli-creator --state open
+```
+
 Done when the generator's version equals `generatedWith`.
 
 ## 3. The CLI skill
@@ -79,3 +85,11 @@ Done when the live day lists the source:
 ```sh
 curl -s https://kbh.hvaskerder.dk/api/days/<YYYY-MM-DD> | jq '[.events[] | select(any(.links[]; .source == "<source>")) | .title]'
 ```
+
+## 6. Feedback to the generator
+
+Whatever you had to work around in `site-cli-creator` (a tool that failed, guidance that misled, Starter code you had to change, a step done by hand that a tool could do) goes back to it with the `site-cli-creator-feedback` skill, so the next site does not meet it again. It asks the user before it files anything. A problem of this repo or of one site is not for the generator.
+
+When subagents build the skills, ask each of them to report generator problems apart from the site's own. Gather them, and file one issue per problem: the same workaround in several reports is the clearest sign of one.
+
+Done when every workaround is filed, added to an open issue or declined by the user, or there were none and you have said so.
