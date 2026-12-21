@@ -24,21 +24,21 @@ const FLAVOR: Flavor = {
   // only seen zoomed out past what the page shows, and it would ask for a credit of its own
   landcover: undefined,
 };
-const N_LAND = "#1f1d2e", N_GREEN = "#1f3b31", N_WOOD = "#1b352c", N_ROAD = "#413f5c", N_MAIN = "#514e70", N_MINOR = "#343249", N_PATH = "#2d2b40", N_EDGE = "#1a1827";
-/** The same at night: the brand's ink, with dark green parks and dark blue water. */
-const DARK: Flavor = {
+const N_LAND = "#1f1d2e", N_GREEN = "#27523c", N_WOOD = "#234a35", N_ROAD = "#66628a", N_MAIN = "#76729c", N_MINOR = "#524e72", N_PATH = "#433f5e", N_EDGE = "#1a1827";
+/** The same at night: the brand's ink, with green parks, blue water and light roads that stand clearly apart from it, as on other dark maps. */
+export const DARK: Flavor = {
   ...namedFlavor("dark"),
-  background: N_LAND, earth: N_LAND, pier: N_LAND, military: N_LAND, water: "#12304a", buildings: "#2a283c",
-  park_a: N_GREEN, park_b: N_GREEN, scrub_a: N_GREEN, scrub_b: N_GREEN, zoo: N_GREEN, wood_a: N_WOOD, wood_b: N_WOOD, sand: "#38342f", beach: "#38342f",
+  background: N_LAND, earth: N_LAND, pier: N_LAND, military: N_LAND, water: "#1d4f7a", buildings: "#34314a",
+  park_a: N_GREEN, park_b: N_GREEN, scrub_a: N_GREEN, scrub_b: N_GREEN, zoo: N_GREEN, wood_a: N_WOOD, wood_b: N_WOOD, sand: "#4a443b", beach: "#4a443b",
   hospital: "#2b2230", school: "#292530", industrial: "#232132", pedestrian: "#262437", aerodrome: "#262539", runway: "#38364f",
-  highway: N_MAIN, major: N_ROAD, link: N_ROAD, minor_a: N_ROAD, minor_b: N_MINOR, minor_service: "#2e2c42", other: N_PATH, railway: "#3a384c",
+  highway: N_MAIN, major: N_ROAD, link: N_ROAD, minor_a: N_ROAD, minor_b: N_MINOR, minor_service: "#48456a", other: N_PATH, railway: "#57536f",
   highway_casing_early: N_EDGE, highway_casing_late: N_EDGE, major_casing_early: N_EDGE, major_casing_late: N_EDGE, link_casing: N_EDGE, minor_casing: N_EDGE, minor_service_casing: N_EDGE,
   bridges_highway: N_MAIN, bridges_major: N_ROAD, bridges_link: N_ROAD, bridges_minor: N_ROAD, bridges_other: N_PATH,
   bridges_highway_casing: N_EDGE, bridges_major_casing: N_EDGE, bridges_link_casing: N_EDGE, bridges_minor_casing: N_EDGE, bridges_other_casing: N_EDGE,
   tunnel_highway: N_MINOR, tunnel_major: "#2e2c42", tunnel_link: "#2e2c42", tunnel_minor: "#2e2c42", tunnel_other: "#292739",
   tunnel_highway_casing: N_EDGE, tunnel_major_casing: N_EDGE, tunnel_link_casing: N_EDGE, tunnel_minor_casing: N_EDGE, tunnel_other_casing: N_EDGE,
-  city_label: "#d0cdde", city_label_halo: N_LAND, subplace_label: "#a5a2ba", subplace_label_halo: N_LAND, ocean_label: "#6fa8cf",
-  roads_label_major: "#b4b1c8", roads_label_major_halo: N_LAND, roads_label_minor: "#a5a2ba", roads_label_minor_halo: N_LAND,
+  city_label: "#e2dfee", city_label_halo: N_LAND, subplace_label: "#bcb9d0", subplace_label_halo: N_LAND, ocean_label: "#6fa8cf",
+  roads_label_major: "#c8c5da", roads_label_major_halo: N_LAND, roads_label_minor: "#b4b1c8", roads_label_minor_halo: N_LAND,
   landcover: undefined,
 };
 /** Shops, house numbers, and the roads' numbers and one-way arrows: the pins and our stations are what the map is for. */
