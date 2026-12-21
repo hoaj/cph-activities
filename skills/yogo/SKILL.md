@@ -1,8 +1,8 @@
 ---
 name: yogo
-description: Use when the user asks for a saunagus (a guided sauna session) in Copenhagen with a single ticket, or what is on at Butchers Heat (Margretheholm Havn, Amager), Sidste Mole (Sydhavn) or Hitaya Sauna (Sluseholmen) on a day, a weekend or in a period. Reads the public schedule of YOGO, the booking system the three studios sell their sessions through: each session with start, end, the ticket price and whether it is sold out. Read only.
+description: Use when the user asks for a saunagus (a guided sauna session) in Copenhagen with a single ticket, or what is on at Butchers Heat (Margretheholm Havn, Amager), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn, Vanløse), Sauna Yard (Otto Busses Vej) or Sauna Club Sydhavn on a day, a weekend or in a period. Reads the public schedule of YOGO, the booking system the six studios sell their sessions through: each session with start, end, the ticket price and whether it is sold out. Read only.
 ---
-<!-- version: 0.70.1 -->
+<!-- version: 0.71.0 -->
 
 # yogo
 
@@ -16,7 +16,7 @@ description: Use when the user asks for a saunagus (a guided sauna session) in C
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `yogo event list` | `[--from <from>]` first date a session is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date a session is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title or the text (any case, accents ignored)<br>`[--include-cancelled]` also sessions the studio has cancelled<br>`[--limit <n>]` most sessions to return (default 40) | Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn) and Hitaya Sauna (Sluseholmen): each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book |
+| `yogo event list` | `[--from <from>]` first date a session is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date a session is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title or the text (any case, accents ignored)<br>`[--include-cancelled]` also sessions the studio has cancelled<br>`[--limit <n>]` most sessions to return (default 40) | Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej) and Sauna Club Sydhavn: each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -25,17 +25,20 @@ Run the command the user's question needs. There is no setup step; recover only 
 
 ## Reading the rows
 
-Source: **YOGO**, the booking of three sauna studios in Copenhagen; name the studio (`venue`) when you present a row, and give its `ticketUrl`, the studio's booking app, where the user books. One run asks YOGO for each studio's schedule in the period, and for its tickets when it has a session there: six requests at most.
+Source: **YOGO**, the booking of six sauna studios in Copenhagen; name the studio (`venue`) when you present a row, and give its `ticketUrl`, the studio's booking app, where the user books. One run asks YOGO for each studio's schedule in the period, and for its tickets when it has a session there: twelve requests at most.
 
 | Studio (`venue`) | Where | Sessions |
 |---|---|---|
 | Butchers Heat | Margretheholm Havn, Vindmøllevej 9, 2300 København S | Classic SaunaGus, three rounds in about an hour in the stationary sauna, now and then in the SaunaTruck beside it, and special gus (New Year's, Heavy Metal Sweat) |
 | Sidste Mole | Sydløbsvej 3, 2450 København SV | Sauna Gus of about 75 minutes, Åben sauna (open sauna without a gus master) and Banya |
 | Hitaya Sauna | Ved Slusen 21, 2300 København S | SaunaGus of about 75 minutes, Christmas and New Year gus |
+| Innercise Sydhavn, Innercise Vanløse | Bådehavnsgade 12, 2450 København SV; Jernbane Allé 45, 3. sal, 2720 Vanløse | Saunagus og isbad of about 75 minutes in a sauna on the roof, now and then extra hot or in English; not its breathing and yoga classes, nor its sauna in Kongens Lyngby |
+| Sauna Yard | Otto Busses Vej 7X, 2450 København SV | Calm Gus and Flow Gus, three rounds in 60 minutes; its open sauna (a slot every hour) is left out |
+| Sauna Club Sydhavn | Christian Langes Plads 7, 2450 København SV | Saunagus of about 75 minutes, three or four rounds, named by the mood (Calm reset, Relax, Heat Of Love), now and then after a run |
 
 - **Each session is a row**: three gus an evening are three rows. Give the user one line with the starts.
 - **Only what anyone can buy a ticket for:** a session is a row only when the studio sells a single ticket for it (a pass for one session, at a price). What only a membership or a punch card books, private events and private teams (`PRIVATE EVENT`, `Privat hold`, or no seats for the public), livestreams, and a Butchers Heat session in a room that is not at Margretheholm (its SaunaTruck or sauna tent popping up elsewhere; the place is not in the schedule) are left out.
-- **Prices:** `priceDKK` is the cheapest single ticket valid for the session; `priceText` says `fra 220 kr.` when several tickets are (Butchers Heat's Classic SaunaGus costs 220 kr., its special tickets 235 kr.). Members and punch cards pay otherwise: say the price is for a single ticket.
+- **Prices:** `priceDKK` is the cheapest single ticket valid for the session; `priceText` says `fra 220 kr.` when several tickets are (Butchers Heat's Classic SaunaGus costs 220 kr., its special tickets 235 kr.). A member's clip, a gift card or an opening offer is not counted as the price. Members and punch cards pay otherwise: say the price is for a single ticket.
 - `soldOut` is true when every seat is booked. Butchers Heat lets you turn up and pay at the door when a seat is free, and its app has a waiting list.
 - `description` is the studio's own text of the session type, after its subtitle (`TRUCK`, `Stationær sauna`), with what to bring; it often says the session is cancelled below three sign-ups and that tickets are not refunded.
 - `cancelled` is true for a session the studio has cancelled; such sessions are left out unless you pass `--include-cancelled`.

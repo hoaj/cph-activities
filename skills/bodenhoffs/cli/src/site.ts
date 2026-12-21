@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "bodenhoffs",
   repo: "hoaj/cph-activities",
-  version: "0.70.1",
+  version: "0.71.0",
   generatedWith: "0.35.3",
   origin: "https://www.bodenhoffs.dk",
   graphqlPath: "/graphql",
