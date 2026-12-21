@@ -31,9 +31,9 @@ test("discover finds the CLI skills in skills/*, reading plugin, skill, version 
 
 test("the sites that refuse GitHub's runners are off the daily check, the others on", () => {
   // absalon: Cloudflare (#60). parkrun: AWS WAF answers every request from the runner with a captcha page as HTTP 405,
-  // which check reads as Drift (#311, #312).
+  // which check reads as Drift (#311, #312). instagram: no Operations, its posts come from instagram-posts-plugin, which checks itself.
   const off = discover(join(import.meta.dir, "..")).filter((s) => !s.dailyCheck).map((s) => s.skill);
-  expect(off).toEqual(["absalon", "parkrun"]);
+  expect(off).toEqual(["absalon", "instagram", "parkrun"]);
 });
 
 test("secretName and sessionText", () => {

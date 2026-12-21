@@ -2,7 +2,7 @@
 name: kellervenner
 description: "Use when the user asks what is on at Kellervenner, the cellar bar under Restaurant Kareten at Hollænderdybet 1 on Amagerbro (Copenhagen S), or wants an informal evening there: live music, stand-up comedy, a DJ night, a jam night, bingo or music bingo, impro theatre, a Vinterjazz concert. Reads the bar's own calendar on kellervenner.dk: each event with date, start, price, whether it is sold out, the ticket link and the text. Read only."
 ---
-<!-- version: 0.73.2 -->
+<!-- version: 0.74.0 -->
 
 # kellervenner
 
