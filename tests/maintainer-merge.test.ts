@@ -54,7 +54,7 @@ if [ -n "$j" ]; then jq -r "$j" "$k"; else cat "$k"; fi
   git(dir, "clone", "-q", join(dir, "origin.git"), "repo");
   git(repo, "checkout", "-q", "-b", "main");
   mkdirSync(join(repo, "maintainer"));
-  for (const f of ["lib.sh", "merge", "gate", "ask", "later"]) {
+  for (const f of ["lib.sh", "merge", "gate", "ask", "later", "open-pr"]) {
     copyFileSync(join(DIR, f), join(repo, "maintainer", f));
     chmodSync(join(repo, "maintainer", f), f === "lib.sh" ? 0o644 : 0o755);
   }
@@ -102,6 +102,26 @@ const merge = (n = "12") => {
   return p.exitCode;
 };
 const calls = () => readFileSync(join(dir, "calls"), "utf8");
+
+describe("open-pr", () => {
+  const open = (time: string, ...commit: string[]) => {
+    const branch = `claude/maintainer-7-${time}`;
+    git(repo, "checkout", "-q", "-B", branch, "main");
+    git(repo, ...commit);
+    git(repo, "push", "-q", "-f", "origin", branch);
+    git(repo, "checkout", "-q", "main");
+    answer(`pulls?state=open&head=owner:${branch}`, [{ number: 12 }]);
+    const p = Bun.spawnSync([join(repo, "maintainer", "open-pr"), branch, "A fix", "Refs #7"], { cwd: repo, env: { PATH: `${dir}:${process.env.PATH}`, HOME: join(dir, "home"), GH_REPO: "owner/repo", PAUSE: "0", SAY_TRIES: "1" } });
+    return { code: p.exitCode, out: p.stdout.toString() };
+  };
+  test("a branch whose commits credit no agent", () =>
+    expect(open("1", "commit", "-q", "--allow-empty", "-m", "Read Claude's answer")).toEqual({ code: 0, out: "12\n" }));
+  test("refused: a commit by Claude, or with an agent's trailer or footer", () => {
+    expect(open("2", "-c", "user.name=Claude", "-c", "user.email=noreply@anthropic.com", "commit", "-q", "--allow-empty", "-m", "fix").code).toBe(2);
+    expect(open("3", "commit", "-q", "--allow-empty", "-m", "fix\n\nCo-Authored-By: Codex <x@example.invalid>").code).toBe(2);
+    expect(open("4", "commit", "-q", "--allow-empty", "-m", "fix\n\nGenerated with [Claude Code](https://x.invalid)").code).toBe(2);
+  });
+});
 
 describe("merge", () => {
   test("merges the gated, green commit: squash with its own message, which closes the issue", () => {
