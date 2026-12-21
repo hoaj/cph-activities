@@ -92,7 +92,9 @@ jobs:
             version="$(jq -r .version .claude-plugin/plugin.json)"
             git commit -qam "Release $TAG_PREFIX$version"
             sha="$(git rev-parse HEAD)"; branch="release/$TAG_PREFIX$version"
-            git push -q --force origin "HEAD:refs/heads/$branch"
+            # one that a run cut off left behind: its open pull request would stop this one
+            git push -q origin --delete "$branch" 2>/dev/null || true
+            git push -q origin "HEAD:refs/heads/$branch"
             pr="$(GH_TOKEN="$BOT_TOKEN" gh api -X POST "repos/$GH_REPO/pulls" -f head="$branch" -f base=main -f title="Release $TAG_PREFIX$version" -f body="The daily release: it merges this itself once CI is green." --jq .number)"
             result=""
             for _ in $(seq 60); do
