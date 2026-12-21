@@ -66,6 +66,9 @@ describe("the page", () => {
     const entry = text("/").match(/\/assets\/app-[^"]+\.js/)![0];
     expect(text(entry)).not.toContain("pmtiles://");
     expect([...site.files.keys()].some((p) => p.endsWith(".js") && text(p).includes("pmtiles://"))).toBe(true);
+    // the pictures shown before it are the page's own, kept for good
+    const pictures = [...text(entry).matchAll(/\/assets\/(?:phone|desk)-[^"]+\.webp/g)].map((m) => site.files.get(m[0])!);
+    expect(pictures.map((f) => [f.type, f.cache.includes("immutable")])).toEqual([["image/webp", true], ["image/webp", true]]);
   });
   test("shows the credit for the map", async () => {
     const html = await (await fetch(base + "/")).text();
