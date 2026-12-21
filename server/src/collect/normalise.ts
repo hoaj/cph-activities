@@ -667,11 +667,15 @@ export function absalon(raw: Raw, date: string, slots?: Raw[]): Item[] {
     });
 }
 
-/** The same row fetched twice (brugbyen's three audiences): one item, audiences joined. */
+/** A title that sells a subscription or a season pass, not one event: the map holds only what is free or paid per time. An "abonnementskoncert" also sells single tickets, so it stays. */
+const SUBSCRIPTION = /(?:^|[^\p{L}])(?:(?:års|sæson)?abonnement|season (?:pass|ticket))(?!\p{L})|^(?:års|sæson)kort(?!\p{L})/iu;
+
+/** The same row fetched twice (brugbyen's three audiences): one item, audiences joined. Subscriptions are left out. */
 export function dedupe(items: Item[]): Item[] {
   const seen = new Map<string, Item>();
   const out: Item[] = [];
   for (const it of items) {
+    if (SUBSCRIPTION.test(it.title)) continue;
     const k = it.id + "|" + it.date;
     const prev = seen.get(k);
     if (prev) {
@@ -1004,7 +1008,8 @@ const YOGO_GUS = /gus(?:en)?(?!\p{L})/iu;
 const YOGO_SAUNA = /sauna|banya|sweat/iu;
 export function yogo(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
-    .filter((e: Raw) => e.date === date)
+    // "Åben sauna" is sauna time, not an event: no other sauna's plain slots are on the map either
+    .filter((e: Raw) => e.date === date && !/^åben sauna/i.test(e.title))
     .map((e: Raw) =>
       base({
         id: `yogo:${e.id}`, source: "yogo", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
