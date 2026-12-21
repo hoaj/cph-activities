@@ -36,15 +36,6 @@ while :; do
   [ "$(jq -r .state <<<"$p")" = open ] || { say "#$pr is closed: the issue says why"; exit 3; }
   [ "$(gh api "repos/$REPO/issues/$n" --jq .state)" != closed ] || { say "#$n is closed: nothing to merge it for"; exit 3; }
   head="$(jq -r .head.sha <<<"$p")"; created="$(jq -r .created_at <<<"$p")"
-  # Every merge to main takes the next version, so one that landed meanwhile conflicts with this one's: GitHub then starts no
-  # check of it at all, and there is nothing to wait for. An outage to `report`: made anew, and the maintainer's the third time.
-  mine="$(version "$head")"; theirs="$(version main)"; semver='^[0-9]+\.[0-9]+\.[0-9]+$'
-  if [ "$(jq -r .mergeable_state <<<"$p")" = dirty ] ||
-    { [[ "$mine" =~ $semver && "$theirs" =~ $semver ]] && [ "$(printf '%s\n' "$mine" "$theirs" | sort -V | tail -1)" = "$theirs" ]; }; then
-    gh api -X PATCH "repos/$REPO/pulls/$pr" -f state=closed >/dev/null ||
-      stop needs-you "pull request #$pr no longer merges into main, and could not be closed to make the fix anew"
-    stop retry "main moved on before pull request #$pr was merged, so it was closed and the fix is made anew"
-  fi
   # The fix's commit, which drift-fixer-report.yml verified; any other commit has to be GitHub's own merge of main
   # (update-branch: committed and signed by GitHub), not one whose conflicts someone resolved.
   commits="$(gh api "repos/$REPO/pulls/$pr/commits?per_page=100")" || { pause "GitHub did not answer"; continue; }
@@ -52,6 +43,17 @@ while :; do
   [ -n "$fix" ] || stop needs-you "pull request #$pr has no commit fix #$n to merge"
   [ "$(jq "[.[] | select(.sha != \"$fix\") | select((.parents | length) < 2 or .commit.committer.name != \"GitHub\" or .commit.verification.verified != true)] | length" <<<"$commits")" = 0 ] ||
     stop needs-you "pull request #$pr has commits after the one GitHub checked against the live site"
+  # Every merge to main takes the next version, so one that landed meanwhile conflicts with this one's: GitHub then starts no
+  # check of it at all, and there is nothing to wait for. An outage to `report`: made anew, and the maintainer's the third time.
+  mine="$(version "$head")"; theirs="$(version main)"; semver='^[0-9]+\.[0-9]+\.[0-9]+$'
+  if [ "$(jq -r .mergeable_state <<<"$p")" = dirty ] ||
+    { [[ "$mine" =~ $semver && "$theirs" =~ $semver ]] && [ "$(printf '%s\n' "$mine" "$theirs" | sort -V | tail -1)" = "$theirs" ]; }; then
+    # told first: when the close then fails, the next run finds it open (fixer/next prints MERGE) and comes here again
+    fixer/relay "$n" "RESULT retry main moved on before pull request #$pr was merged, so it is closed and the fix made anew" >/dev/null ||
+      { pause "GitHub did not take the result"; continue; }
+    gh api -X PATCH "repos/$REPO/pulls/$pr" -f state=closed >/dev/null || say "could not close #$pr"
+    say "main moved on: #$pr is closed, and a later run makes the fix anew"; exit 3
+  fi
   verified="$(gh api "repos/$REPO/commits/$fix/statuses?per_page=100" --jq '[.[] | select(.context == "drift-fixer/verified" and .creator.login == "github-actions[bot]")][0].state // "none"')" || verified=none
   if [ "$verified" != success ]; then
     [ "$(age "$created")" -lt 7200 ] ||

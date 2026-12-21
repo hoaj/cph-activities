@@ -139,15 +139,22 @@ describe("merge", () => {
     const redo = () => {
       answer("commits/h1/statuses?per_page=100", []);
       expect(merge()).toBe(3);
-      expect(calls()).toStartWith("PATCH repos/owner/repo/pulls/12 state=closed\nPOST repos/owner/repo/issues/7/comments body=drift-fixer: RESULT retry main moved on");
+      expect(calls()).toMatch(/^POST repos\/owner\/repo\/issues\/7\/comments body=drift-fixer: RESULT retry main moved on.*\nPATCH repos\/owner\/repo\/pulls\/12 state=closed\n$/);
     };
     setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" })); redo();
     for (const theirs of ["0.35.2", "0.35.10", "0.36.0"]) { setUp(); version("main", theirs); redo(); }
   });
-  test("one that cannot be closed needs the maintainer", () => {
+  test("one whose end GitHub did not take stays open, for a later run", () => {
     setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" }));
-    expect(merge({ FAIL: "PATCH repos/owner/repo/pulls/12" })).toBe(3);
-    expect(calls()).toContain("RESULT needs-you pull request #12 no longer merges into main");
+    expect(merge({ FAIL: "POST repos/owner/repo/issues/7/comments" })).toBe(10);
+    expect(calls()).not.toContain("PATCH");
+  });
+  test("one someone else pushed to is the maintainer's, also when main moved on", () => {
+    setUp(); answer("pulls/12", pr({ mergeable_state: "dirty" }));
+    answer("pulls/12/commits?per_page=100", [{ sha: "h1", commit: { message: "fix #7" }, parents: [{ sha: "b" }] }, { sha: "h2", commit: { message: "more" }, parents: [{ sha: "h1" }] }]);
+    expect(merge()).toBe(3);
+    expect(calls()).toContain("RESULT needs-you");
+    expect(calls()).not.toContain("PATCH");
   });
   test("a closed issue: nothing to merge it for, and nothing said", () => {
     setUp(); answer("issues/7", { state: "closed" });
