@@ -1008,7 +1008,8 @@ const YOGO_GUS = /gus(?:en)?(?!\p{L})/iu;
 const YOGO_SAUNA = /sauna|banya|sweat/iu;
 export function yogo(raw: Raw, date: string): Item[] {
   return (raw?.events ?? [])
-    .filter((e: Raw) => e.date === date)
+    // "Åben sauna" is sauna time, not an event: no other sauna's plain slots are on the map either
+    .filter((e: Raw) => e.date === date && !/^åben sauna/i.test(e.title))
     .map((e: Raw) =>
       base({
         id: `yogo:${e.id}`, source: "yogo", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
