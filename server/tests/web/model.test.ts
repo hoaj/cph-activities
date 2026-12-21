@@ -427,3 +427,25 @@ describe("in English", () => {
     ]);
   });
 });
+
+describe("a category's kinds on a phone", () => {
+  // each rule that sizes them, with the font size its media query gives a chip (13.5 px where none does)
+  const rules = [...css.matchAll(/#side:not\(\[data-view="list"\]\) \.field \.chip \{([^}]*)\}/g)].map((m) => {
+    const before = css.slice(0, m.index);
+    const block = before.slice(before.lastIndexOf("@media"));
+    const font = [...block.matchAll(/\n {2}\.chip \{[^}]*font-size: ([\d.]+)px/g)].at(-1)?.[1];
+    const px = (name: string) => m[1]!.match(new RegExp(`(?:^|;)\\s*${name}: ([^;]+)`))?.[1]?.trim();
+    return { font: Number(font ?? 13.5), minHeight: parseFloat(px("min-height") ?? "NaN"), padding: (px("padding") ?? "").split(/\s+/).map(parseFloat) };
+  });
+
+  test("a name on two lines has as much room above and below it as a name on one line", () => {
+    expect(rules.length).toBeGreaterThanOrEqual(2);
+    for (const r of rules) {
+      // a line is 1.15 times the font size; one line in min-height leaves this above and below
+      const oneLine = (r.minHeight - r.font * 1.15) / 2;
+      const [top, , bottom] = r.padding;
+      expect(Math.abs(top! - oneLine)).toBeLessThanOrEqual(1);
+      expect(Math.abs(bottom! - oneLine)).toBeLessThanOrEqual(1);
+    }
+  });
+});

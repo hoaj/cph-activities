@@ -389,8 +389,8 @@ a.tool { color: var(--ink); text-decoration: none; }
   .field-head b { font-size: 16px; }
   /* in two columns, so a category's six kinds are three rows; only they scroll, the way back stays */
   .field .subs { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 8px; }
-  /* a long name breaks over two lines rather than being cut; its count at the right */
-  #side:not([data-view="list"]) .field .chip { min-width: 0; height: auto; min-height: 36px; padding: 5px 12px 5px 14px; border-radius: 18px; white-space: normal; line-height: 1.15; text-align: left; }
+  /* a long name breaks over two lines rather than being cut, with as much room above and below as one line has; its count at the right */
+  #side:not([data-view="list"]) .field .chip { min-width: 0; height: auto; min-height: 36px; padding: 10px 12px 10px 14px; border-radius: 18px; white-space: normal; line-height: 1.15; text-align: left; }
   #side:not([data-view="list"]) .field .chip small { margin-left: auto; }
   #side[data-view="list"] :is(.field, .field-head, .subs) { display: contents; }
   #side[data-view="list"] .field-head :is(b, small) { display: none; }
@@ -458,7 +458,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   .field { min-height: 0; padding: 6px 10px 8px; gap: 4px; }
   .field-head :is(.back, .all) { height: 32px; }
   .field .subs { gap: 6px; }
-  #side:not([data-view="list"]) .field .chip { min-height: 30px; padding: 3px 10px 3px 12px; }
+  #side:not([data-view="list"]) .field .chip { min-height: 30px; padding: 7px 10px 7px 12px; }
   .cal .d { height: 34px; }
   .slot { min-height: 44px; }
 }
