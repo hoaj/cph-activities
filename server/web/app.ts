@@ -1020,7 +1020,9 @@ function renderCard(pinMap: Map<string, Event[]>): void {
   card?.setAttribute("data-of", `${host} ${e ? `e ${e.id}` : `p ${placeId}`} ${p?.point?.lng},${p?.point?.lat}`);
   // left as it is, with what is focused and how far it is scrolled, when it would say the same
   if (card && old?.isEqualNode(card)) return;
-  const same = !!card && old?.dataset.of === card.dataset.of;
+  // the same one may have moved, from the corner to its pin
+  const about = (el?: HTMLElement | null) => el?.dataset.of?.replace(/^\w+ /, "");
+  const same = !!card && about(old) === about(card);
   const top = old?.querySelector(".body, ul")?.scrollTop ?? 0;
   const nameOf = (el: Element) => (el as HTMLElement).dataset.in ?? el.className;
   const focused = old?.contains(document.activeElement) ? nameOf(document.activeElement!) : null;
@@ -1037,7 +1039,7 @@ function renderCard(pinMap: Map<string, Event[]>): void {
   } else if (same) {
     card.querySelector(".body, ul")!.scrollTop = top;
     const presses = [...card.querySelectorAll<HTMLElement>("button, a")];
-    if (focused !== null) (presses.find((el) => nameOf(el) === focused) ?? presses[0])?.focus({ preventScroll: true });
+    if (focused !== null) ([card, ...presses].find((el) => nameOf(el) === focused) ?? presses[0])?.focus({ preventScroll: true });
   }
 }
 /** Each pin in the colour of its first event's category, with a ring when one goes on now. */
@@ -1175,9 +1177,12 @@ const mapOptions = { padding, onPin: pressPin, onLocated: located, peek: peekOf,
 const picture = createPicture($("picture"), mapOptions, () => void goLive());
 map = picture.map;
 let started = false;
+const waking = new AbortController();
 async function goLive(): Promise<void> {
   if (started) return;
   started = true;
+  // the press that wakes it may open a card, and the pins stay where they are pressed
+  picture.hold();
   let live: typeof import("./maplibre");
   try {
     live = await import("./maplibre");
@@ -1185,16 +1190,23 @@ async function goLive(): Promise<void> {
     // no way to the server: the picture stays, and the next press asks again
     started = false;
     locate.classList.remove("busy");
+    // or the site is a newer one than this page, whose files are gone
+    const own = document.querySelector("script[src]")!.getAttribute("src")!;
+    const page = await fetch("/", { cache: "no-store" }).then((r) => (r.ok ? r.text() : null)).catch(() => null);
+    if (page && !page.includes(own)) (keep(), location.reload());
     return;
   }
-  picture.hold();
+  waking.abort();
+  // under the picture it is not for the keyboard yet
+  $("map").inert = true;
   try {
     live.createMap($("map"), mapOptions, picture.view, (drawn) => {
       map = drawn;
+      $("map").inert = false;
       // what was chosen while it loaded
       if (areas.length) map.areas(areas);
       const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
-      if (p?.point) map.show(p, true, PHONE.matches || venue ? 0 : 250);
+      if (p?.point) map.show(p, !opener?.place, PHONE.matches || venue ? 0 : 250);
       select();
       // the keyboard stays on the pin it was on
       const at = document.activeElement?.closest<HTMLElement>("#picture .pin")?.dataset.place;
@@ -1203,17 +1215,14 @@ async function goLive(): Promise<void> {
       if (locate.classList.contains("busy") && !map.locate()) locate.classList.remove("busy");
     });
   } catch {
-    // no WebGL: the list is the page
-    map = null;
-    picture.remove();
-    // what a library that could not start left in it
+    // no WebGL: the picture stays, without what only the live map can do; and what a library that could not start left goes
+    $("map").replaceChildren();
     $("map").className = "";
-    $("map").replaceChildren(h("p", { class: "nomap" }, t.noMap));
     $("zoom-out").hidden = true;
     locate.hidden = true;
   }
 }
-for (const type of ["pointerdown", "pointermove", "wheel", "keydown"]) addEventListener(type, () => void goLive(), { passive: true });
+for (const type of ["pointerdown", "pointermove", "wheel", "keydown"]) addEventListener(type, () => void goLive(), { passive: true, signal: waking.signal });
 // a link to a place, an event or areas opens there
 if (linked || linkedPlace || areas.length) void goLive();
 function tick(): void {

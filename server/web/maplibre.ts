@@ -44,14 +44,19 @@ export function style(): StyleSpecification {
   };
 }
 
-/** `view`: where the picture is, which the sheet may change while this loads; `drawn`: the whole of it is there, and it can take the picture's place. */
+/** `view`: where the picture is, which the sheet may change while this loads; `drawn`: the whole of it is there, and it can take the picture's place; or most of it, when a part is long in coming. */
 export function createMap(container: HTMLElement, o: Options, view: () => View, drawn: (map: CityMap) => void) {
   const map = new maplibregl.Map({ container, style: style(), ...view(), ...common() });
   const wired = wire(maplibregl, map, container, o);
-  map.once("load", () => {
+  let done = false;
+  const show = () => {
+    if (done) return;
+    done = true;
     map.resize();
     map.jumpTo(view());
     map.redraw();
     drawn(wired);
-  });
+  };
+  map.once("load", show);
+  setTimeout(show, 10_000);
 }
