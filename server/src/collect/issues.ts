@@ -30,7 +30,7 @@ export const titleOf = (subject: string, title: string) => title.startsWith(`col
 export type FileResult = "created" | "commented" | "skipped" | "logged";
 
 export interface IssueFiler {
-  /** Files the report: a new issue, a comment (at most one a day) on the open one, or nothing (also when an issue titled with the bare Fingerprint is open). Never throws. */
+  /** Files the report: a new issue, a comment (at most one a day) on the open one, or nothing (also when an issue titled with the bare Fingerprint is open, unless the drift fixer stopped on it or waits). Never throws. */
   file(report: FailureReport): Promise<FileResult>;
   /** Closes the open issues of a subject that works again, with a comment saying when: how many, or null when GitHub could not be asked (then try again later). Never throws. */
   resolve(source: string, at: string): Promise<number | null>;
@@ -123,7 +123,9 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
       const title = issueTitle(r);
       try {
         const issues = await listOpen();
-        if (issues.some((i) => i.title === r.fingerprint)) return "skipped";
+        // the daily check's own issue stands for it, unless the drift fixer does not work on that one (fixer/README.md)
+        const idle = (i: any) => i.labels?.some((l: any) => l.name === "fixer-stopped" || l.name === "fixer-passes");
+        if (issues.some((i) => i.title === r.fingerprint && !idle(i))) return "skipped";
         const open = issues.find((i) => i.title === title);
         if (!open) {
           const made = await api("POST", `/repos/${repo}/issues`, { title, body: issueBody(r), labels: [LABEL] });

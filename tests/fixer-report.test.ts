@@ -38,6 +38,7 @@ esac
 case "\${FAIL:-}" in "$m $k"|"$m $k \${f[0]#name=}") exit 1;; esac
 if [ -n "\${FLAKY:-}" ] && [ "$(cat flaky 2>/dev/null | wc -l)" -lt 2 ]; then echo x >> flaky; exit 1; fi
 case "$m $k" in
+  "PATCH issue") echo "\${f[0]}" >> state;;
   "GET labels"|"GET issue") cat labels;;
   "POST labels") echo "\${f[0]#name=}" >> labels;;
   "POST comments") echo "\${f[0]#body=}" >> comments;;
@@ -54,7 +55,7 @@ exit 0
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 beforeEach(() => {
   writeFileSync(join(dir, "labels"), "drift\n");
-  for (const f of ["comments", "assigned"]) writeFileSync(join(dir, f), "");
+  for (const f of ["comments", "assigned", "state"]) writeFileSync(join(dir, f), "");
 });
 
 const read = (f: string) => readFileSync(join(dir, f), "utf8");
@@ -141,6 +142,26 @@ describe("report", () => {
     expect(report("RESULT gave-up x", { FLAKY: "1" })).toBe(1);
     expect([labels(), read("assigned")]).toEqual(["drift fixer-stopped", "-owner\n+owner\n"]);
   });
+  test("not on the fixer's machine: only the label, for the next daily check", () => {
+    writeFileSync(join(dir, "labels"), "drift\nfixer-retry-1\n");
+    expect(report("RESULT passes x")).toBe(0);
+    expect([labels(), read("comments"), read("assigned"), read("state")]).toEqual(["drift fixer-passes", "", "", ""]);
+  });
+  test("found again: said, open, and the fixer's; an outage then keeps the label", () => {
+    writeFileSync(join(dir, "labels"), "drift\nfixer-passes\n");
+    expect(report("RESULT again")).toBe(0);
+    expect([labels(), read("state"), read("assigned")]).toEqual(["drift fixer-seen-again", "state=open\n", ""]);
+    expect(read("comments")).toContain("found this again");
+    report("RESULT retry down");
+    expect(labels()).toBe("drift fixer-retry-1 fixer-seen-again");
+    report("RESULT gave-up x");
+    expect(labels()).toBe("drift fixer-stopped");
+  });
+  test("the daily check passes: closed, and marked so that it can be opened again", () => {
+    writeFileSync(join(dir, "labels"), "drift\nfixer-stopped\nneeds-you\n");
+    expect(report("RESULT green")).toBe(0);
+    expect([labels(), read("state")]).toEqual(["drift fixer-passes", "state=closed\n"]);
+  });
   test("a site that blocks GitHub", () => {
     expect(report("RESULT blocked")).toBe(0);
     expect(labels()).toBe("drift fixer-stopped needs-you");
@@ -166,7 +187,7 @@ describe("report", () => {
       report(line);
       expect(labels()).not.toMatch(/needs-you|site-cli-creator/);
     });
-  for (const l of ["fixer-stopped", "needs-you", "site-cli-creator", "fixer-retry-1", "fixer-retry-2", "fixer-working"])
+  for (const l of ["fixer-stopped", "needs-you", "site-cli-creator", "fixer-retry-1", "fixer-retry-2", "fixer-working", "fixer-passes", "fixer-seen-again"])
     test(`says so when the label ${l} can't be made`, () => expect(run(["labels"], { FAIL: `POST labels ${l}` })).not.toBe(0));
   test("the comment links to the run", () => {
     report("RESULT gave-up x", { GITHUB_SERVER_URL: "https://g", GITHUB_REPOSITORY: "o/r", GITHUB_RUN_ID: "5" });
@@ -175,7 +196,7 @@ describe("report", () => {
   test("makes each label once", () => {
     expect(run(["labels"])).toBe(0);
     expect(run(["labels"])).toBe(0);
-    expect(labels()).toBe("drift fixer-retry-1 fixer-retry-2 fixer-stopped fixer-working needs-you site-cli-creator");
+    expect(labels()).toBe("drift fixer-passes fixer-retry-1 fixer-retry-2 fixer-seen-again fixer-stopped fixer-working needs-you site-cli-creator");
   });
   for (const line of ["RESULT opened #12", "RESULT needs-you x", "RESULT gave-up x", "RESULT skipped x", "RESULT retry down"])
     test(`${line}: the issue is no longer being worked on`, () => {

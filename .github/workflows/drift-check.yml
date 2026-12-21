@@ -34,7 +34,12 @@ jobs:
     # Each skill may take up to 10 minutes (a 5-minute install, a 5-minute check), plus 60 s per gh call that files
     # its issues; rows are written as they finish.
     timeout-minutes: 360
+    outputs:
+      started: ${{ steps.started.outputs.at }}
+      rows: ${{ steps.rows.outputs.rows }}
     steps:
+      - id: started
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >>"$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         with:
@@ -67,7 +72,17 @@ jobs:
           SITE_CLI_CHROME: /usr/bin/google-chrome
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         # xvfb-run: a skill with browserWindow: true opens a Chrome window, which needs a display.
-        run: xvfb-run -a bun scripts/drift-check.ts --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL" --walls .drift-check/walls.json
+        run: |
+          set -o pipefail
+          xvfb-run -a bun scripts/drift-check.ts --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL" --walls .drift-check/walls.json 2>&1 | tee "$RUNNER_TEMP/check.log"
+      # `<skill> <result> [#<issue> …]`, from the table the check ends with: for fixer/settle in the job `fix`.
+      - name: What it found, for the fixer
+        id: rows
+        if: always()
+        run: |
+          { echo "rows<<ROWS_END"
+            awk -F'|' '/^\| [a-z0-9-]+ \| [0-9.]+ \| [a-z-]+ \|/ { gsub(/ /, "", $2); gsub(/ /, "", $4); print $2, $4, $(NF-1) }' "$RUNNER_TEMP/check.log"
+            echo ROWS_END; } >>"$GITHUB_OUTPUT"
       - name: Keep the sign-in walls for the next run
         # Also after a red or cancelled run: the skills it got through are written as they finish.
         if: always()
@@ -144,6 +159,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Settle what the fixer's machine did not see
+        # first, so that an issue found again goes to the fixer now; a failure here does not keep the fixer from starting
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STARTED: ${{ needs.check.outputs.started }}
+          ROWS: ${{ needs.check.outputs.rows }}
+        run: |
+          [ -n "$ROWS" ] || { echo "the check left no table"; exit 0; }
+          fixer/report labels || true
+          fixer/settle "$STARTED" <<<"$ROWS"
       - name: Start the fixer when an issue of the daily check is open
         env:
           GH_TOKEN: ${{ github.token }}
@@ -152,7 +179,7 @@ jobs:
           ROUTINE_TOKEN: ${{ secrets.DRIFT_FIXER_ROUTINE_TOKEN }}
         run: |
           open="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
-            sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") | not)
+            sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") or index("fixer-passes") | not)
             | select(.title | startswith("cph-activities:") or startswith("check: cph-activities:"))
             | (if .title | startswith("check:") and endswith("(blocked)") then "blocked" else "fix" end) + " \(.number)"')"
           failed=0

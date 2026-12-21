@@ -114,6 +114,20 @@ describe("next", () => {
     open(issue(5, { labels: ["analysis-judge"] }));
     expect(next().out).toBe("NONE\n");
   });
+  test("fixer-passes waits for the next daily check, or for the maintainer; fixer-seen-again does not", () => {
+    const at = (label: string) => issue(5, { user: "github-actions[bot]", title: "cph-activities:shop:x:zod:y:z", labels: ["drift", label] });
+    open(at("fixer-passes"));
+    labelled(5, ["fixer-passes", ago(2)]);
+    comments(5);
+    expect(next().out).toBe("NONE\n");
+    comments(5, { at: ago(1) });
+    expect(next().out).toStartWith("5 drift\nanswered: ");
+    expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/fixer-passes");
+    writeFileSync(join(home, ".maintainer", "seen"), "");
+    comments(5);
+    open(at("fixer-seen-again"));
+    expect(next().out).toBe("5 drift\n");
+  });
   test("needs-you waits for the maintainer's answer, then loses the label", () => {
     open(issue(5, { labels: ["needs-you"] }));
     labelled(5, ["needs-you", ago(2)]);

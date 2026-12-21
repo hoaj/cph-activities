@@ -69,7 +69,7 @@ check() {
   has analysis-judge && return 1 # the weekly judge's report
   [ -n "$peek" ] || ! grep -qxF "$n" "$STATE/seen" || return 1
   local theirs=; [ "$user" = "$MAINTAINER" ] || [ "$user" = "github-actions[bot]" ] || theirs=1
-  if [ -n "$theirs" ] || has needs-you || has fixer-stopped || has waiting || has fixer-working || has crash-fixer-working; then
+  if [ -n "$theirs" ] || has needs-you || has fixer-stopped || has fixer-passes || has waiting || has fixer-working || has crash-fixer-working; then
     c="$(gh api --paginate "repos/$REPO/issues/$n/comments?per_page=100" | jq -cs 'add // []')" || return 1
     last="$(jq -r "[.[] | select($(human)) | .created_at] | max // \"\"" <<<"$c")"
   fi
@@ -77,7 +77,8 @@ check() {
   [ -z "$theirs" ] || [ -n "$last" ] || return 1
   # A question or a stop: only once the maintainer answered it. But a drift fixer's pull request that a run left open
   # (fixer-stopped, since report says it opened one) is merged: fixer/next <n> prints MERGE.
-  for l in needs-you fixer-stopped; do
+  # fixer-passes waits for the next daily check (fixer/settle), or for the maintainer.
+  for l in needs-you fixer-stopped fixer-passes; do
     has "$l" || continue
     if [ "$l" = fixer-stopped ] && ! has needs-you && grep -q "^claude/drift-fixer-$n-" <<<"$prs"; then continue; fi
     after "$l" || return 1
