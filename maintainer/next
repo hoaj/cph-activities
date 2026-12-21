@@ -102,13 +102,14 @@ check() {
 }
 
 # taken <issue>: how often a run has taken it since it last ended (maintainer/ask's or later's comment; a close or a
-# merge closes it) or the maintainer commented: its maintainer-working labels since then.
+# merge closes it), waited for the daily check, or the maintainer commented: its maintainer-working labels since then.
 taken() {
   local c from
   c="$(gh api --paginate "repos/$REPO/issues/$1/comments?per_page=100" | jq -cs 'add // []')" || return 1
   from="$(jq -r "[.[] | select(($(human)) or ($(routine) and ((.body // \"\") | test(\"<!-- maintainer (asks|waiting) \")))) | .created_at] | max // \"\"" <<<"$c")"
-  gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$WORKING\") | .created_at" |
-    awk -v from="$from" '$0 > from' | wc -l | tr -d ' '
+  # A wait for the daily check (fixer-passes, then fixer-seen-again) is an end too.
+  gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq ".[] | select(.event == \"labeled\") | \"\(.created_at) \(.label.name)\"" |
+    awk -v from="$from" -v w="$WORKING" '$2 == "fixer-passes" || $2 == "fixer-seen-again" { if ($1 > from) from = $1 } $2 == w { at[NR] = $1 } END { for (i in at) if (at[i] > from) print }' | wc -l | tr -d ' '
 }
 
 # kind: whose steps the issue takes.

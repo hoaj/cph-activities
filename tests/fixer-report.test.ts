@@ -154,11 +154,11 @@ describe("report", () => {
     expect(read("comments")).toContain("found this again");
     report("RESULT retry down");
     expect(labels()).toBe("drift fixer-retry-1 fixer-seen-again");
-    report("RESULT gave-up x");
-    expect(labels()).toBe("drift fixer-stopped");
+    report("RESULT needs-you x");
+    expect(labels()).toBe("drift fixer-seen-again fixer-stopped needs-you"); // so that an answer does not send it back to waiting
   });
   test("the daily check passes: closed, and marked so that it can be opened again", () => {
-    writeFileSync(join(dir, "labels"), "drift\nfixer-stopped\nneeds-you\n");
+    writeFileSync(join(dir, "labels"), "drift\nfixer-seen-again\nfixer-stopped\nneeds-you\n");
     expect(report("RESULT green")).toBe(0);
     expect([labels(), read("state")]).toEqual(["drift fixer-passes", "state=closed\n"]);
   });

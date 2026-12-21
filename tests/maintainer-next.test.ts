@@ -128,6 +128,16 @@ describe("next", () => {
     open(at("fixer-seen-again"));
     expect(next().out).toBe("5 drift\n");
   });
+  test("a wait for the daily check does not count as a try", () => {
+    open(issue(5, { user: "github-actions[bot]", title: "cph-activities:shop:x:zod:y:z", labels: ["drift", "fixer-seen-again"] }));
+    comments(5);
+    const tries = [["maintainer-working", ago(50)], ["fixer-passes", ago(49)], ["maintainer-working", ago(40)], ["fixer-seen-again", ago(30)]] as [string, string][];
+    labelled(5, ...tries);
+    expect(next().out).toBe("5 drift\n");
+    writeFileSync(join(home, ".maintainer", "seen"), "");
+    labelled(5, ...tries, ["maintainer-working", ago(20)], ["maintainer-working", ago(10)]);
+    expect(next().out).toBe("NONE\n");
+  });
   test("needs-you waits for the maintainer's answer, then loses the label", () => {
     open(issue(5, { labels: ["needs-you"] }));
     labelled(5, ["needs-you", ago(2)]);

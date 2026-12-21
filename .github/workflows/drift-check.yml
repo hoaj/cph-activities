@@ -75,13 +75,13 @@ jobs:
         run: |
           set -o pipefail
           xvfb-run -a bun scripts/drift-check.ts --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL" --walls .drift-check/walls.json 2>&1 | tee "$RUNNER_TEMP/check.log"
-      # `<skill> <result> [#<issue> …]`, from the table the check ends with: for fixer/settle in the job `fix`.
+      # `<skill> <result> <Operations that ran> [#<issue> …]`, from the table the check ends with: for fixer/settle in the job `fix`.
       - name: What it found, for the fixer
         id: rows
         if: always()
         run: |
           { echo "rows<<ROWS_END"
-            awk -F'|' '/^\| [a-z0-9-]+ \| [0-9.]+ \| [a-z-]+ \|/ { gsub(/ /, "", $2); gsub(/ /, "", $4); print $2, $4, $(NF-1) }' "$RUNNER_TEMP/check.log"
+            awk -F'|' '/^\| [a-z0-9-]+ \| [0-9.]+ \| [a-z-]+ \|/ { gsub(/ /, "", $2); gsub(/ /, "", $4); print $2, $4, ($4 == "ok" ? $5 + 0 : 0), $(NF-1) }' "$RUNNER_TEMP/check.log"
             echo ROWS_END; } >>"$GITHUB_OUTPUT"
       - name: Keep the sign-in walls for the next run
         # Also after a red or cancelled run: the skills it got through are written as they finish.

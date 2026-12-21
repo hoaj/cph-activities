@@ -123,7 +123,7 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
       const title = issueTitle(r);
       try {
         const issues = await listOpen();
-        // the daily check's own issue stands for it, unless the drift fixer does not work on that one (fixer/README.md)
+        // the daily check's own issue stands for it, unless the drift fixer is done with it or waits (fixer/README.md)
         const idle = (i: any) => i.labels?.some((l: any) => l.name === "fixer-stopped" || l.name === "fixer-passes");
         if (issues.some((i) => i.title === r.fingerprint && !idle(i))) return "skipped";
         const open = issues.find((i) => i.title === title);

@@ -1,27 +1,30 @@
 #!/bin/bash
 # What the daily check says of the issues that did not happen on the fixer's machine, or that the fixer stopped on:
-# settle <when the check began, ISO> with a line for each skill it checked on stdin, `<skill> <result> [#<issue> …]`.
+# settle <when the check began, ISO> with a line for each skill it checked on stdin, `<skill> <result> <Operations that ran> [#<issue> …]`.
 # Run by drift-check.yml's `fix` job before it starts the routine. A site can answer the fixer's machine from an old
 # cache, or have one bad moment, and only a later check can tell the two apart (#278 was the first, and was given up).
 #   found again   `fixer-passes` becomes `fixer-seen-again`: fixer/next hands it out, whatever its own check says. One
 #                 that was closed as below is opened again: until then the daily check takes a closed issue as standing.
-#   passes        the issue is closed, a stopped one too: left open, it would keep the same Drift from being filed anew
+#   passes        the issue is closed, a stopped one too: left open, it would keep the same Drift from being filed anew.
+#                 A Drift's only when every Operation of the skill ran: `check` also passes when it skips one
+#   neither, for 3 days (no longer checked, no answer, another failure, an Operation skipped)   the maintainer is told
 # A label put on after the check began says nothing yet: the next check settles it. Exits 1 when GitHub did not take all.
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 . fixer/lib.sh
 started="${1:?settle <when the check began>}"; rows="$(cat)"; bad=0
 labels_of() { jq -r '.labels[].name' <<<"$1"; }
-# before <issue> <label>: whether it got the label, the last time, before the check began.
+# before <issue> <label> [<hours>]: whether it got the label, the last time, before the check began (that many hours before).
 before() {
   local t
   t="$(gh api --paginate "repos/$REPO/issues/$1/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$2\") | .created_at" | tail -1)"
-  [ -n "$t" ] && [[ "$t" < "$started" ]]
+  [ -n "$t" ] && jq -en --arg t "$t" --arg s "$started" --argjson h "${3:-0}" '($t | fromdate) < ($s | fromdate) - $h * 3600' >/dev/null
 }
 
 for n in $(grep -oE '#[0-9]+' <<<"$rows" | tr -d '#' | sort -un); do
   issue="$(gh api "repos/$REPO/issues/$n")" || { bad=1; continue; }
-  ! grep -q '^fixed-in:' <<<"$(labels_of "$issue")" || continue # its fix is on its way out
+  # closed by anyone but this script: a deliberate close, or a fix on its way out
+  [ "$(jq -r 'if .state == "closed" then .closed_by.login else "github-actions[bot]" end' <<<"$issue")" = "github-actions[bot]" ] || continue
   grep -qxF fixer-passes <<<"$(labels_of "$issue")" && before "$n" fixer-passes || continue
   echo "#$n: found again"; fixer/report "$n" "RESULT again" || bad=1
 done
@@ -32,8 +35,19 @@ while IFS= read -r issue; do
   [ -n "$issue" ] || continue
   n="$(jq -r .number <<<"$issue")"; labels="$(labels_of "$issue")"
   kind_of "$(jq -r .title <<<"$issue")" "$labels"; [ $? != 1 ] || continue # 2, a site that blocks GitHub, can pass again too
-  [ "$(awk -v s="$skill" '$1 == s { print $2 }' <<<"$rows")" = ok ] || continue
-  ! grep -qxE 'fixer-working|maintainer-working' <<<"$labels" && ! grep -q "^$BRANCH_PREFIX$n-" <<<"$prs" || continue
+  ! grep -q "^$BRANCH_PREFIX$n-" <<<"$prs" || continue
+  # A run is on it; a label 3 hours old is one that died.
+  for l in fixer-working maintainer-working; do
+    ! grep -qxF "$l" <<<"$labels" || before "$n" "$l" 3 || continue 2
+  done
+  read -r result ran < <(awk -v s="$skill" '$1 == s { print $2, $3 }' <<<"$rows")
+  passes=; [ "${result:-}" != ok ] || passes=1
+  [ "$kind" != drift ] || [ "${ran:-0}" -ge "$(ls "skills/$skill/cli/src/operations/"*.ts 2>/dev/null | wc -l)" ] || passes=
+  if [ -z "$passes" ]; then
+    ! grep -qxF fixer-passes <<<"$labels" || ! before "$n" fixer-passes 72 || grep -qE "#$n( |\$)" <<<"$rows" ||
+      { echo "#$n: not settled in 3 days"; fixer/report "$n" "RESULT needs-you no daily check could settle in three days whether this is over (the skill is no longer checked, its site did not answer, something else fails, or the Operation was skipped)"; [ $? = 1 ] || bad=1; }
+    continue
+  fi
   for l in fixer-passes fixer-seen-again fixer-stopped; do
     grep -qxF "$l" <<<"$labels" || continue
     ! before "$n" "$l" || { echo "#$n: passes"; fixer/report "$n" "RESULT green" || bad=1; }
