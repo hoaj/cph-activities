@@ -2,7 +2,7 @@
 name: cafebopa
 description: "Use when the user asks for a DJ night, a live band or another evening at Café Bopa, the bistro bar on Bopa Plads (Løgstørgade 8, Østerbro), or what is on there on a day, a weekend or in a period. Reads the events page on the café's own site, cafebopa.dk: each evening the café names, with its DJ or band, the genres, start and end. Read only."
 ---
-<!-- version: 0.72.2 -->
+<!-- version: 0.72.3 -->
 
 # cafebopa
 

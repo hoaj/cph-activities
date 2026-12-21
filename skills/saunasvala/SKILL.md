@@ -2,7 +2,7 @@
 name: saunasvala
 description: Use when the user asks for a saunagus (aufguss, a guided sauna session) with Sauna Svala, the mobile sauna by the canal at Sluseholmen in Copenhagen's Sydhavnen, or what it has on a day, a weekend or in a period (Saunagus, Fredags-gus, DETOX, Kvindegus for women, the New Year ritual, the course for gus masters). Reads its booking pages on sauna-svala.understory.io, each session with start, end, lowest ticket price, sold out or not, and the booking link. Single tickets, no membership. Read only.
 ---
-<!-- version: 0.72.2 -->
+<!-- version: 0.72.3 -->
 
 # saunasvala
 

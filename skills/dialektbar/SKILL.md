@@ -2,7 +2,7 @@
 name: dialektbar
 description: "Use when the user asks for a pub quiz, music bingo, a brewer's visit (Mød bryggeren, a tap takeover) or another event at dialekt Beer Bar, a craft beer bar on Vesterbro (Viktoriagade 1, Copenhagen V), or what is on there on a day, a weekend or in a period. Reads the bar's own events page on dialektbar.dk: each event with its start, the price when the text gives one, and its whole text. Read only."
 ---
-<!-- version: 0.72.2 -->
+<!-- version: 0.72.3 -->
 
 # dialektbar
 

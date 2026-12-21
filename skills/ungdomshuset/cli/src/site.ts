@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "ungdomshuset",
   repo: "hoaj/cph-activities",
-  version: "0.72.2",
+  version: "0.72.3",
   generatedWith: "0.35.3",
   origin: "https://www.ungdomshuset.dk",
   graphqlPath: "/graphql",
