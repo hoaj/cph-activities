@@ -1,11 +1,12 @@
 # The weekly judge's pull requests (server/judge, branches claude/judge-*) may change only the analysis's PROMPT and
-# PROMPT_VERSION. pull_request_target runs main's copy of this file on a checkout of main, and the pull request is only
-# read with git, never run: so it cannot change what checks it (a PR's own workflow or bunfig.toml is not used). The
-# judge merges only when this check and ci are green.
+# PROMPT_VERSION. It checks out main and runs main's copy of the gate; the pull request is only read with git, never run,
+# and the gate fails it for touching any other file, this one included. Not pull_request_target: GitHub blocks that in
+# public repositories unless an Actions policy allows it (2026-12, #332). The judge merges only when this check and ci
+# are green.
 name: judge-ci
 
 on:
-  pull_request_target:
+  pull_request:
 
 permissions:
   contents: read
@@ -18,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ github.event.pull_request.base.sha }}
           fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
