@@ -38,7 +38,7 @@ Done when the generator's version equals `generatedWith`.
 
 Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none` and daily check on. For `never`, a calendar read with GET takes every POST/PUT/PATCH/DELETE on the site (hangaren, vega); one read with a POST search or GraphQL lists only the write paths (billetto), or `regen` refuses its own read.
 
-Shape the one Task for the website: `event list` (or `show list`) with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` and `endTime` (HH:MM or null), `venue`, `address`, `point` when the site gives one, `area: "cph"`, `priceDKK` (or `priceMinDKK` and `priceMaxDKK`), `priceText`, `free`, `ageFrom` when it states one, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
+Shape the one Task for the website: `event list` with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` and `endTime` (HH:MM or null), `venue`, `address`, `point` when the site gives one, `area: "cph"`, `priceDKK` (or `priceMinDKK` and `priceMaxDKK`), `priceText`, `free`, `ageFrom` when it states one, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
 
 The website trusts `complete: true` to **delete** the stored rows that are missing, so `complete` is false whenever rows may be missing:
 
@@ -68,7 +68,7 @@ const source: SourceDef = {
 export default source;
 ```
 
-- **`row`** gives only what differs from the standard item (`standard` in `source.ts`, which reads the fields of step 3): nearly always `categories`, often `audience`, and `indoor` when it is not simply indoors. A field you do not name keeps its standard value.
+- **`row`** gives only what differs from the standard item (`standard` in `source.ts`, which reads the fields of step 3): nearly always `categories`, often `audience`, and `indoor` when it is not simply indoors. A field you do not name keeps its standard value. `extra` is replaced whole: a `row` that sets it must repeat the description, `onSale` and `cancelled` (see `culturebox.ts`), or a cancelled event stays on the map.
 - **`items`** replaces `row` only when a row is not one event of the standard shape (several rows joined, some left out). It must keep only the asked date's events, since the collector asks once for all of a visit's dates (`tests/collect/visit.test.ts`); else set `perDate: true`.
 - **`command`** only when it is not `event list --from D --to D --limit 300 --include-cancelled`.
 - **How it is asked:** `crawlDelayMs` when its robots.txt has a Crawl-delay, `throughProxy` when the site refuses the server's address, `fromChrome` when the skill has `transport: "browser"`.

@@ -32,7 +32,7 @@ beforeAll(() => {
     put(`skills/${s}/cli/src/commands/x.ts`, "1\n");
     put(`skills/${s}/cli/src/runtime/check.ts`, "1\n");
   }
-  put(INDEX, 'const ALL = {\n  // venues\n  vega,\n  shop,\n};\n');
+  put(INDEX, 'const ALL = {\n  // venues\n  vega,\n  shop,\n};\nexport const SOURCES = Object.keys(ALL);\n');
   put("server/src/app.ts", "1\n");
   put(ANALYSIS, readFileSync(join(import.meta.dir, "..", ANALYSIS), "utf8"));
   put("server/src/events/scope.ts", "1\n");
@@ -109,6 +109,7 @@ describe("asks the maintainer", () => {
     ["a skill removed", () => git("rm", "-qr", "skills/shop"), "skills/shop: a skill removed"],
     ["a source removed from ALL", () => swap(INDEX, '  shop,\n', ""), "the source shop removed"],
     ["a source commented out of ALL", () => swap(INDEX, '  shop,\n', '  // shop,\n'), "the source shop removed"],
+    ["a source filtered out after ALL", () => swap(INDEX, "Object.keys(ALL)", 'Object.keys(ALL).filter((s) => s !== "shop")'), "more than a source's import and line changed"],
     ["ALL unreadable", () => swap(INDEX, "const ALL", "let ALL"), "ALL can no longer be read"],
     ["a symlink", () => symlinkSync("/etc/passwd", join(repo, "server/src/x.ts")), "a link or a submodule"],
   ];

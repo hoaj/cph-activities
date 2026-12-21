@@ -81,10 +81,21 @@ def sources(commit):
     return set(re.findall(r"\w+", re.sub(r"//[^\n]*|/\*.*?\*/", "", m[1], flags=re.S))) if m else None
 
 
+def around(commit):
+    """The index without its imports and ALL's lines: how the list of sources is made of ALL."""
+    try:
+        text = git("show", f"{commit}:{SOURCES_FILE}").decode("utf-8", "replace")
+    except subprocess.CalledProcessError:
+        return None
+    return re.sub(r"^const ALL = \{\n.*?^\};|^import \w+ from \"\./\w+\";\n", "", text, flags=re.S | re.M)
+
+
 before, after = sources(base), sources(head)
 if before is not None:
     if after is None:
         found.append(f"{SOURCES_FILE}: ALL can no longer be read")
     else:
         found += [f"{SOURCES_FILE}: the source {s} removed" for s in sorted(before - after)]
+        if around(base) != around(head):
+            found.append(f"{SOURCES_FILE}: more than a source's import and line changed")
 print("\n".join(found))
