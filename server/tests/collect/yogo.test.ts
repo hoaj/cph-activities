@@ -33,7 +33,7 @@ describe("yogo", () => {
     expect(one({ title: "Butchers Heat Classic SaunaGus", venue: "Butchers Heat" })).toMatchObject({ categories: ["Saunagus"], venue: "Butchers Heat" });
     expect(one({ title: "NEW YEAR'S SAUNAGUS" }).categories).toEqual(["Saunagus"]);
     expect(one({ title: "JuleGus & knas" }).categories).toEqual(["Saunagus"]);
-    expect(one({ title: "Åben sauna", priceDKK: 89, priceText: "89 kr." })).toMatchObject({ categories: ["Sauna"], priceMin: 89 });
+    expect(one({ title: "Åben sauna", priceDKK: 89, priceText: "89 kr." })).toBeUndefined();
     expect(one({ title: "Banya" }).categories).toEqual(["Sauna"]);
     // a word that only begins with gus is no gus
     expect(one({ title: "Gustav's sauna" }).categories).toEqual(["Sauna"]);
