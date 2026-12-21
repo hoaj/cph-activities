@@ -2,7 +2,7 @@
 name: knockknock
 description: "Use when the user asks for stand-up comedy at Knock Knock Comedy Club (Vimmelskaftet 41 on Strøget, Copenhagen K), its open mics, Mandags Grin, English Knock Knock Mic, Knock Knock Night or Late Night Comedy, or what is on there on a day, a weekend or in a period. Reads the club's own programme on knockknockcomedyclub.com: each show with start, end, ticket price, sold out and the page to buy tickets on. Read only."
 ---
-<!-- version: 0.74.0 -->
+<!-- version: 0.74.1 -->
 
 # knockknock
 

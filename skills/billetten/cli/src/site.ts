@@ -9,7 +9,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "billetten",
   repo: "hoaj/cph-activities",
-  version: "0.74.0",
+  version: "0.74.1",
   generatedWith: "0.35.3",
   origin: "https://teaterbilletter.billetten.dk",
   graphqlPath: "/graphql",

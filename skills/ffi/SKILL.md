@@ -2,7 +2,7 @@
 name: ffi
 description: "Use when the user asks what is on at Folkekirken for Internationals (FFI), the Danish church's English-language congregation in Copenhagen, on a day or in a period: Sunday jazz services at Eliaskirken, babysalmesang and the playroom on the Church Ship, concerts, potlucks, grief and men's groups. Reads FFI's calendar on kobenhavnsstift.dk: start and end, place and address, event type, the calendar's text and a sign-up link when given. Read only."
 ---
-<!-- version: 0.74.0 -->
+<!-- version: 0.74.1 -->
 
 # ffi
 
