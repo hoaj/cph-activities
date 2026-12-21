@@ -1188,6 +1188,23 @@ export function cafeen(raw: Raw, date: string): Item[] {
     );
 }
 
+/** Instagram accounts of venues whose own programme is a source: Polomaps' reading of their posts would only add a second row with a worse start. */
+const POLOMAPS_OWN_SOURCE = new Set(["absaloncph", "vegacph", "kglteater", "taphousecph"]);
+
+/** An event Polomaps picks in Copenhagen from a venue's Instagram post: `url` is that post (or the account), never polomaps.com. No price; the point is the venue's, from Polomaps' guide. */
+export function polomaps(raw: Raw, date: string): Item[] {
+  return (raw?.events ?? [])
+    .filter((e: Raw) => e.date === date && !POLOMAPS_OWN_SOURCE.has(e.account))
+    .map((e: Raw) =>
+      base({
+        id: `polomaps:${e.id}`, source: "polomaps", title: e.title, date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: null, point: e.point ?? null, area: e.area ?? "cph",
+        // Polomaps' "other" and "special" say nothing
+        categories: (e.categories ?? []).filter((c: string) => c !== "other" && c !== "special"), url: e.url ?? null,
+        extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
+      }),
+    );
+}
+
 const MATO_INDOOR = new Set(["Film", "Performing Arts", "Comedy", "Talks", "Workshops"]);
 
 /** An event MATO (ma.to) collects in Copenhagen from a venue's or organiser's Instagram post: `url` is that post (or the account), never ma.to. Categories are MATO's own words. */

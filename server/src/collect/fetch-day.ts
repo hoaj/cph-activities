@@ -94,6 +94,7 @@ const LOADERS: Record<Skill, () => Promise<SkillApp>> = {
   amagerrecords: () => load(import("../../../skills/amagerrecords/cli/src/main"), import("../../../skills/amagerrecords/cli/src/site"), import("../../../skills/amagerrecords/cli/src/registry")),
   cafeen: () => load(import("../../../skills/cafeen/cli/src/main"), import("../../../skills/cafeen/cli/src/site"), import("../../../skills/cafeen/cli/src/registry")),
   mato: () => load(import("../../../skills/mato/cli/src/main"), import("../../../skills/mato/cli/src/site"), import("../../../skills/mato/cli/src/registry")),
+  polomaps: () => load(import("../../../skills/polomaps/cli/src/main"), import("../../../skills/polomaps/cli/src/site"), import("../../../skills/polomaps/cli/src/registry")),
   kellervenner: () => load(import("../../../skills/kellervenner/cli/src/main"), import("../../../skills/kellervenner/cli/src/site"), import("../../../skills/kellervenner/cli/src/registry")),
   quizforliv: () => load(import("../../../skills/quizforliv/cli/src/main"), import("../../../skills/quizforliv/cli/src/site"), import("../../../skills/quizforliv/cli/src/registry")),
   kappabar: () => load(import("../../../skills/kappabar/cli/src/main"), import("../../../skills/kappabar/cli/src/site"), import("../../../skills/kappabar/cli/src/registry")),
@@ -419,6 +420,9 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       break;
     case "mato":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.mato(o, D)); } });
+      break;
+    case "polomaps":
+      calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.polomaps(o, D)); } });
       break;
     case "kellervenner":
       calls.push({ argv: ["event", "list", "--from", D, "--to", D, "--limit", "300", "--include-cancelled"], into: (o) => { raw(o, "events"); collected.push(...N.kellervenner(o, D)); } });

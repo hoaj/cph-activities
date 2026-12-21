@@ -1,0 +1,61 @@
+{
+  "operation": "GET /places",
+  "kind": "rest",
+  "effect": "read",
+  "rsc": true,
+  "resourceType": "fetch",
+  "host": "polomaps.com",
+  "method": "GET",
+  "path": "/places",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "next-router-prefetch": null,
+      "next-router-state-tree": null,
+      "next-url": null,
+      "referer": null,
+      "rsc": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "_rsc": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/x-component",
+      "headers": {
+        "cache-control": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "text/x-component",
+        "date": null,
+        "etag": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-middleware-rewrite": null,
+        "x-nextjs-cache": null,
+        "x-request-id": null
+      },
+      "body": {
+        "kind": "text"
+      }
+    }
+  ],
+  "seen": 2,
+  "aborted": 0
+}
