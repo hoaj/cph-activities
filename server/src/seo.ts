@@ -181,7 +181,7 @@ function faq(id: LandingId, shown: Shown[], lang: Lang, from: string): { q: stri
 
 const CSS = `@font-face { font-family: Inter; font-weight: 100 900; font-display: swap; src: url("/fonts/inter.woff2") format("woff2"); }
 @font-face { font-family: "Space Grotesk"; font-weight: 300 700; font-display: swap; src: url("/fonts/space-grotesk.woff2") format("woff2"); }
-/* the map page's colours (web/style.css), dark too when the visitor chose it there */
+/* the map page's colours (web/style.css), dark too when that page is */
 :root { --bg: #fff; --text: #334155; --ink: #0f172a; --mute: #5b6779; --line: #e3e6ee; --soft: #f3f5f8; --brand: #16142b; color-scheme: light; }
 :root[data-theme="dark"] { --bg: #14131f; --text: #d0cdde; --ink: #f4f2fb; --mute: #a5a2ba; --line: #3d3a56; --soft: #2f2d44; --brand: #f1eefb; color-scheme: dark; }
 * { box-sizing: border-box; }

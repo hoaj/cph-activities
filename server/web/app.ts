@@ -30,7 +30,7 @@ function icon(size: number, paths: string, label = ""): Node {
 const dot = (color: string) => h("i", { class: "dot", style: `background:${color}` });
 /** Stored when the visitor picks a language; until then their browser's decides. */
 const LANG_KEY = "lang";
-/** Stored when the visitor picks light or dark; read before the page is drawn, too (src/theme.ts). */
+/** Stored when the visitor picks light or dark against their system's; read before the page is drawn, too (src/theme.ts). */
 const THEME_KEY = "theme";
 /** The browser's storage, which may be closed to the page: then nothing is kept. */
 const stored = (key: string): string | null => {
@@ -557,7 +557,7 @@ const reportAny = $<HTMLAnchorElement>("report-any");
 reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>'));
 reportAny.title = t.reportAny;
 reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)])));
-// light or dark: the moon, or in the dark the sun, for the other. The page is light until one chooses
+// light or dark: the moon, or in the dark the sun, for the other. The page is as the system is until one chooses
 const MOON = '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>';
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
 const themeButton = $("theme");
@@ -567,14 +567,20 @@ function nameTheme(): void {
   themeButton.setAttribute("aria-label", themeButton.title);
 }
 nameTheme();
-themeButton.onclick = () => {
+function setTheme(dark: boolean): void {
   const root = document.documentElement;
-  root.dataset.theme = isDark() ? "light" : "dark";
-  store(THEME_KEY, root.dataset.theme);
+  root.dataset.theme = dark ? "dark" : "light";
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = getComputedStyle(root).getPropertyValue("--bg");
   nameTheme();
   map?.theme();
+}
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+themeButton.onclick = () => {
+  setTheme(!isDark());
+  // the same as the system's: no choice of their own, and the page follows it again
+  store(THEME_KEY, isDark() === systemDark.matches ? "" : isDark() ? "dark" : "light");
 };
+systemDark.addEventListener("change", () => !stored(THEME_KEY) && setTheme(systemDark.matches));
 $("zoom-out").onclick = () => map?.areas(areas);
 // a crosshair: where the visitor is; faint while it is looked for, and off once they have said no
 const locate = $<HTMLButtonElement>("locate");

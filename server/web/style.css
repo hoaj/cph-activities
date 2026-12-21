@@ -15,7 +15,7 @@
   --koncert: #a21caf; --klub: #4f46e5; --scene: #be123c; --kunst: #713f12; --marked: #ea580c; --mad: #16a34a; --workshop: #0284c7; --wellness: #4d7c0f; --sport: #115e59; --spil: #a855f7; --leg: #ec4899; --andet: #78716c; --none: #94a3b8;
   --head: "Space Grotesk", Inter, sans-serif; --card: 520px; color-scheme: light;
 }
-/* dark, when the visitor chose it (src/theme.ts): the brand's night ink, lighter the nearer a thing is, and the categories' colours lighter, with dark text on them */
+/* dark, as the system is or by the visitor's choice (src/theme.ts): the brand's night ink, lighter the nearer a thing is, and the categories' colours lighter, with dark text on them */
 :root[data-theme="dark"] {
   --ink: #f4f2fb; --text: #d0cdde; --mute: #a5a2ba; --soft: #2f2d44; --hover: #3b3953; --faint: #302e45; --line: #3d3a56; --edge: #6f6c8c; --brand: #f1eefb; --tint: #4a2832;
   --bg: #14131f; --raised: #26243a; --ground: #2a283c; --land: #1f1d2e; --shadow: 0 0 0; --rim: 0 0 0 1px #45425f;
