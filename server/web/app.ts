@@ -97,6 +97,8 @@ let data: Day | null = null;
 let byId = new Map<string, Place>();
 let etag: string | null = null;
 let loadedAt = 0;
+/** What is shown is the day as it was last seen here, and the server has not answered since. */
+let unsure = false;
 let eventId: string | null = null;
 let placeId: string | null = null;
 /** What was pressed to open the card: focus goes back there. */
@@ -264,12 +266,23 @@ async function load(): Promise<void> {
   if (data?.day !== wanted) {
     data = null;
     byId = new Map();
+    unsure = false;
     render();
     // as it was when it was last seen here, until the answer is in
     const seen = await lastSeen(path);
     const was = (await seen?.json().catch(() => null)) as Day | null | undefined;
     if (n !== loading) return;
-    if (was) show(was, seen!.headers.get("etag"));
+    try {
+      if (was) {
+        show(was, seen!.headers.get("etag"));
+        unsure = true;
+        if (was.events.some((e) => e.id === linked)) openLinked();
+      }
+    } catch {
+      // kept by an older version of the page, in a shape this one cannot show: the answer takes its place
+      data = null;
+      byId = new Map();
+    }
   }
   let got: Day | null = null;
   let tag: string | null = null;
@@ -288,12 +301,15 @@ async function load(): Promise<void> {
   } catch {}
   if (n !== loading) return;
   asked = null;
-  loadedAt = Date.now();
-  // what is shown stays; only a day with nothing to show says so
-  if (!got) return data ? renderNotes() : render();
-  if (got === data) renderNotes();
-  else show(got, tag);
-  // not in what was last seen: the event may be newer
+  if (got) unsure = false;
+  // a day only last seen here is asked for again in a minute
+  loadedAt = Date.now() - (unsure ? REFRESH_MS - 60_000 : 0);
+  // what is shown stays; a day with nothing to show, or only what was last seen, says so
+  if (!got && !data) return render();
+  if (got && got !== data) show(got, tag);
+  else renderOverview(), renderNotes();
+  // the shared event was not in what was last seen, and another has been opened since: that one stays
+  if (isOpen()) linked = null;
   openLinked();
 }
 function show(got: Day, tag: string | null): void {
@@ -655,7 +671,10 @@ search.addEventListener("input", () => {
 const loadState = (): "loading" | "failed" | "done" => (venue ? venue.state : multi() ? (week?.state ?? "loading") : data ? "done" : asked ? "loading" : "failed");
 /** What could not be had asked for again. */
 const retry = () => void (venue ? enterVenue(venue.place.id) : multi() ? loadWeek(true) : load());
-$("failed").append(t.failed, " ", h("button", { type: "button", class: "link", click: retry }, t.retry));
+/** Only the last seen is shown, and the server did not answer. */
+const outdated = () => unsure && !asked && !venue && !multi();
+const failedText = h("span");
+$("failed").append(failedText, " ", h("button", { type: "button", class: "link", click: retry }, t.retry));
 /** The overview: how many there are and of what, and each flag and kind with how many it would show. */
 function renderOverview(): void {
   const shown = venue ? "list" : view;
@@ -667,7 +686,8 @@ function renderOverview(): void {
   const state = loadState();
   const waiting = state !== "done";
   // a place's coming days say it in their own list
-  $("failed").hidden = state !== "failed" || !!venue;
+  failedText.textContent = outdated() ? t.outdated : t.failed;
+  $("failed").hidden = (state !== "failed" && !outdated()) || !!venue;
   $("to-list").replaceChildren(icon(20, view === "map" ? LIST : MAP));
   $("to-list").setAttribute("aria-label", view === "map" ? t.toList : t.toMap);
   $("f-kids").querySelector("span")!.textContent = kidsName(filters);
