@@ -80,4 +80,6 @@ A CI login with several accounts is checked for the one in the secret `ACCOUNT_<
 
 A site that shows signed-out visitors its sign-in page now and then (`signInWall` in `site.ts`) is only in the run's summary on such a day; when the check has seen that page on every run for a day, it opens a `check: … (sign-in-wall)` issue: the site may now want a sign-in for that content.
 
+A captcha on GitHub's runner is no fault when the website, which collects from its own address, still gets the site: for the skills in `WEBSITE_VOUCHES` (`scripts/drift-check.ts`: billetto, #348) it is only in the run's summary while the website's last collection of the skill is ok and under a day old.
+
 A run that could not check a skill at all (no released binary to install, a crash) is red, so GitHub tells you. GitHub turns a scheduled workflow off after 60 days with no activity in the repo; turn it back on with `gh workflow enable drift-check.yml --repo hoaj/cph-activities`.

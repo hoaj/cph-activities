@@ -435,3 +435,62 @@ test("main: a walls file that does not parse starts a new row instead of failing
     err.mockRestore();
   }
 });
+
+describe("main: billetto's captcha on the runner, while the website still collects it (#348)", () => {
+  const now = () => new Date().toISOString();
+  const captcha = { code: 5, stdout: JSON.stringify({ error: { kind: "network", message: "m", blocked: "captcha" } }), stderr: "" };
+
+  function run(skill: string, check: typeof captcha, website: { code: number; stdout: string }) {
+    const root = join(tmp, `vouch-${Math.random().toString(36).slice(2)}`);
+    const dir = join(root, "skills", skill);
+    mkdirSync(join(dir, "cli", "src"), { recursive: true });
+    writeFileSync(join(dir, "install.sh"), "");
+    writeFileSync(join(dir, "cli", "src", "site.ts"), `export default defineSite({\n  plugin: "cph-activities",\n  skill: "${skill}",\n  version: "1.0.0",\n  auth: "none" as Auth,\n});\n`);
+    const calls: string[][] = [];
+    const exec: Exec = (cmd) => {
+      calls.push(cmd);
+      if (cmd[0] === "bash") return { code: 0, stdout: "", stderr: "" };
+      if (cmd[0] === "curl") return { ...website, stderr: "" };
+      if (cmd[0] === "gh") return cmd[2] === "list" ? { code: 0, stdout: "[]", stderr: "" } : { code: 0, stdout: "https://github.com/a/b/issues/9\n", stderr: "" };
+      return check;
+    };
+    const summary = join(root, "summary.md");
+    const log = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const code = main(["--root", root, "--repo", "a/b"], exec, { GITHUB_STEP_SUMMARY: summary });
+      return { code, calls, filed: calls.some((c) => c[0] === "gh" && c[2] === "create"), summary: readFileSync(summary, "utf8") };
+    } finally {
+      log.mockRestore();
+    }
+  }
+  const day = (entry: object) => ({ code: 0, stdout: JSON.stringify({ collectedAt: [{ source: "billetto", ...entry }] }) });
+
+  test("a last collection that is ok: no issue, and the summary says why", () => {
+    const r = run("billetto", captcha, day({ at: now(), ok: true }));
+    expect(r.code).toBe(0);
+    expect(r.filed).toBe(false);
+    expect(r.summary).toContain("| billetto | 1.0.0 | network |");
+    expect(r.summary).toContain("captcha");
+    expect(r.calls.find((c) => c[0] === "curl")!.at(-1)).toMatch(/^https:\/\/kbh\.hvaskerder\.dk\/api\/days\/\d{4}-\d{2}-\d{2}$/);
+  });
+
+  test.each([
+    ["the last try failed", day({ at: now(), ok: false })],
+    ["never collected", day({ at: null, ok: true })],
+    ["the last collection is over a day old", day({ at: new Date(Date.now() - 25 * 3600 * 1000).toISOString(), ok: true })],
+    ["the website does not answer", { code: 22, stdout: "" }],
+    ["its answer is not the day", { code: 0, stdout: "<html>" }],
+    ["billetto is not in its answer", { code: 0, stdout: JSON.stringify({ collectedAt: [] }) }],
+  ])("%s: the issue is filed", (_, website) => {
+    expect(run("billetto", captcha, website).filed).toBe(true);
+  });
+
+  test("another skill's captcha, and billetto blocked otherwise, are filed without asking the website", () => {
+    const other = run("shop", captcha, day({ at: now(), ok: true }));
+    const wall = run("billetto", { ...captcha, stdout: JSON.stringify({ error: { kind: "network", blocked: "datadome" } }) }, day({ at: now(), ok: true }));
+    for (const r of [other, wall]) {
+      expect(r.filed).toBe(true);
+      expect(r.calls.some((c) => c[0] === "curl")).toBe(false);
+    }
+  });
+});
