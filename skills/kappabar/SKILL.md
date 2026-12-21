@@ -2,7 +2,7 @@
 name: kappabar
 description: Use when the user asks for a themed pub quiz (a film, a series, a game, music), a gaming tournament or a night out at a gaming bar at Kappa Bar CPH (Rådhusstræde 4A, Indre By), or what is on there on a day, a week or in a period. Reads the bar's own events page on kappabar.dk: each event's title, day and start. Copenhagen only, not Kappa Bar's other bars. Read only.
 ---
-<!-- version: 0.70.0 -->
+<!-- version: 0.70.1 -->
 
 # kappabar
 
