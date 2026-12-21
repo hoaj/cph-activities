@@ -244,3 +244,10 @@ describe("descriptions", () => {
     expect(r).toMatchObject({ venue: "Korsgadehallen", audience: ["børn"] });
   });
 });
+
+test("a subscription is no event, from any source; a concert that also has subscribers is", () => {
+  const titles = (list: string[]) => N.dedupe(N.billetto({ events: list.map((title, i) => ({ id: String(i), title, startsAt: "2027-01-01T12:00" })) }, "2027-01-01")).map((i) => i.title);
+  expect(titles(["Fire koncerter med Akademisk Orkester og Kor i 2027 - årsabonnement", "Årskort 2027", "Sæsonkort, forår", "Abonnement: fem foredrag", "Season Pass 2027"])).toEqual([]);
+  const kept = ["Abonnementskoncert: Mahler 5", "Omvisning, gratis med årskort", "Nytårskoncert"];
+  expect(titles(kept)).toEqual(kept);
+});
