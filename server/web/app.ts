@@ -658,7 +658,7 @@ function setView(v: View): void {
   if (PHONE.matches) {
     // the bar's height is the overview's, which the search hides
     renderOverview();
-    // to the search the sheet has its height at once, for the keyboard, and is only seen to rise (below)
+    // to the search the sheet has its height at once, for the keyboard, and is only uncovered from below upwards
     side.classList.toggle("dragged", v === "search");
     setSheet(listSheet());
     void side.offsetHeight;
@@ -669,10 +669,12 @@ function setView(v: View): void {
   render();
   if (multi()) void loadWeek();
   (v === "search" ? search : v === "list" ? list : from === "search" ? $("open-search") : $("to-list")).focus({ preventScroll: true });
+  // the phone's browser may have scrolled the page itself for its keyboard
+  if (from === "search") scrollTo(0, 0);
   if (STILL.matches) return;
-  // after the focus: the phone's browser scrolls to a field that is not yet above the keyboard
+  // uncovered, not moved: a sheet that starts further down makes the page one that scrolls, and the phone's browser then scrolls it to the field
   const by = top - side.getBoundingClientRect().top;
-  if (v === "search" && PHONE.matches && by > 0) side.animate({ transform: [`translateY(${by}px)`, "none"] }, { duration: 300, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  if (v === "search" && PHONE.matches && by > 0) side.animate({ clipPath: [`inset(${by}px 0 0 round 24px 24px 0 0)`, "inset(0 0 0 round 24px 24px 0 0)"] }, { duration: 220, easing: "ease-out" });
   if (from === "search") for (const id of ["overview", "results"]) $(id).animate({ opacity: [0, 1] }, { duration: 200, easing: "ease-out" });
 }
 $("to-list").onclick = () => setView(view === "map" ? "list" : "map");
