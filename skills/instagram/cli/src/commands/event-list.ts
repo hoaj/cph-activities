@@ -48,7 +48,7 @@ function rowsOf(f: Found): z.output<typeof row>[] {
   const price = free ? 0 : event.price;
   return event.dates.map((date) => ({
     id: `${f.id}-${date}`, title: event.title, date, time: event.time, endTime: event.endTime, ...placeOf(f), area: "cph",
-    priceDKK: price, priceText: price ? `${price} kr.` : null, free, soldOut: null, cancelled: /aflyst|cancell?ed/i.test(event.title),
+    priceDKK: price, priceText: price ? `${price} kr.` : null, free, soldOut: null, cancelled: event.cancelled || /aflyst|cancell?ed/i.test(event.title),
     url: f.post.url, account: (event.account ?? f.account.user).toLowerCase(), ticketUrl: null, description: textOf(f),
   }));
 }
@@ -61,7 +61,7 @@ export default defineCommand({
     from: isoDate.optional().describe("first date an event is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date an event is on, YYYY-MM-DD (default: the same as --from)"),
     query: z.string().optional().describe("words that must all be in the title, the venue or the text (any case, accents ignored)"),
-    includeCancelled: z.boolean().default(false).describe("also events whose title says they are cancelled"),
+    includeCancelled: z.boolean().default(false).describe("also events that their post says are cancelled"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
   }),
   uses: [],
@@ -77,13 +77,17 @@ export default defineCommand({
 
     const words = fold(args.query ?? "").split(" ").filter(Boolean);
     // a quiz on the month's poster and in a post of its own is one event: the post about it alone says most, then the newest
-    const seen = new Set<string>();
+    const seen = new Map<string, (string | null)[]>();
     const events = [...found]
       .sort((a, b) => Number(b.alone) - Number(a.alone) || b.post.time.localeCompare(a.post.time))
       .flatMap(rowsOf)
       .filter((r) => {
         const key = [r.date, fold(r.title), fold(r.venue ?? "")].join("\n");
-        return !seen.has(key) && seen.add(key);
+        const times = seen.get(key) ?? [];
+        // two starts are two showings; one without a start is the one that has
+        if (times.some((t) => t === r.time || t === null || r.time === null)) return false;
+        seen.set(key, [...times, r.time]);
+        return true;
       })
       .filter((r) => r.date >= from && r.date <= to && (!r.cancelled || args.includeCancelled) && words.every((w) => fold(`${r.title} ${r.venue ?? ""} ${r.description ?? ""}`).includes(w)))
       .sort((a, b) => `${a.date} ${a.time ?? "99:99"} ${a.title}`.localeCompare(`${b.date} ${b.time ?? "99:99"} ${b.title}`));

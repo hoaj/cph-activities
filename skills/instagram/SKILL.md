@@ -16,7 +16,7 @@ description: "Use when the user asks what is on at Rain Dogs or Ingolfs Kaffebar
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `instagram event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events whose title says they are cancelled<br>`[--limit <n>]` most events to return (default 40) | Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post |
+| `instagram event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events that their post says are cancelled<br>`[--limit <n>]` most events to return (default 40) | Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -26,11 +26,11 @@ Run the command the user's question needs. Recover only on failure.
 ## What it needs
 
 - **The posts** come from the `instagram-posts` program of https://github.com/hoaj/instagram-posts-plugin. Install that plugin and set `INSTAGRAM_POSTS_BIN` to its binary, unless it is on the path. This skill sends Instagram nothing itself.
-- **The events** are read out of the posts by a model that sees pictures, on DeepInfra: `LLM_API_KEY` (`LLM_BASE_URL` and `LLM_VISION_MODEL` choose another). Without a key, read the posts yourself: `instagram-posts post list --user <account>`, then look at each post's text and first picture.
+- **The events** are read out of the posts by a model that sees pictures, on DeepInfra: `LLM_API_KEY` (`LLM_BASE_URL` and `LLM_VISION_MODEL` choose another). Neither is in the image for a remote server, so this skill runs only where both are set up. Without a key, read the posts yourself: `instagram-posts post list --user <account>`, then look at each post's text and first picture.
 
 ## Reading the rows
 
-- **A model read the date, start and title** from the post's text and first picture. Dates that are past, that no words in the post give, or that fall on another weekday than the post says are left out, but a wrong one can remain: give the row's `url` and tell the user to check the post before going.
+- **A model read the date, start and title** from the post's text and first picture. Past dates and dates on another weekday than the one the model read in the post are left out, but a wrong one can remain: give the row's `url` and tell the user to check the post before going.
 - `time` null means the post gives no start (@cphevents never does). `free` and `priceDKK` null mean unknown, never free.
 - `account` is the place's Instagram account, or the one that posted.
 - **Left out:** an event on more than 3 dates, and posts more than 45 days old.

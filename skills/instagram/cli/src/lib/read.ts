@@ -1,5 +1,5 @@
 // The events a post announces, read by a model from its text and its first picture: a bar often writes the date on the
-// poster only. The model quotes the words the date comes from, and the code checks them against it (dated).
+// poster only. The model gives the words the date comes from, and the code checks the date against the weekdays they name (dated).
 import { z } from "zod";
 
 export interface Llm {
@@ -22,7 +22,7 @@ const DAY = 86_400_000;
 const AHEAD = 180;
 
 const PROMPT = `You read one Instagram post of a bar, a venue or an events guide in Copenhagen, its text and its first picture (often a poster), and answer with one JSON object, nothing else:
-{"events": [{"title": string, "dates": [string], "dateWords": string, "time": string|null, "endTime": string|null, "venue": string|null, "account": string|null, "price": number|null, "free": boolean|null, "words": string}]}
+{"events": [{"title": string, "dates": [string], "dateWords": string, "time": string|null, "endTime": string|null, "venue": string|null, "account": string|null, "price": number|null, "free": boolean|null, "cancelled": boolean, "words": string}]}
 
 An event is something people come to at a set time on a date the post gives: a quiz, a concert, a bingo, a market, a workshop, a dinner. List every one the post announces, each once; a weekly round-up lists many. Not events, so left out: opening hours, a menu or a drink on offer, a new product, a greeting, a look back at what has been, an advert, a podcast, free transport, and anything whose date neither the text nor the picture gives. Then "events" is [].
 title: short, as the post names it, without date, price or place ("Movie Quiz").
@@ -32,6 +32,7 @@ time and endTime: when it starts and ends, "HH:MM" in 24 hours, when the post sa
 venue: the place where it is held, its name as people write it, when that is not the account's own place. A place the text only tags is named from its tag: "Kayak Bar" for @kayakbar, "Original Coffee" for @originalcoffee. null when it is held at the account's own place, or when the post does not say where.
 account: that place's Instagram account without @, when the post tags it; else null.
 price: the lowest price in DKK for one, when it says; else null. free: true when going is free, false when it costs, else null.
+cancelled: true when the post says this event is cancelled or moved away from the date ("aflyst", "cancelled", "udsat"); else false. A cancelled event is listed too, on its date.
 words: the post's own words about this event, copied from the text, at most 300 characters.`;
 
 const text = z.string().trim().nullish().transform((s) => s || null);
@@ -44,12 +45,13 @@ const event = z.object({
   endTime: clock,
   venue: text,
   account: text,
-  price: z.number().nullish().transform((n) => n ?? null),
-  free: z.boolean().nullish().transform((b) => b ?? null),
+  price: z.number().nullable().catch(null),
+  free: z.boolean().nullable().catch(null),
+  cancelled: z.boolean().catch(false),
   words: text,
 });
 export type PostEvent = z.output<typeof event>;
-const answer = z.object({ events: z.array(event) });
+const answer = z.object({ events: z.array(z.unknown()) });
 
 const iso = (t: number): string => new Date(t).toISOString().slice(0, 10);
 export const copenhagen = (t: number | string): string => new Date(t).toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -81,6 +83,8 @@ export function dated(e: PostEvent, posted: string): boolean {
   return [sorted[0]!, sorted.at(-1)!].every((d) => WEEKDAYS[new Date(d).getUTCDay()]!.test(dateWords));
 }
 
+/** A list of a dozen takes the model most of a minute. An account's posts are asked at once, and the collector gives a run 300 s. */
+const MODEL_MS = 90_000;
 const PICTURE_MAX = 5_000_000;
 async function picture(url: string): Promise<string> {
   const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
@@ -100,10 +104,11 @@ export async function readEvents(llm: Llm, user: string, post: { time: string; t
   const res = await fetch(`${llm.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${llm.apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: llm.model, temperature: 0, max_tokens: 3000, response_format: { type: "json_object" }, messages: [{ role: "system", content: PROMPT }, { role: "user", content }] }),
-    signal: AbortSignal.timeout(60_000),
+    body: JSON.stringify({ model: llm.model, temperature: 0, max_tokens: 8000, response_format: { type: "json_object" }, messages: [{ role: "system", content: PROMPT }, { role: "user", content }] }),
+    signal: AbortSignal.timeout(MODEL_MS),
   });
   if (!res.ok) throw new Error(`the model answered ${res.status}`);
   const body = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  return answer.parse(JSON.parse(body.choices?.[0]?.message?.content ?? "")).events.filter((e) => dated(e, posted));
+  // one event the model gave no title or dates costs that event, not the post's others
+  return answer.parse(JSON.parse(body.choices?.[0]?.message?.content ?? "")).events.flatMap((e) => event.safeParse(e).data ?? []).filter((e) => dated(e, posted));
 }

@@ -123,6 +123,35 @@ describe("event list", () => {
     expect(await run()).toMatchObject({ total: 1, complete: true });
   });
 
+  test("no answer for several posts fails the run: the model is gone", async () => {
+    posts("raindogs_nv", post("P1"), post("P2"));
+    answers["text of P1"] = answers["text of P2"] = 401;
+    expect(await failure(run())).toMatchObject({ kind: "network" });
+  });
+
+  test("a cancelled event is one, shown when asked for", async () => {
+    posts("raindogs_nv", post("P1"));
+    answers["text of P1"] = [event({ cancelled: true })];
+    expect((await run()).total).toBe(0);
+    expect((await run({ includeCancelled: true })).events[0].cancelled).toBe(true);
+  });
+
+  test("an event the model garbled costs itself alone; two starts are two showings, none is the same", async () => {
+    posts("raindogs_nv", post("P1"));
+    answers["text of P1"] = [event({ title: null }), event({ price: "50" }), event({ time: "21:00" }), event({ time: null })];
+    expect((await run()).events.map((e: any) => [e.time, e.priceDKK])).toEqual([["19:00", 0], ["21:00", 0]]);
+  });
+
+  test("an account that is gone fails the run after the others are read, and is not asked again for two hours", async () => {
+    writeFileSync(join(home.dir, "raindogs_nv"), '{"error":{"message":"no such account"}}');
+    writeFileSync(join(home.dir, "raindogs_nv.exit"), "2");
+    posts("cphevents", post("G1"));
+    expect(await failure(run())).toMatchObject({ kind: "bug" });
+    expect(asked.map((a) => a.text)).toEqual(["text of G1"]);
+    expect(await failure(run())).toMatchObject({ kind: "bug" });
+    expect(calls().filter((c) => c.startsWith("raindogs_nv"))).toHaveLength(1);
+  });
+
   test("a wall: the address rests, an account's events stay from its last reading for three days, then the run fails", async () => {
     posts("raindogs_nv", post("P1"));
     answers["text of P1"] = [event()];

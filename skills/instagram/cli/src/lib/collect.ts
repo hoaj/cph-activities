@@ -3,7 +3,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { Failure } from "../runtime/envelope";
+import { Failure, type Kind } from "../runtime/envelope";
 import { ensureStateDir, stateDir, writePrivateJson } from "../runtime/session";
 import site from "../site";
 import { ACCOUNTS, type Account } from "./accounts";
@@ -12,7 +12,7 @@ import { copenhagen, PROMPT_VERSION, readEvents, type Llm, type PostEvent } from
 
 const HOUR = 3600_000;
 const KEEP_FOR = 72 * HOUR;
-/** After its sign-in page Instagram is not asked from this address for so long. */
+/** After its sign-in page Instagram is not asked from this address for so long, nor for an account that failed. */
 const REST = 2 * HOUR;
 /** Older posts are not read: what they announced has been. */
 const MAX_AGE_DAYS = 45;
@@ -29,7 +29,8 @@ interface Read {
 interface State {
   prompt: number;
   walledUntil: number;
-  accounts: Record<string, { at: number; posts: Record<string, Read> }>;
+  /** `at`: the last good reading, 0 before the first. `failed`: the last try, when it failed. */
+  accounts: Record<string, { at: number; posts: Record<string, Read>; failed?: { at: number; kind: Kind; message: string; blocked?: string } }>;
 }
 
 type Env = Record<string, string | undefined>;
@@ -40,7 +41,9 @@ const hashOf = (p: Post): string => createHash("sha256").update(p.text ?? "").di
 function load(file: string): State {
   try {
     const s = JSON.parse(readFileSync(file, "utf8")) as State;
-    if (s.prompt === PROMPT_VERSION) return s;
+    // a new prompt: every post still on its account's page is read again, the others keep their events
+    if (s.prompt !== PROMPT_VERSION) for (const a of Object.values(s.accounts)) for (const p of Object.values(a.posts)) p.hash = "";
+    return { ...s, prompt: PROMPT_VERSION };
   } catch {
     // none yet, or unreadable: every post is read once
   }
@@ -61,7 +64,8 @@ export async function collect(llm: Llm, env: Env, note: (s: string) => void, now
   const home = ensureStateDir(homeOf(env));
   const file = join(home, "events.json");
   const state = load(file);
-  let whole = true, unread = 0;
+  let whole = true, unread = 0, answered = 0;
+  let gone: Failure | undefined;
 
   /** From this address, and through the server's proxy while Instagram shows this address its sign-in page. */
   const read = async (user: string) => {
@@ -80,10 +84,12 @@ export async function collect(llm: Llm, env: Env, note: (s: string) => void, now
   };
 
   for (const { user } of ACCOUNTS) {
-    const kept = state.accounts[user];
+    const kept = (state.accounts[user] ??= { at: 0, posts: {} });
     try {
+      const { failed } = kept;
+      if (failed && now - failed.at < REST) throw new Failure(failed.kind, failed.message, failed.blocked ? { blocked: failed.blocked } : {});
       const { posts } = await read(user);
-      const before = kept?.posts ?? {};
+      const before = kept.posts;
       const oldest = posts.filter((p) => !p.pinned).map((p) => p.time).sort()[0] ?? "";
       // a post the page no longer has room for is kept while an event of it is to come; a newer one that is gone was deleted
       const next = Object.fromEntries(Object.entries(before).filter(([id, p]) => !posts.some((q) => q.id === id) && p.time < oldest && p.events.some((e) => e.dates.some((d) => d >= copenhagen(now)))));
@@ -94,6 +100,7 @@ export async function collect(llm: Llm, env: Env, note: (s: string) => void, now
           if (now - Date.parse(p.time) > MAX_AGE_DAYS * 24 * HOUR) return;
           try {
             next[p.id] = { time: p.time, url: p.url, text: p.text, hash, events: await readEvents(llm, user, p) };
+            answered++;
           } catch (e) {
             // tried again the next time, since it is not kept
             unread++;
@@ -104,14 +111,18 @@ export async function collect(llm: Llm, env: Env, note: (s: string) => void, now
       );
       state.accounts[user] = { at: now, posts: next };
     } catch (e) {
-      // save what is known of a wall before the run ends
-      writePrivateJson(file, state);
-      if (!kept || now - kept.at > KEEP_FOR) throw e;
+      const f = e instanceof Failure ? e : new Failure("bug", `${user}: ${(e as Error).name}`);
+      if (!kept.failed || now - kept.failed.at >= REST) kept.failed = { at: now, kind: f.kind, message: f.message, ...(f.details.blocked && { blocked: f.details.blocked }) };
       whole = false;
+      // the other accounts are read all the same, and kept for when this one works again or is taken off the list
+      if (now - kept.at > KEEP_FOR) gone ??= f;
       note(`${user}: not read now, its events are from the last reading`);
     }
     writePrivateJson(file, state);
   }
+  if (gone) throw gone;
+  // several posts and not one answer: the model or its key is gone, which an incomplete answer would never tell
+  if (unread > 1 && !answered) throw new Failure("network", `The model answered for none of ${unread} posts`);
 
   const found = ACCOUNTS.flatMap((account) =>
     Object.entries(state.accounts[account.user]?.posts ?? {}).flatMap(([id, post]) => post.events.map((event, i) => ({ account, id: `${id}-${i}`, post, event, alone: post.events.length === 1 }))),
