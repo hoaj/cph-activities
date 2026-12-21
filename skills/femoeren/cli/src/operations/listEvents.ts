@@ -34,7 +34,7 @@ export default defineOperation({
         // HTML: the price and the ticket link come first, then the text
         description: z.string().nullable().optional(),
         url: z.string(),
-        slug: z.number().optional(),
+        slug: z.string().optional(),
         all_day: z.boolean(),
         // the wall clock in Copenhagen, "YYYY-MM-DD HH:MM:SS" (the site's timezone is set to UTC+0, so it is not UTC)
         start_date: z.string(),

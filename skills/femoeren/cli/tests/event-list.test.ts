@@ -40,6 +40,12 @@ const run = async (handler: (req: Recorded) => Response, args: Record<string, un
   return { out, calls: f.calls };
 };
 
+// the calendar sends the concert's slug, a string (captures/event-list)
+test("a concert with its slug is read", async () => {
+  const { out } = await run(() => page([{ ...entry(), slug: "oestkyst-hustlers-7" } as Entry]));
+  expect(JSON.stringify(out)).toContain("Østkyst Hustlers");
+});
+
 describe("text", () => {
   test("WordPress entities become characters", () => {
     expect(decode("Frede Fup + Ama&#8217;r Kix &#038; Simon &amp; Garfunkel")).toBe("Frede Fup + Ama’r Kix & Simon & Garfunkel");
