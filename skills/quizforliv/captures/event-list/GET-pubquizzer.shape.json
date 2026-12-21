@@ -1,0 +1,1134 @@
+{
+  "operation": "GET /pubquizzer/",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "quizforliv.dk",
+  "method": "GET",
+  "path": "/pubquizzer/",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "accept-ranges": null,
+        "age": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "text/html",
+        "date": null,
+        "link": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-content-type-options": null,
+        "x-powered-by": null,
+        "x-varnish": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "mt_unique_id"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "script",
+            "classes": [
+              "yoast-schema-graph"
+            ],
+            "attrs": [
+              "type"
+            ],
+            "type": "application/ld+json",
+            "json": {
+              "type": "record",
+              "values": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "record",
+                      "values": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "record",
+                            "values": {
+                              "type": "string"
+                            }
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "record",
+                              "values": {
+                                "type": "union",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string"
+                                    }
+                                  },
+                                  {
+                                    "type": "number"
+                                  },
+                                  {
+                                    "type": "record",
+                                    "values": {
+                                      "type": "union",
+                                      "anyOf": [
+                                        {
+                                          "type": "string"
+                                        },
+                                        {
+                                          "type": "boolean"
+                                        }
+                                      ]
+                                    }
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "tag": "body",
+            "classes": [
+              "cookies-not-set",
+              "page",
+              "page-template-default",
+              "qfl-theme",
+              "wp-embed-responsive",
+              "wp-singular"
+            ],
+            "children": [
+              {
+                "tag": "a",
+                "classes": [
+                  "qfl-skip-link"
+                ],
+                "attrs": [
+                  "href"
+                ],
+                "text": true
+              },
+              {
+                "tag": "div",
+                "classes": [
+                  "qfl-site"
+                ],
+                "children": [
+                  {
+                    "tag": "header",
+                    "classes": [
+                      "qfl-header"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "qfl-topbar"
+                        ],
+                        "attrs": [
+                          "aria-hidden"
+                        ]
+                      },
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "qfl-header__bar"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "qfl-container",
+                              "qfl-header__inner"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "qfl-brand"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "qfl-brand__logo"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "custom-logo-link",
+                                          "qfl-brand__logo-link"
+                                        ],
+                                        "attrs": [
+                                          "href",
+                                          "rel"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "img",
+                                            "classes": [
+                                              "custom-logo",
+                                              "qfl-brand__logo-img"
+                                            ],
+                                            "attrs": [
+                                              "alt",
+                                              "decoding",
+                                              "height",
+                                              "src",
+                                              "width"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "button",
+                                "classes": [
+                                  "qfl-nav-toggle"
+                                ],
+                                "attrs": [
+                                  "aria-controls",
+                                  "aria-expanded",
+                                  "data-label-close",
+                                  "data-label-open",
+                                  "type"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "qfl-nav-toggle__icon"
+                                    ],
+                                    "attrs": [
+                                      "aria-hidden"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "qfl-nav-toggle__label"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "nav",
+                                "id": "qfl-primary-nav",
+                                "classes": [
+                                  "qfl-nav"
+                                ],
+                                "attrs": [
+                                  "aria-label"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "ul",
+                                    "id": "qfl-primary-menu",
+                                    "classes": [
+                                      "qfl-menu",
+                                      "qfl-menu--primary"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "li",
+                                        "id": ":id",
+                                        "classes": [
+                                          "menu-item",
+                                          "menu-item-object-page"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "aria-current",
+                                              "href"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "button",
+                                            "classes": [
+                                              "qfl-submenu-toggle"
+                                            ],
+                                            "attrs": [
+                                              "aria-expanded",
+                                              "type"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "classes": [
+                                                  "screen-reader-text"
+                                                ],
+                                                "text": true
+                                              },
+                                              {
+                                                "tag": "span",
+                                                "attrs": [
+                                                  "aria-hidden"
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "ul",
+                                            "classes": [
+                                              "sub-menu"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "li",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "menu-item",
+                                                  "menu-item-has-children",
+                                                  "menu-item-object-page"
+                                                ],
+                                                "many": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "a",
+                                                    "attrs": [
+                                                      "href"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "button",
+                                                    "classes": [
+                                                      "qfl-submenu-toggle"
+                                                    ],
+                                                    "attrs": [
+                                                      "aria-expanded",
+                                                      "type"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "screen-reader-text"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "attrs": [
+                                                          "aria-hidden"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "ul",
+                                                    "classes": [
+                                                      "sub-menu"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "li",
+                                                        "id": ":id",
+                                                        "classes": [
+                                                          "menu-item",
+                                                          "menu-item-object-page"
+                                                        ],
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "href"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "li",
+                                                "id": "menu-item-:id",
+                                                "classes": [
+                                                  "menu-item",
+                                                  "menu-item-:id",
+                                                  "menu-item-object-page"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "a",
+                                                    "attrs": [
+                                                      "href"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ],
+                                                "many": true
+                                              },
+                                              {
+                                                "tag": "li",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "menu-item",
+                                                  "menu-item-object-page"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "a",
+                                                    "attrs": [
+                                                      "href"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "div",
+                    "id": "qfl-main",
+                    "classes": [
+                      "qfl-main"
+                    ],
+                    "attrs": [
+                      "tabindex"
+                    ],
+                    "children": [
+                      {
+                        "tag": "main",
+                        "classes": [
+                          "qfl-container"
+                        ],
+                        "children": [
+                          {
+                            "tag": "article",
+                            "id": ":id",
+                            "classes": [
+                              "hentry",
+                              "page",
+                              "qfl-page",
+                              "status-publish",
+                              "type-page"
+                            ],
+                            "children": [
+                              {
+                                "tag": "header",
+                                "classes": [
+                                  "qfl-page-header"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "h1",
+                                    "classes": [
+                                      "qfl-page-title"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "qfl-content"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "wp-block-paragraph"
+                                    ],
+                                    "text": true,
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "wp-block-spacer"
+                                    ],
+                                    "attrs": [
+                                      "aria-hidden"
+                                    ],
+                                    "many": true
+                                  },
+                                  {
+                                    "tag": "section",
+                                    "classes": [
+                                      "qfl-live-quizzes-page"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "header",
+                                        "children": [
+                                          {
+                                            "tag": "h2",
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "p",
+                                            "text": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "form",
+                                        "classes": [
+                                          "qfl-city-filter"
+                                        ],
+                                        "attrs": [
+                                          "action",
+                                          "method"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "label",
+                                            "classes": [
+                                              "qfl-city-filter__label"
+                                            ],
+                                            "attrs": [
+                                              "for"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "select",
+                                            "id": "qfl-city-filter",
+                                            "classes": [
+                                              "qfl-city-filter__select"
+                                            ],
+                                            "attrs": [
+                                              "name",
+                                              "onchange"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "option",
+                                                "attrs": [
+                                                  "selected",
+                                                  "value"
+                                                ],
+                                                "text": true,
+                                                "many": true
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "qfl-live-quizzes-months"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "section",
+                                            "classes": [
+                                              "qfl-live-quizzes-month"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "h3",
+                                                "children": [
+                                                  {
+                                                    "tag": "span",
+                                                    "text": true
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "qfl-live-quizzes"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "article",
+                                                    "classes": [
+                                                      "qfl-quiz-card",
+                                                      "qfl-quiz-card--linked"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "qfl-quiz-card__hit"
+                                                        ],
+                                                        "attrs": [
+                                                          "aria-label",
+                                                          "href"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "qfl-quiz-card__sr-only"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "qfl-quiz-card__media"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "img",
+                                                            "classes": [
+                                                              "qfl-quiz-card__image"
+                                                            ],
+                                                            "attrs": [
+                                                              "alt",
+                                                              "decoding",
+                                                              "loading",
+                                                              "src"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "qfl-quiz-card__badge"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "qfl-quiz-card__body"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "h3",
+                                                            "classes": [
+                                                              "qfl-quiz-card__title"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "ul",
+                                                            "classes": [
+                                                              "qfl-quiz-card__meta"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "li",
+                                                                "many": true,
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "classes": [
+                                                                      "qfl-quiz-card__icon"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "aria-hidden"
+                                                                    ],
+                                                                    "text": true
+                                                                  },
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "qfl-quiz-card__footer"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "a",
+                                                                "classes": [
+                                                                  "qfl-quiz-card__facebook"
+                                                                ],
+                                                                "attrs": [
+                                                                  "href",
+                                                                  "rel",
+                                                                  "target"
+                                                                ],
+                                                                "text": true
+                                                              },
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "qfl-quiz-card__cta"
+                                                                ],
+                                                                "attrs": [
+                                                                  "aria-hidden"
+                                                                ],
+                                                                "text": true
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ],
+                                                    "many": true
+                                                  },
+                                                  {
+                                                    "tag": "article",
+                                                    "classes": [
+                                                      "qfl-quiz-card"
+                                                    ],
+                                                    "many": true,
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "classes": [
+                                                          "qfl-quiz-card__hit"
+                                                        ],
+                                                        "attrs": [
+                                                          "aria-label",
+                                                          "href"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "qfl-quiz-card__sr-only"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "qfl-quiz-card__media"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "img",
+                                                            "classes": [
+                                                              "qfl-quiz-card__image"
+                                                            ],
+                                                            "attrs": [
+                                                              "alt",
+                                                              "decoding",
+                                                              "loading",
+                                                              "src"
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "qfl-quiz-card__badge"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "qfl-quiz-card__body"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "h3",
+                                                            "classes": [
+                                                              "qfl-quiz-card__title"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "ul",
+                                                            "classes": [
+                                                              "qfl-quiz-card__meta"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "li",
+                                                                "many": true,
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "classes": [
+                                                                      "qfl-quiz-card__icon"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "aria-hidden"
+                                                                    ],
+                                                                    "text": true
+                                                                  },
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "div",
+                                                            "classes": [
+                                                              "qfl-quiz-card__footer"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "a",
+                                                                "classes": [
+                                                                  "qfl-quiz-card__facebook"
+                                                                ],
+                                                                "attrs": [
+                                                                  "href",
+                                                                  "rel",
+                                                                  "target"
+                                                                ],
+                                                                "text": true
+                                                              },
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "qfl-quiz-card__cta"
+                                                                ],
+                                                                "attrs": [
+                                                                  "aria-hidden"
+                                                                ],
+                                                                "text": true,
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "classes": [
+                                                                      "qfl-quiz-card__cta-line"
+                                                                    ],
+                                                                    "text": true,
+                                                                    "many": true
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "tag": "footer",
+                    "classes": [
+                      "qfl-footer"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "qfl-container"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "qfl-footer__main"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "qfl-footer__brand"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "qfl-footer__domain"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "qfl-footer__meta"
+                                    ],
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "qfl-footer__sep"
+                                        ],
+                                        "attrs": [
+                                          "aria-hidden"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "qfl-footer__links"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "section",
+                                    "id": "block-9",
+                                    "classes": [
+                                      "qfl-widget",
+                                      "widget",
+                                      "widget_block"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "wp-block-group"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "is-layout-constrained"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "wp-block-image"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "figure",
+                                                    "classes": [
+                                                      "aligncenter",
+                                                      "is-resized",
+                                                      "size-full"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "img",
+                                                        "attrs": [
+                                                          "alt",
+                                                          "decoding",
+                                                          "height",
+                                                          "loading",
+                                                          "sizes",
+                                                          "src",
+                                                          "srcset",
+                                                          "width"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "p",
+                                "classes": [
+                                  "qfl-footer__trust"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "href",
+                                      "rel"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "qfl-footer__legal"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "qfl-footer__legal-copy"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "qfl-footer__credit"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "p",
+                                    "classes": [
+                                      "qfl-footer__ai"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "nav",
+                                "classes": [
+                                  "qfl-nav",
+                                  "qfl-nav--footer"
+                                ],
+                                "attrs": [
+                                  "aria-label"
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "script",
+                "id": "wp-emoji-settings",
+                "attrs": [
+                  "type"
+                ],
+                "type": "application/json",
+                "json": {
+                  "type": "object",
+                  "fields": {
+                    "baseUrl": {
+                      "type": "string"
+                    },
+                    "ext": {
+                      "type": "string"
+                    },
+                    "svgUrl": {
+                      "type": "string"
+                    },
+                    "svgExt": {
+                      "type": "string"
+                    },
+                    "source": {
+                      "type": "object",
+                      "fields": {
+                        "concatemoji": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "tag": "script",
+                "attrs": [
+                  "type"
+                ],
+                "type": "module",
+                "jsVars": {
+                  "o": {
+                    "type": "object",
+                    "fields": {}
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

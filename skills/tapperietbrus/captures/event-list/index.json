@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/wp-json/tribe/events/v1/events",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /wp-json/tribe/events/v1/events",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "tapperietbrus.dk",
+      "path": "/wp-json/tribe/events/v1/events",
+      "file": "GET-wp-json-tribe-events-v1-events.shape.json",
+      "pages": [
+        "/wp-json/tribe/events/v1/events"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

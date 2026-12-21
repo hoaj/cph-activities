@@ -1,0 +1,71 @@
+{
+  "task": "event-list",
+  "startPath": "/event/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /event/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "designmuseum.dk",
+      "path": "/event/",
+      "file": "GET-event.shape.json",
+      "pages": [
+        "/event/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /event/:id/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "designmuseum.dk",
+      "path": "/event/:id/",
+      "file": "GET-event-id.shape.json",
+      "pages": [
+        "/event/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /en/event/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "designmuseum.dk",
+      "path": "/en/event/",
+      "file": "GET-en-event.shape.json",
+      "pages": [
+        "/en/event/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /en/event/:id/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "designmuseum.dk",
+      "path": "/en/event/:id/",
+      "file": "GET-en-event-id.shape.json",
+      "pages": [
+        "/en/event/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

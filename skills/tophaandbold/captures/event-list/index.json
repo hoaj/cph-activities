@@ -1,0 +1,53 @@
+{
+  "task": "event-list",
+  "startPath": "/kampprogram/kvindeligaen",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /kampprogram/kvindeligaen",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "tophaandbold.dk",
+      "path": "/kampprogram/kvindeligaen",
+      "file": "GET-kampprogram-kvindeligaen.shape.json",
+      "pages": [
+        "/kampprogram/kvindeligaen"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /gdpr/widgets/view",
+      "kind": "rest",
+      "effect": "read",
+      "html": true,
+      "method": "GET",
+      "host": "tophaandbold.dk",
+      "path": "/gdpr/widgets/view",
+      "file": "GET-gdpr-widgets-view.shape.json",
+      "pages": [
+        "/kampprogram/kvindeligaen"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /match/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "tophaandbold.dk",
+      "path": "/match/:id",
+      "file": "GET-match-id.shape.json",
+      "pages": [
+        "/match/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

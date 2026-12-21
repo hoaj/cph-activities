@@ -1,0 +1,402 @@
+{
+  "operation": "GET /experience/:id.data",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "sauna-svala.understory.io",
+  "method": "GET",
+  "path": "/experience/:id.data",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "cookie": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "_routes": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/x-script",
+      "headers": {
+        "age": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "text/x-script",
+        "cross-origin-opener-policy": null,
+        "date": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "reporting-endpoints": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-remix-response": null,
+        "x-vercel-cache": null,
+        "x-vercel-id": null
+      },
+      "setCookies": [
+        "__vdpl",
+        "hide_back_link"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "union",
+            "anyOf": [
+              {
+                "type": "object",
+                "fields": {
+                  "_1": {
+                    "type": "number"
+                  },
+                  "_3": {
+                    "type": "number"
+                  },
+                  "_5": {
+                    "type": "number"
+                  },
+                  "_7": {
+                    "type": "number"
+                  },
+                  "_9": {
+                    "type": "number"
+                  },
+                  "_11": {
+                    "type": "number"
+                  },
+                  "_13": {
+                    "type": "number"
+                  },
+                  "_14": {
+                    "type": "number"
+                  },
+                  "_15": {
+                    "type": "number"
+                  },
+                  "_17": {
+                    "type": "number"
+                  },
+                  "_19": {
+                    "type": "number"
+                  },
+                  "_21": {
+                    "type": "number"
+                  },
+                  "_23": {
+                    "type": "number"
+                  },
+                  "_25": {
+                    "type": "number"
+                  },
+                  "_27": {
+                    "type": "number"
+                  },
+                  "_29": {
+                    "type": "number"
+                  },
+                  "_30": {
+                    "type": "number"
+                  },
+                  "_32": {
+                    "type": "number"
+                  },
+                  "_34": {
+                    "type": "number"
+                  },
+                  "_35": {
+                    "type": "number"
+                  },
+                  "_36": {
+                    "type": "number"
+                  },
+                  "_37": {
+                    "type": "number"
+                  },
+                  "_119": {
+                    "type": "number"
+                  },
+                  "_56": {
+                    "type": "number"
+                  },
+                  "_58": {
+                    "type": "number"
+                  },
+                  "_308": {
+                    "type": "number"
+                  },
+                  "_310": {
+                    "type": "number"
+                  },
+                  "_311": {
+                    "type": "number"
+                  },
+                  "_312": {
+                    "type": "number"
+                  },
+                  "_314": {
+                    "type": "number"
+                  },
+                  "_300": {
+                    "type": "number"
+                  },
+                  "_302": {
+                    "type": "number"
+                  },
+                  "_60": {
+                    "type": "number"
+                  },
+                  "_62": {
+                    "type": "number"
+                  },
+                  "_64": {
+                    "type": "number"
+                  },
+                  "_52": {
+                    "type": "number"
+                  },
+                  "_53": {
+                    "type": "number"
+                  },
+                  "_46": {
+                    "type": "number"
+                  },
+                  "_48": {
+                    "type": "number"
+                  },
+                  "_55": {
+                    "type": "number"
+                  },
+                  "_39": {
+                    "type": "number"
+                  },
+                  "_40": {
+                    "type": "number"
+                  },
+                  "_42": {
+                    "type": "number"
+                  },
+                  "_44": {
+                    "type": "number"
+                  },
+                  "_66": {
+                    "type": "number"
+                  },
+                  "_89": {
+                    "type": "number"
+                  },
+                  "_91": {
+                    "type": "number"
+                  },
+                  "_93": {
+                    "type": "number"
+                  },
+                  "_95": {
+                    "type": "number"
+                  },
+                  "_97": {
+                    "type": "number"
+                  },
+                  "_99": {
+                    "type": "number"
+                  },
+                  "_101": {
+                    "type": "number"
+                  },
+                  "_103": {
+                    "type": "number"
+                  },
+                  "_105": {
+                    "type": "number"
+                  },
+                  "_107": {
+                    "type": "number"
+                  },
+                  "_108": {
+                    "type": "number"
+                  },
+                  "_110": {
+                    "type": "number"
+                  },
+                  "_111": {
+                    "type": "number"
+                  },
+                  "_112": {
+                    "type": "number"
+                  },
+                  "_114": {
+                    "type": "number"
+                  },
+                  "_121": {
+                    "type": "number"
+                  },
+                  "_123": {
+                    "type": "number"
+                  },
+                  "_117": {
+                    "type": "number"
+                  },
+                  "_125": {
+                    "type": "number"
+                  },
+                  "_127": {
+                    "type": "number"
+                  },
+                  "_129": {
+                    "type": "number"
+                  },
+                  "_131": {
+                    "type": "number"
+                  },
+                  "_305": {
+                    "type": "number"
+                  },
+                  "_306": {
+                    "type": "number"
+                  },
+                  "_319": {
+                    "type": "number"
+                  },
+                  "_330": {
+                    "type": "number"
+                  },
+                  "_332": {
+                    "type": "number"
+                  }
+                },
+                "optional": [
+                  "_1",
+                  "_101",
+                  "_103",
+                  "_105",
+                  "_107",
+                  "_108",
+                  "_11",
+                  "_110",
+                  "_111",
+                  "_112",
+                  "_114",
+                  "_117",
+                  "_119",
+                  "_121",
+                  "_123",
+                  "_125",
+                  "_127",
+                  "_129",
+                  "_13",
+                  "_131",
+                  "_14",
+                  "_15",
+                  "_17",
+                  "_19",
+                  "_21",
+                  "_23",
+                  "_25",
+                  "_27",
+                  "_29",
+                  "_3",
+                  "_30",
+                  "_300",
+                  "_302",
+                  "_305",
+                  "_306",
+                  "_308",
+                  "_310",
+                  "_311",
+                  "_312",
+                  "_314",
+                  "_319",
+                  "_32",
+                  "_330",
+                  "_332",
+                  "_34",
+                  "_35",
+                  "_36",
+                  "_37",
+                  "_39",
+                  "_40",
+                  "_42",
+                  "_44",
+                  "_46",
+                  "_48",
+                  "_5",
+                  "_52",
+                  "_53",
+                  "_55",
+                  "_56",
+                  "_58",
+                  "_60",
+                  "_62",
+                  "_64",
+                  "_66",
+                  "_7",
+                  "_89",
+                  "_9",
+                  "_91",
+                  "_93",
+                  "_95",
+                  "_97",
+                  "_99"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              {
+                "type": "number"
+              }
+            ]
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "[]",
+          "outline": [
+            {
+              "tag": "p",
+              "classes": [
+                "Text",
+                "Text--color_primary"
+              ],
+              "text": true,
+              "children": [
+                {
+                  "tag": "br"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

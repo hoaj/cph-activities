@@ -1,0 +1,55 @@
+{
+  "task": "event-list",
+  "startPath": "/en/events/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /en/events/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "nordhus.dk",
+      "path": "/en/events/",
+      "file": "GET-en-events.shape.json",
+      "pages": [
+        "/en/events/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /wp-admin/admin-ajax.php",
+      "kind": "rest",
+      "effect": "write",
+      "allowedRead": true,
+      "html": true,
+      "method": "POST",
+      "host": "nordhus.dk",
+      "path": "/wp-admin/admin-ajax.php",
+      "file": "POST-wp-admin-admin-ajax.php.shape.json",
+      "pages": [
+        "/en/events/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /event/:id/",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "nordhus.dk",
+      "path": "/event/:id/",
+      "file": "GET-event-id.shape.json",
+      "pages": [
+        "/event/:id/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

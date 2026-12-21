@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/cal/tangodk_mil_kbh",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /cal/tangodk_mil_kbh",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.brownbearsw.com",
+      "path": "/cal/tangodk_mil_kbh",
+      "file": "GET-cal-tangodk_mil_kbh.shape.json",
+      "pages": [
+        "/cal/tangodk_mil_kbh"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "task": "event-list",
+  "startPath": "/.data",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /.data",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "method": "GET",
+      "host": "cafeen.org",
+      "path": "/.data",
+      "file": "GET-.data.shape.json",
+      "pages": [
+        "/.data"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

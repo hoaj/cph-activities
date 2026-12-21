@@ -1,0 +1,332 @@
+{
+  "operation": "GET /wp-json/wp/v2/events",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "kayakbar.dk",
+  "method": "GET",
+  "path": "/wp-json/wp/v2/events",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "per_page": {
+          "type": "string"
+        },
+        "_fields": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-headers": null,
+        "access-control-expose-headers": null,
+        "allow": null,
+        "cache-control": null,
+        "content-type": "application/json",
+        "date": null,
+        "expires": null,
+        "link": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-robots-tag": null,
+        "x-wp-total": null,
+        "x-wp-totalpages": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "number"
+              },
+              "link": {
+                "type": "string"
+              },
+              "title": {
+                "type": "object",
+                "fields": {
+                  "rendered": {
+                    "type": "string"
+                  }
+                }
+              },
+              "content": {
+                "type": "object",
+                "fields": {
+                  "rendered": {
+                    "type": "string"
+                  },
+                  "protected": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "acf": {
+                "type": "object",
+                "fields": {
+                  "dato_og_tid": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "price": {
+                    "type": "string"
+                  },
+                  "billede": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "htmlInJson": [
+        {
+          "path": "[].content.rendered",
+          "outline": [
+            {
+              "tag": "p",
+              "attrs": [
+                "dir"
+              ],
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "em",
+                      "text": true
+                    }
+                  ]
+                },
+                {
+                  "tag": "br",
+                  "many": true
+                },
+                {
+                  "tag": "em"
+                },
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href"
+                  ],
+                  "text": true
+                },
+                {
+                  "tag": "span",
+                  "text": true
+                },
+                {
+                  "tag": "img",
+                  "classes": [
+                    "alignnone"
+                  ],
+                  "attrs": [
+                    "alt",
+                    "decoding",
+                    "height",
+                    "loading",
+                    "sizes",
+                    "src",
+                    "srcset",
+                    "width"
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "h3",
+              "text": true,
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ]
+            },
+            {
+              "tag": "h4",
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": true
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "classes": [
+                "x1lziwak",
+                "x1vvkbs",
+                "x:idz9mp",
+                "xat:idcr",
+                "xdj:idr"
+              ],
+              "text": true,
+              "children": [
+                {
+                  "tag": "span",
+                  "classes": [
+                    "html-span",
+                    "x1vvkbs",
+                    "x3nfvp2",
+                    "xat:idcr",
+                    "xdj:idr",
+                    "xexx8yu",
+                    "xlup9mm",
+                    "xm2jcoa",
+                    "xxymvpz",
+                    "xyri2b"
+                  ],
+                  "children": [
+                    {
+                      "tag": "img",
+                      "classes": [
+                        "x:idmokao",
+                        "xbiv7yw",
+                        "xz:idotr"
+                      ],
+                      "attrs": [
+                        "alt",
+                        "decoding",
+                        "height",
+                        "loading",
+                        "src",
+                        "width"
+                      ]
+                    }
+                  ],
+                  "many": true
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "classes": [
+                "x1lziwak",
+                "x1vvkbs",
+                "x:idz9mp",
+                "xat:idcr",
+                "xtlvy1s"
+              ],
+              "text": true,
+              "children": [
+                {
+                  "tag": "span",
+                  "classes": [
+                    "html-span",
+                    "x1vvkbs",
+                    "x3nfvp2",
+                    "xat:idcr",
+                    "xdj:idr",
+                    "xexx8yu",
+                    "xlup9mm",
+                    "xm2jcoa",
+                    "xxymvpz",
+                    "xyri2b"
+                  ],
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "img",
+                      "classes": [
+                        "x:idmokao",
+                        "xbiv7yw",
+                        "xz:idotr"
+                      ],
+                      "attrs": [
+                        "alt",
+                        "decoding",
+                        "height",
+                        "loading",
+                        "src",
+                        "width"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "tag": "br",
+                  "classes": [
+                    "html-br"
+                  ],
+                  "many": true
+                }
+              ],
+              "many": true
+            },
+            {
+              "tag": "div",
+              "text": true,
+              "many": true,
+              "children": [
+                {
+                  "tag": "a",
+                  "attrs": [
+                    "href"
+                  ],
+                  "text": true
+                },
+                {
+                  "tag": "p",
+                  "text": true,
+                  "many": true,
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "text": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "h3",
+              "classes": [
+                "elementor-heading-title",
+                "elementor-size-default"
+              ],
+              "text": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
