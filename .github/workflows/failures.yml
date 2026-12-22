@@ -6,7 +6,7 @@ name: failures
 
 on:
   workflow_run:
-    workflows: [ci, release, drift-check, maintainer, maintainer-says, drift-fixer-report, collector-issues, strip-attribution-ci]
+    workflows: [ci, release, drift-check, maintainer, maintainer-says, collector-issues, strip-attribution-ci]
     types: [completed]
   deployment_status:
 

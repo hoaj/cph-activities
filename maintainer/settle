@@ -1,0 +1,48 @@
+#!/bin/bash
+# What the daily check says of its own issues: maintainer/settle <when the check began, ISO>, with a line for each skill it
+# checked on stdin, `<skill> <result> <Operations that ran> [#<issue> …]`. Run by drift-check.yml's job `fix`, before it
+# starts the routine.
+#   passes        the open issue is closed, one with a question too: left open, it would keep the same Drift from being
+#                 filed anew. A Drift's only when every Operation of the skill ran: `check` also passes when it skips one
+#   found again   one that was closed so is opened again: a closed issue still stands for its Drift for a while
+#                 (scripts/drift-check.ts). One the maintainer or a merge closed stays closed
+# Exits 1 when GitHub did not take all.
+set -uo pipefail
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+started="${1:?settle <when the check began>}"; rows="$(cat)"; bad=0
+# set_state <issue> <state> <why>
+set_state() {
+  echo "#$1: $2"
+  try api -X POST "repos/$REPO/issues/$1/comments" -f body="$3" >/dev/null || bad=1
+  try api -X PATCH "repos/$REPO/issues/$1" -f state="$2" >/dev/null || bad=1
+}
+
+for n in $(grep -oE '#[0-9]+' <<<"$rows" | tr -d '#' | sort -un); do
+  issue="$(gh api "repos/$REPO/issues/$n")" || { bad=1; continue; }
+  jq -e --arg s "$started" '.state == "closed" and .closed_by.login == "github-actions[bot]" and .closed_at < $s' <<<"$issue" >/dev/null || continue
+  set_state "$n" open "The daily check found this again."
+done
+
+open="$(gh api --paginate "repos/$REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" --jq '.[] | select(.pull_request | not) | @json')" || exit 1
+prs="$(gh api --paginate "repos/$REPO/pulls?state=open&per_page=100" --jq '.[].head.ref')" || exit 1
+stale="$(when -10800)"
+while IFS= read -r issue; do
+  [ -n "$issue" ] || continue
+  n="$(jq -r .number <<<"$issue")"; title="$(jq -r .title <<<"$issue")"
+  [[ "$title" =~ ^(check:\ )?cph-activities:([a-z0-9-]+): ]] || continue
+  drift=; [ -n "${BASH_REMATCH[1]}" ] || drift=1
+  skill="${BASH_REMATCH[2]}"
+  [[ "$(jq -r .created_at <<<"$issue")" < "$started" ]] || continue
+  read -r result ran < <(awk -v s="$skill" '$1 == s { print $2, $3 }' <<<"$rows")
+  [ "${result:-}" = ok ] || continue
+  [ -z "$drift" ] || [ "${ran:-0}" -ge "$(ls "skills/$skill/cli/src/operations/"*.ts 2>/dev/null | wc -l)" ] || continue
+  ! grep -q "^$BRANCH_PREFIX$n-" <<<"$prs" || continue
+  # A run is on it; a label 3 hours old is one that died.
+  if jq -e --arg w "$WORKING" 'any(.labels[]; .name == $w)' <<<"$issue" >/dev/null; then
+    t="$(gh api --paginate "repos/$REPO/issues/$n/events?per_page=100" --jq ".[] | select(.event == \"labeled\" and .label.name == \"$WORKING\") | .created_at" | tail -1)"
+    [[ "$t" < "$stale" ]] || continue
+  fi
+  set_state "$n" closed "The daily check passes again, so this is closed. It is opened again if a later check finds it."
+done <<<"$open"
+exit $bad

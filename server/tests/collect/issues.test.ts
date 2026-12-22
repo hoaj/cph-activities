@@ -104,14 +104,6 @@ test("files nothing while an issue titled with the bare Fingerprint is open, wha
   expect(await filer.file(report())).toBe("skipped");
 });
 
-test("files its own when the drift fixer does not work on the bare Fingerprint's issue", async () => {
-  for (const [name, result] of [["fixer-stopped", "created"], ["fixer-passes", "created"], ["fixer-seen-again", "skipped"], ["drift", "skipped"]] as const) {
-    const gh = fakeGitHub(() => 0);
-    gh.issues.push({ number: 1, state: "open", title: FP, labels: [{ name: "drift" }, { name }], created_at: new Date(0).toISOString() });
-    expect(await githubFiler({ token: "tok", fetch: gh.fetch, now: () => 0 }).file(report())).toBe(result);
-  }
-});
-
 test("the second page of open issues counts, and a pull request with the title does not", async () => {
   const pages = [Array.from({ length: 100 }, (_, i) => ({ number: i + 1, title: FP, pull_request: {} })), [{ number: 101, title: FP }]];
   const fetch = (async (url: string) => new Response(JSON.stringify(pages[Number(new URL(url).searchParams.get("page")) - 1]))) as any;
