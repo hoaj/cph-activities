@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
       issues: read
-    # Starts a few minutes apart become one: a newer start replaces one still waiting.
+    # Starts within half a minute become one: a newer start replaces one still waiting.
     concurrency:
       group: maintainer-start
       cancel-in-progress: true
@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
       - name: Wait for starts close behind
         if: ${{ github.event_name != 'workflow_dispatch' }}
-        run: sleep 180
+        run: sleep 30
       - name: Start the routine when an issue waits and no run is on one
         env:
           GH_TOKEN: ${{ github.token }}
