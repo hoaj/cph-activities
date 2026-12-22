@@ -1,7 +1,7 @@
 // One GitHub issue per failure the collector meets twice in a row, labelled `collector` and titled
 // `collector: <subject>: <kind>`, with a Drift's Fingerprint after `drift: `. The collector closes a subject's issues
-// when it works again. The bare Fingerprint with label `drift` is the daily drift check's: the fixer acts only on
-// that one, so the collector must not file it first. The filer is an interface: tests use a fake, a server without
+// when it works again. The bare Fingerprint with label `drift` is the daily drift check's, which the
+// maintainer routine fixes by maintainer/drift.md, so the collector must not file it first. The filer is an interface: tests use a fake, a server without
 // GITHUB_TOKEN only logs what it would file. Issue text holds shapes only (the source, the kind, the Fingerprint, the
 // skill version, the time), never a value from the site: there is no field to carry one.
 import type { Log } from "../log";
@@ -30,7 +30,7 @@ export const titleOf = (subject: string, title: string) => title.startsWith(`col
 export type FileResult = "created" | "commented" | "skipped" | "logged";
 
 export interface IssueFiler {
-  /** Files the report: a new issue, a comment (at most one a day) on the open one, or nothing (also when an issue titled with the bare Fingerprint is open, unless the drift fixer stopped on it or waits). Never throws. */
+  /** Files the report: a new issue, a comment (at most one a day) on the open one, or nothing (also when an issue titled with the bare Fingerprint is open). Never throws. */
   file(report: FailureReport): Promise<FileResult>;
   /** Closes the open issues of a subject that works again, with a comment saying when: how many, or null when GitHub could not be asked (then try again later). Never throws. */
   resolve(source: string, at: string): Promise<number | null>;
@@ -123,9 +123,8 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
       const title = issueTitle(r);
       try {
         const issues = await listOpen();
-        // the daily check's own issue stands for it, unless the drift fixer is done with it or waits (fixer/README.md)
-        const idle = (i: any) => i.labels?.some((l: any) => l.name === "fixer-stopped" || l.name === "fixer-passes");
-        if (issues.some((i) => i.title === r.fingerprint && !idle(i))) return "skipped";
+        // the daily check's own issue stands for it: the maintainer routine has it
+        if (issues.some((i) => i.title === r.fingerprint)) return "skipped";
         const open = issues.find((i) => i.title === title);
         if (!open) {
           const made = await api("POST", `/repos/${repo}/issues`, { title, body: issueBody(r), labels: [LABEL] });

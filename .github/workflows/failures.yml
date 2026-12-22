@@ -6,7 +6,7 @@ name: failures
 
 on:
   workflow_run:
-    workflows: [ci, release, drift-check, maintainer, maintainer-says, drift-fixer-report, collector-issues, strip-attribution-ci]
+    workflows: [ci, release, drift-check, maintainer, maintainer-says, collector-issues, strip-attribution-ci]
     types: [completed]
   deployment_status:
 
@@ -18,11 +18,12 @@ jobs:
     if: >-
       github.event_name == 'workflow_run' && github.event.workflow_run.event != 'pull_request'
       && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
-      && contains(fromJSON('["success", "failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
+      && contains(fromJSON('["success", "failure", "cancelled", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       actions: write # reads the log, starts maintainer.yml
+      checks: read # why a job was cancelled
       contents: read
       issues: write
     concurrency:
@@ -46,22 +47,33 @@ jobs:
           if [ "$CONCLUSION" = success ]; then
             # its hourly run is the website's job alone, and says nothing of the check
             if [ "$NAME" = drift-check ] && ! grep -qx $'success\tcheck' <<<"$jobs"; then exit 0; fi
+            # most runs on main have no browser tests to run, so they say nothing of ones that failed
+            if [ "$NAME" = ci ] && gh issue list --label pipeline --state open --json title,body,comments --jq '.[] | select(.title == "failed: ci on main") | .body, .comments[].body' | grep -q '^Jobs that failed:.*browser-tests'; then exit 0; fi
             exec maintainer/failed --works "$NAME on main" "It works again: $URL"
           fi
           failed="$(grep -E $'^(failure|timed_out)\t' <<<"$jobs" | cut -f2)" || true
+          # A job that ran out of time ends as cancelled, as one that a newer run replaced does; only the first is a failure.
+          if [ "$CONCLUSION" = cancelled ]; then
+            failed="$(gh api --paginate "repos/$GH_REPO/actions/runs/$ID/jobs?per_page=100" --jq '.jobs[] | select(.conclusion == "cancelled") | "\(.id) \(.name)"' | while read -r job name; do
+              if gh api "repos/$GH_REPO/check-runs/$job/annotations" --jq '.[].message' | grep -q 'exceeded the maximum execution time'; then echo "$name"; fi
+            done)"
+            [ -n "$failed" ] || exit 0
+          fi
           # the website's job has filed its own issue
           if [ "$NAME" = drift-check ] && [ "$failed" = website ]; then exit 0; fi
           log="$(gh run view "$ID" --log-failed 2>/dev/null | cut -f3- | sed -E 's/^[^ ]+Z //; s/`{3,}/``/g' | tail -30 | cut -c1-300)" || true
-          maintainer/failed "$NAME on main" "The workflow \`$NAME\` ended with \`$CONCLUSION\` on main at $SHA: $URL
+          n="$(maintainer/failed "$NAME on main" "The workflow \`$NAME\` ended with \`$CONCLUSION\` on main at $SHA: $URL
 
           Jobs that failed: $(paste -sd, - <<<"${failed:-none started}" | sed 's/,/, /g')
 
           The end of their log:
           \`\`\`
           ${log:-(none)}
-          \`\`\`"
-          # maintainer.yml's own failure starts nothing: it would fail, and be filed, again and again
-          [ "$NAME" = maintainer ] || gh workflow run maintainer.yml --ref main
+          \`\`\`")"
+          echo "filed on #$n"
+          # maintainer.yml's own failure starts nothing: it would fail, and be filed, again and again. A person has to see it
+          if [ "$NAME" = maintainer ]; then gh api -X POST "repos/$GH_REPO/issues/$n/assignees" -f "assignees[]=$GITHUB_REPOSITORY_OWNER" >/dev/null
+          else gh workflow run maintainer.yml --ref main; fi
 
   deployment:
     if: >-

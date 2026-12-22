@@ -95,10 +95,9 @@ describe("next", () => {
     comments(5, { at: ago(1) });
     expect(next().out).toBe("5 general\n");
   });
-  test("the routine's own comment, the collector's and the fixer's relay adopt nothing", () => {
+  test("the routine's own comment, and the collector's adopt nothing", () => {
     open(issue(5, { user: "someone" }));
-    comments(5, { body: "Found it.\n\n<!-- maintainer -->", at: ago(1) }, { body: "<!-- cph-drift -->\nStill failing.", at: ago(1) },
-      { body: "drift-fixer: RESULT gave-up x", at: ago(1) });
+    comments(5, { body: "Found it.\n\n<!-- maintainer -->", at: ago(1) }, { body: "<!-- cph-drift -->\nStill failing.", at: ago(1) });
     expect(next().out).toBe("NONE\n");
   });
   test("a comment made through an app (a routine, as the maintainer) is not the maintainer's", () => {
@@ -114,30 +113,6 @@ describe("next", () => {
     open(issue(5, { labels: ["analysis-judge"] }));
     expect(next().out).toBe("NONE\n");
   });
-  test("fixer-passes waits for the next daily check, or for the maintainer; fixer-seen-again does not", () => {
-    const at = (label: string) => issue(5, { user: "github-actions[bot]", title: "cph-activities:shop:x:zod:y:z", labels: ["drift", label] });
-    open(at("fixer-passes"));
-    labelled(5, ["fixer-passes", ago(2)]);
-    comments(5);
-    expect(next().out).toBe("NONE\n");
-    comments(5, { at: ago(1) });
-    expect(next().out).toStartWith("5 drift\nanswered: ");
-    expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/fixer-passes");
-    writeFileSync(join(home, ".maintainer", "seen"), "");
-    comments(5);
-    open(at("fixer-seen-again"));
-    expect(next().out).toBe("5 drift\n");
-  });
-  test("a wait for the daily check does not count as a try", () => {
-    open(issue(5, { user: "github-actions[bot]", title: "cph-activities:shop:x:zod:y:z", labels: ["drift", "fixer-seen-again"] }));
-    comments(5);
-    const tries = [["maintainer-working", ago(50)], ["fixer-passes", ago(49)], ["maintainer-working", ago(40)], ["fixer-seen-again", ago(30)]] as [string, string][];
-    labelled(5, ...tries);
-    expect(next().out).toBe("5 drift\n");
-    writeFileSync(join(home, ".maintainer", "seen"), "");
-    labelled(5, ...tries, ["maintainer-working", ago(20)], ["maintainer-working", ago(10)]);
-    expect(next().out).toBe("NONE\n");
-  });
   test("needs-you waits for the maintainer's answer, then loses the label", () => {
     open(issue(5, { labels: ["needs-you"] }));
     labelled(5, ["needs-you", ago(2)]);
@@ -149,27 +124,6 @@ describe("next", () => {
     const r = next();
     expect(r.out).toBe("5 general\nanswered: the maintainer commented since it was labelled needs-you: their comments say how to go on\n");
     expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/needs-you");
-  });
-  test("a stop of the drift fixer is answered the same way", () => {
-    open(issue(5, { labels: ["fixer-stopped", "needs-you"] }));
-    labelled(5, ["fixer-stopped", ago(2)], ["needs-you", ago(2)]);
-    comments(5, { at: ago(1) });
-    expect(next().out).toStartWith("5 general\n");
-    expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/needs-you");
-    expect(calls()).toContain("DELETE repos/owner/repo/issues/5/labels/fixer-stopped");
-  });
-  test("a drift fixer's pull request a run left open is taken despite fixer-stopped, but not with needs-you", () => {
-    const title = "cph-activities:vega:listEvents:zod:x:invalid_type";
-    answer("pulls?state=open&per_page=100", [{ number: 30, head: { ref: "claude/drift-fixer-5-20261218T120000", repo: { full_name: "owner/repo" } } }]);
-    open(issue(5, { labels: ["drift", "fixer-stopped"], user: "github-actions[bot]", title }));
-    labelled(5, ["fixer-stopped", ago(2)]);
-    comments(5);
-    expect(next().out).toBe("5 drift\n");
-    expect(calls()).not.toContain("DELETE repos/owner/repo/issues/5/labels/fixer-stopped");
-    rmSync(join(home, ".maintainer", "seen")); writeFileSync(join(home, ".maintainer", "seen"), "");
-    open(issue(5, { labels: ["drift", "fixer-stopped", "needs-you"], user: "github-actions[bot]", title }));
-    labelled(5, ["fixer-stopped", ago(2)], ["needs-you", ago(2)]);
-    expect(next().out).toBe("NONE\n");
   });
   test("waiting: skipped until its date, then taken and the label gone", () => {
     open(issue(5, { labels: ["waiting"] }));
@@ -249,13 +203,6 @@ describe("next", () => {
       expect(calls()).not.toContain("needs-you");
     }
   });
-  test("a fixer's fresh lock is skipped, unless the maintainer commented since", () => {
-    open(issue(5, { labels: ["crash-fixer-working"] }));
-    labelled(5, ["crash-fixer-working", ago(1)]);
-    expect(next().out).toBe("NONE\n");
-    comments(5, { at: ago(0.5) });
-    expect(next().out).toStartWith("5 ");
-  });
   test("the order: the website, then the collector's and the daily check's, then the rest; oldest first", () => {
     open(issue(2), issue(9, { labels: ["collector"], title: "collector: vega: empty" }), issue(7, { labels: ["drift"], user: "github-actions[bot]" }),
       issue(12, { labels: ["website"], title: "website: down or not collecting" }));
@@ -269,17 +216,19 @@ describe("next", () => {
     expect(next().out).toBe("NONE\n");
     expect(calls()).toBe("DELETE repos/owner/repo/issues/5/labels/maintainer-working \n");
   });
-  test("kinds: the website and a collector's crash are the crash fixer's, the daily check's Drift the drift fixer's", () => {
+  test("kinds: the website, a deployment and a collector's crash are crash, the daily check's are drift", () => {
     const kind = (i: ReturnType<typeof issue>) => {
       open(i); rmSync(join(home, ".maintainer", "seen")); writeFileSync(join(home, ".maintainer", "seen"), "");
       return next().out.split("\n")[0];
     };
     expect(kind(issue(5, { labels: ["website"], title: "website: down or not collecting" }))).toBe("5 crash");
+    expect(kind(issue(5, { labels: ["pipeline"], user: "github-actions[bot]", title: "failed: deployment on Railway" }))).toBe("5 crash");
+    expect(kind(issue(5, { labels: ["pipeline"], user: "github-actions[bot]", title: "failed: ci on main" }))).toBe("5 general");
     for (const k of ["bug", "crash", "timeout", "input", "failed"]) expect(kind(issue(5, { labels: ["collector"], title: `collector: kultunaut pages: ${k}` }))).toBe("5 crash");
     for (const k of ["empty", "network", "session", "drift: cph-activities:vega:x"]) expect(kind(issue(5, { labels: ["collector"], title: `collector: vega: ${k}` }))).toBe("5 general");
     expect(kind(issue(5, { labels: ["drift"], user: "github-actions[bot]", title: "cph-activities:vega:listEvents:zod:x:invalid_type" }))).toBe("5 drift");
     expect(kind(issue(5, { user: "github-actions[bot]", title: "check: cph-activities:vega: the daily check failed (timeout)" }))).toBe("5 drift");
-    expect(kind(issue(5, { user: "github-actions[bot]", title: "check: cph-activities:vega: the daily check failed (blocked)" }))).toBe("5 general");
+    expect(kind(issue(5, { user: "github-actions[bot]", title: "check: cph-activities:vega: the daily check failed (blocked)" }))).toBe("5 drift");
     expect(kind(issue(5, { labels: ["drift"], title: "cph-activities:vega:listEvents:zod:x:invalid_type" }))).toBe("5 general");
   });
   test("names its open pull request", () => {
