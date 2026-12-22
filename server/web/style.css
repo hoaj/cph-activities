@@ -368,6 +368,16 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* under the map, the overview alone, with its grip: the list is a drag or a button away */
   /* 20 px at the sides, as close to the card's 24 as the chips allow without a row more */
   #overview { gap: 10px; padding: 0 20px max(16px, env(safe-area-inset-bottom)); border-bottom: 0; }
+  /* the flags and the kinds grow with the phone: their height with its height (svh: not with the browser's bars coming and going), their words with its width */
+  #overview { --chip-h: clamp(32px, 4.9svh, 42px); --chip-font: clamp(13.5px, 3.7vw, 16px); }
+  #chips, #kinds-list { gap: clamp(6px, 1svh, 8px); }
+  .flags, #kinds-list { column-gap: 6px; }
+  #chips .flag, #overview .chip { height: var(--chip-h); font-size: var(--chip-font); }
+  /* the flags a little smaller: they stay on one row */
+  #chips .flag { padding: 0 5px; font-size: calc(var(--chip-font) - 0.75px); }
+  #chips .flag small, #overview .chip small { font-size: 0.875em; }
+  #chips .flag.find { width: var(--chip-h); padding: 0; }
+  #overview .chip { gap: 6px; padding: 0 clamp(9px, 2.4vw, 12px) 0 clamp(8px, 2.2vw, 11px); }
   /* over the list, the overview is a line: how many, and the flags and kinds in a row that scrolls sideways */
   #side[data-view="list"] #overview { position: sticky; top: 0; z-index: 5; padding: 0 16px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
   #side[data-view="list"] #chips { flex-direction: row; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
@@ -379,13 +389,13 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* a category's field is in the row too: the way back first, then its kinds */
   /* the field takes the flags' place too, and has room to breathe; no lower than its head and three rows of kinds */
   #side:not([data-view="list"]) #chips[data-field] .flags { display: none; }
-  .field { height: var(--kinds-h, auto); min-height: 194px; padding: 10px 12px 12px; gap: 8px; border-radius: 20px; }
-  .field-head :is(.back, .all) { height: 40px; }
-  .field-head b { font-size: 16px; }
+  .field { height: var(--kinds-h, auto); min-height: calc(4 * var(--chip-h) + 52px); padding: 10px 12px 12px; gap: 8px; border-radius: 20px; }
+  .field-head :is(.back, .all) { height: var(--chip-h); font-size: var(--chip-font); }
+  .field-head b { font-size: calc(var(--chip-font) + 1px); }
   /* in two columns, so a category's six kinds are three rows; only they scroll, the way back stays */
   .field .subs { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 8px; }
   /* a long name breaks over two lines rather than being cut, with as much room above and below as one line has; its count at the right */
-  #side:not([data-view="list"]) .field .chip { min-width: 0; height: auto; min-height: 36px; padding: 10px 12px 10px 14px; border-radius: 18px; white-space: normal; line-height: 1.15; text-align: left; }
+  #side:not([data-view="list"]) .field .chip { min-width: 0; height: auto; min-height: calc(var(--chip-h) + 2px); padding-block: calc((var(--chip-h) + 2px - 1.15em) / 2); padding-inline: 14px 12px; border-radius: 22px; white-space: normal; line-height: 1.15; text-align: left; }
   #side:not([data-view="list"]) .field .chip small { margin-left: auto; }
   #side[data-view="list"] :is(.field, .field-head, .subs) { display: contents; }
   #side[data-view="list"] .field-head :is(b, small) { display: none; }
@@ -447,17 +457,15 @@ a.tool { color: var(--ink); text-decoration: none; }
 /* a short phone: smaller chips, so that the map has room above the overview */
 @media (max-width: 760px) and (max-height: 700px) {
   #overview { gap: 8px; padding: 0 16px max(12px, env(safe-area-inset-bottom)); }
-  .chip { height: 30px; font-size: 13px; }
-  #chips .flag { height: 32px; font-size: 13px; }
   /* a category's field exactly at the flags' and categories' height, never more: its kinds scroll when they need to */
   .field { min-height: 0; padding: 6px 10px 8px; gap: 4px; }
-  .field-head :is(.back, .all) { height: 32px; }
   .field .subs { gap: 6px; }
-  #side:not([data-view="list"]) .field .chip { min-height: 30px; padding: 7px 10px 7px 12px; }
+  #side:not([data-view="list"]) .field .chip { padding-inline: 12px 10px; }
   .cal .d { height: 34px; }
   .slot { min-height: 44px; }
 }
-/* the smallest phone, 320 px wide: smaller chips still */
+/* the smallest phone, 320 px wide: tighter chips, so that they take no more rows than they must */
 @media (max-width: 360px) {
-  .chip { padding: 0 9px 0 8px; font-size: 12.5px; }
+  #side:not([data-view="list"]) #overview { padding-inline: 16px; }
+  #overview .chip { gap: 6px; padding: 0 9px 0 8px; }
 }
