@@ -1,4 +1,4 @@
-// From captures/event-list/GET-events.shape.json: the events page, server-rendered by WordPress, carries the bar's
+// From the first capture of event-list (the one in captures/ was taken with no upcoming events): the events page, server-rendered by WordPress, carries the bar's
 // upcoming events in one table that a plugin of its own fills from its Untappd venue page, one row per event with
 // its start (with the offset) and its whole text. The page's Event JSON-LD holds the same events with the text cut
 // short; The Events Calendar's REST route answers 404.
@@ -22,7 +22,7 @@ export default defineOperation({
       events: {
         each: "tr",
         // With no upcoming events the site puts this note in the table's place.
-        in: ".dum-events, p.dum-no-events",
+        in: ".dum-events, body:not(:has(.dum-events)) p.dum-no-events",
         fields: {
           id: { css: ":scope", attr: "id" },
           title: ".name",

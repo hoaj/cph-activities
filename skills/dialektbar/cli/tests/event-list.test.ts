@@ -127,6 +127,11 @@ describe("event list", () => {
     expect((await run(body, PERIOD)).out).toMatchObject({ events: [], total: 0, unreadable: 0, complete: true });
   });
 
+  test("the table wins over a note of no events before it", async () => {
+    const body = page([{ id: 8001 }]).replace("<body>", `<body><p class="dum-no-events">Der er ingen kommende events lige nu</p>`);
+    expect((await run(body, PERIOD)).out).toMatchObject({ total: 1 });
+  });
+
   test("bad input fails before any request", async () => {
     expect((eventList.args as any).safeParse({ from: "2030-02-30" }).success).toBe(false);
     expect((await failure(run(page([]), { from: "2030-12-02", to: "2030-12-01" }))).kind).toBe("input");
