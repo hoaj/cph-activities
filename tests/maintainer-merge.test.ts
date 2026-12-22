@@ -203,7 +203,7 @@ describe("merge", () => {
     expect(calls()).not.toContain("comments");
   });
   test("only a pull request of the routine's, from this repo", () => {
-    setUp(pr({}, "claude/drift-fixer-7-20261218T120000"));
+    setUp(pr({}, "claude/other-7-20261218T120000"));
     expect(merge()).toBe(2);
     setUp(pr({ head: { sha: fix, ref: FIX, repo: { full_name: "someone/repo" } } }));
     expect(merge()).toBe(2);

@@ -13,8 +13,8 @@ on:
     # Twice a day: GitHub starts these hours late and may drop one, and each start checks.
     - cron: "17 5 * * *"
     - cron: "17 17 * * *"
-    # Every hour, only the website job: a server that is down is then found within the hour, and the maintainer routine
-    # takes its issue at its next hourly start (maintainer/README.md). The skills' check stays at twice a day.
+    # Every hour, only the website job: a server that is down is then found within the hour, and the job starts the
+    # maintainer routine on it (maintainer/README.md). The skills' check stays at twice a day.
     - cron: "41 * * * *"
   workflow_dispatch:
 
@@ -85,8 +85,8 @@ jobs:
         run: |
           set -o pipefail
           xvfb-run -a bun scripts/drift-check.ts --repo "$GITHUB_REPOSITORY" --run-url "$RUN_URL" --walls .drift-check/walls.json 2>&1 | tee "$RUNNER_TEMP/check.log"
-      # `<skill> <result> <Operations that ran> [#<issue> …]`, from the table the check ends with: for fixer/settle in the job `fix`.
-      - name: What it found, for the fixer
+      # `<skill> <result> <Operations that ran> [#<issue> …]`, from the table the check ends with: for maintainer/settle in the job `fix`.
+      - name: What it found, for the job fix
         id: rows
         if: always()
         run: |
@@ -112,6 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: write # starts maintainer.yml
       issues: write
     steps:
       - name: Does it answer with fresh data?
@@ -148,29 +149,30 @@ jobs:
             else
               printf 'Still: %s.\n\nRun: %s\n' "$problem" "$run" | gh issue comment "$open" --body-file - >/dev/null
             fi
+            # an issue that github.token files starts no workflow
+            gh workflow run maintainer.yml --ref main || echo "::warning::the maintainer routine could not be started"
             exit 1
           fi
           echo "The website answers, and its newest data of $day is $hours hours old"
           [ -z "$open" ] || gh issue close "$open" --reason completed --comment "The website answers again, and its newest data of $day is $hours hours old. Run: $run" >/dev/null
 
-  # Hands the check's open issues to the drift fixer, a Claude Code routine that runs fix mode on them one at a time
-  # (fixer/README.md): this job starts it, and does not wait. It opens a pull request, which drift-fixer.yml checks and
-  # the maintainer merges. fixer/report says on each issue how it ended and assigns the maintainer.
+  # Closes the check's issues that no longer happen, and starts the maintainer routine on the rest (maintainer/README.md):
+  # maintainer.yml starts it only when an issue may be taken.
   fix:
     needs: check
     if: ${{ !cancelled() && needs.check.result != 'skipped' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
-    environment: drift-fixer
     timeout-minutes: 15
     permissions:
+      actions: write # starts maintainer.yml
       contents: read
       issues: write
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Settle what the fixer's machine did not see
-        # first, so that an issue found again goes to the fixer now; a failure here does not keep the fixer from starting
+      - name: Settle what the check says of its open issues
+        # a failure here does not keep the routine from starting
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -179,38 +181,9 @@ jobs:
           ROWS: ${{ needs.check.outputs.rows }}
         run: |
           [ -n "$ROWS" ] || { echo "the check left no table"; exit 0; }
-          fixer/report labels || true
-          fixer/settle "$STARTED" <<<"$ROWS"
-      - name: Start the fixer when an issue of the daily check is open
+          maintainer/settle "$STARTED" <<<"$ROWS"
+      - name: Start the maintainer routine
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          ROUTINE: ${{ vars.DRIFT_FIXER_ROUTINE }}
-          ROUTINE_TOKEN: ${{ secrets.DRIFT_FIXER_ROUTINE_TOKEN }}
-        run: |
-          open="$(gh issue list --author 'github-actions[bot]' --state open --limit 1000 --json number,title,labels --jq '
-            sort_by(.number)[] | select([.labels[].name] | index("fixer-stopped") or index("fixer-passes") | not)
-            | select(.title | startswith("cph-activities:") or startswith("check: cph-activities:"))
-            | (if .title | startswith("check:") and endswith("(blocked)") then "blocked" else "fix" end) + " \(.number)"')"
-          failed=0
-          fixer/report labels # without them no issue can be marked as done, so the job ends here
-          # Issues of a site that blocks this runner go to the maintainer, without the fixer.
-          blocked="$(sed -n 's/^blocked //p' <<<"$open")"
-          for n in $blocked; do fixer/report "$n" "RESULT blocked" || failed=1; done
-          issues="$(sed -n 's/^fix //p' <<<"$open")"
-          [ -n "$issues" ] || { echo "nothing to fix"; exit $failed; }
-          # One start for all of them: the routine takes them in turn (fixer/next). No text: it reads the issues itself. Not
-          # tried again here: each start is a run of its own, and the next daily check starts it anyway.
-          answer="$(curl -sS --max-time 60 -w '\n%{http_code}' -X POST \
-            "https://api.anthropic.com/v1/claude_code/routines/$ROUTINE/fire" \
-            -H "Authorization: Bearer $ROUTINE_TOKEN" -H "anthropic-version: 2023-06-01" \
-            -H "anthropic-beta: experimental-cc-routine-2026-04-01" -H "content-type: application/json" -d '{}' 2>&1)" || true
-          code="$(tail -1 <<<"$answer")"
-          if [ "$code" = 200 ]; then
-            echo "The fixer started for $(wc -w <<<"$issues") issue(s): $(head -n -1 <<<"$answer" | jq -r .claude_code_session_url)" | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            why="the fixer's routine could not be started (HTTP ${code:-none})"; echo "::error::$why"
-            for n in $issues; do fixer/report "$n" "RESULT retry $why" || failed=1; done
-            failed=1
-          fi
-          exit $failed
+        run: gh workflow run maintainer.yml --ref main
