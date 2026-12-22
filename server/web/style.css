@@ -418,10 +418,10 @@ a.tool { color: var(--ink); text-decoration: none; }
   #pop { top: calc(max(12px, env(safe-area-inset-top)) + 52px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 52px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
   .cal .d { height: 38px; }
   /* the filters over the list, and the ages asked for from them: a sheet at the foot */
-  #pop.sheet { --chip-h: 40px; --chip-font: 15px; top: auto; bottom: 0; left: 0; right: 0; max-height: calc(100% - max(12px, env(safe-area-inset-top)) - 52px); padding-bottom: 0; border-radius: 24px 24px 0 0; animation: sheet-up 0.25s ease-out; }
+  #pop.sheet { --chip-h: 40px; --chip-font: 15px; top: auto; bottom: 0; left: 0; right: 0; max-height: calc(100% - max(12px, env(safe-area-inset-top)) - 52px); padding-bottom: 0; scroll-padding-bottom: 88px; border-radius: 24px 24px 0 0; animation: sheet-up 0.25s ease-out; }
   /* its button stays in sight while what is over it scrolls */
   #pop.sheet::after { content: ""; flex: none; height: max(2px, env(safe-area-inset-bottom)); margin-top: -12px; }
-  #pop.sheet > .primary { position: sticky; bottom: max(16px, env(safe-area-inset-bottom)); box-shadow: 0 0 0 10px var(--raised); }
+  #pop.sheet > .primary { margin-top: auto; position: sticky; bottom: max(16px, env(safe-area-inset-bottom)); box-shadow: 0 0 0 10px var(--raised); }
   #pop.sheet .flags .flag { flex: 1 1 auto; height: var(--chip-h); font-size: var(--chip-font); }
   #pop.sheet .kinds { gap: 8px 6px; }
   #pop.sheet .kinds .chip { height: var(--chip-h); font-size: var(--chip-font); }

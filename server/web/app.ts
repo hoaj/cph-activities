@@ -409,19 +409,22 @@ function openPop(p: Pop | null): void {
   pop = p;
   pending = null;
   siblings = false;
-  popUnder = p === "kids" && (was === "filters" || popUnder) ? "filters" : null;
-  // a category's field left open in the sheet of filters is not the overview's
-  if (was === "filters" && openKind) openField(null);
+  const under = popUnder;
+  popUnder = p === "kids" && (was === "filters" || under) ? "filters" : null;
+  // the sheet of filters begins at the categories and leaves no field open behind it; the ages, asked for from it, keep the one that is
+  if (p === "filters" ? !was : !p && (was === "filters" || under)) leaveField();
+  popBox.style.removeProperty("min-height");
   if (p) close();
   else popClosedAt = performance.now();
   render();
-  if (p) popBox.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  // back from the ages: to the button that asked for them
+  if (p) popBox.querySelector<HTMLElement>(was === "kids" && p === "filters" ? '[data-key="flag-kids"]' : "h2")?.focus({ preventScroll: true });
   else if (was && (!document.activeElement || document.activeElement === document.body)) popFrom?.focus({ preventScroll: true });
 }
 const popBox = $("pop");
 /** The box: the calendar and the times, the areas, or the kinds with what each colour is. Each with how many there are, and a button that closes it. */
-// a press anywhere else, a drag on the map too, closes the box: the shade covers all but the box
-$("shade").addEventListener("pointerdown", () => openPop(null));
+// a press anywhere else closes the box: the shade covers all but the box. On the click, not before it: a touch's click would land on what the shade uncovered
+$("shade").addEventListener("click", () => openPop(popUnder));
 function renderPop(): void {
   popBox.hidden = !pop;
   popBox.classList.toggle("sheet", pop === "filters" || !!popUnder);
@@ -459,7 +462,7 @@ function renderPop(): void {
     const two = !!ages && (siblings || ages[0] !== ages[1]);
     const withAges = (to: [number, number] | null): Filters => ({ ...filters, kids: true, adults: false, ages: to });
     const count = () => (state === "failed" ? t.failed : waiting ? t.loading : t.show(countOf(withAges(filters.kids ? filters.ages : null))));
-    const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => { if (!filters.kids) setFilters(withAges(null)); openPop(popUnder); } }, count());
+    const go = h("button", { type: "button", class: "primary", "data-key": "show", click: () => { if (!filters.kids) setFilters(withAges(null)); openPop(null); } }, count());
     const said = (a: number) => (a < 0 ? t.allKids : t.ageLabel(a));
     const slider = (child: 0 | 1 | null): HTMLElement => {
       const name = child === null ? t.agesTitle : child === 0 ? t.youngest : t.oldest;
@@ -639,9 +642,16 @@ function openField(c: Category | null): void {
   if (c && !from && PHONE.matches && side.dataset.view !== "list" && chips.offsetHeight > 0) list.style.setProperty("--kinds-h", `${chips.offsetHeight}px`);
   if (!c) list.style.removeProperty("--kinds-h");
   chips.toggleAttribute("data-field", !!c);
+  // the sheet of filters keeps its height too: what is pressed in it does not move away under the finger
+  if (pop === "filters" && c && !from) popBox.style.minHeight = `${popBox.offsetHeight}px`;
   openKind = c;
   render();
   (pop === "filters" ? popBox : $("kinds-list")).querySelector<HTMLElement>(`[data-kind="${c ? "back" : from}"]`)?.focus({ preventScroll: true });
+}
+function leaveField(): void {
+  openKind = null;
+  $("chips").removeAttribute("data-field");
+  $("kinds-list").style.removeProperty("--kinds-h");
 }
 // «For børn» asks the children's ages first
 for (const [id, key] of FLAGS) {
@@ -921,7 +931,7 @@ function renderNone(): void {
   } else {
     say = t.noMatchBoth;
     more = t.noMatchMore;
-    help = [button(t.otherTime, () => openPop("when")), button(t.moreKinds, () => openPop("what"))];
+    help = [button(t.otherTime, () => openPop("when")), button(t.moreKinds, () => openPop(PHONE.matches ? "filters" : "what"))];
   }
   list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", { class: "lead" }, say), more && h("p", {}, more), help.some(Boolean) && h("div", {}, ...help)));
 }
@@ -994,7 +1004,7 @@ function close(): void {
 }
 const pinElement = (id: string) => document.querySelector<HTMLElement>(`.pin[data-place="${CSS.escape(id)}"]`);
 // Escape closes the box over the map first, then a card, then a place's coming days (in the search it clears it, and no more)
-document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (pop ? openPop(null) : eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
+document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (pop ? openPop(popUnder) : eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
 
 const pinned = () => pins(listed(), placesNow());
 const cardOf = () => document.querySelector<HTMLElement>(".card");
