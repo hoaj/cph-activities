@@ -67,7 +67,9 @@ a.flag { text-decoration: none; }
 @media (hover: hover) { .flag:hover, .chip:hover, .kind:hover { background: var(--hover); } }
 .flag[aria-pressed="true"], .kind[aria-pressed="true"] { background: var(--ink); color: var(--on-brand); }
 .flag[aria-pressed="true"] small, .kind[aria-pressed="true"] small { color: var(--on-ink-mute); }
-#kinds-list { display: flex; flex-wrap: wrap; gap: 6px; }
+#kinds-list, .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+/* on a phone only: over the list, the one button to every flag and kind */
+#open-filters { display: none; }
 .chip { height: 34px; display: inline-flex; align-items: center; gap: 7px; padding: 0 11px 0 10px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
 .chip .dot { width: 10px; height: 10px; }
 .chip[aria-pressed="true"] { background: var(--c); color: var(--on-c); }
@@ -76,7 +78,7 @@ a.flag { text-decoration: none; }
 /* some of a category's kinds chosen: its colour light, and a ring */
 .chip[aria-pressed="mixed"] { background: color-mix(in srgb, var(--c) calc(var(--mix) + 3%), var(--bg)); box-shadow: inset 0 0 0 2px var(--c); }
 /* with kinds chosen, the others are quieter */
-#kinds-list:has(.chip:is([aria-pressed="true"], [aria-pressed="mixed"])) .chip[aria-pressed="false"] { color: var(--mute); }
+:is(#kinds-list, .kinds):has(.chip:is([aria-pressed="true"], [aria-pressed="mixed"])) .chip[aria-pressed="false"] { color: var(--mute); }
 /* a category's field: its kinds on its own light colour, a way back and all at once over them */
 .field { flex: 1 1 100%; display: flex; flex-direction: column; gap: 6px; padding: 2px 10px 10px; border-radius: 16px; background: color-mix(in srgb, var(--c) var(--mix), var(--bg)); }
 .field-head { display: flex; align-items: center; gap: 6px; }
@@ -378,15 +380,12 @@ a.tool { color: var(--ink); text-decoration: none; }
   #chips .flag small, #overview .chip small { font-size: 0.875em; }
   #chips .flag.find { width: var(--chip-h); padding: 0; }
   #overview .chip { gap: 6px; padding: 0 clamp(9px, 2.4vw, 12px) 0 clamp(8px, 2.2vw, 11px); }
-  /* over the list, the overview is a line: how many, and the flags and kinds in a row that scrolls sideways */
+  /* over the list, the overview is a line: the search, and the button to all the filters */
   #side[data-view="list"] #overview { position: sticky; top: 0; z-index: 5; padding: 0 16px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
-  #side[data-view="list"] #chips { flex-direction: row; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
-  #side[data-view="list"] #chips > * { display: contents; }
-  #side[data-view="list"] #chips .flag, #side[data-view="list"] .chip { flex: none; }
-  /* the flags, then the kinds chosen, then the rest */
-  #side[data-view="list"] #chips .flag { order: -2; }
-  #side[data-view="list"] .chip[aria-pressed="true"] { order: -1; }
-  /* a category's field is in the row too: the way back first, then its kinds */
+  #side[data-view="list"] #chips .flag:not(.find, #open-filters), #side[data-view="list"] #kinds-list { display: none; }
+  #side[data-view="list"] #open-filters { display: inline-flex; flex: none; padding: 0 16px; }
+  #open-filters small:not(:empty) { min-width: 20px; padding: 0 6px; border-radius: 99px; background: var(--ink); color: var(--on-brand); font-weight: 700; line-height: 20px; text-align: center; }
+  #open-filters small:empty { display: none; }
   /* the field takes the flags' place too, and has room to breathe; no lower than its head and three rows of kinds */
   #side:not([data-view="list"]) #chips[data-field] .flags { display: none; }
   .field { height: var(--kinds-h, auto); min-height: calc(4 * var(--chip-h) + 52px); padding: 10px 12px 12px; gap: 8px; border-radius: 20px; }
@@ -397,10 +396,6 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* a long name breaks over two lines rather than being cut, with as much room above and below as one line has; its count at the right */
   #side:not([data-view="list"]) .field .chip { min-width: 0; height: auto; min-height: calc(var(--chip-h) + 2px); padding-block: calc((var(--chip-h) + 2px - 1.15em) / 2); padding-inline: 14px 12px; border-radius: 22px; white-space: normal; line-height: 1.15; text-align: left; }
   #side:not([data-view="list"]) .field .chip small { margin-left: auto; }
-  #side[data-view="list"] :is(.field, .field-head, .subs) { display: contents; }
-  #side[data-view="list"] .field-head :is(b, small) { display: none; }
-  #side[data-view="list"] .field .back { order: -2; flex: none; }
-  #side[data-view="list"] .field .all { flex: none; margin: 0; }
   /* small round buttons, so the pill and six of them fit side by side: 32 px on a wide phone, 27 px at 360 px */
   .tools { --round: clamp(26px, 7.4vw, 32px); gap: 4px; }
   .tool { position: relative; height: var(--round); }
@@ -422,6 +417,17 @@ a.tool { color: var(--ink); text-decoration: none; }
   .pill-when svg { display: none; }
   #pop { top: calc(max(12px, env(safe-area-inset-top)) + 52px); left: 12px; right: 12px; width: auto; max-height: calc(100% - 52px - 24px - max(12px, env(safe-area-inset-top))); padding: 16px 16px 18px; }
   .cal .d { height: 38px; }
+  /* the filters over the list, and the ages asked for from them: a sheet at the foot */
+  #pop.sheet { --chip-h: 40px; --chip-font: 15px; top: auto; bottom: 0; left: 0; right: 0; max-height: calc(100% - max(12px, env(safe-area-inset-top)) - 52px); padding-bottom: 0; scroll-padding-bottom: 88px; border-radius: 24px 24px 0 0; animation: sheet-up 0.25s ease-out; }
+  /* its button stays in sight while what is over it scrolls */
+  #pop.sheet::after { content: ""; flex: none; height: max(2px, env(safe-area-inset-bottom)); margin-top: -12px; }
+  #pop.sheet > .primary { margin-top: auto; position: sticky; bottom: max(16px, env(safe-area-inset-bottom)); box-shadow: 0 0 0 10px var(--raised); }
+  #pop.sheet .flags .flag { flex: 1 1 auto; height: var(--chip-h); font-size: var(--chip-font); }
+  #pop.sheet .kinds { gap: 8px 6px; }
+  #pop.sheet .kinds .chip { height: var(--chip-h); font-size: var(--chip-font); }
+  #pop.sheet .field { height: auto; min-height: 0; }
+  #pop.sheet .field .chip { min-width: 0; height: auto; min-height: calc(var(--chip-h) + 2px); padding: 6px 12px 6px 14px; border-radius: 22px; white-space: normal; line-height: 1.15; text-align: left; }
+  #pop.sheet .field .chip small { margin-left: auto; }
   #searchbar { padding: 4px 20px 4px; }
   /* the sheet is uncovered to the search (setView), and nothing in it moves */
   #searchbar:not([hidden]) :is(#search, #search-cancel), #searchbar:not([hidden]) ~ #results { animation: none; }
@@ -453,7 +459,8 @@ a.tool { color: var(--ink); text-decoration: none; }
   .lang { font-size: 11px; }
   .tool svg { width: 15px; height: 15px; }
 }
-@media (prefers-reduced-motion: reduce) { #side { transition: none !important; } #searchbar *, #searchbar ~ #results { animation: none !important; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@media (prefers-reduced-motion: reduce) { #pop.sheet { animation: none !important; } #side { transition: none !important; } #searchbar *, #searchbar ~ #results { animation: none !important; } }
 /* a short phone: smaller chips, so that the map has room above the overview */
 @media (max-width: 760px) and (max-height: 700px) {
   #overview { gap: 8px; padding: 0 16px max(12px, env(safe-area-inset-bottom)); }

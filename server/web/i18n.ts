@@ -92,6 +92,7 @@ export const da = {
   } as Record<string, Record<string, string>>,
   /** In a category's field: back to all of them, and all of its kinds at once. */
   allKinds: "Alle",
+  filters: "Filtre",
   backToKinds: "Tilbage til alle kategorier",
   pickAll: "Vælg alle",
   unpickAll: "Fravælg alle",
@@ -251,6 +252,7 @@ export const en: typeof da = {
     andet: { snak: "Language and meeting people", dating: "Dating" },
   },
   allKinds: "All",
+  filters: "Filters",
   backToKinds: "Back to all categories",
   pickAll: "Choose all",
   unpickAll: "Clear all",
