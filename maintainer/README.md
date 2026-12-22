@@ -8,7 +8,20 @@ One Claude Code routine (a cloud scheduled task on claude.ai), on Sonnet, mainta
 
 - an issue is opened or reopened by `hoaj` or `github-actions[bot]` (the collector files with the maintainer's token, so its issues count; the daily check's `drift-check.yml` starts it through its own `fix` job, since an issue that `github.token` files starts no workflow);
 - `hoaj` comments on an issue (not a pull request): an answer to `needs-you`, or a stranger's issue adopted;
-- every hour at :23, and by hand (`gh workflow run maintainer.yml`). This is how the website's issue reaches it: the hourly website job of `drift-check.yml` files it with `github.token`.
+- `failures.yml` or the website's job of `drift-check.yml` starts it (below): an issue filed with `github.token` starts no workflow by itself;
+- every hour at :23, and by hand (`gh workflow run maintainer.yml`): a safety net for an issue that waited for a date, or that a run left. GitHub drops most of these hourly starts.
+
+Everything that fails by itself gets an issue, and starts the routine:
+
+| What fails | Issue | Filed by | What starts the routine |
+|---|---|---|---|
+| a workflow on main (CI after a merge, the release, the daily check itself, the routine's own workflows) | `failed: <workflow> on main`, label `pipeline` | `failures.yml` | `failures.yml` starts `maintainer.yml` (not when `maintainer.yml` itself failed) |
+| a deployment on Railway | `failed: deployment on Railway`, label `pipeline` | `failures.yml`, from the status Railway gives GitHub | the same |
+| the website is down, or its data is 6 hours old | `website: down or not collecting` | the hourly job `website` of `drift-check.yml` | that job starts `maintainer.yml` |
+| a source or a step of the collector, twice in a row | `collector: …` | the server | the new issue itself |
+| a skill's `check` (Drift, or the check failing) | `cph-activities:…`, `check: …` | `drift-check.yml` | its job `fix` |
+
+There is one `failed:` issue for each subject: another failure comments on it, and the next run that works closes it. CI on a pull request files nothing: its author sees it, and the routine fixes its own.
 
 Each start waits 30 seconds (a newer start replaces one still waiting, so starts close together become one), then asks `maintainer/next --peek`: it starts the routine only when an issue may be taken and no run holds the lock. Nobody else's issue or comment starts it. This routine writes as `hvaskerder-bot` (below), the others as the maintainer through Claude's GitHub app, and the collector with the maintainer's token, so neither the workflow nor `next` takes as the maintainer's a comment made through an app (`performed_via_github_app`), or with the routine's mark (`<!-- maintainer`), the collector's (`<!-- cph-drift -->`) or the drift fixer's relay's (`drift-fixer: `). An answer the maintainer writes through a Claude session of their own therefore counts for nothing: they answer on GitHub themselves. The assignment is made as the maintainer, and GitHub tells nobody of their own acts, so the job `tell` has github-actions assign the maintainer again when the routine asks (`<!-- maintainer asks -->`), which GitHub does tell them of.
 
@@ -23,11 +36,12 @@ Each start waits 30 seconds (a newer start replaces one still waiting, so starts
 | `ask` | a question as a comment, `needs-you`, the maintainer assigned |
 | `later` | a comment with a date after today (`<!-- maintainer waiting YYYY-MM-DD -->`), and `waiting` |
 | `close` | the reason as a comment, then closed; refuses a `collector` or `website` issue but a `TEST:` one |
+| `failed` | opens, comments on or closes a `failed: …` issue, for `failures.yml`; tested by `tests/maintainer-failed.test.ts` |
 | `comment` | a comment with the mark, without ending the issue (what it found, a plan) |
 | `open-pr` | opens the pull request from the pushed branch, as `hvaskerder-bot`, and prints its number; refuses a branch with a commit that credits an agent, as author, committer or in its message |
 | `lib.sh` | what they share: the maintainer (`hoaj`), the mark, which comments are the maintainer's own |
 
-**Which issue** (`next`): an open issue (not a pull request), opened by `hoaj` or `github-actions[bot]` or with a comment of `hoaj`'s own; not the weekly judge's report (`analysis-judge`); not `needs-you` or `fixer-stopped` unless `hoaj` commented since the label was set (the labels then go); not `fixer-passes` until the next daily check has settled it ([fixer/README.md](../fixer/README.md)) or `hoaj` commented since; a `fixer-stopped` one with a drift fixer's pull request a run left open and no `needs-you` is taken to merge it (`fixer/next <n>` prints `MERGE`); not `waiting` until its date (UTC) has come or `hoaj` commented since (the label then goes); not a fixer's own lock (`fixer-working`, `crash-fixer-working`) younger than 3 hours. The website's issue first, then the collector's and the daily check's (`collector`, `drift`, `cph-activities:…`, `check: cph-activities:…`), then the rest, oldest first. Its kind: `crash` for the website's issue and a collector's `bug`, `crash`, `timeout`, `input` or `failed` (the crash fixer's steps); `drift` for an issue of github-actions that `fixer/lib.sh`'s `kind_of` takes (the drift fixer's steps, with `fixer/next <n>`); `general` for the rest.
+**Which issue** (`next`): an open issue (not a pull request), opened by `hoaj` or `github-actions[bot]` or with a comment of `hoaj`'s own; not the weekly judge's report (`analysis-judge`); not `needs-you` or `fixer-stopped` unless `hoaj` commented since the label was set (the labels then go); not `fixer-passes` until the next daily check has settled it ([fixer/README.md](../fixer/README.md)) or `hoaj` commented since; a `fixer-stopped` one with a drift fixer's pull request a run left open and no `needs-you` is taken to merge it (`fixer/next <n>` prints `MERGE`); not `waiting` until its date (UTC) has come or `hoaj` commented since (the label then goes); not a fixer's own lock (`fixer-working`, `crash-fixer-working`) younger than 3 hours. The website's issue and the `pipeline` ones first, then the collector's and the daily check's (`collector`, `drift`, `cph-activities:…`, `check: cph-activities:…`), then the rest, oldest first. Its kind: `crash` for the website's issue and a collector's `bug`, `crash`, `timeout`, `input` or `failed` (the crash fixer's steps); `drift` for an issue of github-actions that `fixer/lib.sh`'s `kind_of` takes (the drift fixer's steps, with `fixer/next <n>`); `general` for the rest.
 
 **Three tries:** `next` counts the issue's `maintainer-working` labels since it last ended (`ask`'s or `later`'s comment; a merge or a close closes it) or the maintainer commented. Taken twice already, it is not taken a third time: `next` asks the maintainer on it ("I took this issue up 3 times without finishing it. How should I go on?") and goes on with the next issue.
 
