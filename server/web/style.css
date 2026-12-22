@@ -371,12 +371,13 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* the flags and the kinds grow with the phone: their height with its height (svh: not with the browser's bars coming and going), their words with its width */
   #overview { --chip-h: clamp(32px, 4.9svh, 42px); --chip-font: clamp(13.5px, 3.7vw, 16px); }
   #chips, #kinds-list { gap: clamp(6px, 1svh, 8px); }
+  .flags, #kinds-list { column-gap: 6px; }
   #chips .flag, #overview .chip { height: var(--chip-h); font-size: var(--chip-font); }
   /* the flags a little smaller: they stay on one row */
-  #chips .flag { padding: 0 8px; font-size: calc(var(--chip-font) - 0.75px); }
+  #chips .flag { padding: 0 5px; font-size: calc(var(--chip-font) - 0.75px); }
   #chips .flag small, #overview .chip small { font-size: 0.875em; }
-  #chips .find { width: min(var(--chip-h), 36px, 9vw); }
-  #overview .chip { padding: 0 clamp(10px, 2.8vw, 13px) 0 clamp(9px, 2.6vw, 12px); }
+  #chips .flag.find { width: var(--chip-h); padding: 0; }
+  #overview .chip { gap: 6px; padding: 0 clamp(9px, 2.4vw, 12px) 0 clamp(8px, 2.2vw, 11px); }
   /* over the list, the overview is a line: how many, and the flags and kinds in a row that scrolls sideways */
   #side[data-view="list"] #overview { position: sticky; top: 0; z-index: 5; padding: 0 16px 10px; background: var(--bg); border-bottom: 1px solid var(--line); }
   #side[data-view="list"] #chips { flex-direction: row; gap: 6px; overflow-x: auto; margin: 0 -16px; padding: 0 16px; scrollbar-width: none; }
@@ -388,7 +389,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* a category's field is in the row too: the way back first, then its kinds */
   /* the field takes the flags' place too, and has room to breathe; no lower than its head and three rows of kinds */
   #side:not([data-view="list"]) #chips[data-field] .flags { display: none; }
-  .field { height: var(--kinds-h, auto); min-height: 194px; padding: 10px 12px 12px; gap: 8px; border-radius: 20px; }
+  .field { height: var(--kinds-h, auto); min-height: calc(4 * var(--chip-h) + 52px); padding: 10px 12px 12px; gap: 8px; border-radius: 20px; }
   .field-head :is(.back, .all) { height: var(--chip-h); font-size: var(--chip-font); }
   .field-head b { font-size: calc(var(--chip-font) + 1px); }
   /* in two columns, so a category's six kinds are three rows; only they scroll, the way back stays */
