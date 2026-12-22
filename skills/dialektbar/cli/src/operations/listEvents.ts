@@ -1,4 +1,4 @@
-// From captures/event-list/GET-events.shape.json: the events page, server-rendered by WordPress, carries the bar's
+// From the first capture of event-list (the one in captures/ was taken with no upcoming events): the events page, server-rendered by WordPress, carries the bar's
 // upcoming events in one table that a plugin of its own fills from its Untappd venue page, one row per event with
 // its start (with the offset) and its whole text. The page's Event JSON-LD holds the same events with the text cut
 // short; The Events Calendar's REST route answers 404.
@@ -21,7 +21,8 @@ export default defineOperation({
     fields: {
       events: {
         each: "tr",
-        in: ".dum-events",
+        // With no upcoming events the site puts this note in the table's place.
+        in: ".dum-events, body:not(:has(.dum-events)) p.dum-no-events",
         fields: {
           id: { css: ":scope", attr: "id" },
           title: ".name",
@@ -33,7 +34,7 @@ export default defineOperation({
   },
   variables: z.object({}),
   response: z.object({ events: z.array(event) }).superRefine((page, ctx) => {
-    // An empty table is an empty list; rows none of which can be read are a changed layout.
+    // An empty table or the note of no events is an empty list; rows none of which can be read are a changed layout.
     if (page.events.length > 0 && !page.events.some((e) => toRow(e) !== null)) {
       ctx.addIssue({ code: "custom", path: ["events"], message: "no row of the events table has an id, a start and a title" });
     }
