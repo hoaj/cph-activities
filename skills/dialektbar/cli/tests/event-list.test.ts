@@ -122,6 +122,11 @@ describe("event list", () => {
     expect((await failure(run(page([{ start: "22. december" }]), PERIOD))).kind).toBe("drift");
   });
 
+  test("the site's note that there are no upcoming events, in the table's place, is an empty list", async () => {
+    const body = `<!doctype html><html><body><div class="wpb_wrapper"><p class="dum-no-events">Der er ingen kommende events lige nu – kig forbi igen snart.</p></div></body></html>`;
+    expect((await run(body, PERIOD)).out).toMatchObject({ events: [], total: 0, unreadable: 0, complete: true });
+  });
+
   test("bad input fails before any request", async () => {
     expect((eventList.args as any).safeParse({ from: "2030-02-30" }).success).toBe(false);
     expect((await failure(run(page([]), { from: "2030-12-02", to: "2030-12-01" }))).kind).toBe("input");
