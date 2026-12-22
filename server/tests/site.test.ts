@@ -49,6 +49,9 @@ describe("the page", () => {
   test("the search has no line under its field", async () => {
     expect(await (await get("/")).text()).toMatch(/id="search-cancel"[^\n]*\n<\/div>\n<\/div>/);
   });
+  test("has one button to all the filters, for a phone's list", async () => {
+    expect(await (await get("/")).text()).toMatch(/<button[^>]*id="open-filters"[^>]*aria-haspopup="dialog"/);
+  });
   test("its fonts are its own", async () => {
     const css = await (await fetch(base + (await (await fetch(base + "/")).text()).match(/\/assets\/[^"]+\.css/)![0])).text();
     const fonts = [...css.matchAll(/url\("?(\/fonts\/[^")]+)/g)].map((m) => m[1]!);
