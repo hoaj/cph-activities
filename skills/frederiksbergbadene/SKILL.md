@@ -2,7 +2,7 @@
 name: frederiksbergbadene
 description: "Use when the user asks for a saunagus (a guided sauna session, aufguss) or a spa evening in Frederiksberg, Gus-gus-gus in Frederiksberg Kurbad at Frederiksberg Svømmehal (Helgesvej 29), or what is on there on a day, a weekend or in a period. Reads Frederiksberg Badene's own booking list on Halbooking: each session with start, end, price, free places and the booking link, today and 30 days on. Read only."
 ---
-<!-- version: 0.74.1 -->
+<!-- version: 0.74.2 -->
 
 # frederiksbergbadene
 
