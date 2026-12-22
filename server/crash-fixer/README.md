@@ -6,7 +6,7 @@ When the website server breaks, a Claude Code routine (a cloud scheduled task on
 
 | What starts it | From |
 |---|---|
-| `website: down or not collecting` (label `website`) | the website job of `.github/workflows/drift-check.yml`, now every hour at :41 (the skills' check stays at twice a day): the website does not answer, or its newest data is 6 hours old. Filed with `github.token`, it starts no workflow: the maintainer routine finds it in its hourly start (`maintainer.yml`, at :23) |
+| `website: down or not collecting` (label `website`) | the website job of `.github/workflows/drift-check.yml`, now every hour at :41 (the skills' check stays at twice a day): the website does not answer, or its newest data is 6 hours old. Filed with `github.token`, it starts no workflow: the job starts `maintainer.yml` itself |
 | `collector: <subject>: <kind>` (label `collector`), kind `bug`, `crash`, `timeout`, `input` or `failed` | the collector itself, when the same thing fails twice in a row (`server/README.md`, Issues) |
 
 `network` and `session` (a source that is down or wants a sign-in) and `drift` are not this playbook's: no change to `server/` fixes them. The maintainer routine takes them in its general steps. An outage that files several issues at once starts a fixer for each, but only the first works: it labels its issue `crash-fixer-working`, and the others see it and stop. A subject gets a fixer once a day at most, and the fixers merge one pull request a day at most, and only within `server/src`, `server/tests` and `server/README.md`. The issues close themselves when the subject works again; the fixer never closes one. To see that it starts, open an issue labelled `website` titled `TEST: …`: it comments, closes it and stops.

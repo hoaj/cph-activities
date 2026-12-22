@@ -13,8 +13,8 @@ on:
     # Twice a day: GitHub starts these hours late and may drop one, and each start checks.
     - cron: "17 5 * * *"
     - cron: "17 17 * * *"
-    # Every hour, only the website job: a server that is down is then found within the hour, and the maintainer routine
-    # takes its issue at its next hourly start (maintainer/README.md). The skills' check stays at twice a day.
+    # Every hour, only the website job: a server that is down is then found within the hour, and the job starts the
+    # maintainer routine on it (maintainer/README.md). The skills' check stays at twice a day.
     - cron: "41 * * * *"
   workflow_dispatch:
 
@@ -112,6 +112,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: write # starts maintainer.yml
       issues: write
     steps:
       - name: Does it answer with fresh data?
@@ -148,6 +149,8 @@ jobs:
             else
               printf 'Still: %s.\n\nRun: %s\n' "$problem" "$run" | gh issue comment "$open" --body-file - >/dev/null
             fi
+            # an issue that github.token files starts no workflow
+            gh workflow run maintainer.yml --ref main || echo "::warning::the maintainer routine could not be started"
             exit 1
           fi
           echo "The website answers, and its newest data of $day is $hours hours old"

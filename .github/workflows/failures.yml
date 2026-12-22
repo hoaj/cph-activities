@@ -1,0 +1,95 @@
+# Files an issue when a workflow fails on main or a deployment fails on Railway, and starts the maintainer routine on it
+# (maintainer/README.md, What starts it). The next one that works closes the issue. Not here, since they file their own:
+# a skill's Drift and the website (drift-check.yml), and what the collector meets (server/README.md, Issues). A pull
+# request's CI is its author's to see. A new workflow that runs on main gets its name in the list below.
+name: failures
+
+on:
+  workflow_run:
+    workflows: [ci, release, drift-check, maintainer, maintainer-says, drift-fixer-report, collector-issues, strip-attribution-ci]
+    types: [completed]
+  deployment_status:
+
+permissions: {}
+
+jobs:
+  workflow:
+    # head_repository: a fork's branch can be named main too
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.event != 'pull_request'
+      && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+      && contains(fromJSON('["success", "failure", "timed_out", "startup_failure"]'), github.event.workflow_run.conclusion)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # reads the log, starts maintainer.yml
+      contents: read
+      issues: write
+    concurrency:
+      group: failures-${{ github.event.workflow_run.name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name }}
+          ID: ${{ github.event.workflow_run.id }}
+          URL: ${{ github.event.workflow_run.html_url }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+        run: |
+          jobs="$(gh api --paginate "repos/$GH_REPO/actions/runs/$ID/jobs?per_page=100" --jq '.jobs[] | "\(.conclusion)\t\(.name)"')"
+          if [ "$CONCLUSION" = success ]; then
+            # its hourly run is the website's job alone, and says nothing of the check
+            if [ "$NAME" = drift-check ] && ! grep -qx $'success\tcheck' <<<"$jobs"; then exit 0; fi
+            exec maintainer/failed --works "$NAME on main" "It works again: $URL"
+          fi
+          failed="$(grep -E $'^(failure|timed_out)\t' <<<"$jobs" | cut -f2)" || true
+          # the website's job has filed its own issue
+          if [ "$NAME" = drift-check ] && [ "$failed" = website ]; then exit 0; fi
+          log="$(gh run view "$ID" --log-failed 2>/dev/null | cut -f3- | sed -E 's/^[^ ]+Z //; s/`{3,}/``/g' | tail -30 | cut -c1-300)" || true
+          maintainer/failed "$NAME on main" "The workflow \`$NAME\` ended with \`$CONCLUSION\` on main at $SHA: $URL
+
+          Jobs that failed: $(paste -sd, - <<<"${failed:-none started}" | sed 's/,/, /g')
+
+          The end of their log:
+          \`\`\`
+          ${log:-(none)}
+          \`\`\`"
+          # maintainer.yml's own failure starts nothing: it would fail, and be filed, again and again
+          [ "$NAME" = maintainer ] || gh workflow run maintainer.yml --ref main
+
+  deployment:
+    if: >-
+      github.event_name == 'deployment_status' && github.event.deployment.creator.login == 'railway-app[bot]'
+      && contains(fromJSON('["success", "failure", "error"]'), github.event.deployment_status.state)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write # starts maintainer.yml
+      contents: read
+      issues: write
+    concurrency:
+      group: failures-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          STATE: ${{ github.event.deployment_status.state }}
+          SHA: ${{ github.event.deployment.sha }}
+          URL: ${{ github.event.deployment_status.log_url }}
+        run: |
+          if [ "$STATE" = success ]; then exec maintainer/failed --works "deployment on Railway" "Deployed again, at $SHA."; fi
+          maintainer/failed "deployment on Railway" "The deployment of $SHA ended with \`$STATE\`: $URL
+
+          The website goes on with the version before, so what was merged since is not live."
+          gh workflow run maintainer.yml --ref main
