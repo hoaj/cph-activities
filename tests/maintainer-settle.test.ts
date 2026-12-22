@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-if [ "$m" != GET ]; then [[ "$p" == */comments ]] || printf '%s %s %s\\n' "$m" "\${p#repos/owner/repo/issues/}" "\${f[*]}" >> calls; exit 0; fi
+if [ "$m" != GET ]; then [[ "$p" == */comments ]] && echo "\${f[*]}" >> said; [[ "$p" == */comments ]] || printf '%s %s %s\\n' "$m" "\${p#repos/owner/repo/issues/}" "\${f[*]}" >> calls; exit 0; fi
 k="$(printf '%s' "$p" | tr -c 'A-Za-z0-9' _)"
 [ -f "$k" ] || exit 1
 if [ -n "$j" ]; then jq -r "$j" "$k"; else cat "$k"; fi
@@ -36,6 +36,7 @@ afterAll(() => rmSync(dir, { recursive: true, force: true }));
 beforeEach(() => {
   for (const f of new Bun.Glob("repos_*").scanSync(dir)) rmSync(join(dir, f));
   writeFileSync(join(dir, "calls"), "");
+  writeFileSync(join(dir, "said"), "");
   answer("pulls?state=open&per_page=100", []);
 });
 
@@ -67,9 +68,23 @@ test("closed by the maintainer or a merge, or since the check began: left closed
   issue({ state: "closed", closedAt: AFTER });
   expect(settle("shop drift 0  #7 ")).toBe("");
 });
-test("found again while it is open: left to the routine", () => {
+test("found again while it waits: said on the issue, once a check began after the wait", () => {
+  const said = () => readFileSync(join(dir, "said"), "utf8");
+  issue({ labels: ["drift", "waiting"], labelledAt: AFTER });
+  expect(settle("shop drift 0  #7 ") + said()).toBe("");
+  issue({ labels: ["drift"] });
+  expect(settle("shop drift 0  #7 ") + said()).toBe("");
   issue({ labels: ["drift", "waiting"] });
-  expect(settle("shop drift 0  #7 ")).toBe("");
+  expect(settle("shop drift 0  #7 ") + said()).toBe("body=The daily check found this again.\n");
+});
+test("a failed check's issue that a merge closed: opened again once the fix is released and the check still fails", () => {
+  const it = { state: "closed", closedBy: "hoaj", title: "check: cph-activities:shop: the daily check failed (bug)" };
+  issue({ ...it, labels: ["bug"] });
+  expect(settle("shop bug 0  #7 ")).toBe("");
+  issue({ ...it, labels: ["bug", "fixed-in:v1.2.3"], labelledAt: AFTER });
+  expect(settle("shop bug 0  #7 ")).toBe("");
+  issue({ ...it, labels: ["bug", "fixed-in:v1.2.3"] });
+  expect(settle("shop bug 0  #7 ")).toBe(OPENED);
 });
 for (const l of ["waiting", "needs-you"])
   test(`the check passes: an issue with ${l} is closed`, () => {
