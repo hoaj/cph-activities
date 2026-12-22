@@ -2,7 +2,7 @@
 name: tapperietbrus
 description: "Use when the user asks what is on at Tapperiet BRUS (BRUS), To Øl's brewpub and bar at Guldbergsgade 29F on Nørrebro, Copenhagen, on a day, a weekend or in a period: DJ nights on Fridays and Saturdays, beer days such as Baltic Porter Day, beer releases, the street party. Reads the bar's own events calendar on tapperietbrus.dk: each event with start, end, price and a link to its page. Read only."
 ---
-<!-- version: 0.74.1 -->
+<!-- version: 0.74.2 -->
 
 # tapperietbrus
 

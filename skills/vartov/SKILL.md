@@ -2,7 +2,7 @@
 name: vartov
 description: "Use when the user asks for a talk (foredrag), a debate or conversation salon, a singing evening (sangaften, fællessang), folk dance, a reading or a concert at Vartov, Grundtvigsk Forum's house by Rådhuspladsen (Farvergade 27, Copenhagen K), or what is on there on a day, a weekend or in a period. Reads the house's own calendar on grundtvigskforum.dk: each event with start, end, room, price, ticket link and text. Read only."
 ---
-<!-- version: 0.74.1 -->
+<!-- version: 0.74.2 -->
 
 # vartov
 

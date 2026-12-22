@@ -2,7 +2,7 @@
 name: instagram
 description: "Use when the user asks what is on at Rain Dogs or Ingolfs Kaffebar in Copenhagen, or what the Instagram account @cphevents recommends this week: events announced on Instagram only (quizzes, bingo, game nights, markets, free events). Reads the posts and posters of a few chosen accounts; every row links to its post. Read only."
 ---
-<!-- version: 0.74.1 -->
+<!-- version: 0.74.2 -->
 
 # instagram
 

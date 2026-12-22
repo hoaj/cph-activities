@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "polomaps",
   repo: "hoaj/cph-activities",
-  version: "0.74.1",
+  version: "0.74.2",
   generatedWith: "0.35.3",
   origin: "https://polomaps.com",
   graphqlPath: "/graphql",

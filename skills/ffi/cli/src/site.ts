@@ -32,7 +32,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "ffi",
   repo: "hoaj/cph-activities",
-  version: "0.74.1",
+  version: "0.74.2",
   generatedWith: "0.35.3",
   origin: "https://widget-data.service.elfsight.com",
   graphqlPath: "/graphql",
