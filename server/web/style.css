@@ -180,7 +180,7 @@ a.flag { text-decoration: none; }
 #searchbar:not([hidden]) #search { animation: search-grow 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 #search-cancel { margin-left: auto; }
 #searchbar:not([hidden]) #search-cancel { animation: come-in 0.22s 0.1s ease-out both; }
-#searchbar:not([hidden]) .hint, #searchbar:not([hidden]) ~ #results { animation: rise-in 0.25s 0.12s ease-out both; }
+#searchbar:not([hidden]) ~ #results { animation: rise-in 0.25s 0.12s ease-out both; }
 @keyframes search-grow { from { max-width: 52px; } to { max-width: 100%; } }
 @keyframes come-in { from { opacity: 0; transform: translateX(8px); } }
 @keyframes rise-in { from { opacity: 0; transform: translateY(6px); } }
@@ -414,7 +414,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   .cal .d { height: 38px; }
   #searchbar { padding: 4px 20px 4px; }
   /* the sheet is uncovered to the search (setView), and nothing in it moves */
-  #searchbar:not([hidden]) :is(#search, #search-cancel, .hint), #searchbar:not([hidden]) ~ #results { animation: none; }
+  #searchbar:not([hidden]) :is(#search, #search-cancel), #searchbar:not([hidden]) ~ #results { animation: none; }
   #venue { padding: 4px 20px 12px; }
   #count { padding: 8px 20px 6px; }
   #notes p { margin: 8px 20px 0; }
