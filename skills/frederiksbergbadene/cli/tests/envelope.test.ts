@@ -177,7 +177,8 @@ describe("as a process", () => {
 
   test("SITE_CLI_ORIGIN is ignored without SITE_CLI_TEST=1", async () => {
     const proc = Bun.spawn([process.execPath, join(import.meta.dir, "fixtures", "cli.ts"), "products", "show"], {
-      env: { ...process.env, SITE_CLI_TEST: "", SITE_CLI_ORIGIN: server.url.origin, SITE_CLI_HOME: home.dir },
+      // The real origin is what is asked for, so send it to a proxy nobody listens on: no DNS lookup on the runner.
+      env: { ...process.env, SITE_CLI_TEST: "", SITE_CLI_ORIGIN: server.url.origin, SITE_CLI_HOME: home.dir, HTTPS_PROXY: "http://127.0.0.1:1", NO_PROXY: "" },
       stdout: "pipe",
       stderr: "ignore",
     });
