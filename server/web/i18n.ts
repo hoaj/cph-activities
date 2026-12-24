@@ -166,7 +166,6 @@ export const da = {
   allKids: "Alle aldre",
   kidsOff: "Slå For børn fra",
   adultsTag: "18+",
-  englishTag: "Engelsk",
 };
 
 export const en: typeof da = {
@@ -320,7 +319,6 @@ export const en: typeof da = {
   allKids: "All ages",
   kidsOff: "Turn off For kids",
   adultsTag: "18+",
-  englishTag: "English",
 };
 
 export let lang: Lang = "da";
