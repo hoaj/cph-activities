@@ -32,7 +32,7 @@ Source: **MATO** (https://ma.to), which collects events in Copenhagen from the I
 - **Each event is a row**, with MATO's own id: four films in one cinema's post are four rows with the same `url`. An event MATO has from two posts is one row, the one with the start.
 - `time` is null when MATO only guessed the start from the post; `endTime` likewise. Times are Copenhagen's clock.
 - **Prices:** `priceText` is MATO's (`Free`, or an amount, written `75 kr.`), and `priceDKK` the amount. Most rows have none: MATO did not find one in the post, so `free` is null, never say it is free.
-- `ticketUrl` is the event's own ticket link when the listing has it, which it does not today: expect null, and point to the Instagram post.
+- `ticketUrl` is the event's own ticket link when MATO found one, which it has for few events: where it is null, point to the Instagram post.
 - `categories` are MATO's own (`Party`, `Live Music`, `Food and Drinks`, `Wellness`, `Kids` …). `description` is MATO's summary of the post, which may lag behind the post itself: check the post before you go.
 - `soldOut` and `cancelled` are true only when the title says so. Cancelled events are left out unless you pass `--include-cancelled`.
 - `--query` searches the title, the venue and the summary.
