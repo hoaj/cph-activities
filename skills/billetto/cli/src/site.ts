@@ -8,6 +8,7 @@
 // values as headers. Nothing personal is involved: no account, no cookie of the user's.
 import { defineSite, type Auth, type Site } from "./runtime/site";
 import { closeContext, launchInMemory } from "./runtime/login";
+import { refuseCaptcha } from "./lib/captcha";
 
 const FRONT_PAGE = "https://billetto.dk/da";
 const ALGOLIA_REQUEST = /\.algolia(net)?\.(net|com|io)\/1\/indexes\//;
@@ -30,7 +31,8 @@ const site: Site = defineSite({
       seen.catch(() => {}); // awaited below; keeps an early timeout from going unhandled
       // As a visitor would: open the front page, whose event lists ask Algolia as they load.
       // Typing a search is the fallback, for a front page that stops listing events itself.
-      await page.goto(FRONT_PAGE, { waitUntil: "domcontentloaded" });
+      const front = await page.goto(FRONT_PAGE, { waitUntil: "domcontentloaded" });
+      refuseCaptcha(front?.headers());
       const early = await Promise.race([seen, page.waitForTimeout(15_000).then(() => null)]);
       if (!early) {
         const box = page.getByRole("searchbox").first();
