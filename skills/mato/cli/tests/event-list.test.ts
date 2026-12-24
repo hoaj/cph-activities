@@ -116,8 +116,8 @@ describe("event list", () => {
     const body = [
       event({ id: "a", title: "A", shortcode: null }),
       event({ id: "b", title: "B", shortcode: "", username: null, venueUsername: "plantedvenue" }),
-      event({ id: "c", title: "C", ticketLink: "https://tickets.example/planted" }),
-      event({ id: "d", title: "D", ticketLink: "https://ma.to/event/planted-saunagus-22-dec-2030" }),
+      event({ id: "c", title: "C", ticketLink: { href: "https://tickets.example/planted", kind: "found", sponsored: false } }),
+      event({ id: "d", title: "D", ticketLink: { href: "https://ma.to/event/planted-saunagus-22-dec-2030", kind: "found", sponsored: false } }),
       event({ id: "e", title: "E", shortcode: null, username: null, venueUsername: null }),
     ];
     const { out } = await run({ [DAY]: [body] }, ONE);
