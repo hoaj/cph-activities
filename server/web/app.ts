@@ -3,7 +3,7 @@ import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
 import { createPicture } from "./picture";
-import { ageName, areasFrom, cardBack, AREAS, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inAddressBar, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
+import { ageName, cardBack, AREAS, choiceFrom, choiceLink, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inAddressBar, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
 import { isDark } from "./view";
 import { registerTools } from "./webmcp";
 
@@ -144,25 +144,27 @@ let linked: string | null = null;
 let linkedPlace: string | null = null;
 {
   const params = new URLSearchParams(location.search);
-  // shared areas, ?a=<id>,<id>
-  if (params.has("a")) areas = areasFrom(params.get("a"));
   const [d, e] = [params.get("d"), params.get("e")];
   if (d && e && days(today()).includes(d)) {
     linked = e;
     chosen = d === today() ? null : d;
     everyDay = false;
     until = null;
-  } else linkedPlace = params.get("p");
+  } else if (params.has("p")) linkedPlace = params.get("p");
+  else if (!e) {
+    const choice = choiceFrom(params, today());
+    if (choice) ({ chosen, until, everyDay, times, areas, filters } = choice);
+  }
 }
 /** The address of an event: its day and its id. */
 const linkOf = (e: Event) => `?d=${dayOf(e)}&e=${inAddressBar(e.id)}`;
 /** The address of a place's coming days. */
 const placeLink = (p: Place) => `?p=${inAddressBar(p.id)}`;
-/** The address names the event shown, else the place whose coming days are open, else the areas chosen, so that it can be shared; with none, it is the page's own. */
+/** The address names the event shown, else the place whose coming days are open, else what is chosen: the days, the times, the filters and the areas, so that it can be shared; with nothing chosen, it is the page's own. */
 function syncUrl(): void {
   if (linked || linkedPlace) return;
   const e = eventOf(eventId);
-  const want = e ? linkOf(e) : venue ? placeLink(venue.place) : areas.length ? `?a=${areas.join(",")}` : "";
+  const want = e ? linkOf(e) : venue ? placeLink(venue.place) : choiceLink({ chosen, until, everyDay, times, areas, filters }, today());
   if (location.search !== want) history.replaceState(history.state, "", want || location.pathname);
 }
 /** The shared event, once its day is here: its card, with what was chosen widened if that hid it. A gone one is let go. */
