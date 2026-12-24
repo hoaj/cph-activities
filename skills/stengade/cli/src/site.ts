@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "stengade",
   repo: "hoaj/cph-activities",
-  version: "0.74.1",
+  version: "0.74.3",
   generatedWith: "0.35.3",
   origin: "https://www.stengade.dk",
   graphqlPath: "/graphql",

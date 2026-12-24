@@ -2,7 +2,7 @@
 name: amagerrecords
 description: "Use when the user asks for a concert or another event at Amager Records, the second-hand record shop with a café and bar at Amagerbrogade 135 on Amager, Copenhagen, or what is on there on a day, a weekend or in a period: small concerts in the shop, often jazz, also cabaret and other acts. Reads the shop's ticket list on place2book: each event with start, ticket price, sold-out state, the act's text and its ticket page. Read only."
 ---
-<!-- version: 0.74.1 -->
+<!-- version: 0.74.3 -->
 
 # amagerrecords
 

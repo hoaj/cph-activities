@@ -1,0 +1,25 @@
+#!/bin/bash
+# What .github/workflows/failures.yml says of a workflow on main or a deployment: one open issue for each that fails.
+#   maintainer/failed <subject> "<what failed>"   opens `failed: <subject>` (label `pipeline`), or comments on the open one
+#   maintainer/failed --works <subject> "<why>"   closes the open one, if any
+# Prints the issue's number. Exits 1 when GitHub did not take it.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+works=; [ "${1:-}" != --works ] || { works=1; shift; }
+subject="${1:-}"; text="${2:-}"
+[ -n "$subject" ] && [ -n "$text" ] || { echo "usage: maintainer/failed [--works] <subject> \"<text>\"" >&2; exit 2; }
+title="failed: $subject"
+open="$(gh api --paginate "repos/$REPO/issues?state=open&labels=pipeline&per_page=100" --jq '.[] | select(.pull_request | not) | @json' |
+  jq -rs --arg t "$title" 'map(select(.title == $t))[0].number // empty')" || { echo "could not list the issues" >&2; exit 1; }
+if [ -n "$works" ]; then
+  [ -n "$open" ] || exit 0
+  try api -X POST "repos/$REPO/issues/$open/comments" -f body="$text" >/dev/null || exit 1
+  try api -X PATCH "repos/$REPO/issues/$open" -f state=closed >/dev/null || exit 1
+elif [ -n "$open" ]; then
+  try api -X POST "repos/$REPO/issues/$open/comments" -f body="Failed again. $text" >/dev/null || exit 1
+else
+  open="$(try api -X POST "repos/$REPO/issues" -f title="$title" -f body="$text" -f "labels[]=pipeline" --jq .number)" || exit 1
+fi
+echo "$open"

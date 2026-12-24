@@ -2,7 +2,7 @@
 name: taphouse
 description: "Use when the user asks for a pub quiz, a beer tasting, a tap takeover or what is on at Taphouse (Lavendelstræde 15, by the City Hall Square), the beer bar with 61 taps, on a day, a weekend or in a period. Reads the bar's own events page on taphouse.dk, which lists its Facebook events: the monthly quiz in Danish (60 kr. a head), the monthly blind beer tasting (tickets), and now and then a beer release or a Christmas beer day, with start, price, the event's text, the ticket link and the Facebook event. Read only."
 ---
-<!-- version: 0.74.1 -->
+<!-- version: 0.74.3 -->
 
 # taphouse
 

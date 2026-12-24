@@ -89,8 +89,10 @@ let until: string | null = null;
 /** The calendar's first press, while a second may make a period of it. */
 let pending: string | null = null;
 /** The box open under the pill over the map, or the categories' box when nothing is found. */
-type Pop = "when" | "where" | "what" | "kids";
+type Pop = "when" | "where" | "what" | "kids" | "filters";
 let pop: Pop | null = null;
+/** The ages asked for from the sheet of filters: closed, they give it back. */
+let popUnder: "filters" | null = null;
 /** In the age box, more children than one: the youngest's slider and the oldest's, also while they are the same age. */
 let siblings = false;
 let query = "";
@@ -407,18 +409,26 @@ function openPop(p: Pop | null): void {
   pop = p;
   pending = null;
   siblings = false;
+  const under = popUnder;
+  popUnder = p === "kids" && (was === "filters" || under) ? "filters" : null;
+  // the sheet of filters begins at the categories and leaves no field open behind it; the ages, asked for from it, keep the one that is
+  if (p === "filters" ? !was : !p && (was === "filters" || under)) leaveField();
+  popBox.style.removeProperty("min-height");
   if (p) close();
   else popClosedAt = performance.now();
   render();
-  if (p) popBox.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  // back from the ages: to the button that asked for them
+  if (p) popBox.querySelector<HTMLElement>(was === "kids" && p === "filters" ? '[data-key="flag-kids"]' : "h2")?.focus({ preventScroll: true });
   else if (was && (!document.activeElement || document.activeElement === document.body)) popFrom?.focus({ preventScroll: true });
 }
 const popBox = $("pop");
 /** The box: the calendar and the times, the areas, or the kinds with what each colour is. Each with how many there are, and a button that closes it. */
-// a press anywhere else, a drag on the map too, closes the box: the shade covers all but the box
-$("shade").addEventListener("pointerdown", () => openPop(null));
+// a press anywhere else closes the box: the shade covers all but the box. On the click, not before it: a touch's click would land on what the shade uncovered
+$("shade").addEventListener("click", () => openPop(popUnder));
 function renderPop(): void {
   popBox.hidden = !pop;
+  popBox.classList.toggle("sheet", pop === "filters" || !!popUnder);
+  $("open-filters").setAttribute("aria-expanded", String(pop === "filters"));
   $("shade").hidden = !pop;
   if (!pop) return void popBox.replaceChildren();
   const active = document.activeElement as HTMLElement | null;
@@ -426,7 +436,7 @@ function renderPop(): void {
   const n = listed().length;
   const state = loadState();
   const waiting = state !== "done";
-  const head = (title: string) => h("div", { class: "pop-head" }, h("h2", { id: "pop-title", tabindex: "-1" }, title), h("button", { type: "button", class: "close", "data-key": "close", "aria-label": t.close, click: () => openPop(null) }, icon(18, CLOSE)));
+  const head = (title: string) => h("div", { class: "pop-head" }, h("h2", { id: "pop-title", tabindex: "-1" }, title), h("button", { type: "button", class: "close", "data-key": "close", "aria-label": t.close, click: () => openPop(popUnder) }, icon(18, CLOSE)));
   const show = h("button", { type: "button", class: "primary", "data-key": "show", click: () => openPop(null) }, state === "failed" ? t.failed : waiting ? t.loading : t.show(n)) as HTMLButtonElement;
   let body: (Node | false | null)[];
   if (pop === "when") {
@@ -486,7 +496,7 @@ function renderPop(): void {
       ...(two ? [slider(0), slider(1)] : [slider(null)]),
       ages && h("button", { type: "button", class: "skip", "data-key": "siblings", click: () => { siblings = !two; setFilters(withAges(two ? [ages[0], ages[0]] : ages)); } }, two ? t.oneChild : t.moreChildren),
       go,
-      filters.kids && h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(toggled(filters, "kids")); openPop(null); } }, t.kidsOff),
+      filters.kids && h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(toggled(filters, "kids")); openPop(popUnder); } }, t.kidsOff),
     ];
   } else if (pop === "where") {
     // each area with how many there are in it
@@ -497,6 +507,14 @@ function renderPop(): void {
         const k = waiting ? null : answered(id === "all" ? [] : [id]).length;
         return h("button", { type: "button", class: `kind${k === 0 ? " zero" : ""}`, "data-key": `area-${id}`, "aria-pressed": String(id === "all" ? !areas.length : areas.includes(id)), click: () => pickArea(id) }, name, k !== null && h("small", {}, String(k)));
       })),
+      show,
+    ];
+  } else if (pop === "filters") {
+    // the sheet over a phone's list: the flags and the categories as under the map
+    body = [
+      head(t.filters),
+      h("div", { class: "flags" }, ...FLAGS.map(([, key]) => flagButton(key, waiting))),
+      h("div", { class: "kinds", role: "group", "aria-label": t.kinds }, ...kindNodes(waiting)),
       show,
     ];
   } else {
@@ -609,8 +627,8 @@ const FLAGS = [["f-free", "free"], ["f-kids", "kids"], ["f-adults", "adults"]] a
 function setFilters(f: Filters): void {
   filters = f;
   clear();
-  // beside the map the choices are there from anywhere in the list: what they leave is seen from its start
-  if (!PHONE.matches) toStart();
+  // beside the map, and in a phone's sheet over the list, the choices are there from anywhere in it: what they leave is seen from its start
+  if (!PHONE.matches || pop === "filters" || popUnder) toStart();
   render();
 }
 /** The category whose field is open under the map: its kinds in place of the categories, each to choose, or all of them at once. */
@@ -620,13 +638,20 @@ function openField(c: Category | null): void {
   const from = openKind;
   const list = $("kinds-list");
   const chips = $("chips");
-  // on a phone the field takes the place of the flags and the categories, at their height, so the sheet under the map stays where it is; in a row (the list's) they have none
+  // on a phone the field takes the place of the flags and the categories, at their height, so the sheet under the map stays where it is; over the list they are not there
   if (c && !from && PHONE.matches && side.dataset.view !== "list" && chips.offsetHeight > 0) list.style.setProperty("--kinds-h", `${chips.offsetHeight}px`);
   if (!c) list.style.removeProperty("--kinds-h");
   chips.toggleAttribute("data-field", !!c);
+  // the sheet of filters keeps its height too: what is pressed in it does not move away under the finger
+  if (pop === "filters" && c && !from) popBox.style.minHeight = `${popBox.offsetHeight}px`;
   openKind = c;
   render();
-  $("kinds-list").querySelector<HTMLElement>(`[data-kind="${c ? "back" : from}"]`)?.focus({ preventScroll: true });
+  (pop === "filters" ? popBox : $("kinds-list")).querySelector<HTMLElement>(`[data-kind="${c ? "back" : from}"]`)?.focus({ preventScroll: true });
+}
+function leaveField(): void {
+  openKind = null;
+  $("chips").removeAttribute("data-field");
+  $("kinds-list").style.removeProperty("--kinds-h");
 }
 // «For børn» asks the children's ages first
 for (const [id, key] of FLAGS) {
@@ -679,6 +704,7 @@ function setView(v: View): void {
 }
 $("to-list").onclick = () => setView(view === "map" ? "list" : "map");
 $("open-search").onclick = () => setView("search");
+$("open-filters").onclick = () => openPop("filters");
 $("search-cancel").onclick = () => setView(beforeSearch);
 // Escape in the search goes back, unless it closes a card
 search.addEventListener("keydown", (e) => e.key === "Escape" && !eventId && !placeId && setView(beforeSearch));
@@ -695,6 +721,31 @@ const retry = () => void (venue ? enterVenue(venue.place.id) : multi() ? loadWee
 const outdated = () => unsure && !asked && !venue && !multi();
 const failedText = h("span");
 $("failed").append(failedText, " ", h("button", { type: "button", class: "link", click: retry }, t.retry));
+/** The categories, or the field of the one that is open, under the map and in the sheet of filters. */
+function kindNodes(waiting: boolean): HTMLElement[] {
+  /** How many the other filters leave of a category or a kind alone. */
+  const only = (f: Partial<Filters>): string => (waiting ? "" : String(countOf({ ...filters, kinds: [], subs: [], ...f })));
+  const c = openKind;
+  if (c) {
+    const { whole } = kindChosen(filters, c);
+    return [h("div", { class: "field", style: `--c:${COLORS[c]}` },
+      h("div", { class: "field-head" },
+        h("button", { type: "button", class: "back", "data-kind": "back", "data-key": "kind-back", "aria-label": t.backToKinds, click: () => openField(null) }, icon(16, BACK), t.allKinds),
+        h("b", {}, t.kindShort[c]),
+        h("button", { type: "button", class: "all", "data-kind": "all", "data-key": "kind-all", "aria-pressed": String(whole), click: () => setFilters(toggleWhole(filters, c)) }, whole ? t.unpickAll : t.pickAll)),
+      h("div", { class: "subs" }, ...SUBS(c).map((s) => {
+        const on = whole || filters.subs.includes(subKey(c, s));
+        const k = only({ subs: [subKey(c, s)] });
+        const name = t.subcategories[c]![s]!;
+        return h("button", { type: "button", class: "chip", "data-kind": subKey(c, s), "data-key": `kind-${subKey(c, s)}`, "aria-pressed": String(on), "aria-label": `${name}${k && `, ${k}`}`, click: () => setFilters(toggleSub(filters, c, s)) }, h("span", {}, name), h("small", {}, k));
+      })))];
+  }
+  return KINDS().map((c) => {
+    const { whole, some } = kindChosen(filters, c);
+    const k = some ? t.someOf(some, SUBS(c).length) : only({ kinds: [c] });
+    return h("button", { type: "button", class: "chip", "data-kind": c, "data-key": `kind-${c}`, "aria-pressed": whole ? "true" : some ? "mixed" : "false", "aria-label": `${t.categories[c]}${k && `, ${k}`}`, style: `--c:${COLORS[c]}`, click: () => openField(c) }, dot(COLORS[c]), t.kindShort[c], h("small", {}, k));
+  });
+}
 /** The overview: how many there are and of what, and each flag and kind with how many it would show. */
 function renderOverview(): void {
   const shown = venue ? "list" : view;
@@ -717,30 +768,12 @@ function renderOverview(): void {
     $(id).setAttribute("aria-pressed", String(filters[key]));
     $(id).querySelector("small")!.textContent = waiting ? "" : String(countOf(withFlag(key)));
   }
-  const focused = (document.activeElement as HTMLElement | null)?.dataset.kind;
-  /** How many the other filters leave of a category or a kind alone. */
-  const only = (f: Partial<Filters>): string => (waiting ? "" : String(countOf({ ...filters, kinds: [], subs: [], ...f })));
-  const c = openKind;
-  if (c) {
-    const { whole } = kindChosen(filters, c);
-    $("kinds-list").replaceChildren(h("div", { class: "field", style: `--c:${COLORS[c]}` },
-      h("div", { class: "field-head" },
-        h("button", { type: "button", class: "back", "data-kind": "back", "aria-label": t.backToKinds, click: () => openField(null) }, icon(16, BACK), t.allKinds),
-        h("b", {}, t.kindShort[c]),
-        h("button", { type: "button", class: "all", "data-kind": "all", "aria-pressed": String(whole), click: () => setFilters(toggleWhole(filters, c)) }, whole ? t.unpickAll : t.pickAll)),
-      h("div", { class: "subs" }, ...SUBS(c).map((s) => {
-        const on = whole || filters.subs.includes(subKey(c, s));
-        const k = only({ subs: [subKey(c, s)] });
-        const name = t.subcategories[c]![s]!;
-        return h("button", { type: "button", class: "chip", "data-kind": subKey(c, s), "aria-pressed": String(on), "aria-label": `${name}${k && `, ${k}`}`, click: () => setFilters(toggleSub(filters, c, s)) }, h("span", {}, name), h("small", {}, k));
-      }))));
-  } else {
-    $("kinds-list").replaceChildren(...KINDS().map((c) => {
-      const { whole, some } = kindChosen(filters, c);
-      const k = some ? t.someOf(some, SUBS(c).length) : only({ kinds: [c] });
-      return h("button", { type: "button", class: "chip", "data-kind": c, "aria-pressed": whole ? "true" : some ? "mixed" : "false", "aria-label": `${t.categories[c]}${k && `, ${k}`}`, style: `--c:${COLORS[c]}`, click: () => openField(c) }, dot(COLORS[c]), t.kindShort[c], h("small", {}, k));
-    }));
-  }
+  const chosenOn = filtersOn({ ...filters, q: "" });
+  $("open-filters").classList.toggle("on", chosenOn > 0);
+  $("open-filters").querySelector("small")!.textContent = chosenOn ? String(chosenOn) : "";
+  // the box over the page has its own
+  const focused = popBox.contains(document.activeElement) ? undefined : (document.activeElement as HTMLElement | null)?.dataset.kind;
+  $("kinds-list").replaceChildren(...kindNodes(waiting));
   if (focused) $("kinds-list").querySelector<HTMLElement>(`[data-kind="${focused}"]`)?.focus();
 }
 
@@ -898,7 +931,7 @@ function renderNone(): void {
   } else {
     say = t.noMatchBoth;
     more = t.noMatchMore;
-    help = [button(t.otherTime, () => openPop("when")), button(t.moreKinds, () => openPop("what"))];
+    help = [button(t.otherTime, () => openPop("when")), button(t.moreKinds, () => openPop(PHONE.matches ? "filters" : "what"))];
   }
   list.replaceChildren(h("div", { class: "say", role: "status" }, h("p", { class: "lead" }, say), more && h("p", {}, more), help.some(Boolean) && h("div", {}, ...help)));
 }
@@ -971,7 +1004,7 @@ function close(): void {
 }
 const pinElement = (id: string) => document.querySelector<HTMLElement>(`.pin[data-place="${CSS.escape(id)}"]`);
 // Escape closes the box over the map first, then a card, then a place's coming days (in the search it clears it, and no more)
-document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (pop ? openPop(null) : eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
+document.addEventListener("keydown", (e: KeyboardEvent) => e.key === "Escape" && (pop ? openPop(popUnder) : eventId || placeId ? close() : (e.target as Element).matches("input") || exitVenue()));
 
 const pinned = () => pins(listed(), placesNow());
 const cardOf = () => document.querySelector<HTMLElement>(".card");
@@ -1193,6 +1226,8 @@ const padding = () => (PHONE.matches ? { top: 72, right: 16, left: 16, bottom: 4
 const foldCredit = () => ($<HTMLDetailsElement>("credit").open = !PHONE.matches);
 const layout = () => {
   foldCredit();
+  // the sheet of filters is a phone's
+  if (!PHONE.matches && (pop === "filters" || popUnder)) openPop(null);
   setSheet(sheet);
   render();
 };

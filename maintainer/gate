@@ -21,9 +21,9 @@ base = git("merge-base", main, head).strip().decode()
 
 # Who changes what the routine is told, how it is checked and started: the maintainer. Claude Code reads CLAUDE.md,
 # AGENTS.md, .claude/ and .mcp.json in the next session; the root package.json's scripts are CI's `test` and run there.
-OWN = re.compile(rb"(\.github/workflows|maintainer|fixer|server/crash-fixer|server/judge|\.claude)/.+"
+OWN = re.compile(rb"(\.github/workflows|maintainer|server/judge|\.claude)/.+"
                  rb"|(.+/)?(CLAUDE|AGENTS)\.md|\.mcp\.json|package\.json|(.+/)?bunfig\.toml", re.S)
-# What site-cli-creator generates: fixed there, then upgraded (fixer/gate's list, for every skill).
+# What site-cli-creator generates: fixed there, then upgraded.
 GENERATED = re.compile(rb"skills/[^/]+/(cli/(src/runtime/.+|src/main\.ts|build\.ts)|install\.sh)|scripts/.+", re.S)
 # Which events belong on the map: the rules of scope, and in the analysis what says who may go (`belonging`). The rest of
 # the analysis, such as the categories, is the routine's own to fix.
