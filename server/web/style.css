@@ -10,7 +10,7 @@
   --rim: 0 0 #0000;
   /* text on --brand and --ink, and on a category's colour; how much of that colour is in its light one; a pin's edge */
   --on-brand: #fff; --brand-hover: #2a2745; --on-ink-mute: #cbd5e1; --on-c: #fff; --mix: 11%; --ring: #fff;
-  --free: #166534; --free-bg: #dcfce7; --kids: #92400e; --kids-bg: #fef3c7; --sold: #991b1b; --sold-bg: #fee2e2; --english: #3730a3; --english-bg: #e0e7ff; --adults-bg: #f1f5f9; --warn: #8a4b08; --warn-bg: #fff4e0; --bad: #b42318;
+  --free: #166534; --free-bg: #dcfce7; --kids: #92400e; --kids-bg: #fef3c7; --sold: #991b1b; --sold-bg: #fee2e2; --adults-bg: #f1f5f9; --warn: #8a4b08; --warn-bg: #fff4e0; --bad: #b42318;
   /* Each category's colour: its chip's dot, the dot in the list and its pins. Of its meaning (stage lights, night, the curtain, gilt frames, a market's orange, food's green, tools' blue, a calm sage, the outdoors, games, a child's pink), as far apart as twelve can be (ΔE ≥ 13.5 to each other and to the grey of one not yet analysed), each with --on-c's text on it at 3.3:1 or more. */
   --koncert: #a21caf; --klub: #4f46e5; --scene: #be123c; --kunst: #713f12; --marked: #ea580c; --mad: #16a34a; --workshop: #0284c7; --wellness: #4d7c0f; --sport: #115e59; --spil: #a855f7; --leg: #ec4899; --andet: #78716c; --none: #94a3b8;
   --head: "Space Grotesk", Inter, sans-serif; --card: 520px; color-scheme: light;
@@ -20,7 +20,7 @@
   --ink: #f4f2fb; --text: #d0cdde; --mute: #a5a2ba; --soft: #2f2d44; --hover: #3b3953; --faint: #302e45; --line: #3d3a56; --edge: #6f6c8c; --brand: #f1eefb; --tint: #4a2832;
   --bg: #14131f; --raised: #26243a; --ground: #2a283c; --land: #1f1d2e; --shadow: 0 0 0; --rim: 0 0 0 1px #45425f;
   --on-brand: #16142b; --brand-hover: #fff; --on-ink-mute: #4f4c68; --on-c: #16142b; --mix: 20%; --ring: #14131f;
-  --free: #86efac; --free-bg: #173a28; --kids: #fcd34d; --kids-bg: #40300f; --sold: #fca5a5; --sold-bg: #4a1f24; --english: #c7d2fe; --english-bg: #2f3160; --adults-bg: #35334a; --warn: #f5c98a; --warn-bg: #3a2a14; --bad: #ff9a8f;
+  --free: #86efac; --free-bg: #173a28; --kids: #fcd34d; --kids-bg: #40300f; --sold: #fca5a5; --sold-bg: #4a1f24; --adults-bg: #35334a; --warn: #f5c98a; --warn-bg: #3a2a14; --bad: #ff9a8f;
   --koncert: #e070ea; --klub: #6786ff; --scene: #f2607c; --kunst: #c39a6b; --marked: #ff9239; --mad: #4fc878; --workshop: #45b8f0; --wellness: #b3d654; --sport: #2fa79b; --spil: #cba9ff; --leg: #f9a3cd; --andet: #ada69f;
   color-scheme: dark;
 }
@@ -230,7 +230,6 @@ li.sold .title { text-decoration: line-through; }
 .tag.free { background: var(--free-bg); color: var(--free); }
 .tag.kids { background: var(--kids-bg); color: var(--kids); }
 .tag.sold { background: var(--sold-bg); color: var(--sold); }
-.tag.english { background: var(--english-bg); color: var(--english); }
 .tag.adults { background: var(--adults-bg); color: var(--text); }
 
 /* the map, and its buttons along its top */
