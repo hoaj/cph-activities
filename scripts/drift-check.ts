@@ -14,6 +14,8 @@
 //   exit 5 (network)  reported in the run's summary only; a sign-in wall (blocked "sign-in-wall") too, until it
 //                     has been seen on every run for a day (--walls keeps since when; --dry-run leaves it as it was): then
 //                     "check: <plugin>:<skill>: the daily check failed (sign-in-wall)", label bug
+//   a captcha         (blocked "captcha") is an error as any block, except for a skill in WEBSITE_VOUCHES while the
+//                     website's last collection of it is ok and under a day old: then in the run's summary only
 //
 // A skill whose site.ts says `dailyCheck: false` (the maintainer's answer when add-skill asked) is left out.
 // A login skill is checked only when the secret SESSION_<PLUGIN>_<SKILL> holds its session.json
@@ -30,8 +32,8 @@ export type Result = "ok" | "drift" | "error" | "session" | "no-session" | "netw
 /** `dailyCheck`: site.ts's answer to add-skill's question; false keeps the skill out of the daily check. */
 export type Skill = { plugin: string; skill: string; dir: string; version: string; auth: "login" | "none"; dailyCheck: boolean };
 export type Drift = { operation: string; fingerprint: string; diff: unknown[] };
-/** `unfiled`: Drift entries with no Fingerprint to file under (they turn the run red). */
-export type Outcome = { result: Result; detail: string; drifts: Drift[]; kind?: string; unfiled?: number };
+/** `unfiled`: Drift entries with no Fingerprint to file under (they turn the run red). `blocked`: what blocked the runner. */
+export type Outcome = { result: Result; detail: string; drifts: Drift[]; kind?: string; unfiled?: number; blocked?: string };
 export type Issue = { number: number; title: string; state: "OPEN" | "CLOSED"; closedAt?: string; labels?: { name: string }[] };
 /** `isolated`: the child sees none of this job's secrets (SESSION_*, ACCOUNT_*, GH_TOKEN, GITHUB_TOKEN, and SECRETS_JSON, which older workflows set). */
 export type Exec = (cmd: string[], opts?: { cwd?: string; env?: Record<string, string>; stdin?: string; timeoutMs?: number; isolated?: boolean }) => { code: number; stdout: string; stderr: string };
@@ -114,7 +116,7 @@ export function classify(code: number, stdout: string): Outcome {
   // a day the site did not answer, which a later day's check makes up for, unless it lasts (lastingWall).
   if (err?.blocked === "sign-in-wall") return { result: "network", detail: "the site showed the runner its sign-in page", drifts: [], kind: "sign-in-wall" };
   // The site refuses the runner (a bot wall, a blocked datacenter address): every day the same, so it is filed once.
-  if (err?.blocked) return { result: "error", detail: "the site blocks the runner", drifts: [], kind: "blocked" };
+  if (err?.blocked) return { result: "error", detail: "the site blocks the runner", drifts: [], kind: "blocked", blocked: String(err.blocked) };
   const kind: string = err?.kind ?? (code === 3 ? "drift" : code === 4 ? "session" : code === 5 ? "network" : "bug");
   if (kind === "drift") {
     const all: Drift[] = Array.isArray(err?.drifts) ? err.drifts : [];
@@ -148,6 +150,31 @@ export function lastingWall(s: Skill, o: Outcome, walls: Record<string, string>,
   walls[key] ??= new Date(now).toISOString();
   if (now - Date.parse(walls[key]) < WALL_LASTS_MS) return o;
   return { result: "error", detail: `the site has shown the runner its sign-in page on every run since ${walls[key]}`, drifts: [], kind: "sign-in-wall" };
+}
+
+/** The website, which collects from its own address, and the skills whose captcha on the runner it can answer for (#348). */
+export const WEBSITE = "https://kbh.hvaskerder.dk";
+export const WEBSITE_VOUCHES = ["billetto"];
+/** How old the website's last collection may be and still say the skill works. */
+export const VOUCH_MS = 24 * 3600 * 1000;
+
+/**
+ * A site that asks the runner for a captcha but not the website is no fault to file: when the website's last collection of
+ * the skill is ok and fresh, the outcome is the runner's own network. Anything else, a website that does not answer too,
+ * leaves the outcome as it was.
+ */
+export function websiteVouches(s: Skill, o: Outcome, exec: Exec, now = Date.now()): Outcome {
+  if (o.blocked !== "captcha" || !WEBSITE_VOUCHES.includes(s.skill)) return o;
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Copenhagen" }).format(now);
+  const r = exec(["curl", "-fsS", "--max-time", "60", "--retry", "2", "--retry-delay", "30", `${WEBSITE}/api/days/${day}`], { timeoutMs: 300_000, isolated: true });
+  if (r.code !== 0) return o;
+  try {
+    const entry = (JSON.parse(r.stdout).collectedAt as { source: string; at: string | null; ok: boolean }[]).find((c) => c.source === s.skill);
+    if (entry?.ok !== true || !(now - Date.parse(entry.at ?? "") < VOUCH_MS)) return o;
+    return { result: "network", detail: `the site asked the runner for a captcha, and the website's last collection of it is ok (${entry.at})`, drifts: [], kind: "captcha" };
+  } catch {
+    return o;
+  }
 }
 
 export const errorTitle = (s: Skill, kind: string) => `check: ${s.plugin}:${s.skill}: the daily check failed (${kind})`;
@@ -415,7 +442,7 @@ export function main(argv: string[], exec: Exec = realExec, env: Record<string, 
       // One skill's crash (a binary install.sh did not leave) must not stop the others.
       o = { result: "error", detail: `check could not run: ${(e as Error).message}`.slice(0, 300), drifts: [], kind: "crash" };
     }
-    o = lastingWall(s, o, walls);
+    o = websiteVouches(s, lastingWall(s, o, walls), exec);
     if (wallsFile && !dryRun) {
       mkdirSync(dirname(wallsFile), { recursive: true });
       writeFileSync(wallsFile, JSON.stringify(walls));
