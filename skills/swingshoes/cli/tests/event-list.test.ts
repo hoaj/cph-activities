@@ -3,6 +3,7 @@ import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import eventList from "../src/commands/event-list";
 import { hoursOf, leftOut, placeOf, plain, priceOf, statusOf, textOf } from "../src/lib/events";
+import listEvents from "../src/operations/listEvents";
 import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome } from "./helpers";
 
@@ -210,4 +211,10 @@ describe("helpers", () => {
     expect(statusOf("Planted (sold out)")).toEqual({ title: "Planted", soldOut: true, cancelled: false });
     expect(statusOf("Cancelled plans")).toEqual({ title: "Cancelled plans", soldOut: null, cancelled: false });
   });
+});
+
+test("the host's \"One moment, please...\" page is a wall that passes with time, never Drift (#420)", async () => {
+  const wall = `<!DOCTYPE html><html lang="en"><head><title>One moment, please...</title></head><body><div id="outer-container"><div id="container"><div class="throbber"><svg class="spinner"></svg></div><div id="text">Please wait while your request is being verified...</div></div></div></body></html>`;
+  const e = await failure(new Client(site, makeDeps(fakeFetch(() => new Response(wall, { headers: { "content-type": "text/html" } })).fetch, home.dir).deps, { confirm: false }).call(listEvents, {}));
+  expect([e.kind, e.details.blocked]).toEqual(["network", "sign-in-wall"]);
 });
