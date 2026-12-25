@@ -60,6 +60,16 @@ describe("a name", () => {
     for (const name of ["Valby Kulturhus", "Valby Kulturhus og Bibliotek"]) expect(await geocode(NAME, net([], [pho(IN, { name })]).f)).toEqual({ point: IN, by: "photon" });
     for (const name of ["Valby Hallen", "Kulturhuset", "", "Valby", "Gamle Valby Kulturhus"]) expect(await geocode(NAME, net([nom(IN, { name })], [pho(IN, { name })]).f)).toBeNull();
   });
+  test("what the venue is may stand before the name, and a name of one word is not another's first word", async () => {
+    const [JUICE, RESTAURANT] = [{ lat: 55.7095, lng: 12.57782 }, { lat: 55.6677, lng: 12.56114 }];
+    const gorilla = nameQuery("GORILLA")!;
+    const hits = [nom(JUICE, { name: "Gorilla Juice" }), nom(RESTAURANT, { name: "Restaurant Gorilla" })];
+    for (const h of [hits, hits.toReversed()]) expect(await geocode(gorilla, net(h).f)).toEqual({ point: RESTAURANT, by: "nominatim" });
+    expect(await geocode(gorilla, net([hits[0]]).f)).toBeNull();
+    for (const name of ["Gorilla Bar", "Gorilla i Kødbyen", "Gorilla Copenhagen"]) expect((await geocode(gorilla, net([nom(IN, { name })]).f))?.point).toEqual(IN);
+    // the same name goes before a longer one that comes first
+    expect((await geocode(gorilla, net([nom(JUICE, { name: "Gorilla Bar" }), nom(RESTAURANT, { name: "Gorilla" })]).f))?.point).toEqual(RESTAURANT);
+  });
 });
 
 test("one that cannot be asked is no answer: nothing is kept for good", async () => {

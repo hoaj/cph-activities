@@ -32,8 +32,21 @@ interface Hit {
 /** "28-30" is number 28 and 30, "8 D" is 8D. A hit with no letter is the house a lettered one is part of; another letter is another house. */
 const hasNumber = (hit: string, number: string, letter: string) =>
   [...hit.matchAll(/(\d+)\s?([A-Za-zÆØÅæøå])?(?![\p{L}\d])/gu)].some((m) => m[1] === number && (!letter || !m[2] || m[2].toUpperCase() === letter));
-/** The same name, or the hit says more after it: "Nationalmuseet i København". Never less, which would be a street or a district. */
-const sameName = (hit: string, asked: string) => hit === asked || hit.startsWith(`${asked} `);
+/** What a venue is, which one text writes with its name and another leaves out. */
+const KIND = new Set("restaurant café cafe bar pub bodega natklub club klub hotel teater kaffebar vinbar bistro".split(" "));
+/** What says where a venue is, after its name. */
+const WHERE = new Set("i på ved in at københavn copenhagen kbh cph kødbyen vesterbro nørrebro østerbro amager frederiksberg valby".split(" "));
+/** The same name, but for what the venue is before it: "Restaurant Gorilla" is "Gorilla". */
+const sameName = (hit: string, asked: string) => hit === asked || (hit.endsWith(` ${asked}`) && KIND.has(hit.slice(0, -asked.length - 1)));
+/**
+ * The hit says more after the name: "Nationalmuseet i København". Never less, which would be a street or a district. After
+ * a name of one word only what the venue is or where: "Gorilla Juice" is no "Gorilla".
+ */
+const longerName = (hit: string, asked: string) => {
+  if (!hit.startsWith(`${asked} `)) return false;
+  const next = hit.slice(asked.length + 1).split(" ")[0]!;
+  return asked.includes(" ") || KIND.has(next) || WHERE.has(next);
+};
 const samePostcode = (hit: string, asked: string | undefined) => !hit || !asked || hit === asked;
 
 /** Words that make another street of the one after them: "Gammel Kongevej" is no "Kongevej". */
@@ -51,7 +64,12 @@ const sameStreet = (q: PlaceQuery, h: Hit): boolean =>
 
 const fits = (q: PlaceQuery, h: Hit): boolean =>
   Number.isFinite(h.point.lat) && Number.isFinite(h.point.lng) && areaOf(h.point) !== null &&
-  (q.kind === "address" ? hasNumber(h.number, q.number!, q.letter ?? "") && sameStreet(q, h) : sameName(norm(h.name), q.name));
+  (q.kind === "address" ? hasNumber(h.number, q.number!, q.letter ?? "") && sameStreet(q, h) : sameName(norm(h.name), q.name) || longerName(norm(h.name), q.name));
+/** The first that fits; of a name, one that is the same before one that says more. */
+const best = (q: PlaceQuery, hits: Hit[]): Hit | undefined => {
+  const fit = hits.filter((h) => fits(q, h));
+  return (q.kind === "name" ? fit.find((h) => sameName(norm(h.name), q.name)) : undefined) ?? fit[0];
+};
 
 /** Null when neither knows the house. Throws when one cannot be asked, so that nothing is kept for good. */
 export async function geocode(q: PlaceQuery, f: typeof fetch = fetch): Promise<Found | null> {
@@ -59,12 +77,12 @@ export async function geocode(q: PlaceQuery, f: typeof fetch = fetch): Promise<F
   const nominatim: Hit[] = ((await json(`https://nominatim.openstreetmap.org/search?${n}`, f)) as any[]).map((r) => ({
     point: { lat: Number(r.lat), lng: Number(r.lon) }, name: r.name ?? "", street: r.address?.road ?? r.address?.square ?? r.address?.pedestrian ?? "", number: r.address?.house_number ?? "", postcode: r.address?.postcode ?? "",
   }));
-  const first = nominatim.find((h) => fits(q, h));
+  const first = best(q, nominatim);
   if (first) return { point: first.point, by: "nominatim" };
   const p = new URLSearchParams({ q: q.text, lat: "55.6761", lon: "12.5683", limit: "5" });
   const photon: Hit[] = ((await json(`https://photon.komoot.io/api/?${p}`, f)).features as any[]).map((r) => ({
     point: { lat: Number(r.geometry.coordinates[1]), lng: Number(r.geometry.coordinates[0]) }, name: r.properties.name ?? "", street: r.properties.street ?? "", number: r.properties.housenumber ?? "", postcode: r.properties.postcode ?? "",
   }));
-  const second = photon.find((h) => fits(q, h));
+  const second = best(q, photon);
   return second ? { point: second.point, by: "photon" } : null;
 }
