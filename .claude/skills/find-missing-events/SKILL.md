@@ -89,3 +89,10 @@ Not added, to look at again:
 - Own calendar, not yet a source: Salsa LA-Style (salsalastyle.dk/events/all.ics, robots.txt allows all; 2 in the 14 days, about 2 a month).
 - One event or little more: All-Dayer KBH (AllDayerdancelisten), Bas Under Buen, Victoria Pub, Beta Boulders West's queer meetup, Sweet Burlesque's Friday Grooves (sweetburlesque.dk/grooves has them too).
 - At sources the map has, on Facebook only or not looked up in their own calendars: RUST's Emergenza semifinal (7/1), Stengade's Sound Sessions (5/1), Module's Enter the Black Lodge (7/1).
+
+**25 December 2026, New Year's Eve only.** The events search, not Discover: `https://www.facebook.com/events/search/?q=<word>&filters=<base64>`, where the base64 is of `{"rp_events_location:0": "{\"name\":\"filter_events_location\",\"args\":\"109653395718995\"}", "filter_events_date_range:0": "{\"name\":\"filter_events_date\",\"args\":\"2026-12-31~2026-12-31\"}"}` (Copenhagen, one day). 16 words for 31 December and 6 for 1 January (nytårsaften, NYE, 2027, fest, party, bar, koncert, …) found far more for the day than Discover lists; a few are still from the rest of the country. Added, 22 pages, each readable signed out and open to everyone: ÅBEN Kødbyen, Alexandrahus (61587537715359), Halo Club, Rolezin, Café Globen, Cafe Runddelen (100064221723239), Tango Urquiza, Couloir, Café Grotten (100066928325022), Norrlyst, Montre (61595623761631), Lilac (61591587211884), Lou, Sparta, Trailman, Broens Street Food, Havguset, Yoga Corner (61597776293494), Blå himmel Yoga, Mere Dans Mere Dig, Folkekirken Vesterbro and Michael Beck.
+
+Not added:
+
+- Hidden signed out: Sjus Bar, Guldhornene, Tyrolia, Rabalder and Da Vinci (Gothersgade), Old Irish Pub (both), The Scottish Pub, Liam's Pub, Skamløs, Escobar, Luke's Bar, Peders, Club Mambo, Minglr.
+- Not open to everyone: the parties of the halls of residence (IKOL, Egmont, Otto Mønsted, Amagerkollegiet), Krogerup's old pupils, Kitsune's cosplay guild, FredSIF.
