@@ -139,5 +139,7 @@
   { "key": "n:eliaskirken", "source": "facebook", "name": "Eliaskirken, Vesterbrogade 49", "lat": 55.671897, "lng": 12.555309 },
   { "key": "n:sankt matthæus kirke", "source": "facebook", "name": "Sankt Matthæus Kirke", "lat": 55.669476, "lng": 12.548088 },
   { "key": "n:mariakirken vesterbro", "source": "facebook", "name": "Mariakirken, Istedgade", "lat": 55.671637, "lng": 12.560317 },
-  { "key": "n:apostelkirken", "source": "facebook", "name": "Apostelkirken, Saxogade", "lat": 55.6717, "lng": 12.55128 }
+  { "key": "n:apostelkirken", "source": "facebook", "name": "Apostelkirken, Saxogade", "lat": 55.6717, "lng": 12.55128 },
+  { "key": "n:gorilla", "name": "Restaurant Gorilla, Flæsketorvet", "lat": 55.6677, "lng": 12.56114 },
+  { "key": "n:trailman denmark", "source": "facebook", "name": "Langeliniekaj, where Trailman's New Year run starts", "lat": 55.703504, "lng": 12.601073 }
 ]
