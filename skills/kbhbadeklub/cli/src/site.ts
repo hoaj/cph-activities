@@ -7,7 +7,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "kbhbadeklub",
   repo: "hoaj/cph-activities",
-  version: "0.74.3",
+  version: "0.74.4",
   generatedWith: "0.35.3",
   origin: "https://kbhbadeklub.dk",
   graphqlPath: "/graphql",
