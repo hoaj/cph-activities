@@ -3,7 +3,7 @@ import { cleanText } from "../collect/normalise";
 import type { Source } from "../collect/types";
 import { group, LIMITS, type Group, type Limits } from "./merge";
 import { inScope } from "./scope";
-import { byStart, showings, type Point, type Row } from "./showings";
+import { byStart, showings, type Point, type Row, type Showing } from "./showings";
 import { endText, plainTitle, saysCancelled, saysSoldOut } from "./text";
 
 export type { Point, Row, RowPage } from "./showings";
@@ -61,6 +61,26 @@ const STREET = /\p{L}{2,}\.?\s+\d+\s?[A-Za-z]?(?![\p{L}\d])(?!\.?\s*sal)/u;
 
 const isCancelled = (r: Row): boolean => !!r.extra.cancelled || !!r.homeCancelled || saysCancelled(r.title);
 
+/** Christmas Eve, Christmas Day, New Year's Eve and New Year's Day. */
+const HOLIDAY = /-(12-24|12-25|12-31|01-01)$/;
+/** By Date's getUTCDay. */
+const WEEKDAYS = ["sunday|søndag", "monday|mandag", "tuesday|tirsdag", "wednesday|onsdag", "thursday|torsdag", "friday|fredag", "saturday|lørdag"];
+
+/** These read Instagram posts, so their date may be worked out from a pattern. A venue's own listing gives its own dates. */
+const FROM_POSTS = new Set<Source>(["mato", "instagram", "polomaps"]);
+
+/**
+ * A date worked out from a weekly pattern (#444): from a post, on a holiday, with no start of its own, and a text that
+ * says it is every week on that weekday, alone or in a list of them. The venue has announced nothing for the date.
+ */
+function assumed(s: Showing): boolean {
+  if (s.start || !HOLIDAY.test(s.row.date) || !FROM_POSTS.has(s.row.source)) return false;
+  const day = WEEKDAYS[new Date(`${s.row.date}T12:00:00Z`).getUTCDay()]!;
+  const others = "(?:(?:\\p{L}+day|\\p{L}+dag)(?:\\s*,\\s*|\\s+(?:and|og|&)\\s+))*";
+  const weekly = `(?<!\\p{L})(?:weekly|every|each|recurring|hver(?:\\s+eneste)?)\\s+(?:on\\s+)?${others}(?:${day})`;
+  return new RegExp(weekly, "iu").test(`${s.row.title} ${s.row.extra.text ?? s.row.extra.description ?? ""}`);
+}
+
 /** What a link may be: a web address. Nothing else is shown. */
 const web = (url: string): boolean => /^https?:\/\//i.test(url) && URL.canParse(url);
 
@@ -94,7 +114,7 @@ const cancelled = (g: Group): boolean =>
 export function toEvents(rows: Row[], day: string, limits: Limits = LIMITS): Event[] {
   const today = rows.flatMap(showings).filter((s) => s.day === day);
   return group(today, limits)
-    .filter((g) => g.some((s) => inScope(s.row)) && !cancelled(g))
+    .filter((g) => g.some((s) => inScope(s.row)) && !cancelled(g) && !g.every(assumed))
     .map(toEvent)
     .sort((a, b) => byStart(a, b) || a.title.localeCompare(b.title, "da"));
 }
