@@ -3,7 +3,7 @@ import { cleanText } from "../collect/normalise";
 import type { Source } from "../collect/types";
 import { group, LIMITS, type Group, type Limits } from "./merge";
 import { inScope } from "./scope";
-import { byStart, showings, type Point, type Row } from "./showings";
+import { byStart, showings, type Point, type Row, type Showing } from "./showings";
 import { endText, plainTitle, saysCancelled, saysSoldOut } from "./text";
 
 export type { Point, Row, RowPage } from "./showings";
@@ -61,6 +61,21 @@ const STREET = /\p{L}{2,}\.?\s+\d+\s?[A-Za-z]?(?![\p{L}\d])(?!\.?\s*sal)/u;
 
 const isCancelled = (r: Row): boolean => !!r.extra.cancelled || !!r.homeCancelled || saysCancelled(r.title);
 
+/** Christmas Eve, Christmas Day, New Year's Eve and New Year's Day. */
+const HOLIDAY = /-(12-24|12-25|12-31|01-01)$/;
+/** By Date's getUTCDay. */
+const WEEKDAYS = ["sunday|søndag", "monday|mandag", "tuesday|tirsdag", "wednesday|onsdag", "thursday|torsdag", "friday|fredag", "saturday|lørdag"];
+
+/**
+ * A date a source worked out from a weekly pattern (MATO, #444): on a holiday, with no start of its own, and a text that
+ * says it is every week on that weekday. The venue has announced nothing for the date.
+ */
+function assumed(s: Showing): boolean {
+  if (s.start || !HOLIDAY.test(s.row.date)) return false;
+  const day = WEEKDAYS[new Date(`${s.row.date}T12:00:00Z`).getUTCDay()]!;
+  return new RegExp(`(?<!\\p{L})(?:weekly|every|each|hver)\\s+(?:${day})`, "iu").test(`${s.row.title} ${s.row.extra.description ?? ""}`);
+}
+
 /** What a link may be: a web address. Nothing else is shown. */
 const web = (url: string): boolean => /^https?:\/\//i.test(url) && URL.canParse(url);
 
@@ -94,7 +109,7 @@ const cancelled = (g: Group): boolean =>
 export function toEvents(rows: Row[], day: string, limits: Limits = LIMITS): Event[] {
   const today = rows.flatMap(showings).filter((s) => s.day === day);
   return group(today, limits)
-    .filter((g) => g.some((s) => inScope(s.row)) && !cancelled(g))
+    .filter((g) => g.some((s) => inScope(s.row)) && !cancelled(g) && !g.every(assumed))
     .map(toEvent)
     .sort((a, b) => byStart(a, b) || a.title.localeCompare(b.title, "da"));
 }
