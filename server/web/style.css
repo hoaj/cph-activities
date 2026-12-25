@@ -47,6 +47,8 @@ main { flex: 1; min-height: 0; position: relative; display: flex; }
 #scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 /* the overview: how many and of what, the flags, and a chip for each kind in its colour, each with how many it would show */
 #overview { display: flex; flex-direction: column; gap: 12px; padding: 24px 28px 16px; border-bottom: 1px solid var(--line); }
+/* what stays at the top while the list scrolls also covers just above itself: an iPhone scrolls by parts of a pixel, and a line of the list showed there */
+#overview, #searchbar, #venue { box-shadow: 0 -2px var(--bg); }
 /* beside the map it stays at the top while the list scrolls, as on a phone; not in a window so low that it would leave the list no room */
 @media (min-width: 761px) and (min-height: 560px) {
   #overview { position: sticky; top: 0; z-index: 5; background: var(--bg); }
