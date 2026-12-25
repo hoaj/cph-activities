@@ -18,6 +18,9 @@ export default defineSite({
   dailyCheck: true,
   // A server-rendered WordPress page, read through an HTML Operation (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
+  // Not a sign-in page: bartofcafe.dk's host shows some addresses its "One moment, please..." page (HTTP 200) instead of every
+  // page (measured from GitHub's machines 2026-12-25). It passes with time as a sign-in wall does, so it is no Drift.
+  signInWall: { selector: "#outer-container > #container > .throbber" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

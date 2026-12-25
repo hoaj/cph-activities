@@ -78,7 +78,7 @@ A site whose sign-in lasts only hours, or that rotates its refresh token on ever
 
 A CI login with several accounts is checked for the one in the secret `ACCOUNT_<PLUGIN>_<SKILL>` (an id as `--account` takes it), passed in the same way; without it, `check` stops at the account choice and the run opens a `check: … (input)` issue.
 
-A site that shows signed-out visitors its sign-in page now and then (`signInWall` in `site.ts`) is only in the run's summary on such a day; when the check has seen that page on every run for a day, it opens a `check: … (sign-in-wall)` issue: the site may now want a sign-in for that content.
+A site that shows signed-out visitors its sign-in page now and then (`signInWall` in `site.ts`) is only in the run's summary on such a day; when the check has seen that page on every run for a day, it opens a `check: … (sign-in-wall)` issue: the site may now want a sign-in for that content. Five skills (bartof, designmuseum, kbhallen, salsaacademy, swingshoes) name their host's "One moment, please..." page there instead: Imunify360 shows it to some of GitHub's addresses, on every request, and it is no Drift (#411, #412).
 
 A captcha on GitHub's runner is no fault while the website, which collects from its own address, still collects the site: for the skills in `WEBSITE_VOUCHES` (`scripts/drift-check.ts`: billetto, #348) it is only in the run's summary while the website's last collection of the skill is ok and under a day old. The runner's `check` stops at the captcha, so it tests none of that skill's Contracts meanwhile: a Drift of theirs is the website's collector's to file.
 

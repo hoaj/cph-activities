@@ -2,6 +2,8 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
 import { clockOf, daysOf, isForMembers, priceOf, slugOf, statusOf, themesOf } from "../src/lib/events";
+import listEnglishEvents from "../src/operations/listEnglishEvents";
+import listEvents from "../src/operations/listEvents";
 import site from "../src/site";
 import { failure, fakeFetch, html, makeDeps, tempHome } from "./helpers";
 
@@ -231,4 +233,12 @@ test("helpers", () => {
   expect(["Adgang kun med entrébillet eller årskort.", "Kun med årskort eller entrébillet.", "Gratis kun med årskort, ellers 100 kr."].map((s) => isForMembers(s))).toEqual([false, false, false]);
   expect(["Kun for klubmedlemmer", "Kun adgang for medlemmer af klubben", "Eksklusivt arrangement for årskortholdere", "Gratis, kun for årskortholdere"].map((s) => isForMembers(s))).toEqual([true, true, true, true]);
   expect([isForMembers("Årskortholdere: 50 kroner med årskort"), isForMembers("ONLY WITH ANNUAL PASS: Bring a friend")]).toEqual([false, true]);
+});
+
+test("the host's \"One moment, please...\" page is a wall that passes with time, never Drift (#412)", async () => {
+  const wall = `<!DOCTYPE html><html lang="en"><head><title>One moment, please...</title></head><body><div id="outer-container"><div id="container"><div class="throbber"><svg class="spinner"></svg></div><div id="text">Please wait while your request is being verified...</div></div></div></body></html>`;
+  for (const op of [listEvents, listEnglishEvents]) {
+    const e = await failure(new Client(site, makeDeps(fakeFetch(() => html(wall)).fetch, home.dir).deps, { confirm: false }).call(op, {}));
+    expect([op.name, e.kind, e.details.blocked]).toEqual([op.name, "network", "sign-in-wall"]);
+  }
 });

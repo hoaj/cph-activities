@@ -243,3 +243,9 @@ test("the Contract asks only for the front page", () => {
   expect(listEvents.rest?.path).toBe("/");
   expect(listEvents.rest?.query).toBeUndefined();
 });
+
+test("the host's \"One moment, please...\" page is a wall that passes with time, never Drift (#411)", async () => {
+  const wall = `<!DOCTYPE html><html lang="en"><head><title>One moment, please...</title></head><body><div id="outer-container"><div id="container"><div class="throbber"><svg class="spinner"></svg></div><div id="text">Please wait while your request is being verified...</div></div></div></body></html>`;
+  const e = await failure(run(() => html(wall)));
+  expect([e.kind, e.details.blocked]).toEqual(["network", "sign-in-wall"]);
+});
