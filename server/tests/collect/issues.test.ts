@@ -182,3 +182,24 @@ test("without GITHUB_TOKEN closing is logged", async () => {
   expect(await loggingFiler((e, x) => lines.push([e, x])).resolve("absalon", "t")).toBe(0);
   expect(lines).toEqual([["issue_would_close", { source: "absalon", at: "t" }]]);
 });
+
+test("keep holds one issue of a title: opened, its text changed, closed, and opened anew", async () => {
+  const gh = fakeGitHub(() => 0);
+  const filer = githubFiler({ token: "tok", fetch: gh.fetch });
+  expect(await filer.keep("t", "pins", null)).toBe(true);
+  expect(gh.issues).toHaveLength(0);
+  await filer.keep("t", "pins", "one");
+  await filer.keep("t", "pins", "one");
+  expect(gh.issues).toMatchObject([{ title: "t", labels: ["pins"], body: "one", state: "open" }]);
+  expect(gh.calls.filter((c) => c.startsWith("PATCH"))).toHaveLength(0);
+  await filer.keep("t", "pins", "two");
+  expect(gh.issues).toMatchObject([{ body: "two", state: "open" }]);
+  await filer.keep("t", "pins", null);
+  expect(gh.issues).toMatchObject([{ state: "closed" }]);
+  await filer.keep("t", "pins", "three");
+  expect(gh.issues).toMatchObject([{ state: "closed" }, { body: "three", state: "open" }]);
+});
+test("keep says when GitHub could not be asked", async () => {
+  const filer = githubFiler({ token: "tok", fetch: (async () => new Response("no", { status: 502 })) as any });
+  expect(await filer.keep("t", "pins", "one")).toBe(false);
+});

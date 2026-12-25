@@ -15,6 +15,7 @@ import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone,
 import type { FailureReport, IssueFiler } from "./issues";
 import { askHome, homeKey, homeOf, homePage, homeQuestion, homesDue, quotedYes, readHome, type HomePage } from "./homes";
 import { PAGED, pageArgs, toPage } from "./pages";
+import { missingPins, PINS_LABEL, PINS_TITLE, pinsBody } from "./pins";
 import { DAYS, due, today } from "./schedule";
 import { SOURCE_DEFS } from "./sources";
 import { SOURCES, type Source } from "./types";
@@ -463,6 +464,36 @@ export function createCollector(o: CollectorOptions) {
         log("analyse_stopped", { message: (e as Error).message.slice(0, 300) });
       }
     })().finally(() => (analysing = undefined)));
+  /** The store's version when the places without a pin were last listed, and the text the issue then got. */
+  let pinnedAt = -1;
+  let pinsSaid: string | null | undefined;
+  let pinsBroken = 0;
+  let pinning: Promise<void> | undefined;
+  /**
+   * The issue of the places without a pin (./pins): once every place has been looked for and every event asked about. A
+   * second call joins the one under way; after a failure it is left alone for an hour.
+   */
+  const pins = (): Promise<void> =>
+    (pinning ??= (async () => {
+      if (flights.size || changed || now() < pinsBroken || store.version === pinnedAt || (o.llm && store.version !== analysedAt)) return;
+      const version = store.version;
+      try {
+        const body = pinsBody(await missingPins(store, today(now()), !!o.llm));
+        // changed meanwhile: a half of each is no list
+        if (abort.signal.aborted || store.version !== version) return;
+        if (body !== pinsSaid) {
+          let kept = false;
+          queue(PINS_TITLE, async () => void (kept = await o.filer.keep(PINS_TITLE, PINS_LABEL, body)));
+          await filing;
+          if (!kept) return void (pinsBroken = now() + HOUR);
+          pinsSaid = body;
+        }
+        pinnedAt = version;
+      } catch (e) {
+        pinsBroken = now() + HOUR;
+        log("pins_failed", { message: (e as Error).message.slice(0, 300) });
+      }
+    })().finally(() => (pinning = undefined)));
   // without the model nothing is dropped, nor by what it said before: removing its key undoes a wrong verdict
   if (!o.llm) store.forgetHomes();
   let homing: Promise<void> | undefined;
@@ -555,6 +586,7 @@ export function createCollector(o: CollectorOptions) {
       await places();
       await analyse();
       await homes();
+      await pins();
       await filing;
     },
     /** Visits every source, each at its own pace, until it is stopped. */
@@ -564,7 +596,7 @@ export function createCollector(o: CollectorOptions) {
           while (!abort.signal.aborted) {
             if (i === 0) prune();
             await visit(source);
-            void places().then(analyse);
+            void places().then(analyse).then(pins);
             if (i === 0) void homes();
             await sleep(o.tickMs ?? 60_000);
           }

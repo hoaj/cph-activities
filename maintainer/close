@@ -1,6 +1,6 @@
 #!/bin/bash
 # How the maintainer routine closes an issue without a change: maintainer/close <issue> "<reason>". The reason as a
-# comment, then closed. Not a collector's or the website's issue, which closes itself once the subject works again
+# comment, then closed. Not a collector's, the website's or the `pins` issue, which closes itself once the subject works again
 # (maintainer/later instead), unless its title starts with TEST: (a test of the routine).
 set -uo pipefail
 exec </dev/null
@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.." || exit 1
 n="${1:-}"; why="${2:-}"
 issue_number "$n" && [ -n "$why" ] || { echo "usage: maintainer/close <issue> \"<reason>\"" >&2; exit 2; }
 i="$(gh api "repos/$REPO/issues/$n")" || { echo "could not read #$n" >&2; exit 3; }
-if jq -e '([.labels[].name] | index("collector") or index("website")) and (.title | startswith("TEST:") | not)' <<<"$i" >/dev/null; then
+if jq -e '([.labels[].name] | index("collector") or index("website") or index("pins")) and (.title | startswith("TEST:") | not)' <<<"$i" >/dev/null; then
   echo "#$n closes itself once its subject works again: use maintainer/later" >&2; exit 2
 fi
 comment "$n" "$why" || { echo "could not comment on #$n" >&2; exit 3; }
