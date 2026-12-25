@@ -156,6 +156,57 @@ export function fitsAges(a: { minAge: number | null; maxAge: number | null } | n
   const hi = oldest(a);
   return (a.minAge ?? 0) <= ages[0] && (hi === null || hi >= ages[1]);
 }
+/** What is chosen under «Hvornår?», «Hvor?» and the filters, as a shared address has it. */
+export interface Choice {
+  /** The day, or a period's first; null: today, whichever day that is. */
+  chosen: string | null;
+  until: string | null;
+  everyDay: boolean;
+  times: Slot[];
+  areas: string[];
+  filters: Filters;
+}
+/** The address of what is chosen: ?d=<day>, <first>,<last> or all; t=<times>; k=<categories and kinds>; f=<flags>; age=<youngest>-<oldest>; a=<areas>. Only what is chosen is in it; with nothing it is empty. */
+export function choiceLink({ chosen, until, everyDay, times, areas, filters: f }: Choice, today: string): string {
+  const parts = {
+    d: everyDay ? "all" : until ? `${chosen ?? today},${until}` : (chosen ?? ""),
+    t: times.join(","),
+    k: [...f.kinds, ...f.subs].join(","),
+    f: FLAG_KEYS.filter((x) => f[x]).join(","),
+    age: f.ages?.join("-") ?? "",
+    a: areas.join(","),
+  };
+  const query = Object.entries(parts).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`).join("&");
+  return query && `?${query}`;
+}
+const FLAG_KEYS = ["free", "kids", "adults"] as const;
+/** What a shared address chose; null when it has none of it. What there is not is left out, and a day gone by is today. */
+export function choiceFrom(params: URLSearchParams, today: string): Choice | null {
+  if (!["d", "t", "k", "f", "age", "a"].some((k) => params.has(k))) return null;
+  const list = (k: string) => params.get(k)?.split(",") ?? [];
+  const [first = "", last = first] = list("d");
+  const from = first < today ? today : first;
+  const all = days(today);
+  const known = all.includes(from) && all.includes(last) && last >= from;
+  const everyDay = first === "all";
+  const chosen = known && from !== today ? from : null;
+  const until = known && last > from ? last : null;
+  const t = list("t");
+  const alone = t.includes("all") ? "all" : t.includes("now") && !chosen && !until && !everyDay ? "now" : null;
+  const k = list("k");
+  const kinds = KINDS().filter((c) => k.includes(c));
+  const subs = KINDS().filter((c) => !kinds.includes(c)).flatMap((c) => SUBS(c).map((s) => subKey(c, s))).filter((x) => k.includes(x));
+  const f = list("f");
+  const kids = f.includes("kids");
+  const [, lo, hi] = /^(\d+)-(\d+)$/.exec(params.get("age") ?? "")?.map(Number) ?? [];
+  const ages: Filters["ages"] = kids && lo !== undefined && hi !== undefined && lo <= hi && hi <= 12 ? [lo, hi] : null;
+  return {
+    chosen, until, everyDay,
+    times: alone ? [alone] : PARTS.filter((p) => t.includes(p)),
+    areas: areasFrom(params.get("a")),
+    filters: { ...NO_FILTERS, kinds, subs, free: f.includes("free"), kids, adults: !kids && f.includes("adults"), ages },
+  };
+}
 /** In the order of the chips. The page has its words, not the server's module. */
 export const KINDS = (): Category[] => Object.keys(t.categories) as Category[];
 /** Each category's colour, light and dark (style.css). */
