@@ -2,7 +2,7 @@
 name: rundetaarn
 description: "Use when the user asks about stargazing at the observatory on top of Rundetaarn, the Round Tower (Købmagergade 52A, Copenhagen K), a concert in its spiral ramp, a talk or another event there, or what is on at the tower on a day, a weekend or in a period. Reads the tower's own \"Det sker\" pages on rundetaarn.dk: each event and each observatory evening with start, end, room and price. Read only."
 ---
-<!-- version: 0.74.3 -->
+<!-- version: 0.74.4 -->
 
 # rundetaarn
 

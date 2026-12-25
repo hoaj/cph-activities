@@ -2,7 +2,7 @@
 name: centralhjornet
 description: "Use when the user asks what is on at Centralhjørnet, the gay bar in Kattesundet 18 (Copenhagen K, the world's oldest gay bar still open): a drag show, a revue or sing-along afternoon on its Store Scene, a Christmas evening, the daily draw of its Christmas package calendar or its Christmas and New Year lunch, on a day, a weekend or in a period. Reads the bar's own calendar page on centralhjornet.dk: each show with its date and start. Read only."
 ---
-<!-- version: 0.74.3 -->
+<!-- version: 0.74.4 -->
 
 # centralhjornet
 
