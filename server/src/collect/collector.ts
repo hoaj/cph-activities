@@ -95,7 +95,10 @@ export function createCollector(o: CollectorOptions) {
   };
   const depsOf = (f: typeof fetch): FetchDayDeps => ({ fetch: f, stateRoot: o.stateRoot });
   /** A skill whose requests go from its own Chrome gets no fetch: one handed in would replace that Chrome. Not counted either. */
-  const depsFor = (source: Source, f: typeof fetch): FetchDayDeps => (SOURCE_DEFS[source].fromChrome ? { stateRoot: o.stateRoot } : depsOf(f));
+  const depsFor = (source: Source, f: typeof fetch): FetchDayDeps => {
+    const { fromChrome, retryDelays } = SOURCE_DEFS[source];
+    return { ...(fromChrome ? { stateRoot: o.stateRoot } : depsOf(f)), ...(retryDelays && { retryDelays }) };
+  };
 
   // The filer lists the open issues and then posts: one call at a time. A subject (a source's days, its pages, a step)
   // that fails twice in a row is reported, each issue at most once an hour, since 14 days of one source share it; one
