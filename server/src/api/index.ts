@@ -20,7 +20,7 @@ export type Event = Pick<Built, "title" | "start" | "end" | "price" | "soldOut" 
   analysis: ServedAnalysis | null;
 };
 /** What the page filters on and shows; lowestPrice only when no source gives a price. */
-export type ServedAnalysis = Pick<Analysis, "category" | "subcategory" | "forKids" | "minAge" | "maxAge" | "adultsOnly" | "free" | "lowestPrice" | "language">;
+export type ServedAnalysis = Pick<Analysis, "category" | "subcategory" | "forKids" | "minAge" | "maxAge" | "adultsOnly" | "free" | "lowestPrice">;
 export interface Day {
   day: string;
   /** When each source's date was last fetched whole (ISO); null when it never was. */
@@ -59,7 +59,7 @@ function makeDay(store: Store, day: string): Day {
       // one asked under an older prompt, in today's categories
       const a = found && upgraded(found);
       if (a?.belongs === false) return [];
-      const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids && (a.category !== "marked" || KIDS_MARKET.test(title)), minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free && FREE_IF_PAID.test(price.text ?? "") ? false : a.free, lowestPrice: a.lowestPrice, language: a.language } : null;
+      const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids && (a.category !== "marked" || KIDS_MARKET.test(title)), minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free && FREE_IF_PAID.test(price.text ?? "") ? false : a.free, lowestPrice: a.lowestPrice } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)
       const told = !start && a?.startTime ? `${a.startTime < "05:00" ? addDays(day, 1) : day}T${a.startTime}` : null;
       const own = venue ? nameQuery(venue) : null;

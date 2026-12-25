@@ -88,8 +88,8 @@ describe("the analysis", () => {
     await analyseDays(store, DAY, { llm: { baseUrl: "", apiKey: "", model: "m" }, log: () => {}, now: () => now, stopped: () => false, ask: async (_, input) => ({ analysis: answer(input), tokens: 1 }) });
     now += 61_000;
     expect(get().events.map((e) => [e.title, e.analysis])).toEqual([
-      ["Planted jazz", { category: "koncert", subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: true, lowestPrice: null, language: "da" }],
-      ["Planted puppets", { category: "scene", subcategory: null, forKids: true, minAge: 3, maxAge: null, adultsOnly: false, free: true, lowestPrice: null, language: "da" }],
+      ["Planted jazz", { category: "koncert", subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: true, lowestPrice: null }],
+      ["Planted puppets", { category: "scene", subcategory: null, forKids: true, minAge: 3, maxAge: null, adultsOnly: false, free: true, lowestPrice: null }],
     ]);
   });
 });

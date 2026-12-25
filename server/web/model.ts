@@ -303,7 +303,7 @@ function kidsTag(a: { minAge: number | null; maxAge: number | null }): string {
   if (hi !== null) return t.kidsAges(agesLabel([a.minAge ?? 0, hi]));
   return a.minAge ? t.kidsFrom(a.minAge) : t.kidsAll;
 }
-export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" | "english" };
+export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" };
 /** The small marks under an event in the list and on its card, each with its own colour. */
 export function tags(e: Event): Tag[] {
   const a = e.analysis;
@@ -313,7 +313,6 @@ export function tags(e: Event): Tag[] {
     e.price.kind !== "free" && isFree(e) && { text: t.freeTag, kind: "free" },
     a?.forKids && { text: kidsTag(a), kind: "kids" },
     a?.adultsOnly && { text: t.adultsTag, kind: "adults" },
-    a?.language === "en" && { text: t.englishTag, kind: "english" },
   ];
   return all.filter((x): x is Tag => !!x);
 }

@@ -78,6 +78,11 @@
               "tagIds": [
                 "string"
               ],
+              "ticketLink": {
+                "href": "string",
+                "kind": "string",
+                "sponsored": "boolean"
+              },
               "timezone": "string",
               "title": "string",
               "username": "string",

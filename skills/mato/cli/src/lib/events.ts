@@ -44,7 +44,7 @@ export const entry = z.object({
   username: text,
   venueUsername: text,
   shortcode: text,
-  ticketLink: text /* on the event pages; no listing row had it when this was written */,
+  ticketLink: z.object({ href: z.string() }).nullish() /* on the few rows MATO found one for: {href, kind, sponsored} */,
   venueName: text,
   venueLocation: text,
   venueAddress: text /* often "", or a street without a postcode */,
@@ -257,7 +257,7 @@ export function toRow(e: Entry): Row | null {
     soldOut: /\b(?:sold[\s-]?out|udsolgt)\b/i.test(title) ? true : null,
     cancelled: /\b(?:cancell?ed|aflyst)\b/i.test(title),
     url,
-    ticketUrl: ticketOf(e.ticketLink),
+    ticketUrl: ticketOf(e.ticketLink?.href),
     categories: (e.categories ?? []).map((c) => oneLine(c.name)).filter((c): c is string => c !== null),
     description: oneLine(e.longDescription) ?? oneLine(e.description),
   };

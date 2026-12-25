@@ -161,7 +161,7 @@ describe("the list", () => {
     expect([cost("known", 40, 135), cost("known", 40, 40), cost("known", 40, null), cost("unknown", null, null, "Se billetsiden"), cost("unknown")]).toEqual(["40–135 kr.", "40 kr.", "40 kr.", null, null]);
   });
   test("a price no source gives is the lowest adult price the analysis read in the text; a source's price comes first", () => {
-    const A = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 120, language: "none" as const };
+    const A = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: 120 };
     const known = { kind: "known" as const, min: 80, max: null, text: null };
     expect(price(ev({ analysis: A }))).toBe("120 kr.");
     expect(price(ev({ price: { kind: "unknown", min: null, max: null, text: "Se billetsiden" }, analysis: A }))).toBe("120 kr.");
@@ -180,10 +180,10 @@ describe("the list", () => {
 });
 
 describe("the filters", () => {
-  const A = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "none" as const };
+  const A = { category: "koncert" as const, subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null };
   const jazz = ev({ id: "jazz", title: "Planted Jazz Night", analysis: A });
-  const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", subcategory: null, forKids: true, minAge: 3, maxAge: null, free: true, language: "da" } });
-  const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", description: "An evening about planted whales.", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "scene", subcategory: "foredrag", language: "en" } });
+  const puppets = ev({ id: "puppets", title: "Planted puppets", analysis: { ...A, category: "scene", subcategory: null, forKids: true, minAge: 3, maxAge: null, free: true } });
+  const talk = ev({ id: "talk", title: "Planted talk", placeId: "q", description: "An evening about planted whales.", price: { kind: "free", min: 0, max: 0, text: null }, analysis: { ...A, category: "scene", subcategory: "foredrag" } });
   const fresh = ev({ id: "fresh", title: "Planted market", analysis: null });
   const all = [jazz, puppets, talk, fresh];
   const places = of(pl(), pl({ id: "q", name: "Planted Bibliotek", address: "Planted Torv 9, 2300 København S" }));
@@ -274,13 +274,13 @@ describe("the filters", () => {
     expect(marks(puppets)).toEqual(["free:Gratis", "kids:Børn 3+"]);
     expect([3, 0, 2].map((maxAge) => marks(ev({ analysis: { ...A, forKids: true, minAge: 1, maxAge } }))[0])).toEqual(["kids:Børn 1–3 år", "kids:Børn 1+", "kids:Børn 1–2 år"]);
     expect(marks(ev({ analysis: { ...A, forKids: true, minAge: null, maxAge: 4 } }))).toEqual(["kids:Børn <1–4 år"]);
-    expect(marks(ev({ analysis: { ...A, forKids: true, adultsOnly: false, language: "en" } }))).toEqual(["kids:Børn · alder ikke oplyst", "english:Engelsk"]);
+    expect(marks(ev({ analysis: { ...A, forKids: true, adultsOnly: false } }))).toEqual(["kids:Børn · alder ikke oplyst"]);
     expect(marks(ev({ analysis: { ...A, forKids: true, minAge: 0, maxAge: null } }))).toEqual(["kids:Børn · alle aldre"]);
     expect(marks(ev({ analysis: { ...A, adultsOnly: true } }))).toEqual(["adults:18+"]);
     expect(marks(ev({ soldOut: true }))).toEqual(["sold:Udsolgt"]);
     expect(marks(fresh)).toEqual([]);
     // the price says it already
-    expect(marks(talk)).toEqual(["english:Engelsk"]);
+    expect(marks(talk)).toEqual([]);
     expect(meta(puppets, pl())).toMatch(/^Scene/);
     // its kind when it has one, in the list after the category's dot
     expect(meta(ev({ analysis: { ...A, category: "scene", subcategory: "comedy" } }), pl())).toMatch(/^Stand-up og comedy/);
