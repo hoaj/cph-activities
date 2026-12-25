@@ -128,5 +128,16 @@
   { "key": "n:hotel ottilia by brøchner hotels", "source": "facebook", "name": "Hotel Ottilia, Pasteursvej", "lat": 55.666878, "lng": 12.533084 },
   { "key": "n:hotel danmark by brøchner hotels", "source": "facebook", "name": "Hotel Danmark, Vester Voldgade", "lat": 55.674709, "lng": 12.572953 },
   { "key": "n:hotel sp34 by brøchner hotels", "source": "facebook", "name": "Hotel SP34, Sankt Peders Stræde", "lat": 55.678726, "lng": 12.566462 },
-  { "key": "n:steel house copenhagen", "source": "facebook", "name": "Steel House, Herholdtsgade 6", "lat": 55.676257, "lng": 12.560096 }
+  { "key": "n:steel house copenhagen", "source": "facebook", "name": "Steel House, Herholdtsgade 6", "lat": 55.676257, "lng": 12.560096 },
+  { "key": "n:rizraz", "source": "facebook", "name": "RizRaz, Store Kannikestræde 19", "lat": 55.680009, "lng": 12.573989 },
+  { "key": "n:cafe globen", "source": "facebook", "name": "Café Globen, Turesensgade 2B", "lat": 55.681347, "lng": 12.564217 },
+  { "key": "n:tango urquiza", "source": "facebook", "name": "Tango Urquiza, Øster Farimagsgade 16B", "lat": 55.69054, "lng": 12.575647 },
+  { "key": "n:havguset", "source": "facebook", "name": "Havguset, Krudtløbsvej 35", "lat": 55.687271, "lng": 12.608422 },
+  { "key": "n:grace tours", "source": "facebook", "name": "Grace Tours, Østerbrogade 52", "lat": 55.697169, "lng": 12.579579 },
+  { "key": "n:bellahøj friluftscene", "source": "facebook", "name": "Bellahøj Friluftsscene", "lat": 55.702801, "lng": 12.508586 },
+  { "key": "n:mere dans mere dig", "source": "facebook", "name": "Bellahøj Friluftsscene, where Mere Dans dances", "lat": 55.702801, "lng": 12.508586 },
+  { "key": "n:eliaskirken", "source": "facebook", "name": "Eliaskirken, Vesterbrogade 49", "lat": 55.671897, "lng": 12.555309 },
+  { "key": "n:sankt matthæus kirke", "source": "facebook", "name": "Sankt Matthæus Kirke", "lat": 55.669476, "lng": 12.548088 },
+  { "key": "n:mariakirken vesterbro", "source": "facebook", "name": "Mariakirken, Istedgade", "lat": 55.671637, "lng": 12.560317 },
+  { "key": "n:apostelkirken", "source": "facebook", "name": "Apostelkirken, Saxogade", "lat": 55.6717, "lng": 12.55128 }
 ]
