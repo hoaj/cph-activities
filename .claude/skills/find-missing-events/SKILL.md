@@ -11,6 +11,8 @@ The map can only be checked against what it shows: the next 14 days (`server/src
 
 Facebook's [Discover events](https://www.facebook.com/events?source=46&action_history=null) shows what is on near the maintainer, signed in. Attach to the maintainer's own Chrome in the background with the `playwright-cli` skill (`PLAYWRIGHT_MCP_BACKGROUND=1 playwright-cli attach --extension=chrome --session=fbevents`).
 
+Discover follows where the maintainer is, so the address below names Copenhagen (`location_id=109653395718995`); without it a holiday on Funen gives Odense's events.
+
 Read one day at a time: a custom range of a single day loads that day's whole list, where «This week» and «Next week» stop long before the end. The tab stays hidden, and a hidden tab neither runs animation frames nor sees the list's end, so the list never loads more; the script below makes the page believe it is visible and fires the list's IntersectionObserver itself. `playwright-cli -s=fbevents --raw run-code --filename=<file>` with this, once per day, `<prev>` being the day before (Copenhagen midnight is 23:00 UTC):
 
 ```js
@@ -22,14 +24,14 @@ async page => {
     window.IntersectionObserver = class { constructor(cb) { this.cb = cb; this.t = new Set(); all.add(this); } observe(el) { this.t.add(el); } unobserve(el) { this.t.delete(el); } disconnect() { this.t.clear(); } takeRecords() { return []; } };
     window.__fireIO = () => { for (const o of all) { const es = [...o.t].filter(el => el.isConnected).map(el => { const r = el.getBoundingClientRect(); return { target: el, isIntersecting: true, intersectionRatio: 1, boundingClientRect: r, intersectionRect: r, rootBounds: null, time: performance.now() }; }); if (es.length) { try { o.cb(es, o); } catch (e) {} } } };
   });
-  await page.goto('https://www.facebook.com/events/?date_filter_option=CUSTOM_DATE_RANGE&discover_tab=CUSTOM&start_date=<prev>T23%3A00%3A00.000Z&end_date=<prev>T23%3A00%3A00.000Z');
+  await page.goto('https://www.facebook.com/events/?date_filter_option=CUSTOM_DATE_RANGE&discover_tab=CUSTOM&location_id=109653395718995&start_date=<prev>T23%3A00%3A00.000Z&end_date=<prev>T23%3A00%3A00.000Z');
   await page.waitForTimeout(5000);
-  const n = () => page.evaluate(() => document.querySelectorAll('a[href*="/events/"]').length);
+  const n = () => page.evaluate(() => document.querySelectorAll('[role=main] a[href*="/events/"]').length);
   let last = -1, same = 0;
   for (let i = 0; i < 80 && same < 4; i++) { await page.evaluate(() => { window.scrollTo(0, document.body.scrollHeight); window.__fireIO(); }); await page.waitForTimeout(1800); const c = await n(); same = c === last ? same + 1 : 0; last = c; }
   return await page.evaluate(() => {
     const out = {};
-    for (const a of document.querySelectorAll('a[href*="/events/"]')) {
+    for (const a of document.querySelectorAll('[role=main] a[href*="/events/"]')) {
       const m = a.href.match(/\/events\/(\d+)/); if (!m) continue;
       let el = a; for (let k = 0; k < 6 && el.parentElement; k++) { el = el.parentElement; if (el.innerText.split('\n').length >= 3) break; }
       if (!out[m[1]] || el.innerText.length > out[m[1]].length) out[m[1]] = el.innerText.trim();
@@ -77,3 +79,13 @@ Not added, to look at again:
 - Weekly rules, no dated events: Copenhagen Downtown Hostel, Steel House, Proud Mary's weekly nights (its dated events are football), Hare Krishna's Sunday feast.
 - House of Play: adult (kink and play parties, 21+), its terms forbid copying and its robots.txt blocks AI bots. Not added.
 - Facebook only, and readable signed out: Tango Urquiza (8, mostly classes), Akroyoga København (4), Non Stop Bachata (3), Marmelade (JamCultureMusic, 3), Café Sonja's open food club (2). Hidden signed out: Club Mambo, Swing CPH (its tickets are single Nyx pages), besides those noted on 11 December.
+
+**25 December 2026.** Read with Copenhagen as the place (step 1), which leaves out most of what is outside the two municipalities: 290 Facebook events in the 14 days, 4 to 35 a day over Christmas. The map had at least 111; about 80 of the rest are tourist tickets, astrology readings, online or church events. Added, ten Facebook pages, each readable signed out: Copenhagen Comedy Scene (61577771608348, No Stress on Wednesdays), Brøchner Hotels (live music), El Puerto Tango, Café Sonja, Kulturhuset Islands Brygge, Daisy Kunstbar (61550694729364), Steel House, Bachata House, CI Cph (Forsøgsstationen) and Pop-up Comedy CPH (61586798099772, Bar' Godt).
+
+Not added, to look at again:
+
+- Nyx (tickets.nyxapp.net) sells the tickets of Swing, Hive, Club Mambo, Alexandrahus, Dorsia, Chateau Motel and Mirror, and its sitemap lists them all, but its terms (§4.5.6) forbid crawling and scraping without permission. Hive's own hivecph.dk/copenhagen/event listed nothing that day.
+- Hidden signed out: Swing CPH, Hive (hivecph), Fantom Bar (fantombarcph2200), Artlightcph.
+- Own calendar, not yet a source: Salsa LA-Style (salsalastyle.dk/events/all.ics, robots.txt allows all; 2 in the 14 days, about 2 a month).
+- One event or little more: All-Dayer KBH (AllDayerdancelisten), Bas Under Buen, Victoria Pub, Beta Boulders West's queer meetup, Sweet Burlesque's Friday Grooves (sweetburlesque.dk/grooves has them too).
+- At sources the map has, on Facebook only or not looked up in their own calendars: RUST's Emergenza semifinal (7/1), Stengade's Sound Sessions (5/1), Module's Enter the Black Lodge (7/1).

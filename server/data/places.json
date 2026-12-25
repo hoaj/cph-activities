@@ -122,5 +122,11 @@
   { "key": "n:fristaden christiania", "source": "tangodk", "name": "Christiania, by the main entrance; the calendar names no house", "lat": 55.67402, "lng": 12.59732 },
   { "key": "a:jens jessens vej 20", "name": "Frederiksberg-Hallerne", "lat": 55.675827, "lng": 12.497638 },
   { "key": "a:enghavevej 90", "name": "Bavnehøj Arena", "lat": 55.659686, "lng": 12.538606 },
-  { "key": "a:peter bangs vej 147", "name": "K.B. Hallen", "lat": 55.677635, "lng": 12.494848 }
+  { "key": "a:peter bangs vej 147", "name": "K.B. Hallen", "lat": 55.677635, "lng": 12.494848 },
+  { "key": "n:no stress", "source": "facebook", "name": "No Stress Bar, Nørregade", "lat": 55.681424, "lng": 12.571293 },
+  { "key": "n:bar godt", "source": "facebook", "name": "Bar' Godt, Kejsergade 1", "lat": 55.679997, "lng": 12.57512 },
+  { "key": "n:hotel ottilia by brøchner hotels", "source": "facebook", "name": "Hotel Ottilia, Pasteursvej", "lat": 55.666878, "lng": 12.533084 },
+  { "key": "n:hotel danmark by brøchner hotels", "source": "facebook", "name": "Hotel Danmark, Vester Voldgade", "lat": 55.674709, "lng": 12.572953 },
+  { "key": "n:hotel sp34 by brøchner hotels", "source": "facebook", "name": "Hotel SP34, Sankt Peders Stræde", "lat": 55.678726, "lng": 12.566462 },
+  { "key": "n:steel house copenhagen", "source": "facebook", "name": "Steel House, Herholdtsgade 6", "lat": 55.676257, "lng": 12.560096 }
 ]
