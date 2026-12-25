@@ -94,6 +94,15 @@ describe("days", () => {
     expect(visits[0]![0]).toBe("2026-12-03");
     expect(visits).toHaveLength(visits[0]!.length + 1);
   });
+  test("the Shopify shops, which answer 429 and ask for a minute, are retried after a minute; the others as their skill does", async () => {
+    const given = new Map<Source, number[] | undefined>();
+    await collector({
+      sources: ["forelsketienfart", "sydhavnensvinbar", "kultunaut"],
+      fetchDay: async (s, d, o) => (given.set(s, o!.deps!.retryDelays), result(s, d, [])),
+    }).round();
+    expect(Object.fromEntries(given)).toEqual({ forelsketienfart: [60_000], sydhavnensvinbar: [60_000], kultunaut: undefined });
+  });
+
   test("SMK, which refuses the server's address, is read through the proxy when there is one; the others never are", async () => {
     const read = async (facebookProxy?: string) => {
       const seen = new Set<string>();

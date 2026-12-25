@@ -230,13 +230,15 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     return { ...result, ok: false, errors: [{ kind: "bug", code: 1, command: "import", message: `could not load the ${source} skill: ${(e as Error).message}` }] };
   }
 
+  // a visit that already asks date by date has had its one call fail: a source's long pause is not waited out again for each date
+  const retryDelays = opts.visit?.perDate ? undefined : deps.retryDelays;
   const skillDeps = async (skill: Skill) => {
     const env = { ...process.env, ...deps.env, SITE_CLI_HOME: join(deps.stateRoot ?? join(tmpdir(), "cph-state"), skill), SITE_CLI_NONINTERACTIVE: "1" };
     return {
       env,
       note: deps.note ?? (() => {}),
       ...(deps.fetch ? { fetch: await browserLike(skill, deps.fetch, env) } : {}),
-      ...(deps.retryDelays ? { retryDelays: deps.retryDelays } : {}),
+      ...(retryDelays ? { retryDelays } : {}),
     };
   };
   const timeoutMs = opts.timeoutMs ?? 120_000;
@@ -288,7 +290,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       // this visit asks date by date
       visit.answer = undefined;
       visit.perDate = true;
-      const alone = await fetchDay(source, date, { ...opts, visit: undefined });
+      const alone = await fetchDay(source, date, { ...opts, visit: undefined, deps: { ...deps, retryDelays: undefined } });
       return { ...alone, calls: alone.calls + result.calls };
     }
     result.items = own();
