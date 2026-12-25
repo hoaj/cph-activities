@@ -161,5 +161,9 @@
   { "key": "n:fuego restaurant", "name": "Fuego, Holbergsgade", "lat": 55.678063, "lng": 12.589062 },
   { "key": "n:kinyōbi", "name": "Kinyobi, Antonigade", "lat": 55.680284, "lng": 12.581364 },
   { "key": "n:la rocca copenhagen", "name": "La Rocca, Vendersgade", "lat": 55.684736, "lng": 12.566115 },
-  { "key": "n:bar kellervenner", "name": "Kellervenner, Hollænderdybet", "lat": 55.664785, "lng": 12.599493 }
+  { "key": "n:bar kellervenner", "name": "Kellervenner, Hollænderdybet", "lat": 55.664785, "lng": 12.599493 },
+  { "key": "n:rave", "none": "Rave Yoga has no studio of its own: its classes are at hotels and other hosts" },
+  { "key": "n:hanzō", "none": "Several restaurants in the city, and the events name none" },
+  { "key": "n:7 days active community", "none": "A run club that starts at a new place each time" },
+  { "key": "n:åmarken station", "none": "Just outside the two municipalities" }
 ]

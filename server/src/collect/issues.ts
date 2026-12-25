@@ -34,6 +34,8 @@ export interface IssueFiler {
   file(report: FailureReport): Promise<FileResult>;
   /** Closes the open issues of a subject that works again, with a comment saying when: how many, or null when GitHub could not be asked (then try again later). Never throws. */
   resolve(source: string, at: string): Promise<number | null>;
+  /** Keeps one open issue of this title with this text: opens it, changes its text, or closes it when the text is null. False when GitHub could not be asked. Never throws. */
+  keep(title: string, label: string, body: string | null): Promise<boolean>;
 }
 
 export const issueBody = (r: FailureReport) =>
@@ -67,6 +69,10 @@ export function loggingFiler(log: Log): IssueFiler {
     async resolve(source, at) {
       log("issue_would_close", { source, at });
       return 0;
+    },
+    async keep(title, label, body) {
+      log(body === null ? "issue_would_close" : "issue_would_file", { title, ...(body !== null && { labels: [label], body }) });
+      return true;
     },
   };
 }
@@ -158,6 +164,26 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
         return null;
       }
       return closed;
+    },
+    async keep(title, label, body) {
+      try {
+        const open = (await listOpen()).find((i) => i.title === title);
+        if (body === null) {
+          if (!open) return true;
+          await api("PATCH", `/repos/${repo}/issues/${open.number}`, { state: "closed", state_reason: "completed" });
+          log("issue_closed", { issue: open.number, title });
+        } else if (!open) {
+          const made = await api("POST", `/repos/${repo}/issues`, { title, body, labels: [label] });
+          log("issue_created", { issue: made.number, title });
+        } else if (String(open.body).replaceAll("\r", "").trim() !== body.trim()) {
+          await api("PATCH", `/repos/${repo}/issues/${open.number}`, { body });
+          log("issue_changed", { issue: open.number, title });
+        }
+        return true;
+      } catch (e) {
+        log("issue_failed", { title, message: (e as Error).message });
+        return false;
+      }
     },
   };
 }

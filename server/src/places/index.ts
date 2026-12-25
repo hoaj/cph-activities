@@ -18,21 +18,28 @@ interface Entry {
   key: string;
   /** Only for this source's rows: a name that another house has too. */
   source?: Source;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
+  /** Instead of a point: why it has none (several branches, no fixed place, no address to be found). */
+  none?: string;
 }
 /** Houses the geocoders do not know or get wrong, and the fixed venues. Checked by hand. */
-const TABLE = new Map<string, Point>(
-  (JSON.parse(readFileSync(new URL("../../data/places.json", import.meta.url), "utf8")) as Entry[]).map((p) => [`${p.source ?? ""} ${p.key}`, { lat: p.lat, lng: p.lng }]),
+const TABLE = new Map<string, Point | null>(
+  (JSON.parse(readFileSync(new URL("../../data/places.json", import.meta.url), "utf8")) as Entry[]).map((p) => [`${p.source ?? ""} ${p.key}`, p.none ? null : { lat: p.lat!, lng: p.lng! }]),
 );
-const inTable = (row: Row, q: PlaceQuery): Point | undefined => TABLE.get(`${row.source} ${q.key}`) ?? TABLE.get(` ${q.key}`);
+/** Null when the table says that it has no point: it is not asked for either. */
+export const inTable = (row: Row, q: PlaceQuery): Point | null | undefined => {
+  const own = TABLE.get(`${row.source} ${q.key}`);
+  return own === undefined ? TABLE.get(` ${q.key}`) : own;
+};
 
 /** The rows with the point of their house, where their source gives none. */
 export function placed(rows: Row[], known: Map<string, Point | null>): Row[] {
   return rows.map((r) => {
     if (ownPoint(r)) return r;
     const q = placeQuery(r);
-    const point = (q && (inTable(r, q) ?? known.get(q.key))) || null;
+    const table = q ? inTable(r, q) : null;
+    const point = (table === undefined ? known.get(q!.key) : table) ?? null;
     return point || r.point ? { ...r, point } : r;
   });
 }
@@ -78,7 +85,7 @@ export async function findPlaces(store: Store, from: string, log: Log, o: FindOp
     const waits = (PAGED as readonly Source[]).includes(r.source) && !r.pageRead;
     const q = ownPoint(r) || waits || !inScope(r) ? null : placeQuery(r);
     // of a house that several rows are of, a row whose text may be sent
-    if (q && !inTable(r, q) && !known.get(q.key) && !missing.get(q.key)?.send) missing.set(q.key, { q, send: maySend(r) });
+    if (q && inTable(r, q) === undefined && !known.get(q.key) && !missing.get(q.key)?.send) missing.set(q.key, { q, send: maySend(r) });
   }
   let failures = 0;
   const failed = o.failed ?? new Set<string>();

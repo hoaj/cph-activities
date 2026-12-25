@@ -129,8 +129,8 @@ describe("merge", () => {
     // the issue's lock stays for the deploy's check, until maintainer/next runs again
     expect(calls()).toBe(`PUT repos/owner/repo/pulls/12/merge merge_method=squash sha=${fix} commit_title=Fix the server (#12) commit_message=Fixes #7\n`);
   });
-  test("a collector's issue closes itself: Refs, and it waits a day", () => {
-    issue(["collector"]);
+  test.each(["collector", "pins"])("a %s issue closes itself: Refs, and it waits a day", (label) => {
+    issue([label]);
     expect(merge()).toBe(0);
     expect(calls()).toContain("commit_message=Refs #7\n");
     expect(calls()).toContain("<!-- maintainer waiting ");

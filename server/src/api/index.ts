@@ -4,7 +4,7 @@ import { today } from "../collect/schedule";
 import { SOURCES, type Source } from "../collect/types";
 import { keysOf, upgraded, type Analysis } from "../analyse";
 import type { Event as Built } from "../events";
-import { placedDay, type Place } from "../places";
+import { placedDay, type Place, type PlacedDay } from "../places";
 import { nameQuery } from "../places/query";
 import { asset, type Asset } from "../assets";
 import type { Store } from "../store";
@@ -35,14 +35,22 @@ const KIDS_MARKET = /\bbørne(?:loppe|bytte|tøjs?|jule)?-?(?:marked|bazar|basar
 /** «Gratis med entrébillet eller årskort», «Medlemmer: Gratis»: free only to those who have paid for the entrance or are members, so not free, whatever the LLM makes of it. */
 const FREE_IF_PAID = /\bgratis (?:med|for|ved køb af|når) (?:\S+ )?(?:entr[eé]|årskort|medlem)|\bmedlem\S*:? gratis\b/i;
 
+/** Each event's analysis, in today's categories; null until it has been asked. */
+export function analysesOf(store: Store, placed: PlacedDay): (Analysis | null)[] {
+  const keyed = keysOf(placed);
+  const analyses = store.analyses(keyed.map((k) => k.key));
+  // after PROMPT_VERSION is raised, the answer under the prompt before until it is asked again: the page is not without categories meanwhile
+  const before = store.analyses(keyed.filter((k) => !analyses.has(k.key)).map((k) => k.before));
+  return keyed.map((k) => {
+    const found = analyses.get(k.key) ?? before.get(k.before);
+    return found ? upgraded(found) : null;
+  });
+}
+
 function makeDay(store: Store, day: string): Day {
   const placed = placedDay(store, day);
   const { events, places, placeIds } = placed;
-  const keyed = keysOf(placed);
-  const keys = keyed.map((k) => k.key);
-  const analyses = store.analyses(keys);
-  // after PROMPT_VERSION is raised, the answer under the prompt before until it is asked again: the page is not without categories meanwhile
-  const before = store.analyses(keyed.filter((k) => !analyses.has(k.key)).map((k) => k.before));
+  const analyses = analysesOf(store, placed);
   const age = new Map(store.states(day, day).map((s) => [s.source, { at: s.okAt, ok: s.error === null }]));
   const seen = new Map<string, number>();
   const placeById = new Map(places.map((p) => [p.id, p]));
@@ -55,9 +63,7 @@ function makeDay(store: Store, day: string): Day {
       const id = `${rows[0]!.id}@${start ?? ""}`;
       const n = (seen.get(id) ?? 0) + 1;
       seen.set(id, n);
-      const found = analyses.get(keys[i]!) ?? before.get(keyed[i]!.before);
-      // one asked under an older prompt, in today's categories
-      const a = found && upgraded(found);
+      const a = analyses[i];
       if (a?.belongs === false) return [];
       const analysis: ServedAnalysis | null = a ? { category: a.category, subcategory: a.subcategory, forKids: a.forKids && (a.category !== "marked" || KIDS_MARKET.test(title)), minAge: a.minAge, maxAge: a.maxAge ?? null, adultsOnly: a.adultsOnly, free: a.free && FREE_IF_PAID.test(price.text ?? "") ? false : a.free, lowestPrice: a.lowestPrice } : null;
       // what no source gives a time has the one its text says, if any; its id stays, so a link to it does too (#187)

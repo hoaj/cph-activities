@@ -39,7 +39,7 @@ An issue labelled `pipeline` (`failed: …`, from `failures.yml`) is a workflow 
 2. A feature: first a short plan as `maintainer/comment <n> "<plan>"`: what changes and how you will know it works. Then build it; ask only what is unclear.
 3. Build on a branch `claude/maintainer-<n>-<YYYYMMDDTHHMMSS>` from a fresh `origin/main`. Install as CI does (`for dir in . server skills/*/cli; do [ -f "$dir/package.json" ] && (cd "$dir" && bun install --frozen-lockfile); done`). A bug gets a test that fails first, then the fix; a feature gets tests. A change to a skill goes through site-cli-creator's modes (`/home/user/site-cli-creator/skills/site-cli-creator/SKILL.md`: `fix` for a Drift or a bug, `add-task` for a new command). Never bump the version, whatever those modes say: the daily release does (CI refuses a pull request that changes it). Run only the tests you touched (`bun test ./tests/<file>`, `cd server && bun run typecheck && bun test <file>`, a skill's own tests), never the whole suite: CI runs it.
 4. Review: a fresh subagent (the Agent tool) gets the diff (`git diff origin/main...HEAD`) and the issue's text, not your reasoning, and looks for what is wrong. Fix every finding that holds up (a red test first for a bug); name the rest in the pull request.
-5. Push the branch and open the pull request: `maintainer/open-pr <branch> "<plain title>" "<what and why, the tests, the review; Fixes #<n>>"`, which prints its number (`Refs #<n>` for a `collector` or `website` issue and for a revert: the release reads `Fixes` to label the issue with the version that has the fix). Then `maintainer/merge <pr>`.
+5. Push the branch and open the pull request: `maintainer/open-pr <branch> "<plain title>" "<what and why, the tests, the review; Fixes #<n>>"`, which prints its number (`Refs #<n>` for a `collector`, `website` or `pins` issue and for a revert: the release reads `Fixes` to label the issue with the version that has the fix). Then `maintainer/merge <pr>`.
 
 ### maintainer/merge
 
@@ -52,7 +52,7 @@ A change to `server/` deploys on merge: wait until Railway's newest deployment i
 Exactly one of:
 
 - a merged pull request (`maintainer/merge` exits 0). `maintainer/merge` keeps the issue's lock until you run `maintainer/next` again, so check the deploy before that;
-- `maintainer/close <n> "<reason>"`: the reason as a comment, then closed. Never a `collector` or `website` issue (they close themselves once the subject works again; the script refuses), except a `TEST:` one;
+- `maintainer/close <n> "<reason>"`: the reason as a comment, then closed. Never a `collector`, `website` or `pins` issue (they close themselves once the subject works again; the script refuses), except a `TEST:` one;
 - `maintainer/later <n> <YYYY-MM-DD> "<why>"`, a date after today (UTC): the label `waiting`; `maintainer/next` hands it out again on that date, or once the maintainer comments;
 - `maintainer/ask <n> "<one plain question>"`: one question the maintainer can answer in a sentence, with what you found and what you would do; the label `needs-you`, assigned to them. Their comment starts the routine again.
 

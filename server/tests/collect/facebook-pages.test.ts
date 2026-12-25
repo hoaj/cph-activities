@@ -79,7 +79,7 @@ describe("the collector's Facebook", () => {
   const collector = (walled: (page: string) => boolean, o: Partial<CollectorOptions> = {}, date = "2026-12-03") =>
     createCollector({
       store, log: () => {}, stateRoot, now: () => time, tickMs: 0, facebookPauseMs: 0, sources: ["facebook"], facebookPages: ["a", "b", "c"],
-      filer: { file: async (r) => (filed.push(r.source), "created"), resolve: async () => 0 },
+      filer: { file: async (r) => (filed.push(r.source), "created"), keep: async () => true, resolve: async () => 0 },
       runSkill: async (_s, argv) => {
         if (argv[0] === "event" && argv[1] === "show") {
           const url = argv[argv.indexOf("--url") + 1]!;

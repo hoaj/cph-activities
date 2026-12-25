@@ -18,12 +18,14 @@ let time: number;
 let logs: [string, any][];
 let filed: DriftReport[];
 let resolved: string[];
+let kept: [string, string | null][];
 beforeEach(() => {
   store = new Store(":memory:");
   time = START;
   logs = [];
   filed = [];
   resolved = [];
+  kept = [];
 });
 afterEach(() => store.close());
 
@@ -34,7 +36,7 @@ const unread = () => store.unread("kultunaut", "2026-12-01", "2026-01-01");
 const collector = (o: Partial<CollectorOptions>) =>
   createCollector({
     store, log: (e, f) => void logs.push([e, f]), stateRoot: "/nowhere", now: () => time, pagePauseMs: 0, tickMs: 0, sources: ["kultunaut"],
-    filer: { file: async (r) => (filed.push(r), "created"), resolve: async (s) => (resolved.push(s), 0) },
+    filer: { file: async (r) => (filed.push(r), "created"), resolve: async (s) => (resolved.push(s), 0), keep: async (_, label, body) => (kept.push([label, body]), true) },
     fetchDay: async (s, d) => result(s, d, []),
     runSkill: async () => ({ ok: true, output: {} }),
     geocode: async () => null, geocodePauseMs: 0,
@@ -172,7 +174,7 @@ describe("Drift", () => {
       filed.push(r);
       return "created" as const;
     };
-    const c = collector({ filer: { file, resolve: async () => 0 }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
+    const c = collector({ filer: { file, keep: async () => true, resolve: async () => 0 }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
     await c.round();
     expect(filed).toEqual([]);
     time = Date.parse("2026-12-01T13:00:00+01:00");
@@ -313,7 +315,7 @@ describe("issues", () => {
     let up = false;
     const tries: string[] = [];
     let errors: SourceError[] = [network];
-    const c = collector({ filer: { file: async (r) => (filed.push(r), "created"), resolve: async (s) => (tries.push(s), up ? 1 : null) }, fetchDay: async (s, d) => result(s, d, [], errors) });
+    const c = collector({ filer: { file: async (r) => (filed.push(r), "created"), keep: async () => true, resolve: async (s) => (tries.push(s), up ? 1 : null) }, fetchDay: async (s, d) => result(s, d, [], errors) });
     await visit(c, "12");
     await visit(c, "13");
     errors = [];
@@ -772,6 +774,30 @@ describe("places", () => {
     expect(asked).toHaveLength(3);
     for (const i of [1, 2]) expect(asked[i]! - asked[i - 1]!).toBeGreaterThanOrEqual(38);
   });
+  test("those nobody knew are kept in one issue, which follows the list and closes with it", async () => {
+    let rows: Item[] = [row({ id: "a1", source: "absalon", date: "2026-12-02", address: undefined, venue: "Planted Venue" }), row({ id: "a2", source: "absalon", date: "2026-12-02", address: undefined, venue: "Known Venue", title: "Another evening" })];
+    const c = collector({ sources: ["absalon"], fetchDay: (s, d) => days(rows)(s, d), geocode: async (q) => (q.key === "n:known venue" ? { point: POINT, by: "nominatim" } : null) });
+    await c.round();
+    await c.round();
+    expect(kept).toHaveLength(1);
+    expect(kept[0]![0]).toBe("pins");
+    expect(kept[0]![1]).toContain("`n:planted venue`: `Planted Venue`");
+    expect(kept[0]![1]).not.toContain("nown");
+    rows = rows.slice(1);
+    time = Date.parse("2026-12-01T13:00:00+01:00");
+    await c.round();
+    expect(kept.slice(1)).toEqual([["pins", null]]);
+  });
+  test("an issue GitHub did not take is tried again after an hour, not at each source's turn", async () => {
+    let up = false, n = 0;
+    const c = collector({ sources: ["absalon"], fetchDay: days([at("Planted Gade 1")]), filer: { file: async () => "created", resolve: async () => 0, keep: async () => (n++, up) } });
+    for (let i = 0; i < 3; i++) await c.round();
+    expect(n).toBe(1);
+    up = true;
+    time += 3600_000;
+    for (let i = 0; i < 3; i++) await c.round();
+    expect(n).toBe(2);
+  });
   test("a slow geocoder holds back no source", async () => {
     let days = 0;
     const c = collector({ sources: ["absalon"], fetchDay: async (s, d) => (days++, result(s, d, d === "2026-12-02" ? [at("Planted Gade 1")] : [])), geocode: () => new Promise(() => {}), tickMs: 1 });
@@ -821,7 +847,7 @@ describe("run", () => {
   });
   test("a filer that fails stops no later report", async () => {
     let n = 0;
-    const c = collector({ filer: { file: async (r) => { if (++n === 1) throw new Error("planted"); filed.push(r); return "created"; }, resolve: async () => 0 }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
+    const c = collector({ filer: { file: async (r) => { if (++n === 1) throw new Error("planted"); filed.push(r); return "created"; }, keep: async () => true, resolve: async () => 0 }, fetchDay: async (s, d) => result(s, d, [], [drift(), drift(FP + "2")]) });
     await c.round();
     time = Date.parse("2026-12-01T13:00:00+01:00");
     await c.round();
