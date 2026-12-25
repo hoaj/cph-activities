@@ -72,6 +72,11 @@ describe("an every-week event with no start of its own on a holiday", () => {
     ["2026-12-24", "A recurring weekly Thursday comedy open mic."],
     ["2027-12-25", "Every Saturday at the bar."],
     ["2027-01-01", "Hver fredag i baren."],
+    ["2026-12-24", "The recurring Thursday event in December's programme."],
+    ["2026-12-24", "A long-table dinner every Tuesday, Wednesday and Thursday."],
+    ["2026-12-31", "Weekly on Thursdays."],
+    ["2026-12-31", "Each Thursday at the bar."],
+    ["2026-12-31", "Hver eneste torsdag."],
   ])("%s is left out: %s", (date, description) => {
     expect(mic(date, description)).toEqual([]);
   });
@@ -79,9 +84,15 @@ describe("an every-week event with no start of its own on a holiday", () => {
     ["an ordinary day", "2026-12-17", "A weekly Thursday comedy open mic.", {}],
     ["a start of its own", "2026-12-31", "A weekly Thursday comedy open mic.", { time: "20:00" }],
     ["no weekly pattern", "2026-12-31", "A New Year's open mic on Thursday.", {}],
+    ["a venue's own listing", "2026-12-31", "Free entry every Thursday.", { source: "kultunaut" as const }],
+    ["a word that only ends like one", "2026-12-31", "Whichever Thursday you like.", {}],
     ["another weekday's pattern", "2026-12-31", "Unlike our every Friday quiz, this is a New Year's party.", {}],
   ])("%s stays", (_, date, description, over) => {
     expect(mic(date, description, over)).toHaveLength(1);
+  });
+  test("the title or the uncut text can say it", () => {
+    expect(mic("2026-12-31", "An open mic.", { title: "Every Thursday OpenMic" })).toEqual([]);
+    expect(mic("2026-12-31", "", { extra: { description: "An open mic...", text: "An open mic, with a long story, every Thursday." } })).toEqual([]);
   });
   test("it stays when another source gives the date a start", () => {
     const listed = row({ source: "billetto", title: "Planted OpenMic", venue: "Planted Teater", date: "2026-12-31", time: "20:00" });

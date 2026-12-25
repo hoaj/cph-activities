@@ -66,14 +66,19 @@ const HOLIDAY = /-(12-24|12-25|12-31|01-01)$/;
 /** By Date's getUTCDay. */
 const WEEKDAYS = ["sunday|søndag", "monday|mandag", "tuesday|tirsdag", "wednesday|onsdag", "thursday|torsdag", "friday|fredag", "saturday|lørdag"];
 
+/** These read Instagram posts, so their date may be worked out from a pattern. A venue's own listing gives its own dates. */
+const FROM_POSTS = new Set<Source>(["mato", "instagram", "polomaps"]);
+
 /**
- * A date a source worked out from a weekly pattern (MATO, #444): on a holiday, with no start of its own, and a text that
- * says it is every week on that weekday. The venue has announced nothing for the date.
+ * A date worked out from a weekly pattern (#444): from a post, on a holiday, with no start of its own, and a text that
+ * says it is every week on that weekday, alone or in a list of them. The venue has announced nothing for the date.
  */
 function assumed(s: Showing): boolean {
-  if (s.start || !HOLIDAY.test(s.row.date)) return false;
+  if (s.start || !HOLIDAY.test(s.row.date) || !FROM_POSTS.has(s.row.source)) return false;
   const day = WEEKDAYS[new Date(`${s.row.date}T12:00:00Z`).getUTCDay()]!;
-  return new RegExp(`(?<!\\p{L})(?:weekly|every|each|hver)\\s+(?:${day})`, "iu").test(`${s.row.title} ${s.row.extra.description ?? ""}`);
+  const others = "(?:(?:\\p{L}+day|\\p{L}+dag)(?:\\s*,\\s*|\\s+(?:and|og|&)\\s+))*";
+  const weekly = `(?<!\\p{L})(?:weekly|every|each|recurring|hver(?:\\s+eneste)?)\\s+(?:on\\s+)?${others}(?:${day})`;
+  return new RegExp(weekly, "iu").test(`${s.row.title} ${s.row.extra.text ?? s.row.extra.description ?? ""}`);
 }
 
 /** What a link may be: a web address. Nothing else is shown. */
