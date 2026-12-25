@@ -3,7 +3,7 @@ import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fetchDay } from "../../src/collect/fetch-day";
+import { fetchDay, type Visit } from "../../src/collect/fetch-day";
 import { itemsOf, SOURCE_DEFS } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
@@ -58,3 +58,15 @@ describe("forelsketienfart", () => {
     expect(r.items).toMatchObject([{ id: "forelsketienfart:a", title: "Speeddating 30-40 år", time: "12:50", venue: null, priceMin: 265, extra: { onSale: false } }]);
   });
 });
+
+test("a shop that keeps answering 429 is waited for once a visit, not once a date", async () => {
+  let requests = 0;
+  const fake = (async () => (requests++, new Response("slow down", { status: 429 }))) as unknown as typeof fetch;
+  // one short pause stands for the minute (one retry); the skill's own two pauses give two retries
+  const deps = { fetch: fake, stateRoot, retryDelays: [1] };
+  const visit: Visit = { dates: ["2030-12-17", "2030-12-18"] };
+  await fetchDay("forelsketienfart", "2030-12-17", { deps, visit });
+  expect(requests).toBe(2 + 3); // the visit's one call with the long pause, then that date alone without it
+  await fetchDay("forelsketienfart", "2030-12-18", { deps, visit });
+  expect(requests).toBe(2 + 3 + 3);
+}, 20_000);
