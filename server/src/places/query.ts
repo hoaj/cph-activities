@@ -26,6 +26,7 @@ const SHORT: [RegExp, string][] = [
   [/(?<!\p{L})[Pp]l\.(?=\s*\d|\s*$|,)/gu, "Plads"],
   [/(?<=\p{L}\s)Alle(?=\s+\d|\s*$|,)/gu, "Allé"],
   [/(?<!\p{L})[Kk]bh\.?(?!\p{L})/gu, "København"],
+  [/(?<!\p{L})Ole Rømersvej(?!\p{L})/gu, "Ole Rømers Vej"],
 ];
 const spelled = (s: string) => SHORT.reduce((t, [re, full]) => t.replace(re, full), s).replace(/\s+/g, " ").trim();
 
