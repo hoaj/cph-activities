@@ -2,7 +2,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { send, type Asset } from "./assets";
 import { today } from "./collect/schedule";
-import { ICON_ROUTES } from "./icons";
+import { ICON_ROUTES, OG } from "./icons";
 import type { Log } from "./log";
 import type { CityId } from "../../skills/cities";
 import { cityAt } from "../cities";
@@ -94,7 +94,7 @@ export function createApp(cfg: AppConfig): Handler {
     }
 
     const map = cfg.site?.map.get(decode(path));
-    const file = (Object.hasOwn(ICON_ROUTES, path) ? ICON_ROUTES[path] : undefined) ?? (path === "/" ? cfg.site?.pages[id] : cfg.site?.files.get(path));
+    const file = (Object.hasOwn(ICON_ROUTES, path) ? ICON_ROUTES[path] : undefined) ?? (path === "/" ? cfg.site?.pages[id] : path === "/og.png" ? OG[id] : cfg.site?.files.get(path));
     const day = path.startsWith("/api/days/") ? path.slice("/api/days/".length) : null;
     if (!map && !file && day === null) return done(bare(404));
     if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));

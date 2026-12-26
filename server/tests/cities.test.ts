@@ -75,7 +75,7 @@ test("each city has all that the page and the collector ask of one", () => {
     expect(city.drawn.areas.features.map((f) => f.properties.id)).toEqual(areas.map((a) => a.id));
     for (const { frame } of areas) for (const [i, edge] of frame.entries()) expect(i < 2 ? edge > city.map.box[i]! : edge < city.map.box[i]!).toBe(true);
     expect(city.map.sha256).toMatch(/^[0-9a-f]{64}$/);
-    for (const picture of ["phone", "phone-dark", "desk", "desk-dark"]) expect([id, picture, existsSync(join(dir, "pictures", `${picture}.webp`))]).toEqual([id, picture, true]);
+    for (const picture of ["phone.webp", "phone-dark.webp", "desk.webp", "desk-dark.webp", "og.png"]) expect([id, picture, existsSync(join(dir, "pictures", picture))]).toEqual([id, picture, true]);
     // a hand-made place lies where its map is
     for (const p of city.places) if (p.lat !== undefined) expect([p.key, p.lat > city.map.box[1]! && p.lat < city.map.box[3]! && p.lng! > city.map.box[0]! && p.lng! < city.map.box[2]!]).toEqual([p.key, true]);
   }
@@ -96,6 +96,7 @@ test("each address answers with its own city's page and events", async () => {
     for (const id of CITY_IDS) {
       const get = (path: string) => fetch(`http://localhost:${server.port}${path}`, { headers: { host: `${id}.hvaskerder.dk` } });
       expect(await (await get("/")).text()).toBe(`page of ${id}`);
+      expect(new Uint8Array(await (await get("/og.png")).arrayBuffer())).toEqual(new Uint8Array(readFileSync(join(import.meta.dir, "..", "cities", id, "pictures", "og.png"))));
       const day = (await (await get(`/api/days/${DAY}`)).json()) as { events: { title: string }[] };
       expect(day.events.map((e) => e.title)).toEqual([`Planted ${id}`]);
     }

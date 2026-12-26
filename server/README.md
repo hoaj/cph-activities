@@ -16,7 +16,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/api` | A day as the page gets it. |
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
-| `public` | The logo, and `og.png`, the picture of a shared link (the wordmark hva’skerder, its apostrophe the logo's pin); `bun server/scripts/make-icons.ts` makes them from `icon.svg`. |
+| `public` | The logo. `bun server/scripts/make-icons.ts` makes its sizes from `icon.svg`, and each city's `pictures/og.png`, the picture of a shared link (the wordmark hva’skerder, its apostrophe the logo's pin, and the city). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources since removed from the plugin (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
 A change to only this folder, `GLOSSARY.md` or the root `README.md` makes no release.
@@ -147,7 +147,7 @@ One server, one page and one CLI serve every city, so a change to the design or 
 A new city:
 
 1. Its entry in `skills/cities.ts`. The typecheck then names each CLI that must say what its website calls it, and `cities/index.ts`, which lacks it.
-2. `server/cities/<city>/`: `index.ts` and `sources.ts` as Svendborg's, first with the CLIs that take `--city`; `bun server/scripts/make-boundary.ts <city>` for the areas; `map.json` with a `box`, then `bun server/scripts/make-map.ts <city> <build>` and `make-pictures.ts <city>` ([the map data](#the-map-data)).
+2. `server/cities/<city>/`: `index.ts` and `sources.ts` as Svendborg's, first with the CLIs that take `--city`; `bun server/scripts/make-boundary.ts <city>` for the areas; `map.json` with a `box`, then `bun server/scripts/make-map.ts <city> <build>` and `make-pictures.ts <city>` ([the map data](#the-map-data)); `make-icons.ts` for the picture of a shared link.
 3. The city's own venues and calendars, each by the skill [add-site](../.claude/skills/add-site/SKILL.md).
 4. `<city>.hvaskerder.dk` as a custom domain of the Railway service, and its records at Cloudflare. Railway's plan allows two domains for a service, so a third city needs a wildcard domain or a larger plan.
 
