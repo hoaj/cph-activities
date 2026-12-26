@@ -9,6 +9,7 @@ import aof from "../../src/collect/sources/aof";
 import basketligaen from "../../src/collect/sources/basketligaen";
 import cykom from "../../src/collect/sources/cykom";
 import facebook from "../../src/collect/sources/facebook";
+import instagram from "../../src/collect/sources/instagram";
 import kammerateriet from "../../src/collect/sources/kammerateriet";
 import kultunaut from "../../src/collect/sources/kultunaut";
 import loppemarkeder from "../../src/collect/sources/loppemarkeder";
@@ -41,5 +42,7 @@ const ALL = {
   aof,
   // after the rest: its titles are written in capitals
   sydfynskalenderen,
+  // read by a model
+  instagram,
 };
 export default ALL;

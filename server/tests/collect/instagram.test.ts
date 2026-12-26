@@ -2,6 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { itemsOf } from "../../src/collect/sources";
 import KBH from "../../cities/kbh";
+import SVENDBORG from "../../cities/svendborg";
 import { sourcesOf } from "../../src/collect/types";
 
 const DATE = "2030-12-20";
@@ -11,7 +12,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("instagram", () => {
-  test("is a source, the last to lead an event", () => expect(sourcesOf(KBH).at(-1)).toBe("instagram"));
+  test("is a source, the last to lead an event", () => expect([KBH, SVENDBORG].map((c) => sourcesOf(c).at(-1))).toEqual(["instagram", "instagram"]));
 
   test("a quiz at its bar, linking to the post; only the asked day", () => {
     expect(itemsOf("instagram", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([
