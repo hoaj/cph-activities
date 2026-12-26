@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listProducts from "../operations/listProducts";
-import { doorsOf, isRealDate, linesOf, ORIGIN, titleParts } from "../lib/events";
+import { COLLECTIONS, doorsOf, isRealDate, linesOf, ORIGIN, titleParts } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -15,7 +16,7 @@ const row = z.object({
   time: z.string().regex(/^\d{2}:\d{2}$/).nullable(),
   venue: z.null(),
   address: z.null(),
-  area: z.literal("kbh"),
+  area: z.string().min(1),
   priceDKK: z.number().min(0),
   soldOut: z.boolean(),
   cancelled: z.boolean(),
@@ -32,6 +33,7 @@ export default defineCommand({
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: the same as --from)"),
+    city: z.enum(citiesOf(COLLECTIONS)).default("kbh").describe(CITY_HELP),
     includeCancelled: z.boolean().default(false).describe("also events marked as cancelled («aflyst»)"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
   }),
@@ -49,7 +51,7 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
 
-    const { products } = await call(listProducts, {});
+    const { products } = await call(listProducts, { collection: COLLECTIONS[args.city]! });
     const rows: Row[] = [];
     let unreadable = 0;
     for (const p of products) {
@@ -70,7 +72,7 @@ export default defineCommand({
         time: doorsOf(lines),
         venue: null,
         address: null,
-        area: "kbh",
+        area: args.city,
         priceDKK: Math.min(...p.offers.map((o) => o.price)),
         soldOut: p.offers.every((o) => !o.in_stock),
         cancelled,
