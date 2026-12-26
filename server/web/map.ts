@@ -4,7 +4,7 @@ import type { FilterSpecification, LayerSpecification, StyleSpecification } from
 import { city } from "./city";
 import { t } from "./i18n";
 import type { Place } from "./model";
-import { dress, frameOf, isDark, pinButton, type Options, type Pin } from "./view";
+import { dress, frameOf, isDark, NEAREST, pinButton, type Box, type Options, type Pin } from "./view";
 
 const CARD = 520;
 /** Between the pin and the card. */
@@ -85,6 +85,9 @@ export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTM
   for (const type of ["geolocate", "outofmaxbounds", "error"]) geolocate.on(type, (e: { code?: number }) => o.onLocated(e.code === 1));
   map.keyboard.disableRotation();
   map.on("click", o.onEmpty);
+  /** The visitor has moved the map themselves. */
+  let moved = false;
+  map.on("movestart", (e: { originalEvent?: unknown }) => e.originalEvent && (moved = true));
   let outlined: string[] = [];
   let ready = false;
   const chosen = (): FilterSpecification => ["in", ["get", "id"], ["literal", outlined]];
@@ -168,7 +171,11 @@ export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTM
       map.redraw();
     },
     /** Looks for where the visitor is; false: the map is not ready to. */
-    locate: (): boolean => geolocate.trigger(),
+    locate: (): boolean => ((moved = true), geolocate.trigger()),
+    /** Opens on the box of the pins first shown, unless the visitor has already moved it. */
+    frame(box: Box): void {
+      if (!moved) map.fitBounds(box, { padding: o.padding(), maxZoom: NEAREST, duration: 0 });
+    },
     areas(ids: string[]): void {
       outlined = ids;
       outline();

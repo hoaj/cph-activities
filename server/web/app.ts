@@ -5,7 +5,7 @@ import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
 import { createPicture } from "./picture";
 import { ageName, cardBack, AREAS, choiceFrom, choiceLink, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inAddressBar, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
-import { isDark } from "./view";
+import { boxOf, isDark, type Box, type Pin } from "./view";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -329,6 +329,8 @@ async function load(): Promise<void> {
   // the shared event was not in what was last seen, and another has been opened since: that one stays
   if (isOpen()) linked = null;
   openLinked();
+  // the answer was what is already shown, or the shared event is no more
+  if (!framed) select();
 }
 function show(got: Day, tag: string | null): void {
   etag = tag;
@@ -576,6 +578,7 @@ function choose(d: string | null): Promise<void> {
 /** «Hele byen», or an area added or taken away under «Hvor skal det være?»; the map shows them. */
 function pickArea(id: string): void {
   areas = id === "all" ? [] : AREAS.map((a) => a.id).filter((a) => (a === id) !== areas.includes(a));
+  framed = true;
   clear();
   render();
   map?.areas(areas);
@@ -612,7 +615,12 @@ themeButton.onclick = () => {
   store(THEME_KEY, isDark() === systemDark.matches ? "" : isDark() ? "dark" : "light");
 };
 systemDark.addEventListener("change", () => !stored(THEME_KEY) && setTheme(systemDark.matches));
-$("zoom-out").onclick = () => map?.areas(areas);
+$("zoom-out").onclick = () => {
+  // out to the areas, or the city: not back to the pins it opened on
+  framed = true;
+  openedOn = null;
+  map?.areas(areas);
+};
 // a crosshair: where the visitor is; faint while it is looked for, and off once they have said no
 const locate = $<HTMLButtonElement>("locate");
 locate.prepend(icon(TOOL_ICON, '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'));
@@ -1129,12 +1137,30 @@ function renderCard(pinMap: Map<string, Event[]>): void {
     if (focused !== null) ([card, ...presses].find((el) => nameOf(el) === focused) ?? presses[0])?.focus({ preventScroll: true });
   }
 }
+/** The map opens on the pins first shown, unless a card or a place is opened before them; true: it has, and nothing frames it again. */
+let framed = false;
+/** The box it opened on, and the areas chosen then. */
+let openedOn: { box: Box; areas: string[] } | null = null;
+function frameOnce(pins: Pin[]): void {
+  if (framed || !map) return;
+  if (isOpen()) return void (framed = true);
+  // a shared event or place still on its way, or nothing to show yet
+  if (linked || linkedPlace || !(multi() ? week?.state === "done" : data)) return;
+  // the day as it was last seen here may have other pins than the answer still on its way
+  framed = multi() || asked === null;
+  const box = boxOf(pins);
+  if (!box) return;
+  openedOn = { box, areas };
+  map.frame(box);
+}
 /** Each pin in the colour of its first event's category, with a ring when one goes on now. */
 function renderPins(pinMap: Map<string, Event[]>): void {
   const on = placeOf(eventOf(eventId))?.id ?? placeId;
   const going = (at: Event[]) => !multi() && !venue && isToday() && at.some((e) => stateOf(e, now) === "going");
   const places = placesNow();
-  map?.pins([...pinMap].map(([id, at]) => ({ place: places.get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) })));
+  const shown = [...pinMap].map(([id, at]) => ({ place: places.get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) }));
+  map?.pins(shown);
+  frameOnce(shown);
 }
 function render(): void {
   marks();
@@ -1293,7 +1319,11 @@ async function goLive(): Promise<void> {
       map = drawn;
       $("map").inert = false;
       // what was chosen while it loaded
-      if (areas.length) map.areas(areas);
+      if (areas.length) {
+        map.areas(areas);
+        // the areas it opened with leave it at the pins; those chosen since move it
+        if (openedOn?.areas === areas) map.frame(openedOn.box);
+      }
       const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
       if (p?.point) map.show(p, !opener?.place, PHONE.matches || venue ? 0 : 250);
       select();
@@ -1308,6 +1338,8 @@ async function goLive(): Promise<void> {
     $("map").replaceChildren();
     $("map").className = "";
     $("zoom-out").hidden = true;
+    // nor can it be zoomed out: the whole city, or the areas, again
+    picture.map.areas([]);
     locate.hidden = true;
   }
 }
