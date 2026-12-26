@@ -1,6 +1,7 @@
 import type { City } from "../city";
 import areasSimple from "./areas-simple.geojson" with { type: "json" };
 import areas from "./areas.geojson" with { type: "json" };
+import facebookPages from "./facebook-pages.json";
 import map from "./map.json";
 import places from "./places.json";
 import sources from "./sources";
@@ -11,7 +12,7 @@ const NOTHING = { type: "FeatureCollection", features: [] };
 const SVENDBORG: City = {
   id: "svendborg",
   sources,
-  facebookPages: [],
+  facebookPages,
   words: {
     da: { short: "svendborg", name: "Svendborg", at: "i Svendborg", around: "i Svendborg og omegn" },
     en: { short: "svendborg", name: "Svendborg", at: "in Svendborg", around: "in and around Svendborg" },

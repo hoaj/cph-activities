@@ -1,7 +1,8 @@
 /** Events read from Instagram posts by the instagram skill. Values are planted. */
 import { describe, expect, test } from "bun:test";
 import { itemsOf } from "../../src/collect/sources";
-import { SOURCES } from "../../src/collect/types";
+import KBH from "../../cities/kbh";
+import { sourcesOf } from "../../src/collect/types";
 
 const DATE = "2030-12-20";
 const row = (over: Record<string, unknown> = {}) => ({
@@ -10,7 +11,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 });
 
 describe("instagram", () => {
-  test("is a source, the last to lead an event", () => expect(SOURCES.at(-1)).toBe("instagram"));
+  test("is a source, the last to lead an event", () => expect(sourcesOf(KBH).at(-1)).toBe("instagram"));
 
   test("a quiz at its bar, linking to the post; only the asked day", () => {
     expect(itemsOf("instagram", { events: [row(), row({ date: "2030-12-21" })] }, DATE)).toEqual([

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { createDays, type Day } from "../../src/api";
-import { SOURCES } from "../../src/collect/types";
+import KBH from "../../cities/kbh";
+import { sourcesOf } from "../../src/collect/types";
 import type { Row } from "../../src/events";
 import { Store } from "../../src/store";
 import { DAY, row } from "../events/helpers";
@@ -29,7 +30,7 @@ describe("a day", () => {
     expect(day.events).toEqual([
       { id: "kultunaut:1@2026-12-05T19:00", title: "Planted concert", start: "2026-12-05T19:00", end: "2026-12-05T21:00", placeId: "a:planted gade 1", price: { kind: "known", min: 50, max: 100, text: null }, soldOut: false, description: "Planted text.", home: null, links: [{ source: "kultunaut", url: "https://example.test/1" }], analysis: null },
     ]);
-    expect(day.collectedAt.map((c) => c.source)).toEqual([...SOURCES]);
+    expect(day.collectedAt.map((c) => c.source)).toEqual(sourcesOf(KBH));
     expect(day.collectedAt.filter((c) => c.at)).toEqual([{ source: "kultunaut", at: AT, ok: true }]);
   });
   test("an event at an address another place's name is shown for has its own place's name; one of that name has none (#309)", () => {
