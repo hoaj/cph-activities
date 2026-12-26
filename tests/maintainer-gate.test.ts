@@ -35,6 +35,8 @@ beforeAll(() => {
   put(INDEX, 'import shop from "../../src/collect/sources/shop";\n\nconst ALL = {\n  // venues\n  vega,\n  shop,\n};\nexport default ALL;\n');
   put("skills/cities.ts", "1\\n");
   put("server/src/collect/sources/index.ts", "1\n");
+  put("server/cities/kbh/index.ts", "1\n");
+  put("server/cities/city.ts", "1\n");
   put("server/cities/kbh/facebook-pages.json", "[]\n");
   put("server/src/app.ts", "1\n");
   put(ANALYSIS, readFileSync(join(import.meta.dir, "..", ANALYSIS), "utf8"));
@@ -114,6 +116,8 @@ describe("asks the maintainer", () => {
     ["a source filtered out after ALL", () => swap(INDEX, "export default ALL", 'export default Object.fromEntries(Object.entries(ALL).filter(([s]) => s !== "shop"))'), "more than a source's import and line changed"],
     ["what a city is", () => put("skills/cities.ts", "2\\n"), "decides which events belong on the map"],
     ["a source filtered out where the server reads the lists", () => put("server/src/collect/sources/index.ts", "2\n"), "what the server makes of the cities' sources"],
+    ["a source filtered out in the city's own file", () => put("server/cities/kbh/index.ts", "2\n"), "what the server makes of the cities' sources"],
+    ["a source hidden behind a form feed in a comment", () => swap(INDEX, '  shop,\n', '  // calendars\f  shop,\n'), "the source shop removed"],
     ["two sources on a line", () => swap(INDEX, '  shop,', '  fresh, shop,'), "the source shop removed"],
     ["a source's line that is another's", () => swap(INDEX, '  shop,', '  shop: vega,'), "the source shop removed"],
     ["ALL unreadable", () => swap(INDEX, "const ALL", "let ALL"), "ALL can no longer be read"],

@@ -79,7 +79,7 @@ export const postcodeOf = (s: string | null): string | null => s?.match(/\b(\d{4
 export const postcodeInText = (s: string | null): string | null => s?.match(/\d+\s?[a-zæøå]?,\s*(\d{4})\s+\p{L}/iu)?.[1] ?? null;
 
 /** Names that put a place without a postcode in the city. */
-const NAMES: Record<CityId, RegExp> = {
+export const NAMES: Record<CityId, RegExp> = {
   kbh: /k[øo]benhavn|\bkbh\b|copenhagen|frederiksberg|vanløse|valby|brønshøj|husum|nørrebro|østerbro|vesterbro|amager|sydhavn|nordvest|bispebjerg|christianshavn|islands brygge|ørestad|nordhavn|indre by|kongens enghave/i,
   svendborg: /svendborg|thurø|tåsinge|troense|vester skerninge|ollerup|stenstrup|kirkeby|skårup|vejstrup|oure|gudme|gudbjerg|hesselager|lundeborg/i,
 };
