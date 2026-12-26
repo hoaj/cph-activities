@@ -29,7 +29,7 @@ const row = z.object({
 export default defineCommand({
   name: "event list",
   summary:
-    "Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej) and Sauna Club Sydhavn: each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book",
+    "Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej), Sauna Club Sydhavn and Analog Sauna (Nordhavn): each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book",
   args: z.object({
     from: isoDate.optional().describe("first date a session is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date a session is on, YYYY-MM-DD (default: the same as --from)"),

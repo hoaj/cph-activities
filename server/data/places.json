@@ -79,6 +79,7 @@
   { "key": "a:bådehavnsgade 12", "name": "Innercise Sydhavn", "lat": 55.644519, "lng": 12.539453 },
   { "key": "a:jernbane allé 45", "name": "Innercise Vanløse", "lat": 55.687767, "lng": 12.489636 },
   { "key": "a:christian langes plads 7", "name": "Sauna Club Sydhavn", "lat": 55.65569, "lng": 12.560306 },
+  { "key": "a:færgehavnsvej 35", "name": "Analog Sauna", "lat": 55.718391, "lng": 12.598026 },
   { "key": "a:havkajakvej 8", "name": "Inipi Amagerstrand", "lat": 55.649371, "lng": 12.645843 },
   { "key": "a:helgesvej 29", "name": "Frederiksberg Svømmehal", "lat": 55.68456, "lng": 12.532187 },
   { "key": "a:tietgensgade 65", "name": "DGI Byen", "lat": 55.670058, "lng": 12.565019 },
