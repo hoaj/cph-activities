@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import eventList from "../src/commands/event-list";
-import { addDays, cardDay, copenhagenOf, endOf, idOf, inCopenhagen, meetingPoint, minutesOf, placeOf, slugOf, toRow, type Card, type Page } from "../src/lib/activities";
+import { addDays, cardDay, copenhagenOf, endOf, idOf, isIn, meetingPoint, minutesOf, placeOf, slugOf, toRow, type Card, type Page } from "../src/lib/activities";
 import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import site from "../src/site";
@@ -101,8 +101,8 @@ describe("parsing", () => {
     expect(cardDay(null, "2030-12-16")).toBeNull();
   });
   test("Copenhagen: the city in either language, a postcode with it, Frederiksberg and the districts; not the suburbs", () => {
-    for (const p of ["Copenhagen", "København", "2150 København", "1653 København", "Frederiksberg", "Vesterbro/Kongens Enghave", "Nørrebro", "Amager Vest", "Amager", "Islands Brygge", "Ørestaden", "Refshaleøen", "Nordvest", "Sundby", "Kbh", "2200 N", "2500 Valby"]) expect(inCopenhagen(p)).toBe(true);
-    for (const p of ["Lyngby", "Gentofte Municipality", "Hadsund", "Oslo", "Kastrup", "Amagerbrogade", "2801 Alaskan Wy", "3300 Rickenbacker Cswy", "2800 Kongens Lyngby", null]) expect(inCopenhagen(p)).toBe(false);
+    for (const p of ["Copenhagen", "København", "2150 København", "1653 København", "Frederiksberg", "Vesterbro/Kongens Enghave", "Nørrebro", "Amager Vest", "Amager", "Islands Brygge", "Ørestaden", "Refshaleøen", "Nordvest", "Sundby", "Kbh", "2200 N", "2500 Valby"]) expect(isIn("kbh", p)).toBe(true);
+    for (const p of ["Lyngby", "Gentofte Municipality", "Hadsund", "Oslo", "Kastrup", "Amagerbrogade", "2801 Alaskan Wy", "3300 Rickenbacker Cswy", "2800 Kongens Lyngby", null]) expect(isIn("kbh", p)).toBe(false);
   });
   test("a card's place is the line after its day that is no distance or pace; null when there is none", () => {
     expect(placeOf(["Sat 19 Dec · 10:00", "Copenhagen", "5 km · 30 min · 6 min/km"])).toBe("Copenhagen");
@@ -138,7 +138,7 @@ describe("parsing", () => {
   });
   test("a row: free, capacity, organiser, meeting point; without a pin line the organiser is the venue", () => {
     const c: Card = { href: "/activities/social-run-12", title: "Social Run", meta: ["Sat 1 Jun · 10:00", "Copenhagen"], pills: ["Running", "Social"], organiser: "Card Org" };
-    expect(toRow("social-run-12", event() as Page, c)).toEqual({
+    expect(toRow("social-run-12", event() as Page, c, "kbh")).toEqual({
       id: "12",
       title: "Social Run",
       date: "2030-06-01",
@@ -161,9 +161,9 @@ describe("parsing", () => {
       ticketUrl: null,
       description: "Join us for a social 5K.\n\n📍 Mokkariet, Jagtvej 72\n⏰ 10:00",
     });
-    const bare = toRow("x-1", event({ description: "Weekly run.", organizer: undefined, maximumAttendeeCapacity: undefined, offers: { availability: "https://schema.org/SoldOut" }, eventStatus: "https://schema.org/EventCancelled" }) as Page, c)!;
-    expect(toRow("x-1", event({ maximumAttendeeCapacity: 0 }) as Page, c)!.capacity).toBeNull();
-    expect(toRow("x-1", event({ maximumAttendeeCapacity: 12.5 }) as Page, c)!.capacity).toBeNull();
+    const bare = toRow("x-1", event({ description: "Weekly run.", organizer: undefined, maximumAttendeeCapacity: undefined, offers: { availability: "https://schema.org/SoldOut" }, eventStatus: "https://schema.org/EventCancelled" }) as Page, c, "kbh")!;
+    expect(toRow("x-1", event({ maximumAttendeeCapacity: 0 }) as Page, c, "kbh")!.capacity).toBeNull();
+    expect(toRow("x-1", event({ maximumAttendeeCapacity: 12.5 }) as Page, c, "kbh")!.capacity).toBeNull();
     expect(bare).toMatchObject({ venue: "Card Org", address: null, organiser: "Card Org", capacity: null, soldOut: true, cancelled: true, free: true, priceDKK: null });
   });
 });
@@ -193,6 +193,14 @@ describe("event list", () => {
       ["4", "Run & Sauna", day, "19:00", "Analog Sauna", "Færgehavnsvej 35, 2150 Nordhavn"],
     ]);
     expect(eventList.output!.safeParse(out).success).toBe(true);
+  });
+
+  test("--city: another city's activities alone, by town or postcode; no other page is read", async () => {
+    const more = [...cards, card({ slug: "harbour-run-8", title: "Harbour Run", day: shown(day), place: "Svendborg" }), card({ slug: "island-run-9", day: shown(day), place: "5700 Sv" }), card({ slug: "odense-run-10", day: shown(day), place: "5000 Odense" })];
+    const page = (name: string) => html(activityPage(event({ name, startDate: instant(day, "10:00") })));
+    const { out, paths } = await run(siteOf(more, { "harbour-run-8": page("Harbour Run"), "island-run-9": page("Island Run") }), { from: day, city: "svendborg" });
+    expect(paths).toEqual(["/activities", "/activities/harbour-run-8", "/activities/island-run-9"]);
+    expect(out.events.map((e: any) => [e.title, e.area])).toEqual([["Harbour Run", "svendborg"], ["Island Run", "svendborg"]]);
   });
 
   test("a card day off by one still reads the page, and the page's own start decides the day", async () => {

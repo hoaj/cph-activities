@@ -1,11 +1,12 @@
 import { z } from "zod";
+import { CITY_HELP, CITY_IDS } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import { Failure } from "../runtime/envelope";
 import { driftFingerprint } from "../runtime/fingerprint";
 import getActivity from "../operations/getActivity";
 import listActivities from "../operations/listActivities";
 import site from "../site";
-import { addDays, cardDay, countOf, inCopenhagen, isRealDate, placeOf, slugOf, toRow, type Card, type Page, type Row } from "../lib/activities";
+import { addDays, cardDay, countOf, isIn, isRealDate, placeOf, slugOf, toRow, type Card, type Page, type Row } from "../lib/activities";
 
 /** Activity pages read at most in one run, one at a time: a day takes a few, the whole list some twenty. */
 const MAX_PAGES = 40;
@@ -34,11 +35,12 @@ async function readPage(read: () => Promise<{ event: Page }>): Promise<{ page?: 
 export default defineCommand({
   name: "event list",
   summary:
-    "Public CYKOM activities in Copenhagen and Frederiksberg on a day or period, soonest first: free drop-in run-club runs, rides and other group activities, with start and end, meeting point when the text names one, organiser, capacity, state and the activity's page",
+    "Public CYKOM activities in Copenhagen and Frederiksberg, or in another city with --city, on a day or period, soonest first: free drop-in run-club runs, rides and other group activities, with start and end, meeting point when the text names one, organiser, capacity, state and the activity's page",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: the same as --from)"),
     includeCancelled: z.boolean().default(false).describe("also activities CYKOM marks as cancelled or postponed"),
+    city: z.enum(CITY_IDS).default("kbh").describe(CITY_HELP),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most activities to return (default 40)"),
   }),
   uses: [listActivities, getActivity],
@@ -90,7 +92,7 @@ export default defineCommand({
     for (const card of list.cards) {
       const place = placeOf(card.meta);
       // a card that names no place is read, and its page's place decides
-      if (place && !inCopenhagen(place)) continue;
+      if (place && !isIn(args.city, place)) continue;
       const slug = slugOf(card.href);
       if (!slug) {
         unreadable++;
@@ -127,9 +129,9 @@ export default defineCommand({
           unreadable++;
           continue;
         }
-        if (!inCopenhagen(where)) continue;
+        if (!isIn(args.city, where)) continue;
       }
-      const row = toRow(slug, outcome.page, card);
+      const row = toRow(slug, outcome.page, card, args.city);
       if (!row) unreadable++;
       else if (row.date >= from && row.date <= to) rows.push(row);
     }
