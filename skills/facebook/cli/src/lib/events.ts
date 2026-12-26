@@ -61,7 +61,7 @@ export function pagePath(s: string): string | null {
 
 /** By the postcode, the four digits before a town's name: "Frederiksgade 2, 5700 Svendborg". */
 function areaOf(address: string | null): CityId | null {
-  const postcode = address?.match(/\b\d{4}(?= \p{L})/u)?.[0];
+  const postcode = address?.match(/\b\d{4}(?= \p{L})/gu)?.at(-1);
   return (Object.keys(CITIES) as CityId[]).find((city) => inCity(city, postcode)) ?? null;
 }
 
