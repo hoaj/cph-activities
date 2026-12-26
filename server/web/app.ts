@@ -616,8 +616,8 @@ themeButton.onclick = () => {
 };
 systemDark.addEventListener("change", () => !stored(THEME_KEY) && setTheme(systemDark.matches));
 $("zoom-out").onclick = () => {
-  // out to the areas, or the city: not back to the pins it opened on
-  framed = true;
+  // out to the areas, or the city: not back to the pins it opened on, nor to those a filter leaves
+  framed = zoomedOut = true;
   openedOn = null;
   map?.areas(areas);
 };
@@ -1154,6 +1154,18 @@ function frameOnce(pins: Pin[]): void {
   openedOn = { box, areas };
   map.frame(box);
 }
+/** The pins on the map, by their places; the map is framed on others when a filter changes them. */
+let pinsShown = "";
+/** The visitor has zoomed out with the map's button: what it shows is their own choice. */
+let zoomedOut = false;
+/** Once it has opened, the map follows the pins a filter, a day or a time leaves, until the visitor moves it themselves (map.ts); not while a card or a place is open. */
+function refit(pins: Pin[]): void {
+  const key = pins.map((p) => p.place.id).sort().join();
+  if (key === pinsShown) return;
+  pinsShown = key;
+  const box = boxOf(pins);
+  if (framed && !zoomedOut && !isOpen() && box) map?.frame(box, true);
+}
 /** Each pin in the colour of its first event's category, with a ring when one goes on now. */
 function renderPins(pinMap: Map<string, Event[]>): void {
   const on = placeOf(eventOf(eventId))?.id ?? placeId;
@@ -1161,6 +1173,7 @@ function renderPins(pinMap: Map<string, Event[]>): void {
   const places = placesNow();
   const shown = [...pinMap].map(([id, at]) => ({ place: places.get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) }));
   map?.pins(shown);
+  refit(shown);
   frameOnce(shown);
 }
 function render(): void {
