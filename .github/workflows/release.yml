@@ -33,7 +33,7 @@ env:
 jobs:
   plan:
     if: github.ref == 'refs/heads/main'
-    environment: drift-fixer # holds hvaskerder-bot's key
+    environment: maintainer # holds hvaskerder-bot's key
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:

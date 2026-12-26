@@ -26,7 +26,7 @@ jobs:
           && !github.event.comment.performed_via_github_app && !contains(github.event.comment.body, '<!-- maintainer') && !startsWith(github.event.comment.body, '<!-- cph-drift -->'))
         || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
-    environment: drift-fixer
+    environment: maintainer
     timeout-minutes: 15
     permissions:
       contents: read
@@ -46,8 +46,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          ROUTINE: ${{ vars.DRIFT_FIXER_ROUTINE }}
-          ROUTINE_TOKEN: ${{ secrets.DRIFT_FIXER_ROUTINE_TOKEN }}
+          ROUTINE: ${{ vars.MAINTAINER_ROUTINE }}
+          ROUTINE_TOKEN: ${{ secrets.MAINTAINER_ROUTINE_TOKEN }}
         run: |
           if ! work="$(maintainer/next --peek)"; then echo "Not started: ${work:-the issues could not be read}" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; fi
           # No text: the routine reads the issues itself (maintainer/next).

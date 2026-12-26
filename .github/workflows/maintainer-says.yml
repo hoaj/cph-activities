@@ -17,7 +17,7 @@ permissions: {}
 jobs:
   say:
     runs-on: ubuntu-latest
-    environment: drift-fixer
+    environment: maintainer
     timeout-minutes: 5
     steps:
       - id: bot
