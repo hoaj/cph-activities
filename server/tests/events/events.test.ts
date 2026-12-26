@@ -118,11 +118,10 @@ describe("a season's every-week event on a holiday, with the season's hours", ()
     ["no season", "2026-12-26", "Every Saturday at the square.", {}],
     ["no weekly pattern", "2026-12-26", "A Christmas market, open until December ends.", {}],
     ["a venue's own listing", "2026-12-26", "Every Saturday through to December.", { source: "kultunaut" as const }],
+    ["another thing's season", "2026-12-31", "Every Thursday at the bar. The exhibition runs until January.", {}],
+    ["a Boxing Day session the text announces", "2026-12-26", "A theme each Saturday in December. This session is the 80's.", { time: null, endTime: null }],
   ])("%s stays", (_, date, description, over) => {
     expect(market(date, description, over)).toHaveLength(1);
-  });
-  test("Boxing Day is a holiday for an every-week event with no start too", () => {
-    expect(market("2026-12-26", "Every Saturday at the square.", { time: null, endTime: null })).toEqual([]);
   });
 });
 
