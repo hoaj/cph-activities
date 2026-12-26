@@ -23,18 +23,23 @@ export const at = (def: SourceDef, ...args: string[]): SourceDef => ({ ...def, a
 /** A source whose answer reaches beyond the city (a list of the whole country, a circle on the map): only a row that says it is in the city counts. */
 export const only = (def: SourceDef, ...args: string[]): SourceDef => ({ ...def, args, onlyHere: true });
 
-/** "Assensvej 13, 5771 Stenstrup": four digits before a town, the last ones when there are more. */
-const postcodeIn = (address: string | null): string | null => [...(address ?? "").matchAll(/(?<!\d)\d{4}(?=\s+\p{L})/gu)].at(-1)?.[0] ?? null;
+/** Every number that can be a postcode: "Assensvej 13, 5771 Stenstrup", "DK-2100", "2200N". A house number or a year can be among them. */
+const postcodesIn = (text: string | null | undefined): number[] => [...(text ?? "").matchAll(/(?<!\d)[1-9]\d{3}(?!\d)/g)].map(Number);
+/** Those of an address: each before a town's name. */
+const inAddress = (address: string | null): number[] => postcodesIn([...(address ?? "").matchAll(/(?<!\d)\d{4}(?=\s+\p{L})/gu)].join(" "));
 
 /**
- * The items that are in the city: by their point or by their postcode, as either can be off along the border. One whose
- * postcode is another town's is not; one that gives no postcode is, unless its source reaches beyond the city (`only`).
+ * The items that are in the city: by their point or by a postcode, as either can be off along the border. One whose
+ * postcodes are all another town's is not; one that gives none is, unless its source reaches beyond the city (`only`).
+ * What `only` keeps is the city's, whatever the skill calls its area: "outside" in a skill is outside Copenhagen.
  */
 export function here(city: City, source: Source, items: Item[]): Item[] {
   const { onlyHere } = city.sources[source]!;
-  return items.filter((i) => {
-    const postcode = i.postcode || postcodeIn(i.address);
-    const n = Number(postcode);
-    return (!!i.point && city.contains(i.point)) || (postcode ? city.postcodes.some((p) => (typeof p === "number" ? p === n : p[0] <= n && n <= p[1])) : !onlyHere);
+  const has = (n: number) => city.postcodes.some((p) => (typeof p === "number" ? p === n : p[0] <= n && n <= p[1]));
+  const kept = items.filter((i) => {
+    const own = postcodesIn(i.postcode);
+    const codes = own.length ? own : inAddress(i.address);
+    return (!!i.point && city.contains(i.point)) || (codes.length ? codes.some(has) : !onlyHere);
   });
+  return onlyHere ? kept.map((i) => ({ ...i, area: city.id })) : kept;
 }

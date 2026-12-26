@@ -40,7 +40,7 @@ export interface CollectorOptions {
   pagePauseMs?: number;
   /** Between two Facebook pages. Default 5 seconds. */
   facebookPauseMs?: number;
-  /** The Facebook pages to follow. Default: server/data/facebook-pages.json. */
+  /** The Facebook pages to follow. Default: server/cities/kbh/facebook-pages.json. */
   facebookPages?: readonly string[];
   /** A proxy (http://user:password@host:port) that Facebook's pages are read through while Facebook walls the server's own address, and the sources marked `throughProxy` always. */
   facebookProxy?: string;

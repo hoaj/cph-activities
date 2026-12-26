@@ -7,6 +7,7 @@ import { at, here, only, type City } from "../cities/city";
 import KBH from "../cities/kbh";
 import { fetchDay } from "../src/collect/fetch-day";
 import { base } from "../src/collect/normalise";
+import { inScope } from "../src/events/scope";
 import instagram from "../src/collect/sources/instagram";
 import kultunaut from "../src/collect/sources/kultunaut";
 import loppemarkeder from "../src/collect/sources/loppemarkeder";
@@ -31,7 +32,7 @@ async function both(source: "kultunaut" | "loppemarkeder", answer: (url: URL) =>
       asked.length = 0;
       const r = await fetchDay(source, DATE, { city, deps: { fetch: f, stateRoot, retryDelays: [] } });
       expect(r.errors).toEqual([]);
-      return { titles: r.items.map((i) => i.title), asked: [...asked] };
+      return { items: r.items, titles: r.items.map((i) => i.title), asked: [...asked] };
     };
     return { kbh: await of(KBH), svendborg: await of(SVENDBORG) };
   } finally {
@@ -48,6 +49,8 @@ test("a list of the whole country gives each city its own", async () => {
   expect(kbh.titles).toEqual(["Planted 1"]);
   // not the one in Odense, nor the one that does not say where
   expect(svendborg.titles).toEqual(["Planted 2"]);
+  // and its page would show it: "outside" in the skill is outside Copenhagen
+  expect(svendborg.items.map((i) => [i.area, inScope(i)])).toEqual([["svendborg", true]]);
 });
 
 test("a calendar that searches by place is asked for each city's", async () => {
@@ -73,6 +76,13 @@ test("in the city by its point or its postcode; one that does not say is, unless
     // a point that is off, or a postcode across the border: the other one says it is here
     [{ point: inKbh, postcode: "2650" }, true, false],
     [{ point: inSvendborg, postcode: "2100" }, true, true],
+    // written in other ways, or no postcode at all
+    [{ postcode: "DK-2100" }, true, false],
+    [{ postcode: "2100 København Ø" }, true, false],
+    [{ address: "Nørrebrogade 1, 2200N", postcode: "2200N" }, true, false],
+    [{ postcode: "0" }, true, false],
+    // a year before a word is no other town
+    [{ address: "Fælledparken, 2100 København Ø - sæson 2030 program" }, true, false],
     // a house number of four digits is no postcode
     [{ address: "Industrivej 5700" }, true, false],
   ];

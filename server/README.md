@@ -139,7 +139,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 A skill knows its website, and the city knows the place, so one skill serves every city. The skill is asked for the city in the website's own terms, says where each event is, and keeps Copenhagen as what it answers with when nobody names a place. `server/cities/<city>/` holds the rest:
 
 - **`sources.ts`**: the city's sources. One that only holds the city's own events is its name alone (`vega`). `at(kultunaut, "--area", "Svendborg")` asks a source that searches by place for the city's. `only(loppemarkeder, "--include-outside")` is for an answer that reaches beyond the city, a list of the whole country or a circle on the map: only a row that says it is in the city counts.
-- **`index.ts`**: the city's postcodes and its boundary. `here` (`city.ts`) keeps a row whose point or postcode (the row's own, or the one in its address) is in the city, and drops one whose postcode is another town's. No skill needs a filter of its own.
+- **`index.ts`**: the city's postcodes and its boundary. `here` (`city.ts`) keeps a row whose point or postcode (the row's own, or one in its address) is in the city, and drops one whose postcodes are all another town's. No skill needs a filter of its own.
 - **`facebook-pages.json`**: the pages to follow.
 
 Skills that reach beyond Copenhagen today:
@@ -150,10 +150,11 @@ Skills that reach beyond Copenhagen today:
 | billetto | `only(…, "--near", "<lat>,<lng>", "--radius-km", "15")` |
 | loppemarkeder, teaterbilletter | `only(…, "--include-outside")` |
 | facebook | the city's own `facebook-pages.json` |
-| instagram, yogo, parkrun, quizforliv, tophaandbold | `only(…)`, once the city's places are in the skill's list with their addresses |
+| yogo, parkrun, quizforliv, tophaandbold | first the city's places in the skill's list, each with a point or a postcode; then `only(…)`, in Copenhagen's list too |
+| instagram | first a city for each account in the skill's list: a post that names another place has no address |
 | cykom, swingshoes, luma, salsavida, tangodk | read more than Copenhagen but keep only it: they get a flag when a city needs them |
 
-What is still Copenhagen's alone: the page, the map, the geocoder, the analysis's prompt and the collector, which reads `kbh`.
+What is still Copenhagen's alone: the page, the map, the geocoder, the analysis's prompt, and the collector, which reads `kbh` and knows only the sources Copenhagen has (`Source`): a venue that only another city has comes with that city's page.
 
 ## toEvents
 
