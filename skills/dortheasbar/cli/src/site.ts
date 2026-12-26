@@ -11,7 +11,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "dortheasbar",
   repo: "hoaj/cph-activities",
-  version: "0.74.4",
+  version: "0.74.5",
   generatedWith: "0.35.3",
   origin: "https://billetter.dortheasbar.dk",
   graphqlPath: "/graphql",

@@ -2,7 +2,7 @@
 name: empirebio
 description: Use when the user asks for a special film evening at the cinema Empire Bio (Guldbergsgade 29F, Nørrebro, Copenhagen N), such as a preview (forpremiere), a film club with a host, a screening with a guest or a panel, an author talk, a concert film, a listening session or a baby or dog screening, or what is on there on a day, a weekend or in a period. Reads the cinema's own events page on empirebio.dk, with date, start, text and the ticket link; not the ordinary film programme. Read only.
 ---
-<!-- version: 0.74.4 -->
+<!-- version: 0.74.5 -->
 
 # empirebio
 

@@ -2,7 +2,7 @@
 name: tangodk
 description: Use when the user wants to dance tango or see tango danced in Copenhagen or Frederiksberg, asks for a milonga or a practica, or what tango there is on a day, a weekend or in the coming weeks. Reads tango.dk's calendar of milongas (social evenings of Argentine tango) and practicas (practice sessions), such as Casa Milonga, Tangoamor in Kuppelsalen, Taba Tango, Tangoforeningens practica and Rub'a'Dub on Christiania, with start, end and place. Read only.
 ---
-<!-- version: 0.74.4 -->
+<!-- version: 0.74.5 -->
 
 # tangodk
 

@@ -2,7 +2,7 @@
 name: polomaps
 description: Use when the user asks what is on in Copenhagen that restaurants, bars, small venues and cinemas announce on Instagram (dinners, tastings, concerts, quiz nights, workshops), or what Polomaps (polomaps.com) lists on a day, a weekend or in a period. Reads Polomaps' Copenhagen events; every row links to the event's Instagram post (or the account), never to polomaps.com. Read only.
 ---
-<!-- version: 0.74.4 -->
+<!-- version: 0.74.5 -->
 
 # polomaps
 
