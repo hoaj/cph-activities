@@ -1,0 +1,23 @@
+{
+  "task": "event-list",
+  "startPath": "/",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "sydfynskalenderen.dk",
+      "path": "/",
+      "file": "GET-root.shape.json",
+      "pages": [
+        "/"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
