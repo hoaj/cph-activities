@@ -1,10 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import KBH from "../cities/kbh";
 import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
-import { CATEGORIES, createPages, createShared, eventHtml, eventPagePath, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml, sharedHtml, sharedPlaceHtml, withLang } from "../src/seo";
+import { CATEGORIES, createPages, createShared, eventHtml, eventPagePath, isoCopenhagen, landingDays, landingHtml, llmsTxt, robotsTxt, sitemapXml, sharedHtml, sharedPlaceHtml, withLang } from "../src/seo";
 import { da } from "../web/i18n";
 
+const ORIGIN = "https://kbh.hvaskerder.dk";
 const event = (over: Partial<Event>): Event => ({
   id: "kulturkbh:1@2026-12-11T19:00", title: "Julekoncert", start: "2026-12-11T19:00", end: "2026-12-11T21:00", placeId: "p1",
   price: { kind: "known", min: 150, max: 250, text: "150-250 kr." }, soldOut: false, description: "Kor og orgel.", home: "https://example.dk/jul", links: [],
@@ -50,7 +52,7 @@ test("Copenhagen's time with its offset, winter and summer", () => {
 });
 
 describe("a page", () => {
-  const html = landingHtml("i-dag", [day], "da");
+  const html = landingHtml(KBH, "i-dag", [day], "da");
 
   test("canonical to itself, with the pair named by hreflang", () => {
     expect(html).toContain('<html lang="da">');
@@ -90,25 +92,25 @@ describe("a page", () => {
   });
 
   test("the answers name what is still to come", () => {
-    const later = ldOf(landingHtml("i-dag", [day], "da", "2026-12-11T12:00"))["@graph"][2].mainEntity[0].acceptedAnswer.text;
+    const later = ldOf(landingHtml(KBH, "i-dag", [day], "da", "2026-12-11T12:00"))["@graph"][2].mainEntity[0].acceptedAnswer.text;
     expect(later).toContain("Julekoncert");
     expect(later).not.toContain("Børneteater");
   });
 
   test("a place's name once, when its address begins with it", () => {
     const named = { ...day, places: [{ ...day.places[0]!, name: "Kanalhuset", address: "Kanalhuset, Overgaden Oven Vandet 62A" }, day.places[1]!] };
-    expect(landingHtml("i-dag", [named], "da")).toContain("<span>Kanalhuset, Overgaden Oven Vandet 62A</span>");
+    expect(landingHtml(KBH, "i-dag", [named], "da")).toContain("<span>Kanalhuset, Overgaden Oven Vandet 62A</span>");
   });
 
   test("the English page says so in its HTML", () => {
-    const en = landingHtml("i-dag", [day], "en");
+    const en = landingHtml(KBH, "i-dag", [day], "en");
     expect(en).toContain('<html lang="en">');
     expect(en).toContain('<link rel="canonical" href="https://kbh.hvaskerder.dk/i-dag?lang=en">');
     expect(en).toContain("<h1>What&#39;s on in Copenhagen today</h1>");
   });
 
   test("/gratis lists only what is free", () => {
-    const free = landingHtml("gratis", [day], "da");
+    const free = landingHtml(KBH, "gratis", [day], "da");
     expect(free).toContain("Børneteater");
     expect(free).not.toContain("Julekoncert");
   });
@@ -124,7 +126,7 @@ describe("an event's own page", () => {
   const [concert] = day.events as [Event];
   const place = day.places[0]!;
   const again = event({ id: "kulturkbh:2@2026-12-12T15:00", title: "JULEKONCERT", start: "2026-12-12T15:00", end: null });
-  const html = eventHtml([{ day: "2026-12-11", event: concert, place }, { day: "2026-12-12", event: again, place }], "da", CATEGORIES);
+  const html = eventHtml(KBH, [{ day: "2026-12-11", event: concert, place }, { day: "2026-12-12", event: again, place }], "da", CATEGORIES);
 
   test("one address for a title at a place, whatever the day; another place's is another", () => {
     expect(eventPagePath(concert)).toMatch(/^\/begivenhed\/julekoncert-[0-9a-f]{8}$/);
@@ -143,20 +145,20 @@ describe("an event's own page", () => {
   });
 
   test("in English, with links that work", () => {
-    const en = eventHtml([{ day: "2026-12-11", event: concert, place }], "en", CATEGORIES);
+    const en = eventHtml(KBH, [{ day: "2026-12-11", event: concert, place }], "en", CATEGORIES);
     expect(en).toContain(`e=${encodeURIComponent(concert.id)}&amp;lang=en"`);
     expect(en).toContain('<a href="/koncerter?lang=en">Concerts in Copenhagen</a>');
   });
 
   test("a source's text is escaped", () => {
-    const bad = eventHtml([{ day: "2026-12-11", event: event({ title: "</script><b>", description: "<img src=x>", links: [{ source: "kulturkbh", url: 'https://example.dk/?a="><b>' }] }), place }], "da");
+    const bad = eventHtml(KBH, [{ day: "2026-12-11", event: event({ title: "</script><b>", description: "<img src=x>", links: [{ source: "kulturkbh", url: 'https://example.dk/?a="><b>' }] }), place }], "da");
     expect(bad).not.toContain("<b>");
     expect(bad).not.toContain("<img src=x>");
   });
 });
 
 describe("a category's page", () => {
-  const page = (path: string) => landingHtml(CATEGORIES.find((c) => c.path === path)!, [day], "da", "2026-12-11T12:00", CATEGORIES);
+  const page = (path: string) => landingHtml(KBH, CATEGORIES.find((c) => c.path === path)!, [day], "da", "2026-12-11T12:00", CATEGORIES);
 
   test("lists its events alone, and answers for today", () => {
     const html = page("koncerter");
@@ -181,17 +183,17 @@ describe("a category's page", () => {
 });
 
 test("robots.txt, the sitemap and llms.txt", () => {
-  expect(robotsTxt()).toContain("Sitemap: https://kbh.hvaskerder.dk/sitemap.xml");
-  const map = sitemapXml();
+  expect(robotsTxt(KBH)).toContain("Sitemap: https://kbh.hvaskerder.dk/sitemap.xml");
+  const map = sitemapXml(KBH);
   expect(map.match(/<url>/g)).toHaveLength(11);
   expect(map).toContain("<loc>https://kbh.hvaskerder.dk/weekend?lang=en</loc>");
-  expect(llmsTxt()).toContain("(https://kbh.hvaskerder.dk/gratis)");
+  expect(llmsTxt(KBH)).toContain("(https://kbh.hvaskerder.dk/gratis)");
 });
 
 describe("served", () => {
   const now = () => Date.parse("2026-12-11T12:00:00Z");
   const days = (d: string) => (d === "2026-12-11" ? asset(JSON.stringify(day), "application/json", "no-cache") : null);
-  const app = createApp({ log: () => {}, days, pages: createPages(days, now), now });
+  const app = createApp({ log: () => {}, cities: { kbh: { days, pages: createPages(KBH, days, now) } }, now });
   const get = (path: string, method = "GET") => app(new Request(`http://localhost${path}`, { method }));
 
   test("a page, in each language, with its own Content-Security-Policy", async () => {
@@ -244,14 +246,14 @@ describe("served", () => {
   test("an event without a time has all its dates, though its id is the same on each", () => {
     const market = event({ id: "visitorservice:77@", title: "Marked", start: null, end: null });
     const three = (d: string) => (["2026-12-11", "2026-12-12", "2026-12-13"].includes(d) ? asset(JSON.stringify({ ...day, day: d, events: [market] }), "application/json", "no-cache") : null);
-    const html = new TextDecoder().decode(createPages(three, now)(eventPagePath(market), "da")!.page.body);
+    const html = new TextDecoder().decode(createPages(KBH, three, now)(eventPagePath(market), "da")!.page.body);
     expect(html.match(/<time>Hele dagen<\/time>/g)).toHaveLength(3);
   });
 
   test("only GET and HEAD; without the days, no pages", async () => {
     expect((await get("/i-dag", "POST")).status).toBe(405);
     expect((await get("/i-dag", "HEAD")).status).toBe(200);
-    const bare = createApp({ log: () => {}, pages: createPages(undefined, now), now });
+    const bare = createApp({ log: () => {}, cities: { kbh: { pages: createPages(KBH, undefined, now) } }, now });
     expect((await bare(new Request("http://localhost/i-dag"))).status).toBe(404);
     expect((await bare(new Request("http://localhost/robots.txt"))).status).toBe(200);
   });
@@ -259,7 +261,7 @@ describe("served", () => {
 
 test("the front page says what it is, names the site and links to the landings by its flags, without a script", async () => {
   const html = await Bun.file(new URL("../web/index.html", import.meta.url)).text();
-  expect(ldOf(html)).toMatchObject({ "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/`, description: da.description });
+  expect(ldOf(html)).toMatchObject({ "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/`, description: da.description(KBH.words.da) });
   expect(html).toContain(`<meta name="description" content="${da.description}">`);
   // «Gratis» and «For børn» are links to their pages, and those link to all the others
   expect(html).toMatch(/<a href="\/gratis" id="f-free"[^>]*>/);
@@ -273,7 +275,7 @@ describe("a shared event's address", () => {
   const head = (html: string, re: RegExp) => re.exec(html)?.[1];
 
   test("has the event's title, its day, time and place in the head, for a link's preview", async () => {
-    const html = sharedHtml(await front(), day, "kulturkbh:1@2026-12-11T19:00")!;
+    const html = sharedHtml(KBH, await front(), day, "kulturkbh:1@2026-12-11T19:00")!;
     expect(head(html, /<title>([^<]*)<\/title>/)).toBe("Julekoncert · kbh, hva&#39; sker der");
     expect(head(html, /<meta property="og:title" content="([^"]*)"/)).toBe("Julekoncert");
     const told = "Fredag 11. december kl. 19:00 · Vor Frue Kirke";
@@ -284,16 +286,16 @@ describe("a shared event's address", () => {
   });
 
   test("escapes what a source wrote, and is none for an event that is not there", async () => {
-    const html = sharedHtml(await front(), day, "b@2026-12-11T10:00")!;
+    const html = sharedHtml(KBH, await front(), day, "b@2026-12-11T10:00")!;
     expect(html).toContain('<meta property="og:title" content="Børneteater &lt;/script&gt;&lt;b&gt;">');
     expect(html).not.toContain("</script><b>");
-    expect(sharedHtml(await front(), day, "gone")).toBeNull();
+    expect(sharedHtml(KBH, await front(), day, "gone")).toBeNull();
   });
 
   test("served: the page with the event, else the page as it is", async () => {
     const page = asset(await front(), "text/html; charset=utf-8", "no-cache");
     const days = (d: string) => (d === "2026-12-11" ? asset(JSON.stringify(day), "application/json", "no-cache") : null);
-    const app = createApp({ log: () => {}, site: { files: new Map([["/", page]]), map: new Map(), headers: { "x-site": "1" } }, days, shared: createShared(page, days) });
+    const app = createApp({ log: () => {}, site: { pages: { kbh: page, svendborg: page }, files: new Map(), map: new Map(), headers: { "x-site": "1" } }, cities: { kbh: { days, shared: createShared(KBH, page, days) } } });
     const get = async (path: string) => { const res = await app(new Request(`http://localhost${path}`)); return { html: await res.text(), site: res.headers.get("x-site") }; };
     const shared = await get("/?d=2026-12-11&e=kulturkbh:1@2026-12-11T19:00");
     expect(shared.html).toContain('<meta property="og:title" content="Julekoncert">');
@@ -302,20 +304,20 @@ describe("a shared event's address", () => {
   });
 
   test("a place's has its name and address in the head", async () => {
-    const html = sharedPlaceHtml(await front(), day, "p1")!;
+    const html = sharedPlaceHtml(KBH, await front(), day, "p1")!;
     expect(head(html, /<title>([^<]*)<\/title>/)).toBe("Vor Frue Kirke · kbh, hva&#39; sker der");
     expect(head(html, /<meta property="og:title" content="([^"]*)"/)).toBe("Vor Frue Kirke");
     expect(head(html, /<meta property="og:description" content="([^"]*)"/)).toBe("Begivenheder de næste 14 dage · Nørregade 8");
     expect(head(html, /<meta property="og:url" content="([^"]*)"/)).toBe(`${ORIGIN}/?p=p1`);
-    expect(head(sharedPlaceHtml(await front(), day, "p2")!, /<meta property="og:description" content="([^"]*)"/)).toBe("Begivenheder de næste 14 dage");
-    expect(sharedPlaceHtml(await front(), day, "gone")).toBeNull();
+    expect(head(sharedPlaceHtml(KBH, await front(), day, "p2")!, /<meta property="og:description" content="([^"]*)"/)).toBe("Begivenheder de næste 14 dage");
+    expect(sharedPlaceHtml(KBH, await front(), day, "gone")).toBeNull();
   });
 
   test("a place's, served: from whichever of the 14 days has it, else the page as it is", async () => {
     const page = asset(await front(), "text/html; charset=utf-8", "no-cache");
     const days = (d: string) => (d === "2026-12-11" ? asset(JSON.stringify(day), "application/json", "no-cache") : null);
-    const shared = createShared(page, days, () => Date.parse("2026-12-09T12:00:00Z"));
-    const app = createApp({ log: () => {}, site: { files: new Map([["/", page]]), map: new Map(), headers: {} }, days, shared });
+    const shared = createShared(KBH, page, days, () => Date.parse("2026-12-09T12:00:00Z"));
+    const app = createApp({ log: () => {}, site: { pages: { kbh: page, svendborg: page }, files: new Map(), map: new Map(), headers: {} }, cities: { kbh: { days, shared } } });
     const get = async (path: string) => (await app(new Request(`http://localhost${path}`))).text();
     expect(await get("/?p=p1")).toContain('<meta property="og:title" content="Vor Frue Kirke">');
     expect(await get("/?p=gone")).toBe(await front());

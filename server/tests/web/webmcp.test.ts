@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import "./page";
 import type { Day, Event } from "../../web/model";
 import { datesOf, read, searchEvents, wrong } from "../../web/webmcp";
 

@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
+import KBH from "../../cities/kbh";
 import { missingPins, pinsBody } from "../../src/collect/pins";
 import type { Item, Source } from "../../src/collect/types";
 import { placed } from "../../src/places";
@@ -32,7 +33,7 @@ test("an organiser's own text is not told, alone or at a house another source na
   nobody("a:plantedgade 1");
   const list = await missing();
   expect(list).toMatchObject([{ key: "a:plantedgade 1", name: "Zed House, Plantedgade 1, 2200 København" }]);
-  expect(pinsBody(list)).not.toContain("Hansen");
+  expect(pinsBody(KBH, list)).not.toContain("Hansen");
 });
 test("a house named by one source and addressed by an untold one is missing under the name that was asked for", async () => {
   save("absalon", { venue: "Foo House", title: "Planted evening" });
@@ -45,10 +46,10 @@ test("one the table says has no place is neither missing nor given the point the
   nobody("n:hanzō");
   expect(await missing()).toEqual([]);
   const point = { lat: 55.68, lng: 12.57 };
-  expect(placed(store.rows(DAY), new Map([["n:hanzō", point]]))[0]!.point).toBeFalsy();
+  expect(placed(KBH, store.rows(DAY), new Map([["n:hanzō", point]]))[0]!.point).toBeFalsy();
 });
 test("the text: nothing when none is missing, and a name can neither mention nor link", () => {
-  expect(pinsBody([])).toBeNull();
-  const body = pinsBody([{ key: "n:x", name: "x` @hoaj [a](b)\n# y", events: [{ day: DAY, url: "https://example.org/1" }] }])!;
+  expect(pinsBody(KBH, [])).toBeNull();
+  const body = pinsBody(KBH, [{ key: "n:x", name: "x` @hoaj [a](b)\n# y", events: [{ day: DAY, url: "https://example.org/1" }] }])!;
   expect(body).toContain("`n:x`: `x @hoaj [a](b) # y`: 2026-12-02 <https://example.org/1>");
 });

@@ -3,6 +3,7 @@
  * its price, its language, indoors or out, and whether it belongs on the website. Asked once per input: the same text
  * of the same event on another day, or from another collection, is never asked again.
  */
+import type { City } from "../../cities/city";
 import { createHash } from "node:crypto";
 import { days } from "../clock";
 import type { Event } from "../events";
@@ -85,7 +86,7 @@ export interface LlmConfig {
 export const PROMPT_VERSION = 11;
 const TEXT_MAX = 1500;
 
-export const PROMPT = `You read one event in Copenhagen and answer with one JSON object, nothing else:
+export const promptOf = (city: City): string => `You read one event ${city.words.en.at} and answer with one JSON object, nothing else:
 {"category": string, "subcategory": string|null, "forKids": boolean, "minAge": number|null, "maxAge": number|null, "adultsOnly": boolean, "free": boolean|null, "lowestPrice": number|null, "language": "da"|"en"|"none", "outdoor": boolean|null, "reason": string, "access": "open"|"members"|"course"|"service"|"aid"|"advert", "startTime": string|null}
 
 category, exactly one of, each thing in one only; subcategory, exactly one of those listed under it, or null when none fits:
@@ -225,13 +226,13 @@ export function parseAnalysis(text: string): Analysis | null {
 }
 
 /** One question to an OpenAI-compatible chat endpoint (DeepInfra by default). Throws when it cannot be asked or answers no shape. */
-export async function ask(llm: LlmConfig, input: string, f: typeof fetch = fetch): Promise<{ analysis: Analysis; tokens: number }> {
+export async function ask(llm: LlmConfig, city: City, input: string, f: typeof fetch = fetch): Promise<{ analysis: Analysis; tokens: number }> {
   const res = await f(`${llm.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${llm.apiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       model: llm.model, temperature: 0, max_tokens: 400, response_format: { type: "json_object" },
-      messages: [{ role: "system", content: PROMPT }, { role: "user", content: input }],
+      messages: [{ role: "system", content: promptOf(city) }, { role: "user", content: input }],
     }),
     signal: AbortSignal.timeout(60_000),
   });
@@ -290,7 +291,7 @@ export async function analyseDays(store: Store, from: string, o: AnalyseOptions)
       const [key, { input, title, source }] = queue.shift()!;
       asked++;
       try {
-        const r = await (o.ask ?? ask)(o.llm, input);
+        const r = await (o.ask ?? ask)(o.llm, store.city, input);
         store.saveAnalysis(key, r.analysis, o.llm.model, new Date(o.now()).toISOString());
         answered++;
         tokens += r.tokens;

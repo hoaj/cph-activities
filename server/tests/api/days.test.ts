@@ -85,7 +85,7 @@ describe("the analysis", () => {
     save(row({ id: "kultunaut:1", title: "Planted jazz" }), row({ id: "kultunaut:2", title: "Planted puppets" }));
     expect(get().events.map((e) => e.analysis)).toEqual([null, null]);
     const answer = (input: string) => ({ category: input.includes("jazz") ? ("koncert" as const) : ("scene" as const), subcategory: null, forKids: !input.includes("jazz"), minAge: input.includes("jazz") ? null : 3, maxAge: null, adultsOnly: false, free: true, lowestPrice: null, language: "da" as const, outdoor: false, belongs: true, reason: "", startTime: null });
-    await analyseDays(store, DAY, { llm: { baseUrl: "", apiKey: "", model: "m" }, log: () => {}, now: () => now, stopped: () => false, ask: async (_, input) => ({ analysis: answer(input), tokens: 1 }) });
+    await analyseDays(store, DAY, { llm: { baseUrl: "", apiKey: "", model: "m" }, log: () => {}, now: () => now, stopped: () => false, ask: async (_, _city, input) => ({ analysis: answer(input), tokens: 1 }) });
     now += 61_000;
     expect(get().events.map((e) => [e.title, e.analysis])).toEqual([
       ["Planted jazz", { category: "koncert", subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: true, lowestPrice: null }],
@@ -170,7 +170,7 @@ test("an event no source gives a time has the time its text says, and keeps its 
   const { analyseDays } = await import("../../src/analyse");
   save(row({ id: "kultunaut:1", title: "Planted bingo", time: null }), row({ id: "kultunaut:2", title: "Planted night", time: null }), row({ id: "kultunaut:3", title: "Planted jazz", time: "19:00" }));
   const startTime = (input: string) => (input.includes("bingo") ? "19:30" : input.includes("night") ? "01:00" : "21:00");
-  await analyseDays(store, DAY, { llm: { baseUrl: "", apiKey: "", model: "m" }, log: () => {}, now: () => now, stopped: () => false, ask: async (_, input) => ({ analysis: { category: "andet", subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "da", outdoor: null, belongs: true, reason: "", startTime: startTime(input) }, tokens: 1 }) });
+  await analyseDays(store, DAY, { llm: { baseUrl: "", apiKey: "", model: "m" }, log: () => {}, now: () => now, stopped: () => false, ask: async (_, _city, input) => ({ analysis: { category: "andet", subcategory: null, forKids: false, minAge: null, maxAge: null, adultsOnly: false, free: null, lowestPrice: null, language: "da", outdoor: null, belongs: true, reason: "", startTime: startTime(input) }, tokens: 1 }) });
   now += 61_000;
   expect(get().events.map((e) => [e.title, e.id, e.start])).toEqual(expect.arrayContaining([
     ["Planted bingo", "kultunaut:1@", "2026-12-05T19:30"],

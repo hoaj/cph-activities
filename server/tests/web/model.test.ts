@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import "./page";
 import { SOURCES } from "../../src/collect/types";
 import { CATEGORIES, SUBCATEGORIES } from "../../src/analyse";
 import { da, en, pickLang, setLang } from "../../web/i18n";
@@ -351,7 +352,7 @@ describe("a pressed event", () => {
     const p = pl({ name: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV" });
     expect(detail(e, placeAs(e, p), DAY, NOW)).toMatchObject({ place: "Sydhavnens Bibliotek", address: "Wagnersvej 19, 2450 København SV · Valby" });
     expect(where(placeAs(e, p))).toBe("Sydhavnens Bibliotek, Wagnersvej 19");
-    expect(reportUrl(e, placeAs(e, p), DAY)).toContain(encodeURIComponent("Sydhavnens Bibliotek").replace(/%20/g, "+"));
+    expect(reportUrl(HOST, e, placeAs(e, p), DAY)).toContain(encodeURIComponent("Sydhavnens Bibliotek").replace(/%20/g, "+"));
     expect(placeAs(ev(), p)).toBe(p);
     expect(filtered([e], of(p), { ...NO_FILTERS, q: "sydhavnens" }).map((x) => x.id)).toEqual(["a"]);
   });
@@ -379,19 +380,20 @@ describe("a pressed event", () => {
   });
 });
 
+const HOST = "kbh.hvaskerder.dk", FROM = "**By:** København (kbh.hvaskerder.dk)";
 test("a report of a bug or a missing event is GitHub's form for a new issue, with what was looked at", () => {
-  const url = new URL(anyReportUrl(DAY, ["I dag, aften", "Koncert", "Østerbro +1"]));
+  const url = new URL(anyReportUrl(HOST, DAY, ["I dag, aften", "Koncert", "Østerbro +1"]));
   expect(url.origin + url.pathname).toBe("https://github.com/hoaj/hvaskerder/issues/new");
   expect([url.searchParams.get("title"), url.searchParams.get("labels")]).toEqual(["Fejl eller manglende begivenhed: ", "event-report"]);
-  expect(url.searchParams.get("body")).toBe(["**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", "Set på siden: 2026-12-05 · I dag, aften · Koncert · Østerbro +1"].join("\n"));
+  expect(url.searchParams.get("body")).toBe([FROM, "", "**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", "Set på siden: 2026-12-05 · I dag, aften · Koncert · Østerbro +1"].join("\n"));
 });
 
 test("a report is GitHub's form for a new issue, filled in, with its label", () => {
-  const url = new URL(reportUrl(ev({ id: "kultunaut:1@x", start: `${DAY}T10:00`, end: `${DAY}T17:00`, home: "https://planted.example/" }), pl({ point: null }), DAY));
+  const url = new URL(reportUrl(HOST, ev({ id: "kultunaut:1@x", start: `${DAY}T10:00`, end: `${DAY}T17:00`, home: "https://planted.example/" }), pl({ point: null }), DAY));
   expect(url.origin + url.pathname).toBe("https://github.com/hoaj/hvaskerder/issues/new");
   expect(url.searchParams.get("labels")).toBe("event-report");
   expect(url.searchParams.get("title")).toBe("Begivenhed: Planted");
-  expect(url.searchParams.get("body")).toBe(["**Begivenhed:** Planted", "**Dag:** 2026-12-05, kl. 10:00–17:00", "**Sted:** Planted Hus, Planted Gade 1, 2500 Valby (ikke på kortet)", "**Kilder:**", "- KultuNaut: https://www.example.test/1", "- Arrangørens side: https://planted.example/", "**Id:** `kultunaut:1@x`", "", "**Hvad er forkert?**", ""].join("\n"));
+  expect(url.searchParams.get("body")).toBe([FROM, "**Begivenhed:** Planted", "**Dag:** 2026-12-05, kl. 10:00–17:00", "**Sted:** Planted Hus, Planted Gade 1, 2500 Valby (ikke på kortet)", "**Kilder:**", "- KultuNaut: https://www.example.test/1", "- Arrangørens side: https://planted.example/", "**Id:** `kultunaut:1@x`", "", "**Hvad er forkert?**", ""].join("\n"));
 });
 
 describe("the sources", () => {

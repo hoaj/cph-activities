@@ -25,14 +25,18 @@ export interface City {
   places: PlaceEntry[];
   /** What is drawn over the map: `areas` simplified, the stations, and the lines between them. */
   drawn: { areas: GeoJson; stations: GeoJson; lines: GeoJson };
-  /** The release that has its tiles and fonts (scripts/make-map.ts), and the tiles' file in it. */
-  map: { tag: string; sha256: string; tiles: string };
-  /** What there are tiles for: west, south, east, north. Outside it the map is empty. */
-  box: Box;
+  /**
+   * What there are tiles for, `box`: west, south, east, north. Outside it the map is empty, so it has a margin around the
+   * areas that fills a 1400x900 screen centred anywhere in them from zoom 14. The rest is written by scripts/make-map.ts:
+   * the release that has the tiles and fonts, and the tiles' file in it.
+   */
+  map: { box: number[]; tag: string; sha256: string; tiles: string };
   /** The zoom each picture of the map is made at (scripts/make-pictures.ts), near the one its screens open at. */
   zooms: { phone: number; desk: number };
   /** Names the tiles have that nobody uses any more. */
   oldNames: string[];
+  /** Where the map opens, when that is not all of its areas. */
+  frame?: Box;
 }
 
 export interface PlaceEntry {

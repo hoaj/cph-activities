@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { tag } from "../data/map.json";
+import { tag } from "../cities/kbh/map.json";
 import { asset, send } from "../src/assets";
 import { createLogger } from "../src/log";
 import { startServer } from "../src/server";
@@ -11,7 +11,7 @@ import { buildSite } from "../src/site";
 const tiles = Uint8Array.from({ length: 1000 }, (_, i) => i % 251);
 const logs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), "site-test-"));
-const map = join(dir, "map");
+const maps = join(dir, "map"), map = join(maps, "kbh");
 let server: ReturnType<typeof startServer>;
 let base: string;
 
@@ -21,7 +21,7 @@ beforeAll(async () => {
   writeFileSync(join(map, "fonts", "Planted Sans", "0-255.pbf"), "PBF");
   writeFileSync(join(dir, "secret.txt"), "SECRET");
   const days = (day: string) => (day === "2026-12-05" ? asset(JSON.stringify({ day, text: "planted ".repeat(100) }), "application/json", "no-cache") : null);
-  server = startServer({ port: 0, log: createLogger((l) => logs.push(l)), site: await buildSite(map), days });
+  server = startServer({ port: 0, log: createLogger((l) => logs.push(l)), site: await buildSite(maps), cities: { kbh: { days } } });
   base = `http://localhost:${server.port}`;
 });
 afterAll(() => {

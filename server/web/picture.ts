@@ -1,22 +1,19 @@
 /** The map before it is live: a ready-made picture of it with the pins on it, so that the page is there at once. It lies over the live map until that one is drawn. */
+import { city } from "./city";
 import type { CityMap } from "./map";
-import deskDark from "./pictures/desk-dark.webp";
-import desk from "./pictures/desk.webp";
-import phoneDark from "./pictures/phone-dark.webp";
-import phone from "./pictures/phone.webp";
-import { CITY, common, dress, isDark, mercator, PICTURED, pinButton, square, type Box, type Options, type Pin, type View } from "./view";
+import { common, dress, isDark, mercator, PICTURED, pinButton, square, type Box, type Options, type Pin, type View } from "./view";
 
-const PICTURES = [{ light: phone, dark: phoneDark, ...PICTURED.phone }, { light: desk, dark: deskDark, ...PICTURED.desk }];
+const PICTURES = (["phone", "desk"] as const).map((k) => ({ ...city.pictures[k], ...PICTURED[k] }));
 
 const between = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
 /** Where the live map opens, the city within the padding, and nothing past the edge. `size`: the whole world's side in pixels; `x`, `y`: the box's top left corner in it. */
 export function opening(width: number, height: number, p: ReturnType<Options["padding"]>, max: Box) {
-  const city = square(CITY), edge = square(max);
-  const fit = Math.min((width - p.left - p.right) / (city.b.x - city.a.x), (height - p.top - p.bottom) / (city.b.y - city.a.y));
+  const whole = square(city.frame), edge = square(max);
+  const fit = Math.min((width - p.left - p.right) / (whole.b.x - whole.a.x), (height - p.top - p.bottom) / (whole.b.y - whole.a.y));
   const size = Math.max(fit, width / (edge.b.x - edge.a.x), height / (edge.b.y - edge.a.y));
-  const x = ((city.a.x + city.b.x) / 2) * fit - (p.left + width - p.right) / 2;
-  const y = ((city.a.y + city.b.y) / 2) * fit - (p.top + height - p.bottom) / 2;
+  const x = ((whole.a.x + whole.b.x) / 2) * fit - (p.left + width - p.right) / 2;
+  const y = ((whole.a.y + whole.b.y) / 2) * fit - (p.top + height - p.bottom) / 2;
   // the middle stays when the edge makes it zoom in
   const [cx, cy] = [(x + width / 2) / fit, (y + height / 2) / fit];
   return {

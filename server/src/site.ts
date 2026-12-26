@@ -1,11 +1,17 @@
-/** The website's files: the page in web/, bundled once at start, and the map data (data/map.json). */
+/** The website's files: the page in web/, bundled once at start and the same for every city, and what is each city's own (cities/): its words, map and pictures. */
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { tag } from "../data/map.json";
+import type { CityId } from "../../skills/cities";
+import { cities, originOf, type City } from "../cities";
+import type { CityPage } from "../web/city";
+import { da } from "../web/i18n";
+import type { Box } from "../web/view";
 import { asset, type Asset } from "./assets";
 import { THEME_CSP, THEME_SCRIPT } from "./theme";
 
 export interface Site {
+  /** Each city's page. */
+  pages: Record<CityId, Asset>;
   /** By path. */
   files: Map<string, Asset>;
   /** By path, where the file is. Big, so they are read from the disk. */
@@ -25,6 +31,36 @@ const HEADERS = {
   "x-content-type-options": "nosniff",
 };
 
+const rootOf = (city: City): string => `/map/${city.map.tag}`;
+
+/** What the page's code gets of its city. `drawn`: where the files of what is drawn over the map are; `picture`: where one of its pictures is. */
+export function cityPage(city: City, drawn: Record<keyof City["drawn"], string>, picture: (name: string) => string): CityPage {
+  const areas = city.drawn.areas.features.map((f) => ({ id: f.properties.id as string, name: f.properties.name as string, frame: f.properties.frame as Box }));
+  const pictureOf = (size: "phone" | "desk") => ({ zoom: city.zooms[size], light: picture(`${size}.webp`), dark: picture(`${size}-dark.webp`) });
+  return {
+    words: city.words,
+    areas: areas.length > 1 ? areas : [],
+    frame: city.frame ?? areas.reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]),
+    box: city.map.box as Box,
+    map: { root: rootOf(city), tiles: city.map.tiles, ...drawn },
+    pictures: { phone: pictureOf("phone"), desk: pictureOf("desk") },
+    oldNames: city.oldNames,
+  };
+}
+
+/** The page in Danish for one city. Its words are ours (cities/), so they are written as they are. */
+function filled(html: string, city: City, page: CityPage): string {
+  const words = city.words.da;
+  const [origin, title, description] = [originOf(city), da.title(words), da.description(words)];
+  const into: Record<string, string> = {
+    origin, title, description,
+    districts: words.districts ? `<span data-t="districts">${words.districts}</span> · ` : "",
+    city: JSON.stringify(page).replaceAll("<", "\\u003c"),
+    ld: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "hvaskerder", url: `${origin}/`, description, inLanguage: ["da", "en"] }),
+  };
+  return html.replace(/\{\{(\w+)\}\}/g, (_, name: string) => into[name]!);
+}
+
 /** The map is a chunk of its own, so that the page is there before it; naming it in the page's head only made the page itself later. */
 export async function buildSite(mapDir = join(import.meta.dir, "..", "map")): Promise<Site> {
   const web = join(import.meta.dir, "..", "web");
@@ -40,12 +76,24 @@ export async function buildSite(mapDir = join(import.meta.dir, "..", "map")): Pr
     if (out.kind === "entry-point" || path.endsWith(".css")) html = html.replace(path.endsWith(".css") ? "./style.css" : "./app.ts", path);
   }
   for (const font of FONTS) files.set(`/fonts/${font}.woff2`, asset(new Uint8Array(readFileSync(Bun.resolveSync(`@fontsource-variable/${font}/files/${font}-latin-wght-normal.woff2`, web))), "font/woff2", "public, max-age=2592000"));
-  files.set("/", asset(html, "text/html; charset=utf-8", "no-cache"));
   const map = new Map<string, string>();
-  for (const f of readdirSync(mapDir, { recursive: true, withFileTypes: true })) {
-    if (f.isFile()) map.set(`/map/${tag}/${join(f.parentPath, f.name).slice(mapDir.length + 1)}`, join(f.parentPath, f.name));
-  }
-  return { files, map, headers: HEADERS };
+  const keep = (name: string, type: string, content: string | Uint8Array<ArrayBuffer>): string => {
+    const [base, ext] = name.split(".");
+    const path = `/assets/${base}-${new Bun.CryptoHasher("sha256").update(content).digest("hex").slice(0, 8)}.${ext}`;
+    files.set(path, asset(content, type, FOREVER));
+    return path;
+  };
+  const pages = Object.fromEntries(Object.values(cities).map((city) => {
+    const dir = join(mapDir, city.id);
+    for (const f of readdirSync(dir, { recursive: true, withFileTypes: true })) {
+      if (f.isFile()) map.set(`${rootOf(city)}/${join(f.parentPath, f.name).slice(dir.length + 1)}`, join(f.parentPath, f.name));
+    }
+    const picture = (name: string) => keep(name, "image/webp", new Uint8Array(readFileSync(join(import.meta.dir, "..", "cities", city.id, "pictures", name))));
+    const drawn = (what: keyof City["drawn"]) => keep(`${what}.geojson`, "application/geo+json", JSON.stringify(city.drawn[what]));
+    const page = cityPage(city, { areas: drawn("areas"), stations: drawn("stations"), lines: drawn("lines") }, picture);
+    return [city.id, asset(filled(html, city, page), "text/html; charset=utf-8", "no-cache")];
+  })) as Site["pages"];
+  return { pages, files, map, headers: HEADERS };
 }
 
 /** The map's files never change under their tag. Bun answers Range itself. */

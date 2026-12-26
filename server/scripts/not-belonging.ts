@@ -1,16 +1,18 @@
 // The events of the 14 days the analysis says do not belong on the website, with its reason, by source: what /api/days
 // leaves out (#144). It reads the store only.
-//   bun server/scripts/not-belonging.ts <DATA_DIR>
+//   bun server/scripts/not-belonging.ts <DATA_DIR> [city]
 import { join } from "node:path";
+import { cities } from "../cities";
 import { keysOf } from "../src/analyse";
 import { days } from "../src/clock";
 import { today } from "../src/collect/schedule";
 import { placedDay } from "../src/places";
 import { Store } from "../src/store";
 
-const dir = process.argv[2];
-if (!dir) throw new Error("usage: bun server/scripts/not-belonging.ts <DATA_DIR>");
-const store = new Store(join(dir, "events.sqlite"));
+const [dir, id = "kbh"] = process.argv.slice(2);
+const city = cities[id as keyof typeof cities];
+if (!dir || !city) throw new Error("usage: bun server/scripts/not-belonging.ts <DATA_DIR> [city]");
+const store = new Store(join(dir, "events.sqlite"), city);
 const by = new Map<string, Set<string>>();
 let all = 0, analysed = 0;
 for (const day of days(today(Date.now()))) {

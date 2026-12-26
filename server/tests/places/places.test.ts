@@ -1,5 +1,6 @@
 import { meetingPoint } from "../../../skills/cykom/cli/src/lib/activities";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import KBH from "../../cities/kbh";
 import { toEvents } from "../../src/events";
 import { findPlaces, placed, placedDay, placesOf } from "../../src/places";
 import type { PlaceQuery } from "../../src/places/query";
@@ -18,7 +19,7 @@ describe("findPlaces", () => {
   const logs: [string, any][] = [];
   beforeEach(() => void ((asked.length = 0), (logs.length = 0)));
   const find = (answer: (q: PlaceQuery) => typeof VALBY | null = () => null, o: object = {}) =>
-    findPlaces(store, DAY, (e, f) => void logs.push([e, f]), { pause: async () => {}, geocode: async (q: PlaceQuery) => (asked.push(q.key), answer(q) ? { point: answer(q)!, by: "nominatim" } : null), ...o });
+    findPlaces(store, DAY, (e, f) => void logs.push([e, f]), { pause: async () => {}, geocode: async (_: unknown, q: PlaceQuery) => (asked.push(q.key), answer(q) ? { point: answer(q)!, by: "nominatim" } : null), ...o });
   const save = (...rows: ReturnType<typeof row>[]) => {
     for (const source of new Set(rows.map((r) => r.source))) store.saveDay(source, DAY, rows.filter((r) => r.source === source), AT);
   };
@@ -127,37 +128,37 @@ describe("findPlaces", () => {
 describe("placed", () => {
   test("a source's point outside the two municipalities is none: the house's point, else no point", () => {
     const far = { lat: 56.15, lng: 10.2 };
-    const [known, none] = placed([row({ address: "Planted Gade 1", point: far }), row({ address: "Planted Gade 2", point: far })], new Map([["a:planted gade 1", VALBY]]));
+    const [known, none] = placed(KBH, [row({ address: "Planted Gade 1", point: far }), row({ address: "Planted Gade 2", point: far })], new Map([["a:planted gade 1", VALBY]]));
     expect([known!.point, none!.point]).toEqual([VALBY, null]);
   });
   test("a row's own point, else its house's", () => {
     const known = new Map([["a:planted gade 1", VALBY], ["a:planted gade 2", null]]);
     const own = near(VALBY, 40);
-    const points = placed([row({ address: "Planted Gade 1", point: own }), row({ address: "Planted Gade 1" }), row({ address: "Planted Gade 2" }), row({ venue: null })], known).map((r) => r.point ?? null);
+    const points = placed(KBH, [row({ address: "Planted Gade 1", point: own }), row({ address: "Planted Gade 1" }), row({ address: "Planted Gade 2" }), row({ venue: null })], known).map((r) => r.point ?? null);
     expect(points).toEqual([own, VALBY, null, null]);
   });
   test("a table entry that is one source's is no other's", () => {
-    const [own, other] = placed([row({ source: "kglteater", venue: "Operaen" }), row({ source: "kulturkbh", venue: "Operaen, Christiania" })], new Map());
+    const [own, other] = placed(KBH, [row({ source: "kglteater", venue: "Operaen" }), row({ source: "kulturkbh", venue: "Operaen, Christiania" })], new Map());
     expect([!!own!.point, !!other!.point]).toEqual([true, false]);
   });
   test("a run club that meets at a café no geocoder knows, and a Facebook page that names its club, have their table's point (#308)", () => {
-    const [segalls, mcmc, other] = placed([
+    const [segalls, mcmc, other] = placed(KBH, [
       row({ source: "cykom", venue: meetingPoint("Join us every Thursday morning. We meet at Café Segalls and head out for a 6 km social run.")!.venue }),
       row({ source: "facebook", venue: "Meat City Music Club / MCMC" }),
       row({ source: "kulturkbh", venue: "Meat City Music Club / MCMC" }),
     ], new Map());
     expect(segalls!.point).toEqual({ lat: 55.678475, lng: 12.582957 });
-    expect(placed([row({ source: "cykom", venue: "Cafe Segalls" })], new Map())[0]!.point).toEqual({ lat: 55.678475, lng: 12.582957 });
+    expect(placed(KBH, [row({ source: "cykom", venue: "Cafe Segalls" })], new Map())[0]!.point).toEqual({ lat: 55.678475, lng: 12.582957 });
     expect(mcmc!.point).toEqual({ lat: 55.669066, lng: 12.560602 });
     expect(other!.point ?? null).toBeNull();
   });
   test("the hand-made table comes before what was found", () => {
-    expect(placed([row({ address: "Sønder Boulevard 73, 1720 København V" })], new Map([["a:sønder boulevard 73", VALBY]]))[0]!.point).not.toEqual(VALBY);
+    expect(placed(KBH, [row({ address: "Sønder Boulevard 73, 1720 København V" })], new Map([["a:sønder boulevard 73", VALBY]]))[0]!.point).not.toEqual(VALBY);
   });
 });
 
 describe("placesOf", () => {
-  const of = (...rows: ReturnType<typeof row>[]) => placesOf(toEvents(rows, DAY));
+  const of = (...rows: ReturnType<typeof row>[]) => placesOf(KBH, toEvents(rows, DAY));
   const hall = (over: object) => row({ venue: "Planted Hus", address: "Planted Gade 1, 1000 København K", point: VALBY, ...over });
 
   test("one place for a house, whatever its rooms and floors", () => {
@@ -216,7 +217,7 @@ describe("placesOf", () => {
   });
   test("it does not depend on the order of the events", () => {
     const events = toEvents([hall({ time: "10:00" }), hall({ venue: "Huset i gården", time: "12:00" }), hall({ address: "Anden Gade 9", point: near(VALBY, 100), time: "14:00" }), row({ venue: "Planted Sted", time: "16:00" })], DAY);
-    const sorted = (e: typeof events) => placesOf(e).places.toSorted((a, b) => (a.id < b.id ? -1 : 1));
+    const sorted = (e: typeof events) => placesOf(KBH, e).places.toSorted((a, b) => (a.id < b.id ? -1 : 1));
     expect(sorted(events.toReversed())).toEqual(sorted(events));
   });
 });

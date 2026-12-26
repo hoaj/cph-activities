@@ -75,7 +75,7 @@ const best = (city: City, q: PlaceQuery, hits: Hit[]): Hit | undefined => {
 
 /** Null when neither knows the house. Throws when one cannot be asked, so that nothing is kept for good. */
 export async function geocode(city: City, q: PlaceQuery, f: typeof fetch = fetch): Promise<Found | null> {
-  const n = new URLSearchParams({ q: q.text, format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "dk", viewbox: city.box.join() });
+  const n = new URLSearchParams({ q: q.text, format: "jsonv2", addressdetails: "1", limit: "5", countrycodes: "dk", viewbox: city.map.box.join() });
   const nominatim: Hit[] = ((await json(`https://nominatim.openstreetmap.org/search?${n}`, f)) as any[]).map((r) => ({
     point: { lat: Number(r.lat), lng: Number(r.lon) }, name: r.name ?? "", street: r.address?.road ?? r.address?.square ?? r.address?.pedestrian ?? "", number: r.address?.house_number ?? "", postcode: r.address?.postcode ?? "",
   }));

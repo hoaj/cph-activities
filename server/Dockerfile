@@ -37,7 +37,7 @@ COPY --chown=bun:bun skills/ skills/
 COPY --chown=bun:bun server/scripts/install-skills.ts server/scripts/
 RUN bun server/scripts/install-skills.ts
 COPY --chown=bun:bun server/ server/
-# The map data (tiles, fonts, sprites) is a release asset, pinned by tag and SHA-256 in server/data/map.json. After the
+# The map data (tiles, fonts, sprites) is a release asset, pinned by tag and SHA-256 in each city's server/cities/<city>/map.json. After the
 # COPY, so that a server/map/ on the machine that builds never stands in for the pinned one.
 RUN bun server/scripts/get-map.ts
 

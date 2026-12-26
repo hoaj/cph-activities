@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createCollector, type CollectorOptions } from "../../src/collect/collector";
+import { createCollector, createShare, type CollectorOptions } from "../../src/collect/collector";
 import { EXTRA_SKILL, type DayFetch, type SourceError } from "../../src/collect/fetch-day";
 import type { HomeAnswer } from "../../src/collect/homes";
 import type { DriftReport } from "../../src/collect/issues";
@@ -68,7 +68,7 @@ describe("days", () => {
     let now = 0, most = 0;
     const seen = new Set<Source>();
     await collector({
-      sources: ["kultunaut", "absalon", "vega", "icc", "rust"], atOnce: 2,
+      sources: ["kultunaut", "absalon", "vega", "icc", "rust"], share: createShare(2),
       fetchDay: async (s, d) => {
         most = Math.max(most, ++now);
         await Bun.sleep(1);
@@ -83,7 +83,7 @@ describe("days", () => {
   });
   test("a source that waits its turn when the collector stops is not begun", async () => {
     const seen = new Set<Source>();
-    const c = collector({ sources: ["kultunaut", "absalon"], atOnce: 1, fetchDay: async (s, d) => (seen.add(s), c.stop(), result(s, d, [])) });
+    const c = collector({ sources: ["kultunaut", "absalon"], share: createShare(1), fetchDay: async (s, d) => (seen.add(s), c.stop(), result(s, d, [])) });
     await c.round();
     expect([...seen]).toEqual(["kultunaut"]);
   });
@@ -750,7 +750,7 @@ describe("places", () => {
   test("are looked for once the sources are done, and again only when something has changed", async () => {
     const asked: string[] = [];
     let rows = [at("Planted Gade 1")];
-    const c = collector({ sources: ["absalon"], fetchDay: (s, d) => days(rows)(s, d), geocode: async (q) => (asked.push(q.key), { point: POINT, by: "nominatim" }) });
+    const c = collector({ sources: ["absalon"], fetchDay: (s, d) => days(rows)(s, d), geocode: async (_, q) => (asked.push(q.key), { point: POINT, by: "nominatim" }) });
     await c.round();
     await c.round();
     expect(asked).toEqual(["a:planted gade 1"]);
@@ -786,7 +786,7 @@ describe("places", () => {
   });
   test("those nobody knew are kept in one issue, which follows the list and closes with it", async () => {
     let rows: Item[] = [row({ id: "a1", source: "absalon", date: "2026-12-02", address: undefined, venue: "Planted Venue" }), row({ id: "a2", source: "absalon", date: "2026-12-02", address: undefined, venue: "Known Venue", title: "Another evening" })];
-    const c = collector({ sources: ["absalon"], fetchDay: (s, d) => days(rows)(s, d), geocode: async (q) => (q.key === "n:known venue" ? { point: POINT, by: "nominatim" } : null) });
+    const c = collector({ sources: ["absalon"], fetchDay: (s, d) => days(rows)(s, d), geocode: async (_, q) => (q.key === "n:known venue" ? { point: POINT, by: "nominatim" } : null) });
     await c.round();
     await c.round();
     expect(kept).toHaveLength(1);

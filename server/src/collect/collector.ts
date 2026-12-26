@@ -11,7 +11,6 @@ import type { Log } from "../log";
 import type { Store } from "../store";
 import { join } from "node:path";
 import { EXTRA_SKILL, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError, type Visit } from "./fetch-day";
-import KBH from "../../cities/kbh";
 import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
 import { askHome, homeKey, homeOf, homePage, homeQuestion, homesDue, quotedYes, readHome, type HomePage } from "./homes";
@@ -19,10 +18,20 @@ import { PAGED, pageArgs, toPage } from "./pages";
 import { missingPins, PINS_LABEL, PINS_TITLE, pinsBody } from "./pins";
 import { DAYS, due, today } from "./schedule";
 import { SOURCE_DEFS } from "./sources";
-import { SOURCES, type Source } from "./types";
+import { sourcesOf, type Source } from "./types";
 import { addDays, copenhagen, days } from "../clock";
 import { findPlaces } from "../places";
 import { geocode as geocodeOf } from "../places/geocode";
+
+/** What every city's collector takes its turn at. */
+export interface Share {
+  /** Every source is due at the same hours: so many at once at most, the others wait their turn, so the server's memory does not grow with the number of sources. */
+  free: number;
+  waiting: (() => void)[];
+  /** When the geocoder may be asked next (performance.now()). */
+  geocodeAt: number;
+}
+export const createShare = (atOnce = 8): Share => ({ free: atOnce, waiting: [], geocodeAt: 0 });
 
 export interface CollectorOptions {
   store: Store;
@@ -49,8 +58,8 @@ export interface CollectorOptions {
   geocodePauseMs?: number;
   /** Between two looks at what is due. Default a minute. */
   tickMs?: number;
-  /** Sources at work at once. Default 8. */
-  atOnce?: number;
+  /** What the cities' collectors have in common. Default: this one's own. */
+  share?: Share;
   /** The analysis, and the organisers' pages, are off without it. */
   llm?: LlmConfig | null;
   ask?: typeof ask;
@@ -77,7 +86,9 @@ export function createCollector(o: CollectorOptions) {
   const { store, log } = o;
   const now = o.now ?? Date.now;
   const iso = () => new Date(now()).toISOString();
-  const sources = o.sources ?? SOURCES;
+  const { city } = store;
+  const share = o.share ?? createShare();
+  const sources = o.sources ?? sourcesOf(city);
   const abort = new AbortController();
   const sleep = (ms: number) =>
     new Promise<void>((done) => {
@@ -140,7 +151,7 @@ export function createCollector(o: CollectorOptions) {
     const c = counted(source);
     const started = now();
     const at = iso();
-    const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch), visit });
+    const r: DayFetch = await (o.fetchDay ?? fetchDay)(source, date, { city, timeoutMs: DAY_TIMEOUT_MS, deps: depsFor(source, c.fetch), visit });
     warnings.push(...r.warnings);
     r.asked.forEach((s) => asked.add(s));
     if (r.ok) {
@@ -208,7 +219,7 @@ export function createCollector(o: CollectorOptions) {
   }
 
   const facebook = pagesStore(join(o.stateRoot, "facebook-readings.json"));
-  const facebookPages = o.facebookPages ?? KBH.facebookPages;
+  const facebookPages = o.facebookPages ?? city.facebookPages;
   // an issue a page left open before a restart is closed by the page's first reading after it
   if (sources.includes("facebook")) for (const p of facebookPages) maybeOpen.add(`facebook ${p}`);
   /**
@@ -390,19 +401,15 @@ export function createCollector(o: CollectorOptions) {
       log("pages_failed", { source, message: (e as Error).message.slice(0, 300) });
     }
   }
-  // every source is due at the same hours: so many at once at most, the others wait their turn, so the server's memory
-  // does not grow with the number of sources
-  let free = o.atOnce ?? 8;
-  const waiting: (() => void)[] = [];
   async function inTurn(f: () => Promise<void>): Promise<void> {
-    if (free) free--;
-    else await new Promise<void>((go) => waiting.push(go));
+    if (share.free) share.free--;
+    else await new Promise<void>((go) => share.waiting.push(go));
     try {
       if (!abort.signal.aborted) await f();
     } finally {
-      const next = waiting.shift();
+      const next = share.waiting.shift();
       if (next) next();
-      else free++;
+      else share.free++;
     }
   }
   const visit = (source: Source): Promise<void> => {
@@ -414,12 +421,12 @@ export function createCollector(o: CollectorOptions) {
   let placesBroken = 0;
   let placing: Promise<void> | undefined;
   const unasked = new Set<string>();
-  /** Between two requests of any time, not only of one looking. */
-  let geocodedAt = 0;
+  /** Between two requests of any time and any city, not only of one looking. */
   const geocodePause = async () => {
-    const wait = geocodedAt + (o.geocodePauseMs ?? 15_000) - performance.now();
-    if (geocodedAt && wait > 0) await sleep(wait);
-    geocodedAt = performance.now();
+    const now = performance.now();
+    const turn = Math.max(now, share.geocodeAt);
+    share.geocodeAt = turn + (o.geocodePauseMs ?? 15_000);
+    if (turn > now) await sleep(turn - now);
   };
   /** When no source is at work: the sources' own points come first. A second call joins the one under way. */
   const places = (): Promise<void> =>
@@ -427,9 +434,9 @@ export function createCollector(o: CollectorOptions) {
       if (!changed || flights.size || now() < placesBroken) return;
       changed = false;
       let asked = 0, answered = 0;
-      const geocode: typeof geocodeOf = async (q) => {
+      const geocode: typeof geocodeOf = async (of, q) => {
         asked++;
-        const found = await (o.geocode ?? geocodeOf)(q);
+        const found = await (o.geocode ?? geocodeOf)(of, q);
         answered++;
         return found;
       };
@@ -482,7 +489,7 @@ export function createCollector(o: CollectorOptions) {
       if (flights.size || changed || now() < pinsBroken || store.version === pinnedAt || (o.llm && store.version !== analysedAt)) return;
       const version = store.version;
       try {
-        const body = pinsBody(await missingPins(store, today(now()), !!o.llm));
+        const body = pinsBody(city, await missingPins(store, today(now()), !!o.llm));
         // changed meanwhile: a half of each is no list
         if (abort.signal.aborted || store.version !== version) return;
         if (body !== pinsSaid) {

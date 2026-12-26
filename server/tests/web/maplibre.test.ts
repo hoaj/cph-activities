@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { featureFilter } from "@maplibre/maplibre-gl-style-spec";
+import "./page";
 
 test("the map leaves out ramparts, farms and old districts' names, and keeps the city's own", async () => {
   // the page's modules ask it at once, and there is no page here

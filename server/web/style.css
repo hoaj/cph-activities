@@ -109,6 +109,7 @@ a.flag { text-decoration: none; }
 .pill button:hover { background: var(--faint); }
 .pill button[aria-expanded="true"] { background: var(--tint); }
 .pill-when { min-width: 0; max-width: 230px; border-radius: 999px 0 0 999px; }
+.pill-when:has(+ [hidden]) { border-radius: 999px; }
 .pill-when svg { flex: none; }
 .pill-when span { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
 .pill-when b { max-width: 100%; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

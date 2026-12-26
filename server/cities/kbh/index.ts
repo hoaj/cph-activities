@@ -24,7 +24,6 @@ const KBH: City = {
   places,
   drawn: { areas: areasSimple, stations, lines },
   map,
-  box: [12.42, 55.58, 12.77, 55.75],
   zooms: { phone: 10.45, desk: 11.3 },
   oldNames: ["Nørrevold", "Østervold", "Vestervold", "Sundbyerne", "Bjørnsholm"],
 };

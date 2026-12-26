@@ -1,11 +1,9 @@
 /** What is on the live map (maplibre.ts): the areas, the stations, the pins and the card at a pin. */
 import type maplibregl from "maplibre-gl";
 import type { FilterSpecification, LayerSpecification, StyleSpecification } from "maplibre-gl";
-import areas from "../data/areas-simple.geojson" with { type: "json" };
-import stations from "../data/stations.geojson" with { type: "json" };
-import lines from "../data/transit-lines.geojson" with { type: "json" };
+import { city } from "./city";
 import { t } from "./i18n";
-import { AREAS, type Place } from "./model";
+import type { Place } from "./model";
 import { dress, frameOf, isDark, pinButton, type Options, type Pin } from "./view";
 
 const CARD = 520;
@@ -44,8 +42,12 @@ export function badge(name: string): ImageData {
 }
 
 /** Each area's name, in the middle of its frame. */
-const names = { type: "FeatureCollection", features: AREAS.map(({ name, frame: [w, s, e, n] }) => ({ type: "Feature", properties: { name }, geometry: { type: "Point", coordinates: [(w + e) / 2, (s + n) / 2] } })) };
-export const SOURCES = { names: { type: "geojson", data: names as any }, areas: { type: "geojson", data: areas as any }, stations: { type: "geojson", data: stations as any }, lines: { type: "geojson", data: lines as any } } as const;
+const names = { type: "FeatureCollection", features: city.areas.map(({ name, frame: [w, s, e, n] }) => ({ type: "Feature", properties: { name }, geometry: { type: "Point", coordinates: [(w + e) / 2, (s + n) / 2] } })) };
+/** Those of the city's own files are fetched by the map itself. */
+export const sources = () => {
+  const own = (path: string) => ({ type: "geojson" as const, data: location.origin + path });
+  return { names: { type: "geojson" as const, data: names as any }, areas: own(city.map.areas), stations: own(city.map.stations), lines: own(city.map.lines) };
+};
 /** The S-train's and the Metro's tracks, thin and under the base map's labels; the Metro's dashed, as it runs underground. */
 export const tracks = (dark: boolean) => ["S", "M"].map((mode): LayerSpecification => ({
   id: `lines-${mode}`, type: "line", source: "lines", filter: ["==", ["get", "mode"], mode], layout: { "line-join": "round" },

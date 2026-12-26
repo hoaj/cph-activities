@@ -1,20 +1,19 @@
 /** What the live map (map.ts) and the picture before it (picture.ts) have in common: where it opens, and its pins. */
-import { t } from "./i18n";
-import { AREAS, type Place } from "./model";
+import { city } from "./city";
+import { lang, t } from "./i18n";
+import type { Place } from "./model";
 
 export type Box = [number, number, number, number];
 /** The box around the areas chosen; none chosen is the whole city. */
-export const frameOf = (ids: string[]): Box => AREAS.filter((a) => !ids.length || ids.includes(a.id)).reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]);
-export const CITY = frameOf([]);
-/** What there are tiles for: west, south, east, north. Outside it the map is empty. */
-export const BOX: Box = [12.42, 55.58, 12.77, 55.75];
+export const frameOf = (ids: string[]): Box => (!ids.length ? city.frame : city.areas.filter((a) => ids.includes(a.id)).reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]));
+export const BOX = city.box;
 /** Where a point is in the world's square, 0 to 1 each way (Web Mercator). */
 export const mercator = (lng: number, lat: number) => ({ x: (lng + 180) / 360, y: (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2 });
 export const square = ([w, s, e, n]: Box) => ({ a: mercator(w, n), b: mercator(e, s) });
 /** Where a map is: what is in its middle. */
 export interface View { center: [number, number]; zoom: number }
 /** What each picture of the map shows, and the zoom it is made at (scripts/make-pictures.ts), near the ones its screens open at, so that its names are nearly their right size. A phone's map is tall and shows a little past the box. */
-export const PICTURED: Record<"phone" | "desk", { zoom: number; box: Box }> = { phone: { zoom: 10.45, box: [BOX[0], BOX[1] - 0.03, BOX[2], BOX[3] + 0.03] }, desk: { zoom: 11.3, box: BOX } };
+export const PICTURED: Record<"phone" | "desk", { zoom: number; box: Box }> = { phone: { zoom: city.pictures.phone.zoom, box: [BOX[0], BOX[1] - 0.03, BOX[2], BOX[3] + 0.03] }, desk: { zoom: city.pictures.desk.zoom, box: BOX } };
 
 /** The page is dark, as the system is or by the visitor's choice (src/theme.ts). */
 export const isDark = () => document.documentElement.dataset.theme === "dark";
@@ -32,7 +31,7 @@ export const common = () => ({
   dragRotate: false,
   pitchWithRotate: false,
   touchPitch: false,
-  locale: { "Map.Title": t.mapTitle },
+  locale: { "Map.Title": t.mapTitle(city.words[lang]) },
 });
 
 /** A place's button on the map, live or a picture. */
