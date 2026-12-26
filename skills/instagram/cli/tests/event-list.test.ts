@@ -71,6 +71,12 @@ describe("event list", () => {
     expect((eventList.output as any).safeParse(r).success).toBe(true);
   });
 
+  test("a programme's later slides are read too", async () => {
+    posts("broensstreetfood", post("B2", { images: Array(3).fill(`${env.LLM_BASE_URL}/poster.jpg`) }));
+    await run();
+    expect(asked).toEqual([{ text: "text of B2", pictures: 3 }]);
+  });
+
   test("Broens Gadekøkken's run, whose start only the month's programme picture gives, is at Broens", async () => {
     posts("broensstreetfood", post("B1", { images: [`${env.LLM_BASE_URL}/poster.jpg`] }));
     answers["text of B1"] = [event({ title: "Broens løbeklub", time: "18:00" })];
