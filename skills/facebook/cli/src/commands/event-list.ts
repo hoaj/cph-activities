@@ -36,7 +36,7 @@ export default defineCommand({
         address: z.string().min(1).nullable(),
         host: z.string().min(1),
         page: z.string().min(1),
-        area: z.string().min(1),
+        area: z.string().min(1).nullable(),
         cancelled: z.boolean(),
         url: z.string().url(),
       }),

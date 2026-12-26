@@ -144,6 +144,12 @@ describe("rows", () => {
       url: "https://www.facebook.com/events/111/",
     });
   });
+  test("the area is the city of the address' postcode, and none without one", () => {
+    const at = (contextual_name: string | null) => toRow(ev({ event_place: contextual_name ? { __typename: "FreeformPlace", contextual_name } : null }), "p", null)?.area;
+    expect([at("Frederiksgade 2, 5700 Svendborg"), at("Mozarts Plads 1A, 2450 København SV")]).toEqual(["svendborg", "kbh"]);
+    expect([at(null), at("Løngangstræde 21 C"), at("Algade 1, 4000 Roskilde")]).toEqual([null, null, null]);
+    expect(at("1000 Fryd, Kattesundet 10, 9000 Aalborg")).toBeNull();
+  });
   test("a place that is a page is the venue; no place leaves the address out", () => {
     expect(toRow(ev({ event_place: { __typename: "Page", contextual_name: "Enghave Plads" } }), "ANKER2450", "ANKER")).toMatchObject({ venue: "Enghave Plads", address: null });
     expect(toRow(ev({ event_place: null, event_creator: null }), "ANKER2450", "ANKER")).toMatchObject({ venue: "ANKER", address: null, host: "ANKER" });

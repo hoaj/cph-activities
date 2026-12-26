@@ -1,5 +1,6 @@
 // Pure helpers that turn a Facebook page's upcoming events into the command's rows. Facebook gives each
 // event's start as a Unix time; its pages show it in the viewer's time, here Copenhagen's.
+import { CITIES, inCity, type CityId } from "../../../../cities";
 
 export type FbEvent = {
   id: string;
@@ -20,7 +21,8 @@ export type Row = {
   address: string | null;
   host: string;
   page: string;
-  area: "kbh";
+  /** The city of the address' postcode; null when it has none of a known city: a page's name says nothing of where it is. */
+  area: CityId | null;
   cancelled: boolean;
   url: string;
 };
@@ -57,6 +59,12 @@ export function pagePath(s: string): string | null {
   return /^[\w.-]+$/.test(p) && p.toLowerCase() !== "profile.php" ? p : null;
 }
 
+/** By the postcode, the four digits before a town's name: "Frederiksgade 2, 5700 Svendborg". */
+function areaOf(address: string | null): CityId | null {
+  const postcode = address?.match(/\b\d{4}(?= \p{L})/gu)?.at(-1);
+  return (Object.keys(CITIES) as CityId[]).find((city) => inCity(city, postcode)) ?? null;
+}
+
 /** One row per event; an event with no title is left out. `hostName` is the page's own name. */
 export function toRow(e: FbEvent, page: string, hostName: string | null): Row | null {
   const title = text(e.name);
@@ -76,7 +84,7 @@ export function toRow(e: FbEvent, page: string, hostName: string | null): Row | 
     address,
     host,
     page,
-    area: "kbh",
+    area: areaOf(address),
     cancelled: e.is_canceled,
     url: `https://www.facebook.com/events/${e.id}/`,
   };
