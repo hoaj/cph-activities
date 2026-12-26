@@ -5,6 +5,7 @@
 import billetto from "../../src/collect/sources/billetto";
 import cykom from "../../src/collect/sources/cykom";
 import facebook from "../../src/collect/sources/facebook";
+import kammerateriet from "../../src/collect/sources/kammerateriet";
 import kultunaut from "../../src/collect/sources/kultunaut";
 import loppemarkeder from "../../src/collect/sources/loppemarkeder";
 import quizforliv from "../../src/collect/sources/quizforliv";
@@ -15,6 +16,7 @@ import yogo from "../../src/collect/sources/yogo";
 
 const ALL = {
   // venues and organisers
+  kammerateriet,
   yogo,
   quizforliv,
   tophaandbold,
