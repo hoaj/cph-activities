@@ -6,5 +6,7 @@
   { "key": "a:møllergade 99", "name": "Skallen", "lat": 55.064493, "lng": 10.613534 },
   { "key": "a:ramsherred 2a", "name": "Cafe Svend", "lat": 55.06002, "lng": 10.60958 },
   { "key": "a:lundevej 2", "source": "facebook", "name": "Svendborg Forsamlingshus", "lat": 55.05841, "lng": 10.60539 },
+  { "key": "n:koncerten", "source": "facebook", "name": "Ollerup Efterskole", "lat": 55.07292, "lng": 10.51482 },
+  { "key": "n:svendborg brætspilscafé", "name": "Svendborg Brætspilscafé", "lat": 55.05847, "lng": 10.61109 },
   { "key": "a:ryttervej 70", "name": "Arena Svendborg", "lat": 55.057218, "lng": 10.576774 }
 ]
