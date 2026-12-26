@@ -10,6 +10,7 @@ const pass = z.object({
   pass_type: z.string() /* fixed_count, or a time-limited pass */,
   number_of_classes: z.number().nullish(),
   price: z.number().nullish(),
+  latest_valid_until_date: z.string().nullish() /* 2026-08-31, the last day it can be used; null without one */,
   class_types: z.array(z.object({ id: z.number() })),
 });
 
