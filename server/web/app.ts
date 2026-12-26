@@ -951,13 +951,14 @@ function renderNone(): void {
     const v = venue;
     say = v.state === "loading" ? t.loading : v.state === "failed" ? t.failed : t.venueNone;
     if (v.state === "failed") help = [button(t.retry, () => void enterVenue(v.place.id))];
+  } else if (view === "search" && !query.trim()) {
+    // nothing typed yet: the field says enough, also while the 14 days load
+    return void list.replaceChildren();
   } else if (multi() && week?.state !== "done") {
     say = week?.state === "failed" ? t.failed : t.loading;
     if (week?.state === "failed") help = [button(t.retry, () => void loadWeek(true))];
   } else if (view === "search") {
     const q = query.trim();
-    // nothing typed yet: the field says enough
-    if (!q) return void list.replaceChildren();
     say = t.searchNone(q);
     more = t.searchNoneMore;
     help = [button(t.backToList, () => setView(beforeSearch))];
