@@ -11,6 +11,8 @@ import kammerateriet from "../../src/collect/sources/kammerateriet";
 import kultunaut from "../../src/collect/sources/kultunaut";
 import loppemarkeder from "../../src/collect/sources/loppemarkeder";
 import quizforliv from "../../src/collect/sources/quizforliv";
+import sundbryg from "../../src/collect/sources/sundbryg";
+import svendborgfolkeuni from "../../src/collect/sources/svendborgfolkeuni";
 import swingshoes from "../../src/collect/sources/swingshoes";
 import teaterbilletter from "../../src/collect/sources/teaterbilletter";
 import tophaandbold from "../../src/collect/sources/tophaandbold";
@@ -19,6 +21,8 @@ import yogo from "../../src/collect/sources/yogo";
 const ALL = {
   // venues and organisers
   kammerateriet,
+  sundbryg,
+  svendborgfolkeuni,
   yogo,
   quizforliv,
   tophaandbold,
