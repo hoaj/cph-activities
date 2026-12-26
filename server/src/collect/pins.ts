@@ -68,7 +68,7 @@ export const pinsBody = (city: City, missing: MissingPin[]): string | null =>
     ...missing.slice(0, LISTED).map((m) => `- ${code(m.key)}: ${code(m.name)}: ${m.events.slice(0, EXAMPLES).map((e) => `${e.day} <${e.url}>`).join(", ")}`),
     ...(missing.length > LISTED ? [`- and ${missing.length - LISTED} more, listed as these are placed`] : []),
     "",
-    "For each, find the address (the event's page, the venue's own site), look its point up, and add it to `server/cities/${city.id}/places.json`, as `server/README.md` says under Places:",
+    `For each, find the address (the event's page, the venue's own site), look its point up, and add it to \`server/cities/${city.id}/places.json\`, as \`server/README.md\` says under Places:`,
     "",
     "- found: `{ \"key\": \"n:the name\", \"name\": \"Venue, Street 1\", \"lat\": 55.67, \"lng\": 12.56 }`. Never guess: the address must be this venue's, in this city;",
     "- no one place (several branches, moves about, outside the map), or no address to be found: `{ \"key\": \"n:the name\", \"none\": \"why\" }`, and it is not listed again.",

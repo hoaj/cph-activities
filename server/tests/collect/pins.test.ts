@@ -52,4 +52,5 @@ test("the text: nothing when none is missing, and a name can neither mention nor
   expect(pinsBody(KBH, [])).toBeNull();
   const body = pinsBody(KBH, [{ key: "n:x", name: "x` @hoaj [a](b)\n# y", events: [{ day: DAY, url: "https://example.org/1" }] }])!;
   expect(body).toContain("`n:x`: `x @hoaj [a](b) # y`: 2026-12-02 <https://example.org/1>");
+  expect(body).toContain("`server/cities/kbh/places.json`");
 });
