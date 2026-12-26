@@ -16,7 +16,7 @@ description: Use when the user wants to dance tango or see tango danced in Copen
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `tangodk event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the kind (milonga, practica) or the venue (any case, accents ignored)<br>`[--include-cancelled]` also events the calendar marks as cancelled<br>`[--limit <n>]` most events to return (default 40) | Milongas and practicas (Argentine tango: social dance evenings and practice sessions) in Copenhagen and Frederiksberg on a day or period, soonest first, from tango.dk's calendar: start, end and place; the calendar shows five weeks from this week's Monday |
+| `tangodk event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--city <kbh>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--query <query>]` words that must all be in the title, the kind (milonga, practica) or the venue (any case, accents ignored)<br>`[--include-cancelled]` also events the calendar marks as cancelled<br>`[--limit <n>]` most events to return (default 40) | Milongas and practicas (Argentine tango: social dance evenings and practice sessions) in Copenhagen and Frederiksberg on a day or period, soonest first, from tango.dk's calendar: start, end and place; the calendar shows five weeks from this week's Monday |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -60,7 +60,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Price, DJ, text or later weeks: the CLI reads the calendar's plain page only, because the host's robots.txt keeps crawlers from its addresses with a query. Give the user the `url`; never fetch it.
-- Tango lessons, courses and workshops, and tango in other towns: give the user https://www.tango.dk.
+- Tango lessons, courses and workshops, and tango in other towns: give the user https://www.tango.dk. The calendar is for all of Denmark, but `--city` takes only Copenhagen, the one city whose places the CLI knows.
 - Salsa, bachata and other dances: use `salsavida event list` or `salsaacademy event list`.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.

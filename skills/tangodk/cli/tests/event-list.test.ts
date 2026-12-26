@@ -131,6 +131,14 @@ describe("event list", () => {
     expect(out).toMatchObject({ events: [], complete: true, unreadable: 0, unplaced: [] });
   });
 
+  test("--city: Copenhagen unless asked, each row's area; a city whose evenings the CLI does not know is refused", async () => {
+    const body = page({ "2030-12-21": [{ title: "Taba Tango" }, { title: "SVENDBORG<br>Planted Milonga" }] });
+    const { out } = await run(body, { ...PERIOD, city: "kbh" });
+    expect(out.events.map((e: any) => [e.title, e.area])).toEqual([["Taba Tango", "kbh"]]);
+    expect(out).toEqual((await run(body, PERIOD)).out);
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+  });
+
   test("an evening whose place is not known is named, once, and is no row; the rows are complete without it", async () => {
     const body = page({ "2030-12-18": [{ title: "Planted Social" }], "2030-12-25": [{ title: "Planted Social" }] });
     expect((await run(body, PERIOD)).out).toMatchObject({ events: [], unplaced: ["Planted Social"], unreadable: 0, complete: true });

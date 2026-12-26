@@ -1,14 +1,16 @@
 // Pure helpers that turn an entry of tango.dk's calendar into the command's row.
+import type { CityId } from "../../../../cities";
 import { popupId, type Calendar, type Entry } from "./calendar";
 
 export const CALENDAR_URL = "https://www.brownbearsw.com/cal/tangodk_mil_kbh";
 
+type Place = { is: RegExp; venue: string; address: string | null };
 /**
  * The calendar page names an evening, not its house: that stands in the event's own window, which the CLI does not open
- * (site.ts). So the places are kept here, for the evenings in the two municipalities whose place is known, checked on
+ * (site.ts). So the places are kept here, for the evenings in Copenhagen whose place is known, checked on
  * 2026-12-21 against the organiser's own page or listing. A one-off elsewhere under the same name would get this place.
  */
-const PLACES: { is: RegExp; venue: string; address: string | null }[] = [
+const PLACES: Place[] = [
   // casalatinoamericana.dk
   { is: /\bcasa milonga\b/, venue: "Casa Latinoamericana", address: "Høffdingsvej 10, 2500 Valby" },
   // allevents.in/org/tangoamordk; Kuppelsalen is a hall of Dansekapellet
@@ -29,6 +31,12 @@ const TOWNS =
   "aabenraa|aalborg|aarhus|århus|esbjerg|fanø|fredensborg|frederiksværk|halsnæs|helsingør|helsingborg|herning|hillerød|holbæk|holstebro|horsens|kerteminde|kolding|køge|lemvig|lolland|lund|malmø|malmö|maribo|middelfart|nykøbing|næstved|odense|randers|ringsted|roskilde|silkeborg|skive|slagelse|sorø|struer|svendborg|sydfyn|sønderborg|thisted|vejle|viborg";
 const OUTSIDE = new RegExp(String.raw`^(?:${TOWNS})(?!\p{L})|(?<!\p{L})(?:baila el tango|tangonord|rampelys)(?!\p{L})`, "u");
 
+/**
+ * The one calendar is for all of Denmark (Aarhus, Odense, Kolding, Køge and Roskilde too): for each city, the names that
+ * make an entry another town's, and the places of its own evenings.
+ */
+export const EVENINGS: Partial<Record<CityId, { outside: RegExp; places: Place[] }>> = { kbh: { outside: OUTSIDE, places: PLACES } };
+
 export type Row = {
   id: string;
   title: string;
@@ -38,7 +46,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "kbh";
+  area: CityId;
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -78,18 +86,19 @@ function urlOf(link: string | null, date: string): string {
 }
 
 /**
- * An entry as a row, or why it is none: `skipped` is no milonga or practica in the two municipalities open to all;
+ * An entry as a row, or why it is none: `skipped` is no milonga or practica in the city open to all;
  * `unplaced` may be one, but its place is not known; `unreadable` is one whose hours cannot be read.
  */
-export function toRow(e: Entry): Row | "skipped" | "unplaced" | "unreadable" {
+export function toRow(e: Entry, city: CityId): Row | "skipped" | "unplaced" | "unreadable" {
+  const { outside, places } = EVENINGS[city]!;
   const { title, cancelled: said } = statusOf(e.lines.join(" "));
   const name = title.toLowerCase();
   const cancelled = said || e.kind === "aflyst";
   // lessons, and what is for members alone
   if (/^(?:workshop|introduktion)/.test(e.kind) || /\bmedlemsmilonga|\b(?:kun|only) for (?:medlemmer|members)|\bmembers only\b/.test(name)) return "skipped";
   if (/\bworkshop/.test(name) && !/milonga|pra[ck]ti[ck]a/.test(name)) return "skipped";
-  if (OUTSIDE.test(name)) return "skipped";
-  const place = PLACES.find((p) => p.is.test(name));
+  if (outside.test(name)) return "skipped";
+  const place = places.find((p) => p.is.test(name));
   if (!place) {
     // without hours it is a notice (a season's plan, a course over several days), not an evening
     return e.time && !cancelled ? "unplaced" : "skipped";
@@ -106,7 +115,7 @@ export function toRow(e: Entry): Row | "skipped" | "unplaced" | "unreadable" {
     endTime: hours?.endTime ?? null,
     venue: place.venue,
     address: place.address,
-    area: "kbh",
+    area: city,
     priceDKK: null,
     free: null,
     priceText: null,
@@ -119,7 +128,7 @@ export function toRow(e: Entry): Row | "skipped" | "unplaced" | "unreadable" {
   };
 }
 
-export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; limit: number };
+export type Selection = { today: string; from: string; to: string; city: CityId; query?: string; includeCancelled: boolean; limit: number };
 
 export function selectEvents(calendar: Calendar, sel: Selection) {
   const words = fold(sel.query ?? "").split(/\s+/).filter(Boolean);
@@ -129,7 +138,7 @@ export function selectEvents(calendar: Calendar, sel: Selection) {
   let unreadable = 0;
   for (const entry of calendar.entries) {
     if (entry.date < sel.from || entry.date > sel.to) continue;
-    const row = toRow(entry);
+    const row = toRow(entry, sel.city);
     if (row === "skipped") continue;
     if (row === "unplaced") unplaced.add(entry.lines.join(" "));
     else if (row === "unreadable") unreadable++;

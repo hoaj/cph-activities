@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import getCalendar from "../operations/getCalendar";
 import { isRealDate, readCalendar } from "../lib/calendar";
-import { selectEvents } from "../lib/events";
+import { EVENINGS, selectEvents } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -34,6 +35,7 @@ export default defineCommand({
   args: z.object({
     from: isoDate.optional().describe("first date an event is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date an event is on, YYYY-MM-DD (default: the same as --from)"),
+    city: z.enum(citiesOf(EVENINGS)).default("kbh").describe(CITY_HELP),
     query: z.string().optional().describe("words that must all be in the title, the kind (milonga, practica) or the venue (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also events the calendar marks as cancelled"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
@@ -47,6 +49,6 @@ export default defineCommand({
     if (to < from) inputFailure("--to is before --from.");
     const { rows } = await call(getCalendar, {});
     // the Operation's Contract has read the table once already
-    return selectEvents(readCalendar(rows)!, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit });
+    return selectEvents(readCalendar(rows)!, { today: now, from, to, city: args.city, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit });
   },
 });
