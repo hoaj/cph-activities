@@ -39,7 +39,7 @@ describe("event list", () => {
     expect(out).toMatchObject({ total: 2, complete: true, unreadable: 0 });
     expect(out.events[0]).toEqual({
       id: "100", title: "Deep Session", date: "2030-12-22", time: "17:00", endTime: "18:15", venue: "Plugin Heat Club Amager", address: "Plantedvej 1, 2300 København",
-      point: { lat: 55.675, lng: 12.617 }, area: "cph", priceDKK: 250, free: false, priceText: "250 kr.", soldOut: null, cancelled: false,
+      point: { lat: 55.675, lng: 12.617 }, area: "kbh", priceDKK: 250, free: false, priceText: "250 kr.", soldOut: null, cancelled: false,
       url: "https://pluginheatclub.marianaiframes.com/iframe/classes/100/reserve", ticketUrl: "https://pluginheatclub.marianaiframes.com/iframe/classes/100/reserve", description: "Planted. Get High.",
     });
   });

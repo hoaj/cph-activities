@@ -56,7 +56,7 @@ describe("event list", () => {
         endTime: null,
         venue: "The Globe Irish Pub",
         address: "Nørregade 43-45, 1165 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 50,
         free: false,
         priceText: "50 KR CASH PER PERSON",

@@ -52,7 +52,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Dialekt Beer Bar",
         address: "Viktoriagade 1, 1655 København V",
-        area: "cph",
+        area: "kbh",
         priceDKK: 0,
         free: true,
         priceText: "Det koster gratis at deltage!",

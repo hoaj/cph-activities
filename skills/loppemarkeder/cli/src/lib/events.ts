@@ -26,7 +26,7 @@ export type Row = {
   endDate: string;
   venue: string | null;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   categories: string[];
   price: string | null;
   cancelled: boolean;
@@ -125,7 +125,7 @@ export function toRows(e: Entry): Row[] | null {
       endDate: end[1]!,
       venue,
       address,
-      area: "cph",
+      area: "kbh",
       categories,
       price: text(e.cost),
       cancelled: /\baflys/i.test(title),

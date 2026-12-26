@@ -61,7 +61,7 @@ describe("event list", () => {
         endTime: "18:05",
         venue: "Frederiksberg Svømmehal",
         address: "Helgesvej 29, 2000 Frederiksberg",
-        area: "cph",
+        area: "kbh",
         priceDKK: 195,
         free: false,
         priceText: "DKK 195,00",

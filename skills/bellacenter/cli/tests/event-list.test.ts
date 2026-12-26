@@ -61,7 +61,7 @@ describe("event list", () => {
         lastDate: "2030-12-06",
         venue: "Bella Center Copenhagen",
         address: "Center Boulevard 5, 2300 København S",
-        area: "cph",
+        area: "kbh",
         cancelled: false,
         description: "Kom og se.",
         url: "https://testmesse.dk/",

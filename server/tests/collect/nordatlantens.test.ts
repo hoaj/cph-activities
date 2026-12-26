@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-nordatlantens-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: `planted-${DATE}-1930`, title: "PLANTED I NORDORD", category: "Arrangement", date: DATE, time: "19:30", endTime: "20:45", firstDate: DATE, lastDate: DATE, venue: "Nordatlantens Brygge",
-  address: "Strandgade 91, 1401 København K", area: "cph", priceDKK: 80, free: false, priceText: "60 / 80 kr", soldOut: null, cancelled: false,
+  address: "Strandgade 91, 1401 København K", area: "kbh", priceDKK: 80, free: false, priceText: "60 / 80 kr", soldOut: null, cancelled: false,
   url: "https://www.nordatlantens.dk/arrangement/planted", ticketUrl: "https://billetto.dk/e/planted-billetter-1", description: "Oplev to forfattere i samtale\nBogen er en roman om en koncert og en film.", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("nordatlantens", { events: [row(over)] }, DATE)[0]!;

@@ -96,7 +96,7 @@ describe("event list", () => {
         venue: "Rundetaarn",
         room: "Bibliotekssalen",
         address: "Købmagergade 52A, 1150 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 120,
         free: false,
         priceText: "120 kr.",

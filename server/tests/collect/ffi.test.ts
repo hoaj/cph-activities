@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: `e1:${DATE}:1300`, title: "Sunday Jazz Service", date: DATE, time: "13:00", endTime: "14:00", venue: "Eliaskirken",
-  address: "Vesterbrogade 49, 1620 København", area: "cph", types: ["Sunday service"], priceDKK: null, free: null, priceText: null, soldOut: null,
+  address: "Vesterbrogade 49, 1620 København", area: "kbh", types: ["Sunday service"], priceDKK: null, free: null, priceText: null, soldOut: null,
   cancelled: false, description: "A planted service in English.", url: "https://www.kobenhavnsstift.dk/ffi/calendar#calendar-w-event-e1", ticketUrl: null, ...over,
 });
 
@@ -27,7 +27,7 @@ describe("ffi", () => {
     expect(itemsOf("ffi", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `ffi:e1:${DATE}:1300`, source: "ffi", kind: "event", title: "Sunday Jazz Service", date: DATE, time: "13:00", endTime: "14:00",
-        venue: "Eliaskirken", address: "Vesterbrogade 49, 1620 København", area: "cph", free: null, audience: [], categories: ["Sunday service"],
+        venue: "Eliaskirken", address: "Vesterbrogade 49, 1620 København", area: "kbh", free: null, audience: [], categories: ["Sunday service"],
         indoor: true, url: "https://www.kobenhavnsstift.dk/ffi/calendar#calendar-w-event-e1",
         extra: { description: "A planted service in English.", onSale: null },
       }),

@@ -64,7 +64,7 @@ describe("event list", () => {
         endTime: "21:30",
         venue: "The ICC Theatre",
         address: "Frederiksholms Kanal 2, 1220 København K",
-        area: "cph",
+        area: "kbh",
         soldOut: false,
         cancelled: false,
         ageFrom: 15,

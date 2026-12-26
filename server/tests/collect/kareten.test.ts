@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-kareten-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: "7001", title: "Planted Comedy", category: "Stand-Up", date: DATE, time: "20:00", endTime: null, venue: "Kellervenner (Restaurant Kareten)", address: "Hollænderdybet 1, 2300 København S",
-  area: "cph", priceDKK: 125, free: false, priceText: "Det koster 125 kr. at deltage.", soldOut: null, cancelled: false, url: "https://kareten.dk/tickets/planted-comedy/",
+  area: "kbh", priceDKK: 125, free: false, priceText: "Det koster 125 kr. at deltage.", soldOut: null, cancelled: false, url: "https://kareten.dk/tickets/planted-comedy/",
   ticketUrl: "https://shop.kareten.dk/tickets-details/1", description: "Stand up i Kellervenner", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("kareten", { events: [row(over)] }, DATE)[0]!;

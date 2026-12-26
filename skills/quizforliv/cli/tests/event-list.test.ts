@@ -61,7 +61,7 @@ describe("event list", () => {
         endTime: "21:15",
         venue: "Pub & Sport",
         address: "Vester Voldgade 9, 1552 København V",
-        area: "cph",
+        area: "kbh",
         // a ticket is for a team: never shown as what one person pays
         priceDKK: null,
         free: false,

@@ -20,7 +20,7 @@ export type Row = {
   address: string | null;
   host: string;
   page: string;
-  area: "cph";
+  area: "kbh";
   cancelled: boolean;
   url: string;
 };
@@ -76,7 +76,7 @@ export function toRow(e: FbEvent, page: string, hostName: string | null): Row | 
     address,
     host,
     page,
-    area: "cph",
+    area: "kbh",
     cancelled: e.is_canceled,
     url: `https://www.facebook.com/events/${e.id}/`,
   };

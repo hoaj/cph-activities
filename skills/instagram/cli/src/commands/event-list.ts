@@ -47,7 +47,7 @@ function rowsOf(f: Found): z.output<typeof row>[] {
   const free = event.free === true || event.price === 0 ? true : event.price ? false : event.free;
   const price = free ? 0 : event.price;
   return event.dates.map((date) => ({
-    id: `${f.id}-${date}`, title: event.title, date, time: event.time, endTime: event.endTime, ...placeOf(f), area: "cph",
+    id: `${f.id}-${date}`, title: event.title, date, time: event.time, endTime: event.endTime, ...placeOf(f), area: "kbh",
     priceDKK: price, priceText: price ? `${price} kr.` : null, free, soldOut: null, cancelled: event.cancelled || /aflyst|cancell?ed/i.test(event.title),
     url: f.post.url, account: (event.account ?? f.account.user).toLowerCase(), ticketUrl: null, description: textOf(f),
   }));

@@ -138,7 +138,7 @@ export function selectEvents(rows: readonly Occurrence[], sel: Selection) {
           free: isFree(details),
           venue: away ? null : VENUE,
           address: away ? null : ADDRESS,
-          area: away ? "unknown" : "cph",
+          area: away ? "unknown" : "kbh",
           description: details ? details.slice(0, 200) : null,
           url: e.permalink,
           /** The post the occurrence is of; the command swaps it for the post's experienceIds. */

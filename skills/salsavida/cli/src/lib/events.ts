@@ -38,7 +38,7 @@ export type Row = {
   venue: string;
   address: string | null;
   point: { lat: number; lng: number } | null;
-  area: "cph";
+  area: "kbh";
   dances: string[];
   format: string | null;
   priceDKK: number | null;
@@ -136,7 +136,7 @@ export function toRow(e: Entry): Row | null {
     venue: clean(e.venue) ?? street!.split(",")[0]!,
     address: street!.replace(/,\s*(?:Denmark|Danmark)\s*$/i, ""),
     point: point(e.lat, e.lng),
-    area: "cph",
+    area: "kbh",
     dances: dancesOf(e),
     format: clean(e.format),
     ...priceOf(e),

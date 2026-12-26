@@ -85,7 +85,7 @@ describe("event list", () => {
     const { out, paths } = await run(site1([item("planted-night", "2038-12-19T21:00:00", "PLANTED NIGHT"), item("later", "2038-12-24T15:00:00", "LATER")], [item("earlier", "2038-12-19T11:00:00", "PLANTED MORNING")], (path) => html(eventPage(path === "/events/earlier/" ? { from: "11:00", to: "14:00" } : {}))));
     expect(out).toMatchObject({ from: "2038-12-19", to: "2038-12-19", total: 2, complete: true, unreadable: 0, withoutDetails: 0 });
     expect(out.events.map((e: any) => [e.title, e.time])).toEqual([["PLANTED MORNING", "11:00"], ["PLANTED NIGHT", "21:00"]]);
-    expect(out.events[1]).toMatchObject({ venue: "Pylonen", area: "cph", endDate: "2038-12-20", endTime: "04:00", organiser: "Planted Crew", priceMinDKK: 110, ticketUrl: "https://tickets.example.test/planted", soldOut: null, cancelled: false, detailsRead: true });
+    expect(out.events[1]).toMatchObject({ venue: "Pylonen", area: "kbh", endDate: "2038-12-20", endTime: "04:00", organiser: "Planted Crew", priceMinDKK: 110, ticketUrl: "https://tickets.example.test/planted", soldOut: null, cancelled: false, detailsRead: true });
     expect(out.events[1].description).toContain("Planted text.");
     expect(paths.sort()).toEqual(["/events/", "/events/earlier/", "/events/planted-night/"]);
   });

@@ -29,7 +29,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   soldOut: boolean;
   cancelled: boolean;
   ageFrom: number | null;
@@ -110,7 +110,7 @@ export function toRow(card: Card): Row | null {
     endTime: end && end > start ? CLOCK.format(end) : null,
     venue,
     address: ADDRESSES[venue.toLowerCase()] ?? null,
-    area: "cph",
+    area: "kbh",
     soldOut: SOLD_OUT.test((card.overlay ?? "").trim()),
     // the page lists no cancelled show: one called off is taken off the page
     cancelled: false,

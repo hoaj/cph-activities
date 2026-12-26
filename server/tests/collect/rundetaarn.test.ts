@@ -12,7 +12,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-rundetaarn-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: `besoeg-observatoriet-${DATE}-1800`, title: "Besøg Observatoriet", category: "Astronomi", date: DATE, time: "18:00", endTime: "21:00", venue: "Rundetaarn", room: "Observatoriet",
-  address: "Købmagergade 52A, 1150 København K", area: "cph", priceDKK: null, free: null, priceText: "Inkluderet i entré", soldOut: null, cancelled: false,
+  address: "Købmagergade 52A, 1150 København K", area: "kbh", priceDKK: null, free: null, priceText: "Inkluderet i entré", soldOut: null, cancelled: false,
   url: "https://www.rundetaarn.dk/event/besoeg-observatoriet/", ticketUrl: null, description: "Kig gennem kikkerten hver mandag og tirsdag.", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("rundetaarn", { events: [row(over)] }, DATE)[0]!;

@@ -41,8 +41,8 @@ const metresToEdge = (lng: number, lat: number): number => {
 };
 
 /**
- * "cph" inside Københavns or Frederiksberg Kommune; "unknown" within 300 m outside their outer
+ * "kbh" inside Københavns or Frederiksberg Kommune; "unknown" within 300 m outside their outer
  * boundary (a beach, a quay, a venue on the border with Gentofte or Hvidovre); else "outside".
  */
-export const areaAt = (lng: number, lat: number): "cph" | "outside" | "unknown" =>
-  inCopenhagen(lng, lat) ? "cph" : metresToEdge(lng, lat) <= EDGE_M ? "unknown" : "outside";
+export const areaAt = (lng: number, lat: number): "kbh" | "outside" | "unknown" =>
+  inCopenhagen(lng, lat) ? "kbh" : metresToEdge(lng, lat) <= EDGE_M ? "unknown" : "outside";

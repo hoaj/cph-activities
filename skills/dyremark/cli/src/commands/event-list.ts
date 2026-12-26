@@ -38,7 +38,7 @@ export default defineCommand({
         lastDate: isoDate,
         venue: z.string().min(1).nullable(),
         address: z.string().min(1).nullable(),
-        area: z.enum(["cph", "outside"]),
+        area: z.enum(["kbh", "outside"]),
         price: z.string().min(1).nullable(),
         cancelled: z.boolean(),
         url: z.string().url(),

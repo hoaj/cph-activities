@@ -25,7 +25,7 @@ export type Row = {
   endTime: null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: null;
   free: false | null;
   priceText: null;
@@ -78,7 +78,7 @@ export function toRow(m: Match, d: Detail, ticketUrl: string | null): Row | "els
     endTime: null,
     venue: hall.venue,
     address: hall.address,
-    area: "cph",
+    area: "kbh",
     // the site gives no price: a club with a ticket shop is not free, for the other it is not known
     priceDKK: null,
     free: ticketUrl ? false : null,

@@ -139,7 +139,7 @@ describe("rows", () => {
       address: "Mozarts Plads 1A, 2450 København SV, Danmark",
       host: "ANKER",
       page: "ANKER2450",
-      area: "cph",
+      area: "kbh",
       cancelled: false,
       url: "https://www.facebook.com/events/111/",
     });

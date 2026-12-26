@@ -35,7 +35,7 @@ Source: **Tapperiet BRUS** (https://tapperietbrus.dk). Name it when you present 
 - `ticketUrl` is the event's own link when the calendar gives one on another site; null for most.
 - `description` is the event's text on one line, at most 500 characters.
 - `soldOut` is true, and `cancelled` too, only when the title says so; the word is left out of `title`. Cancelled and postponed events are left out unless you pass `--include-cancelled`.
-- **Left out, never rows**: a notice that the bar is closed (`CLOSED FOR A PRIVATE EVENT`), an offer that runs for more than a week such as the Christmas menu (`Christmas at Brus`, a julefrokost menu from November to 23 December: a menu is no event), a session for members only (hvaskerder shows only what is free or paid per time; a member discount is fine), and anything at a place outside Københavns and Frederiksberg Kommune. `area` is always `cph`.
+- **Left out, never rows**: a notice that the bar is closed (`CLOSED FOR A PRIVATE EVENT`), an offer that runs for more than a week such as the Christmas menu (`Christmas at Brus`, a julefrokost menu from November to 23 December: a menu is no event), a session for members only (hvaskerder shows only what is free or paid per time; a member discount is fine), and anything at a place outside Københavns and Frederiksberg Kommune. `area` is always `kbh`.
 - `--query` searches the title and the text.
 - `complete: false` means something may be missing: `unreadable` counts events in the period that could not be read (say so instead of "no more"), the paging stopped, the `--limit` cut the list, or the period takes in today (the calendar may drop an event once it has started).
 

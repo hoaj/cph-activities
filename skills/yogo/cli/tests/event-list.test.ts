@@ -97,7 +97,7 @@ describe("event list", () => {
         endTime: "19:15",
         venue: "Sidste Mole",
         address: "Sydløbsvej 3, 2450 København SV",
-        area: "cph",
+        area: "kbh",
         priceDKK: 125,
         free: false,
         priceText: "125 kr.",

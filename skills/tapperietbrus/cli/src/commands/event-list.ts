@@ -19,7 +19,7 @@ const row = z.object({
   endTime: hhmm.nullable(),
   venue: z.string().min(1),
   address: z.string().nullable(),
-  area: z.literal("cph"),
+  area: z.literal("kbh"),
   priceDKK: z.number().nullable(),
   free: z.boolean().nullable(),
   priceText: z.string().nullable(),

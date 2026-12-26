@@ -12,7 +12,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const URL_ = `https://swingshoes.dk/events/planted-social-${DATE}/`;
 const row = (over: Record<string, unknown> = {}) => ({
   id: "9001", title: "Planted Social Dance", kind: "dance", genres: ["Lindy hop"], organiser: "SwingShoes", date: DATE, time: "19:30", endTime: "22:00", venue: "Planted Hall", address: "Haveselskabetsvej 3A, 1823 Frederiksberg",
-  point: { lat: 55.67, lng: 12.54 }, area: "cph", priceDKK: 0, free: true, priceText: "Free", soldOut: null, cancelled: false, url: URL_, ticketUrl: null, description: "No class, just dancing.", ...over,
+  point: { lat: 55.67, lng: 12.54 }, area: "kbh", priceDKK: 0, free: true, priceText: "Free", soldOut: null, cancelled: false, url: URL_, ticketUrl: null, description: "No class, just dancing.", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("swingshoes", { events: [row(over)] }, DATE)[0]!;
 

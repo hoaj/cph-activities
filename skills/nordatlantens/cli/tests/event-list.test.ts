@@ -76,7 +76,7 @@ describe("event list", () => {
         lastDate: "2030-12-22",
         venue: "Nordatlantens Brygge",
         address: "Strandgade 91, 1401 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 80,
         free: false,
         priceText: "60 / 80 kr",

@@ -17,7 +17,7 @@ const answer = (body: string) =>
     return new Response(`<!doctype html><html><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
   }) as unknown as typeof fetch;
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `planted-band-3-${DATE}`, title: "Planted Band", date: DATE, time: "21:00", venue: "Mojo Blues Bar", address: "Løngangstræde 21C, 1468 København K", area: "cph",
+  id: `planted-band-3-${DATE}`, title: "Planted Band", date: DATE, time: "21:00", venue: "Mojo Blues Bar", address: "Løngangstræde 21C, 1468 København K", area: "kbh",
   priceDKK: 130, free: false, priceText: "130,-", soldOut: null, cancelled: false, url: "https://mojo.dk/comming-events/planted-band-3", ticketUrl: "https://tikkio.example/1",
   description: "A planted line.", ...over,
 });

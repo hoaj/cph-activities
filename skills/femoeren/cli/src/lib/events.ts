@@ -20,7 +20,7 @@ export type Row = {
   time: string | null;
   venue: string | null;
   address: string | null;
-  area: "cph" | "outside";
+  area: "kbh" | "outside";
   price: string | null;
   soldOut: boolean;
   cancelled: boolean;
@@ -95,8 +95,8 @@ export const isCphPostcode = (postcode: string): boolean => (postcode >= "1000" 
 const OUTSIDE = /(?<!\p{L})(?:kastrup|tårnby|dragør|greve|helsingør|odense|aarhus|roskilde)(?!\p{L})/iu;
 
 /** The postcode decides; without one, a town outside Copenhagen in the place's name. Most of the venues are on Amager. */
-export const areaOf = (venue: string | null, zip: string | null): "cph" | "outside" =>
-  zip && /^\d{4}$/.test(zip) ? (isCphPostcode(zip) ? "cph" : "outside") : venue && OUTSIDE.test(venue) ? "outside" : "cph";
+export const areaOf = (venue: string | null, zip: string | null): "kbh" | "outside" =>
+  zip && /^\d{4}$/.test(zip) ? (isCphPostcode(zip) ? "kbh" : "outside") : venue && OUTSIDE.test(venue) ? "outside" : "kbh";
 
 const DAY = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/;
 /** The site marks a sold-out concert in its title: "G-Eazy (US) – UDSOLGT!". */

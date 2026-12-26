@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { areaAt, inCopenhagen } from "../src/lib/cph-boundary";
+import { areaAt, inCopenhagen } from "../src/lib/kbh-boundary";
 
 // [lng, lat] of places whose municipality is not in doubt, well away from any border.
 const inside: Array<[string, number, number]> = [
@@ -24,9 +24,9 @@ const outside: Array<[string, number, number]> = [
 ];
 
 describe("Københavns Kommune boundary", () => {
-  for (const [name, lng, lat] of inside) test(`${name} is cph`, () => {
+  for (const [name, lng, lat] of inside) test(`${name} is kbh`, () => {
     expect(inCopenhagen(lng, lat)).toBe(true);
-    expect(areaAt(lng, lat)).toBe("cph");
+    expect(areaAt(lng, lat)).toBe("kbh");
   });
   for (const [name, lng, lat] of outside) test(`${name} is outside`, () => {
     expect(inCopenhagen(lng, lat)).toBe(false);

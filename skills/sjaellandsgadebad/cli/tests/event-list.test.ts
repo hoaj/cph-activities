@@ -86,7 +86,7 @@ describe("event list", () => {
         endTime: "19:00",
         venue: "Sjællandsgade Bad",
         address: "Sjællandsgade 12A, 2200 København N",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: null,

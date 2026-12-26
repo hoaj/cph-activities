@@ -12,7 +12,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-designmuseum-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: `gratis-soendagsomvisning-${DATE}-1400`, title: "Gratis omvisninger: Planted", tags: ["omvisninger"], date: DATE, time: "14:00", endTime: "15:00", venue: "Designmuseum Danmark",
-  room: "Omvisningen starter i museets forhal", address: "Bredgade 68, 1260 København K", area: "cph", priceDKK: null, free: null, priceText: "Omvisningen kræver en entrébillet til museet eller årskort.",
+  room: "Omvisningen starter i museets forhal", address: "Bredgade 68, 1260 København K", area: "kbh", priceDKK: null, free: null, priceText: "Omvisningen kræver en entrébillet til museet eller årskort.",
   soldOut: null, cancelled: false, url: "https://designmuseum.dk/event/gratis-soendagsomvisning/", ticketUrl: null, description: "Et planted tema", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("designmuseum", { events: [row(over)] }, DATE)[0]!;

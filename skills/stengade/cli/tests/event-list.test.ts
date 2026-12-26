@@ -82,7 +82,7 @@ describe("event list", () => {
         endTime: "02:00",
         venue: "Spillestedet Stengade",
         address: "Stengade 18, 2200 København N",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: false,
         priceText: null,

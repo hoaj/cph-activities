@@ -75,7 +75,7 @@ describe("event list", () => {
         endTime: "11:30",
         venue: "Bodenhoff Christianshavn",
         address: "Torvegade 50, 1400 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 50,
         free: false,
         priceText: "50 kr / person",

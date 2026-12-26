@@ -70,7 +70,7 @@ describe("event list", () => {
         endTime: null,
         venue: "K.B. Hallen",
         address: "Peter Bangs Vej 147, 2000 Frederiksberg",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: null,

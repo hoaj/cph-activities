@@ -58,7 +58,7 @@ describe("event list", () => {
         endTime: "15:45",
         venue: "Statens Museum for Kunst",
         address: "Sølvgade 48-50, 1307 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: "Gratis med entrébillet eller SMK Årskort",

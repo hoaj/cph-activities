@@ -136,7 +136,7 @@ export default defineCommand({
         address,
         postcode: page.postcode?.match(/\b\d{4}\b/)?.[0] ?? null,
         district: districtOf(page.district),
-        area: "cph",
+        area: "kbh",
         indoor,
         price,
         free,

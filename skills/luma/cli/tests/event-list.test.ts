@@ -92,7 +92,7 @@ describe("event list", () => {
         venue: "Planted Bageri",
         address: "Vesterbrogade 196, 1800 Frederiksberg",
         point: { lat: 55.67, lng: 12.53 },
-        area: "cph",
+        area: "kbh",
         priceDKK: 0,
         free: true,
         priceText: "Gratis",

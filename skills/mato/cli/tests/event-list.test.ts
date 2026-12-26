@@ -98,7 +98,7 @@ describe("event list", () => {
         endTime: "20:00",
         venue: "Planted Sauna",
         address: "Plantevej 23, 2400 København NV",
-        area: "cph",
+        area: "kbh",
         priceDKK: 85,
         free: false,
         priceText: "85 kr.",

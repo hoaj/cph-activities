@@ -36,7 +36,7 @@ export const everyEvent = (date: string): string[] => ["event", "list", "--from"
 const standard = (source: Source, def: SourceDef, e: Raw): Item =>
   base({
     id: `${source}:${e.id}`, source, title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? def.venue ?? null, address: e.address ?? null,
-    ...(e.point && { point: e.point }), area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK ?? e.priceDKK), priceMax: num(e.priceMaxDKK ?? e.priceDKK),
+    ...(e.point && { point: e.point }), area: e.area ?? "kbh", priceText: e.priceText ?? null, priceMin: num(e.priceMinDKK ?? e.priceDKK), priceMax: num(e.priceMaxDKK ?? e.priceDKK),
     free: e.free ?? null, ageFrom: num(e.ageFrom), indoor: true, url: e.url ?? null,
     extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },
   });

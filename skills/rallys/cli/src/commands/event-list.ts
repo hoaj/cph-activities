@@ -13,7 +13,7 @@ const row = z.object({
   time: z.string().regex(/^\d{2}:\d{2}$/).nullable(),
   venue: z.string().min(1),
   address: z.string().min(1).nullable(),
-  area: z.literal("cph"),
+  area: z.literal("kbh"),
   priceDKK: z.number().min(0).nullable(),
   free: z.boolean().nullable(),
   priceText: z.string().min(1).nullable(),

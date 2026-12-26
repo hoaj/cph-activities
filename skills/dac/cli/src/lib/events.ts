@@ -17,7 +17,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -171,7 +171,7 @@ export function toRows(date: string, item: Item, parent: Parent, page: Page): Ro
     time: s.start!.time,
     endTime: s.end?.time ?? null,
     ...place,
-    area: "cph",
+    area: "kbh",
     ...priceOf(page),
     soldOut: status.soldOut ?? (full ? true : null),
     cancelled: status.cancelled,

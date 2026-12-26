@@ -37,7 +37,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -119,7 +119,7 @@ export function toRow(x: Experience, e: Showing): Row | "out" | null {
     endTime: end && end.date === start.date && end.time > start.time ? end.time : null,
     venue: VENUE,
     address: place.address,
-    area: "cph",
+    area: "kbh",
     ...priceOf(e.price ?? x.defaultPrice, x.showFromPrice === true),
     soldOut: e.status === "soldOut" ? true : null,
     cancelled: /cancel/i.test(e.status ?? ""),

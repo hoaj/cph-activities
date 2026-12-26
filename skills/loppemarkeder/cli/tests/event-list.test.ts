@@ -82,7 +82,7 @@ describe("rows", () => {
       endDate: "2030-12-07",
       venue: "Blegdamsvej 132, 2100 Kbh Ø",
       address: "Blegdamsvej 132, 2100 Kbh Ø",
-      area: "cph",
+      area: "kbh",
       categories: ["Storkøbenhavn"],
       price: null,
       cancelled: false,

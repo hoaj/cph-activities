@@ -14,7 +14,7 @@ export type Row = {
   endTime: null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: null;
   free: null;
   priceText: null;
@@ -87,7 +87,7 @@ export function toRow(e: Entry): Row | null {
     endTime: null,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     // The page states no price, and none is not the same as free.
     priceDKK: null,
     free: null,

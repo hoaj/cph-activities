@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: `testmesse-2030-2030-12-17-${DATE}`, title: "Testmesse 2030", date: DATE, time: null, firstDate: "2030-12-17", lastDate: "2030-12-19",
-  venue: "Bella Center Copenhagen", address: "Center Boulevard 5, 2300 København S", area: "cph", cancelled: false,
+  venue: "Bella Center Copenhagen", address: "Center Boulevard 5, 2300 København S", area: "kbh", cancelled: false,
   description: "A planted fair.", url: "https://testmesse.dk/", ...over,
 });
 
@@ -26,7 +26,7 @@ describe("bellacenter", () => {
     expect(itemsOf("bellacenter", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `bellacenter:testmesse-2030-2030-12-17-${DATE}`, source: "bellacenter", kind: "event", title: "Testmesse 2030", date: DATE, time: null,
-        venue: "Bella Center Copenhagen", address: "Center Boulevard 5, 2300 København S", area: "cph", indoor: true, url: "https://testmesse.dk/",
+        venue: "Bella Center Copenhagen", address: "Center Boulevard 5, 2300 København S", area: "kbh", indoor: true, url: "https://testmesse.dk/",
         extra: { description: "A planted fair." },
       }),
     ]);

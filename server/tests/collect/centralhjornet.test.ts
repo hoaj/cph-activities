@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-centralhjornet-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `9001-${DATE}-2000`, title: "PLANTED – med det hele", date: DATE, time: "20:00", endTime: null, venue: "Centralhjørnet", address: "Kattesundet 18, 1458 København K", area: "cph",
+  id: `9001-${DATE}-2000`, title: "PLANTED – med det hele", date: DATE, time: "20:00", endTime: null, venue: "Centralhjørnet", address: "Kattesundet 18, 1458 København K", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://www.centralhjornet.dk/kalender.aspx", ticketUrl: null,
   description: "Dansktop dragshow på Store Scene.", ...over,
 });

@@ -69,7 +69,7 @@ describe("event list", () => {
         endTime: "22:00",
         venue: "Jernbanecaféen",
         address: "Reventlowsgade 16, 1651 København V",
-        area: "cph",
+        area: "kbh",
         priceMinDKK: 30,
         priceMaxDKK: 30,
         free: false,

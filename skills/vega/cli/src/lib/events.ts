@@ -28,7 +28,7 @@ export type Row = {
   doorsOpen: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   genres: string[];
   status: string | null;
@@ -87,7 +87,7 @@ export function toRows(e: Entry): Row[] {
       doorsOpen: clockOf(d.doorsOpenAt),
       venue: text(e.venue?.name) ?? "VEGA",
       address: ADDRESS,
-      area: "cph",
+      area: "kbh",
       priceDKK: typeof e.price === "number" ? e.price : null,
       genres,
       status,

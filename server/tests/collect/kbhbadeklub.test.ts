@@ -12,7 +12,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const VENUE = "Københavns Badeklub, flydende sauna ved Fisketorvet";
 const ADDRESS = "Kalvebod Brygge 55, 1560 København V";
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "90001", title: "Guest gus", date: DATE, time: "19:00", endTime: "20:00", venue: VENUE, address: ADDRESS, area: "cph",
+  id: "90001", title: "Guest gus", date: DATE, time: "19:00", endTime: "20:00", venue: VENUE, address: ADDRESS, area: "kbh",
   priceDKK: 130, free: false, priceText: "130 kr.", soldOut: null, cancelled: false, url: "https://kbhbadeklub.dk/da/activities/90001", ticketUrl: "https://kbhbadeklub.dk/da/activities/90001",
   description: null, ...over,
 });
@@ -24,7 +24,7 @@ describe("kbhbadeklub", () => {
   test("a guest gus at 130 kr., 18+; only the asked day", () => {
     expect(itemsOf("kbhbadeklub", { events: [row(), row({ id: "90002", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
-        id: "kbhbadeklub:90001", source: "kbhbadeklub", kind: "event", title: "Guest gus", date: DATE, time: "19:00", endTime: "20:00", venue: VENUE, address: ADDRESS, area: "cph",
+        id: "kbhbadeklub:90001", source: "kbhbadeklub", kind: "event", title: "Guest gus", date: DATE, time: "19:00", endTime: "20:00", venue: VENUE, address: ADDRESS, area: "kbh",
         priceText: "130 kr.", priceMin: 130, priceMax: 130, free: false, ageFrom: 18, audience: [], categories: ["Saunagus"], indoor: true,
         url: "https://kbhbadeklub.dk/da/activities/90001", extra: { description: expect.stringMatching(/også uden medlemskab.*skriver ikke hvilken/), onSale: null },
       }),

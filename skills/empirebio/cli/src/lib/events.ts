@@ -16,7 +16,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -190,7 +190,7 @@ export function toRows(b: Block, today: string): Row[] | null {
     ...s,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph" as const,
+    area: "kbh" as const,
     // the page names no price: it is in the ticket shop
     priceDKK: null,
     free: null,

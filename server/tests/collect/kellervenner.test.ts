@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-kellervenner-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "9001", title: "PLANTED BAND", date: DATE, time: "21:00", endTime: null, venue: "Kellervenner", address: "Hollænderdybet 1, 2300 København S", area: "cph", categories: ["Live musik"],
+  id: "9001", title: "PLANTED BAND", date: DATE, time: "21:00", endTime: null, venue: "Kellervenner", address: "Hollænderdybet 1, 2300 København S", area: "kbh", categories: ["Live musik"],
   priceDKK: 120, free: false, priceText: "120 kr.", soldOut: null, cancelled: false, url: "https://kellervenner.dk/event/planted-band/", ticketUrl: "https://place2book.com/da/sw2/sales/planted",
   description: "Planted musik i kælderen", ...over,
 });
@@ -23,7 +23,7 @@ describe("kellervenner", () => {
     expect(itemsOf("kellervenner", { events: [row(), row({ id: "9002", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "kellervenner:9001", source: "kellervenner", kind: "event", title: "PLANTED BAND", date: DATE, time: "21:00", endTime: null, venue: "Kellervenner",
-        address: "Hollænderdybet 1, 2300 København S", area: "cph", priceText: "120 kr.", priceMin: 120, priceMax: 120, free: false, audience: [], categories: ["Live musik"], indoor: true,
+        address: "Hollænderdybet 1, 2300 København S", area: "kbh", priceText: "120 kr.", priceMin: 120, priceMax: 120, free: false, audience: [], categories: ["Live musik"], indoor: true,
         url: "https://kellervenner.dk/event/planted-band/", extra: { description: "Planted musik i kælderen", onSale: null },
       }),
     ]);

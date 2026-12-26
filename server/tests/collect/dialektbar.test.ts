@@ -16,7 +16,7 @@ const answer = (body: string) =>
     return new Response(`<!doctype html><html><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
   }) as unknown as typeof fetch;
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `8001-${DATE}-1930`, title: "Planted Quiz League 1", date: DATE, time: "19:30", endTime: null, venue: "Dialekt Beer Bar", address: "Viktoriagade 1, 1655 København V", area: "cph",
+  id: `8001-${DATE}-1930`, title: "Planted Quiz League 1", date: DATE, time: "19:30", endTime: null, venue: "Dialekt Beer Bar", address: "Viktoriagade 1, 1655 København V", area: "kbh",
   priceDKK: 0, free: true, priceText: "Det koster gratis at deltage!", soldOut: null, cancelled: false, url: "https://dialektbar.dk/events/#event-row-8001", ticketUrl: null,
   description: "Planted regler\nDet koster gratis at deltage!", ...over,
 });

@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-kayakbar-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `70001-${DATE}-2000`, title: "Koncert – Planted – Jazzfestival", date: DATE, time: "20:00", endTime: null, venue: "Kayak Bar", address: "Børskaj 12, 1221 København K", area: "cph",
+  id: `70001-${DATE}-2000`, title: "Koncert – Planted – Jazzfestival", date: DATE, time: "20:00", endTime: null, venue: "Kayak Bar", address: "Børskaj 12, 1221 København K", area: "kbh",
   priceDKK: 100, free: false, priceText: "100,- (80,- for studerende)", soldOut: null, cancelled: false, url: "https://kayakbar.dk/event/planted/", ticketUrl: "https://billetto.example/e/1",
   description: "Dørene åbner kl. 19.00 Pris: 100,-", ...over,
 });

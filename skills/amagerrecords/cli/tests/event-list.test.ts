@@ -125,7 +125,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Amager Records",
         address: "Amagerbrogade 135, 2300 København S",
-        area: "cph",
+        area: "kbh",
         priceDKK: 100,
         free: false,
         priceText: "100 kr. + 6,94 kr. gebyr",

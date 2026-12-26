@@ -33,7 +33,7 @@ export type Row = {
   time: string;
   stage: string | null;
   venue: string | null;
-  area: "cph" | "outside";
+  area: "kbh" | "outside";
   priceMinDKK: number | null;
   priceMaxDKK: number | null;
   free: boolean;
@@ -59,8 +59,8 @@ export function isRealDate(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
-export const areaOf = (location: string | null | undefined, isTour: boolean): "cph" | "outside" =>
-  !isTour && location != null && CPH_STAGES.has(location.trim().toLowerCase()) ? "cph" : "outside";
+export const areaOf = (location: string | null | undefined, isTour: boolean): "kbh" | "outside" =>
+  !isTour && location != null && CPH_STAGES.has(location.trim().toLowerCase()) ? "kbh" : "outside";
 
 export const isGuidedTour = (genre: string | null | undefined): boolean => genre?.trim().toLowerCase() === "rundvisning";
 
@@ -175,7 +175,7 @@ export function toRow(item: Item): Row {
     date: localDate(item.startDate),
     time: localTime(item.startDate),
     stage: orNull(item.location),
-    venue: area === "cph" ? "Det Kongelige Teater" : null,
+    venue: area === "kbh" ? "Det Kongelige Teater" : null,
     area,
     priceMinDKK: min,
     priceMaxDKK: item.isFree ? 0 : null,

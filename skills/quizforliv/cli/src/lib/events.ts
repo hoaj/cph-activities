@@ -16,7 +16,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -112,7 +112,7 @@ export function toRow(card: Card, heading: string | null): Row | null {
     endTime: f.endTime,
     venue: f.venue,
     address: ADDRESSES.find(([re]) => re.test(f.venue!))?.[1] ?? null,
-    area: "cph",
+    area: "kbh",
     ...priceOf(f.priceText),
     priceText: f.priceText,
     soldOut: SOLD_OUT.test(status) || null,

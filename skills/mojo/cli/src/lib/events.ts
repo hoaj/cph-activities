@@ -13,7 +13,7 @@ export type Row = {
   time: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -114,7 +114,7 @@ export function toRow(e: Entry, today: string): Row | null {
     time: timeOf(e.time),
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(e.price),
     ...status,
     url: ORIGIN + parts.path,

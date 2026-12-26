@@ -43,7 +43,7 @@ describe("event list", () => {
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {
-        id: "planted1", title: "Planted Night", date: "2030-12-22", time: "20:00", venue: "Planted Bar", address: null, point: { lat: 55.7, lng: 12.5 }, area: "cph", priceDKK: null, free: null,
+        id: "planted1", title: "Planted Night", date: "2030-12-22", time: "20:00", venue: "Planted Bar", address: null, point: { lat: 55.7, lng: 12.5 }, area: "kbh", priceDKK: null, free: null,
         priceText: null, soldOut: null, cancelled: false, url: "https://www.instagram.com/p/PlAnTeD123/", account: "plantedbar", ticketUrl: null, categories: ["music"], description: "A planted evening.",
       },
     ]);

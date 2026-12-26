@@ -29,7 +29,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -145,7 +145,7 @@ export function toRow(e: Entry, card: Card | null): Row | null {
     endTime: !disputed && end && end.date === start.date ? end.time : null,
     venue: place?.venue ?? "Bodenhoff",
     address: place?.address ?? null,
-    area: "cph",
+    area: "kbh",
     priceDKK: price,
     // a price of 0 with no condition: open to all for free (booking a place may still be needed)
     free: price === null ? null : price === 0,

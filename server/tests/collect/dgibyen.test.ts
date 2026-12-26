@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-dgibyen-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "70001", title: "Saunagus 60 min.", date: DATE, time: "14:45", endTime: "15:45", venue: "DGI Byen", address: "Tietgensgade 65, 1704 København V", area: "cph",
+  id: "70001", title: "Saunagus 60 min.", date: DATE, time: "14:45", endTime: "15:45", venue: "DGI Byen", address: "Tietgensgade 65, 1704 København V", area: "kbh",
   priceDKK: 200, free: false, priceText: "200 kr. inkl. adgang til Vandkulturhuset", soldOut: null, cancelled: false,
   url: "https://dgi-byen.halbooking.dk/newlook/proc_vishold.asp?hold=70001", ticketUrl: "https://dgi-byen.halbooking.dk/newlook/proc_vishold.asp?hold=70001",
   description: "Vandkulturhuset: Saunahuset. Gusmester: Planted Gusmester", ...over,

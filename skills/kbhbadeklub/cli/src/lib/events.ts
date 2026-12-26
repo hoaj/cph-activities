@@ -34,7 +34,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -126,7 +126,7 @@ export function toRow(e: Entry): Row | null {
     time: e.allDay ? null : start.time,
     endTime: e.allDay || end?.date !== start.date ? null : end.time,
     ...saunaOf(e),
-    area: "cph",
+    area: "kbh",
     priceDKK: price,
     free: free ? true : price ? false : null,
     priceText: free ? "Gratis" : price ? `${price} kr.` : null,

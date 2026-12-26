@@ -80,7 +80,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Nordhus",
         address: "Århusgade 124A, 2150 Nordhavn",
-        area: "cph",
+        area: "kbh",
         priceDKK: 175,
         free: false,
         priceText: "175 DKK",

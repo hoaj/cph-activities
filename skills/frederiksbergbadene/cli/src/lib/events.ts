@@ -21,7 +21,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -112,7 +112,7 @@ export function toRow(e: Entry, about: string | null): Row | null {
     endTime,
     venue: place?.venue ?? placeLine?.split(":")[0]?.trim() ?? "Frederiksberg Badene",
     address: place?.address ?? null,
-    area: "cph",
+    area: "kbh",
     priceDKK,
     free: priceDKK !== null ? priceDKK === 0 : null,
     priceText: priceLine ? priceLine.replace(/\s+/g, " ") : null,

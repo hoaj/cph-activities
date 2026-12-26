@@ -19,7 +19,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -104,7 +104,7 @@ export function toRow(shown: Shown, details: Details | undefined): Row | null {
     endTime: null,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     // The site names no price: it is on the ticket seller's page.
     priceDKK: null,
     free: null,

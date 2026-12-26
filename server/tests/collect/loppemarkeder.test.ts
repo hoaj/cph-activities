@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const market = (over: Record<string, unknown> = {}) => ({
   id: "7-2026-12-06", title: "Planted Loppemarked", date: DATE, time: "10:00", endTime: "16:00", endDate: DATE, venue: "Planted Hal, Plantedvej 1, 2100 Kbh Ø",
-  address: "Planted Hal, Plantedvej 1, 2100 Kbh Ø", area: "cph", categories: ["Storkøbenhavn"], price: null, cancelled: false,
+  address: "Planted Hal, Plantedvej 1, 2100 Kbh Ø", area: "kbh", categories: ["Storkøbenhavn"], price: null, cancelled: false,
   url: "https://loppemarkeder.dk/loppemarked/planted/", website: "https://www.facebook.com/events/planted/", description: "Planted stalls.", ...over,
 });
 

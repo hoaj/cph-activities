@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const activity = (over: Record<string, unknown> = {}) => ({
   id: "3237", title: "Planted Runners — Sunday Run & Coffee", date: DATE, time: "09:00", endTime: "09:30", venue: "Planted Café", address: "Jagtvej 72",
-  area: "cph", place: "Copenhagen", organiser: "Planted Runners", categories: ["Running", "Social"], sport: "running", free: true, priceDKK: 0, capacity: 50,
+  area: "kbh", place: "Copenhagen", organiser: "Planted Runners", categories: ["Running", "Social"], sport: "running", free: true, priceDKK: 0, capacity: 50,
   status: "EventScheduled", soldOut: false, cancelled: false, url: "https://explore.cykom.com/activities/planted-runners-sunday-run-coffee-3237", ticketUrl: null,
   description: "A planted social 5K.\n\n📍 Planted Café, Jagtvej 72", ...over,
 });
@@ -27,7 +27,7 @@ describe("cykom", () => {
     const [it] = itemsOf("cykom", { events: [activity()] }, DATE);
     expect(it).toMatchObject({
       id: "cykom:3237", source: "cykom", kind: "event", title: "Planted Runners — Sunday Run & Coffee", date: DATE, time: "09:00", endTime: "09:30",
-      venue: "Planted Café", address: "Jagtvej 72", area: "cph", priceMin: 0, priceMax: 0, free: true, categories: ["Running", "Social"], indoor: false,
+      venue: "Planted Café", address: "Jagtvej 72", area: "kbh", priceMin: 0, priceMax: 0, free: true, categories: ["Running", "Social"], indoor: false,
       url: "https://explore.cykom.com/activities/planted-runners-sunday-run-coffee-3237", extra: { description: "A planted social 5K. 📍 Planted Café, Jagtvej 72", onSale: null },
     });
   });

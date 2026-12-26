@@ -38,7 +38,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -142,7 +142,7 @@ export function toRow(e: Entry): Row | null {
     endTime: end && end.ms > begin.ms && end.ms - begin.ms <= DAY_MS ? end.time : null,
     venue: atShop ? VENUE : place,
     address: atShop ? ADDRESS : street ? [street, town].filter(Boolean).join(", ") : null,
-    area: "cph",
+    area: "kbh",
     // the list gives no price: withDetail adds it from the event's sale page
     priceDKK: null,
     free: null,

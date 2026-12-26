@@ -64,7 +64,7 @@ describe("event list", () => {
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0, elsewhere: [] });
     expect(out.events).toEqual([
       {
-        id: "9001", title: "København Håndbold – Planted HK", date: "2030-01-13", time: "18:30", endTime: null, venue: "Frederiksberg-Hallerne", address: "Jens Jessens Vej 20, 2000 Frederiksberg", area: "cph",
+        id: "9001", title: "København Håndbold – Planted HK", date: "2030-01-13", time: "18:30", endTime: null, venue: "Frederiksberg-Hallerne", address: "Jens Jessens Vej 20, 2000 Frederiksberg", area: "kbh",
         priceDKK: null, free: false, priceText: null, soldOut: null, cancelled: false, url: "https://tophaandbold.dk/match/9001", ticketUrl: "https://kbhbold.eventii.dk/",
         description: "Håndbold for kvinder: Planted Kvindeligaen, Grundspil, runde 15",
       },

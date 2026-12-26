@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-salsavida-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: `24093-${DATE}-1830`, title: "Planted Salsa Sundays", date: DATE, time: "18:30", endTime: "23:00", venue: "Planted Hall", address: "Plantevej 75A, 2000 Frederiksberg",
-  point: { lat: 55.68, lng: 12.52 }, area: "cph", dances: ["Salsa"], format: "Class & Social", priceDKK: 80, free: false, priceText: "80 DKK", soldOut: null, cancelled: false,
+  point: { lat: 55.68, lng: 12.52 }, area: "kbh", dances: ["Salsa"], format: "Class & Social", priceDKK: 80, free: false, priceText: "80 DKK", soldOut: null, cancelled: false,
   url: "https://www.salsavida.com/event/denmark/copenhagen/planted-sundays/", ticketUrl: "https://planted.example/sundays/", organiser: "Planted Club", organiserUrl: "https://planted.example/",
   description: "Planted hosts a social every Sunday.", ...over,
 });

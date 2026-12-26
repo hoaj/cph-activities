@@ -99,7 +99,7 @@ describe("event list", () => {
         endTime: "20:00",
         venue: "Sauna Svala",
         address: "Sluseholmen 2 - 4, 2450 København",
-        area: "cph",
+        area: "kbh",
         priceDKK: 200,
         free: false,
         priceText: "Fra 200 kr.",

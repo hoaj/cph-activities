@@ -13,13 +13,13 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const box = (over: Record<string, unknown> = {}) => ({
   id: "11", title: "Planted Box Night", date: DATE, time: "23:00", endDate: "2026-11-22", endTime: "06:00", venue: "Planted Box", address: "Planted Gade 2",
-  area: "cph", rooms: [{ name: "Room A", series: null, artists: ["Artist One", "Artist Two"] }, { name: "Room B", series: null, artists: ["Artist Three"] }],
+  area: "kbh", rooms: [{ name: "Room A", series: null, artists: ["Artist One", "Artist Two"] }, { name: "Room B", series: null, artists: ["Artist Three"] }],
   price: "120 kr.", priceMinDKK: 120, priceMaxDKK: 150, free: false, soldOut: null, ageFrom: null, ticketUrl: "https://tickets.example.test/box",
   url: "https://culture-box.com/event/planted/", detailsRead: true, ...over,
 });
 const hangar = (over: Record<string, unknown> = {}) => ({
   id: "22", title: "Planted Hangar Night", date: DATE, time: "23:00", endDate: "2026-11-22", endTime: "06:00", venue: "Hangaren", address: "Planted Vej 3",
-  area: "cph", artists: ["Artist Four"], priceText: "100-140 kr.", priceMinDKK: 100, priceMaxDKK: 140, free: false, soldOut: null, ageFrom: 20, cancelled: false,
+  area: "kbh", artists: ["Artist Four"], priceText: "100-140 kr.", priceMinDKK: 100, priceMaxDKK: 140, free: false, soldOut: null, ageFrom: 20, cancelled: false,
   ticketUrl: "https://tickets.example.test/hangar", url: "https://www.hangaren.dk/events/planted", ...over,
 });
 

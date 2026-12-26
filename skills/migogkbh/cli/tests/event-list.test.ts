@@ -144,7 +144,7 @@ describe("rows", () => {
         venue: "Broens Skøjtebane",
         district: null,
         address: null,
-        area: "cph",
+        area: "kbh",
         categories: ["Events"],
         priceDKK: 120,
         free: null,

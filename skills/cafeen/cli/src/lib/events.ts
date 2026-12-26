@@ -31,7 +31,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -160,7 +160,7 @@ export function fbRows(e: FbEvent): (Row | null | "outside")[] {
       endTime: endOf(start, t.end_time),
       venue: at.venue,
       address: at.address,
-      area: "cph",
+      area: "kbh",
       ...priceOf(description),
       soldOut: name.soldOut,
       cancelled: name.cancelled || e.is_canceled === true,
@@ -189,7 +189,7 @@ export function siteRows(e: SiteEvent): (Row | null)[] {
     endTime: null,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(description),
     soldOut: name.soldOut,
     cancelled: name.cancelled,

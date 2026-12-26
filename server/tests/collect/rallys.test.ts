@@ -12,7 +12,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-rallys-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `${DATE}-1830-rallys-quiz`, title: "Rallys Quiz", date: DATE, time: "18:30", venue: "Rallys", address: "Mozartsvej 9, 2450 København SV", area: "cph",
+  id: `${DATE}-1830-rallys-quiz`, title: "Rallys Quiz", date: DATE, time: "18:30", venue: "Rallys", address: "Mozartsvej 9, 2450 København SV", area: "kbh",
   priceDKK: 0, free: true, priceText: "GRATIS", soldOut: null, cancelled: false, description: "A planted quiz. Sign up by e-mail.",
   url: "https://rallys.dk/#scrollspyEvents", ticketUrl: null, ...over,
 });
@@ -27,7 +27,7 @@ describe("rallys", () => {
     expect(itemsOf("rallys", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `rallys:${DATE}-1830-rallys-quiz`, source: "rallys", kind: "event", title: "Rallys Quiz", date: DATE, time: "18:30",
-        venue: "Rallys", address: "Mozartsvej 9, 2450 København SV", area: "cph", priceText: "GRATIS", priceMin: 0, priceMax: 0, free: true,
+        venue: "Rallys", address: "Mozartsvej 9, 2450 København SV", area: "kbh", priceText: "GRATIS", priceMin: 0, priceMax: 0, free: true,
         categories: ["Quiz"], indoor: true, url: "https://rallys.dk/#scrollspyEvents",
         extra: { description: "A planted quiz. Sign up by e-mail.", onSale: null },
       }),

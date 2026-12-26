@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-stengade-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: "2030-12-20-planted-band", title: "Planted Band + Support: Seed", categories: ["Concert"], date: DATE, time: "20:00", endTime: "02:00", venue: "Spillestedet Stengade",
-  address: "Stengade 18, 2200 København N", area: "cph", priceDKK: null, free: false, priceText: null, soldOut: null, cancelled: false,
+  address: "Stengade 18, 2200 København N", area: "kbh", priceDKK: null, free: false, priceText: null, soldOut: null, cancelled: false,
   url: "https://www.stengade.dk/show/2030/12/20/planted-band", ticketUrl: "https://billetto.dk/e/e-1000001", description: null, ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("stengade", { events: [row(over)] }, DATE)[0]!;
