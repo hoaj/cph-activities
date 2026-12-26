@@ -50,7 +50,7 @@ describe("event list", () => {
   test("reads a card and its page into a row, saying what it is", async () => {
     const { out, calls } = await run([{ post: 7001, slug: "22-12-2030-planted-comedy" }], PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://kareten.dk/da/kalender/", "https://kareten.dk/tickets/22-12-2030-planted-comedy/"]);
-    for (const c of calls) expect(c.headers["user-agent"]).toStartWith("cph-activities ");
+    for (const c of calls) expect(c.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

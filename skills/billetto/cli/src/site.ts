@@ -14,9 +14,9 @@ const FRONT_PAGE = "https://billetto.dk/da";
 const ALGOLIA_REQUEST = /\.algolia(net)?\.(net|com|io)\/1\/indexes\//;
 
 const site: Site = defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "billetto",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://yneuy03z8q-dsn.algolia.net",

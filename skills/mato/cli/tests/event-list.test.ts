@@ -79,7 +79,7 @@ const failure = async (p: Promise<unknown>) => {
   }
   throw new Error("expected a Failure");
 };
-const UA = "cph-activities (+https://github.com/hoaj/cph-activities)";
+const UA = "hvaskerder (+https://github.com/hoaj/hvaskerder)";
 const DAY = "/events/copenhagen/22-dec-2030";
 const ONE = { from: "2030-12-22" };
 const many = (n: number, over: (i: number) => E = () => ({})) => Array.from({ length: n }, (_, i) => event({ id: `p${i}`, title: `Planted ${i}`, ...over(i) }));

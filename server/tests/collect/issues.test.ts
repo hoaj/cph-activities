@@ -3,7 +3,7 @@ import { filerFromEnv, githubFiler, issueBody, loggingFiler } from "../../src/co
 import type { DriftReport } from "../../src/collect/issues";
 
 const H = 3600_000;
-const FP = "cph-activities:kultunaut:GET /perl/arrlist/type-nynaut:zod:city:invalid_type";
+const FP = "hvaskerder:kultunaut:GET /perl/arrlist/type-nynaut:zod:city:invalid_type";
 const TITLE = `collector: kultunaut: drift: ${FP}`;
 const report = (at = "2026-12-01T10:00:00.000Z"): DriftReport => ({ fingerprint: FP, source: "kultunaut", kind: "drift", skillVersion: "0.14.2", at });
 
@@ -18,11 +18,11 @@ function fakeGitHub(clockNow: () => number) {
     calls.push(`${method} ${u.pathname}`);
     expect(init.headers.authorization).toBe("Bearer tok");
     const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status });
-    if (method === "GET" && u.pathname === "/repos/hoaj/cph-activities/issues") {
+    if (method === "GET" && u.pathname === "/repos/hoaj/hvaskerder/issues") {
       expect(u.searchParams.get("state")).toBe("open");
       return json(issues.filter((i) => i.state === "open"));
     }
-    if (method === "POST" && u.pathname === "/repos/hoaj/cph-activities/issues") {
+    if (method === "POST" && u.pathname === "/repos/hoaj/hvaskerder/issues") {
       const b = JSON.parse(init.body);
       const i = { number: issues.length + 1, state: "open", created_at: new Date(clockNow()).toISOString(), ...b };
       issues.push(i);

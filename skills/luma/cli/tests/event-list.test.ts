@@ -11,7 +11,7 @@ beforeEach(() => (home = tempHome()));
 afterEach(() => home.cleanup());
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { headers: { "content-type": "application/json; charset=utf-8" } });
-const UA = "cph-activities (+https://github.com/hoaj/cph-activities)";
+const UA = "hvaskerder (+https://github.com/hoaj/hvaskerder)";
 
 type E = { id?: string; name?: string; start?: string; end?: string | null; slug?: string; online?: boolean; place?: string; full?: string | null; country?: string; ticket?: object | null };
 // An entry of a list, as captured.

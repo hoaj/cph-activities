@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Booking a table, signing up or sending anything to Centralhjørnet is the user's own, on the site or in the bar";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "centralhjornet",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://www.centralhjornet.dk",

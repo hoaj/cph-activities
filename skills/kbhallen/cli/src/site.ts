@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Buying tickets, signing up or sending anything to K.B. Hallen is the user's own, on the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "kbhallen",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://kbhallen.dk",
@@ -18,7 +18,7 @@ export default defineSite({
   // A server-rendered ProcessWire page, read through an HTML Operation (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // It says what it is, to a site that asks for nothing else.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

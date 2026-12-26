@@ -67,7 +67,7 @@ test("a page with neither layout is Drift", async () => {
   const bare = '<html><body><div id="EventSelector"></div></body></html>';
   await expect(run({ "/da/buyingflow/tickets/30513/": () => html(bare) }, ["30513"])).rejects.toMatchObject({
     kind: "drift",
-    fingerprint: "cph-activities:folketeatret:GET /da/buyingflow/tickets/{id}/:html:rows:no_layout",
+    fingerprint: "hvaskerder:folketeatret:GET /da/buyingflow/tickets/{id}/:html:rows:no_layout",
   });
 });
 

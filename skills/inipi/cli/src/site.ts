@@ -8,9 +8,9 @@ const PAGE = "https://www.inipi.dk/sessions";
 const WRITES = "Booking a session, buying a punch card or sending anything to Inipi is the user's own, on inipi.dk";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "inipi",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://uumaizqduratxmciylff.supabase.co",
@@ -28,7 +28,7 @@ export default defineSite({
     return { headers: { apikey: key } };
   },
   // Say what this client is, as yogo and the other sources do.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

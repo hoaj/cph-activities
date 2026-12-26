@@ -60,7 +60,7 @@ describe("event list", () => {
   test("reads a guest gus into a row with one request for the period", async () => {
     const { out, calls } = await run(page([activity()]), PERIOD);
     expect(calls.map((c) => [c.method, c.url])).toEqual([["GET", "https://kbhbadeklub.dk/web/api/v1/group/36/website/activities?from=2030-12-01&to=2030-12-31&per_page=200&page=1"]]);
-    expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(calls[0]!.headers["user-agent"]).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

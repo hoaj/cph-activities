@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Buying tickets, signing up or sending anything to Ungdomshuset is the user's own, on the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "ungdomshuset",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://www.ungdomshuset.dk",

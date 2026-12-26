@@ -381,14 +381,14 @@ describe("a pressed event", () => {
 
 test("a report of a bug or a missing event is GitHub's form for a new issue, with what was looked at", () => {
   const url = new URL(anyReportUrl(DAY, ["I dag, aften", "Koncert", "Østerbro +1"]));
-  expect(url.origin + url.pathname).toBe("https://github.com/hoaj/cph-activities/issues/new");
+  expect(url.origin + url.pathname).toBe("https://github.com/hoaj/hvaskerder/issues/new");
   expect([url.searchParams.get("title"), url.searchParams.get("labels")]).toEqual(["Fejl eller manglende begivenhed: ", "event-report"]);
   expect(url.searchParams.get("body")).toBe(["**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", "Set på siden: 2026-12-05 · I dag, aften · Koncert · Østerbro +1"].join("\n"));
 });
 
 test("a report is GitHub's form for a new issue, filled in, with its label", () => {
   const url = new URL(reportUrl(ev({ id: "kultunaut:1@x", start: `${DAY}T10:00`, end: `${DAY}T17:00`, home: "https://planted.example/" }), pl({ point: null }), DAY));
-  expect(url.origin + url.pathname).toBe("https://github.com/hoaj/cph-activities/issues/new");
+  expect(url.origin + url.pathname).toBe("https://github.com/hoaj/hvaskerder/issues/new");
   expect(url.searchParams.get("labels")).toBe("event-report");
   expect(url.searchParams.get("title")).toBe("Begivenhed: Planted");
   expect(url.searchParams.get("body")).toBe(["**Begivenhed:** Planted", "**Dag:** 2026-12-05, kl. 10:00–17:00", "**Sted:** Planted Hus, Planted Gade 1, 2500 Valby (ikke på kortet)", "**Kilder:**", "- KultuNaut: https://www.example.test/1", "- Arrangørens side: https://planted.example/", "**Id:** `kultunaut:1@x`", "", "**Hvad er forkert?**", ""].join("\n"));

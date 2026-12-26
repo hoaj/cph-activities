@@ -8,9 +8,9 @@ const WRITES = "Buying tickets, joining a waiting list or sending anything to Do
 const ROBOTS = "pretix's robots.txt disallows it";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "dortheasbar",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://billetter.dortheasbar.dk",
@@ -22,7 +22,7 @@ export default defineSite({
   // Two public JSON widgets (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // The user-agent says what this is, as for rust.dk, rather than claiming a Chrome it is not.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

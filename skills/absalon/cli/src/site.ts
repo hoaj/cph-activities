@@ -4,9 +4,9 @@
 import { defineSite, type Auth } from "./runtime/site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "absalon",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://absaloncph.dk",

@@ -1,14 +1,14 @@
 {
-  "name": "cph-activities",
+  "name": "hvaskerder",
   "description": "Find events and things to do in Copenhagen, with links to book them yourself.",
   "version": "0.74.5",
   "author": {
     "name": "hoaj"
   },
-  "homepage": "https://github.com/hoaj/cph-activities",
-  "repository": "https://github.com/hoaj/cph-activities",
+  "homepage": "https://github.com/hoaj/hvaskerder",
+  "repository": "https://github.com/hoaj/hvaskerder",
   "keywords": [
-    "cph-activities"
+    "hvaskerder"
   ],
   "skills": [
     "./skills/absalon",
@@ -20,8 +20,6 @@
     "./skills/cafebopa",
     "./skills/centralhjornet",
     "./skills/citizen",
-    "./skills/cph-activities",
-    "./skills/cph-activities-feedback",
     "./skills/culturebox",
     "./skills/cykom",
     "./skills/dac",
@@ -35,6 +33,8 @@
     "./skills/ffi",
     "./skills/folketeatret",
     "./skills/hangaren",
+    "./skills/hvaskerder",
+    "./skills/hvaskerder-feedback",
     "./skills/icc",
     "./skills/inipi",
     "./skills/instagram",

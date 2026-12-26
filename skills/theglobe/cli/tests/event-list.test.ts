@@ -44,7 +44,7 @@ describe("event list", () => {
   test("reads an item into a row, with one load each of the page's Events and Live Music, saying what it is", async () => {
     const { out, calls } = await run(page([{ ...DAY, text: QUIZ }]), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://www.the-globe.dk/events/?show=80", "https://www.the-globe.dk/events/?show=82"]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

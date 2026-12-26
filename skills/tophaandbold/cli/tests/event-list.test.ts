@@ -60,7 +60,7 @@ describe("event list", () => {
       "https://tophaandbold.dk/match/9001.json",
       "https://tophaandbold.dk/kampprogram/1-division-kvinder?team=45&home_game=1&away_game=0",
     ]);
-    for (const c of calls) expect(c.headers["user-agent"]).toStartWith("cph-activities ");
+    for (const c of calls) expect(c.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0, elsewhere: [] });
     expect(out.events).toEqual([
       {

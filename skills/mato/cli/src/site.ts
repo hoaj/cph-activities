@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Signing up, liking, following or sending anything to MATO is the user's own, on the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "mato",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://ma.to",
@@ -18,7 +18,7 @@ export default defineSite({
   // Server-rendered Next.js pages, read through HTML Operations (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // Cloudflare in front of the site refuses headless Chrome; it answers this honest user agent with the page.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says: every write, the pages' server actions (their

@@ -12,7 +12,7 @@ import { Store } from "../../src/store";
 import { row } from "../events/helpers";
 
 const START = Date.parse("2026-12-01T12:00:00+01:00");
-const FP = "cph-activities:kultunaut:GET /x:zod:a:invalid_type";
+const FP = "hvaskerder:kultunaut:GET /x:zod:a:invalid_type";
 let store: Store;
 let time: number;
 let logs: [string, any][];
@@ -552,7 +552,7 @@ describe("pages", () => {
     expect(n).toBe(0);
   });
   test("a page taken down is no Drift, and is asked for again after a day", async () => {
-    const errors: SourceError[] = [{ ...drift("cph-activities:brugbyen:GET /det-sker/{slug}:http::404") }, { kind: "input", code: 2, message: "has no event", command: "event show" }];
+    const errors: SourceError[] = [{ ...drift("hvaskerder:brugbyen:GET /det-sker/{slug}:http::404") }, { kind: "input", code: 2, message: "has no event", command: "event show" }];
     let n = 0;
     const c = collector({ fetchDay: days([A, B]), runSkill: async () => (n < 2 ? { ok: false, error: errors[n++]! } : (n++, { ok: true, output: page })) });
     await c.round();

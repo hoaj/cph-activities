@@ -5,9 +5,9 @@ const WRITES = "Buying a ticket, joining a waiting list or sending anything to F
 const ROBOTS = "The shop's robots.txt disallows this part of the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "forelsketienfart",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://forelsketienfart.dk",
@@ -19,7 +19,7 @@ export default defineSite({
   dailyCheck: true,
   // The shop answers 429 (Retry-After: 60) to plain fetch that names itself Chrome, the CLI's default,
   // and 200 to one that says what it is.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // One public JSON document (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // Non-GET requests the pages send that change no data, so check --writes lets them through.

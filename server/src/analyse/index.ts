@@ -1,5 +1,5 @@
 /**
- * What an LLM reads out of each event, once (hoaj/cph-activities#144): its category, whether it is for children,
+ * What an LLM reads out of each event, once (hoaj/hvaskerder#144): its category, whether it is for children,
  * its price, its language, indoors or out, and whether it belongs on the website. Asked once per input: the same text
  * of the same event on another day, or from another collection, is never asked again.
  */

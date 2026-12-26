@@ -5,9 +5,9 @@ const WRITES = "Buying tickets, signing up or sending anything to RUST is the us
 const ADMIN = "The site's WordPress sign-in and admin are not for this CLI";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "rust",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://rust.dk",
@@ -20,7 +20,7 @@ export default defineSite({
   bootstrap: async () => ({ headers: {} }),
   // The host's firewall (simply.com) answers a user-agent that says Chrome, from what is not Chrome, with a
   // "Checking your browser" page (HTTP 454), and answers a client that says what it is: so this one does.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

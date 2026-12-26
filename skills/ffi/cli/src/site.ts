@@ -22,16 +22,16 @@ const boot = z.object({
   }),
 });
 
-const NAMES = { plugin: "cph-activities", skill: "ffi" };
+const NAMES = { plugin: "hvaskerder", skill: "ffi" };
 const BOOT = "GET /p/boot/";
 /** Elfsight's boot call no longer answers as the widget's script expects it to: the site has changed. */
 const bootDrift = (why: string, breakType: BreakType, path: string, code: string, diff: DiffEntry[] = []) =>
   new Failure("drift", `${BOOT} (Elfsight's boot call for FFI's calendar widget): ${why}.`, { fingerprint: driftFingerprint(NAMES, BOOT, breakType, path, code), diff });
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "ffi",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://widget-data.service.elfsight.com",

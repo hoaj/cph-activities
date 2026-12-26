@@ -5,9 +5,9 @@ const WRITES = "Buying tickets, signing up or sending anything to Nordhus is the
 const ADMIN = "The site's WordPress sign-in and admin are not for this CLI";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "nordhus",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://nordhus.dk",
@@ -21,7 +21,7 @@ export default defineSite({
   bootstrap: async () => ({ headers: {} }),
   // Every request says what it is, as the plugin's other WordPress venues do (rust.dk refused a Chrome user-agent from
   // what is not Chrome); nordhus.dk answers it.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says. The events list is a POST to admin-ajax, which

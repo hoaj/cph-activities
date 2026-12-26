@@ -1,5 +1,5 @@
 /**
- * A point for a house: Nominatim, then Photon (hoaj/cph-activities#66). Both are asked once per house and the answer
+ * A point for a house: Nominatim, then Photon (hoaj/hvaskerder#66). Both are asked once per house and the answer
  * is kept for good, as Nominatim's policy requires; it allows a scheduled job 4 requests a minute.
  */
 import type { Point } from "../collect/types";
@@ -12,7 +12,7 @@ export interface Found {
   by: "nominatim" | "photon";
 }
 
-export const USER_AGENT = "cph-activities/1.0 (+https://github.com/hoaj/cph-activities)";
+export const USER_AGENT = "hvaskerder/1.0 (+https://github.com/hoaj/hvaskerder)";
 const TIMEOUT_MS = 20_000;
 
 async function json(url: string, f: typeof fetch): Promise<any> {

@@ -5,9 +5,9 @@ const WRITES = "Booking a table, buying tickets or sending anything to Kayak Bar
 const ADMIN = "The site's WordPress sign-in and admin are not for this CLI";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "kayakbar",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://kayakbar.dk",
@@ -18,8 +18,8 @@ export default defineSite({
   dailyCheck: true,
   // The site's public WordPress REST list of its events (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
-  // A client that says what it is, as the other cph-activities skills on small WordPress hosts do.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  // A client that says what it is, as the other hvaskerder skills on small WordPress hosts do.
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

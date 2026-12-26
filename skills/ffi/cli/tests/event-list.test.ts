@@ -220,7 +220,7 @@ describe("event list", () => {
     const none = { pages: [page([], [])], events: [] };
     for (const answer of [boot("another-source"), { status: 1, data: { widgets: {} } }, { status: 1, data: { apps: [] } }]) {
       const e = await failure(run({ ...none, boot: answer }));
-      expect([e.kind, e.fingerprint?.startsWith("cph-activities:ffi:GET /p/boot/:")]).toEqual(["drift", true]);
+      expect([e.kind, e.fingerprint?.startsWith("hvaskerder:ffi:GET /p/boot/:")]).toEqual(["drift", true]);
     }
     expect((await failure(run({ ...none, bootAnswer: () => new Response("Not found", { status: 404 }) }))).kind).toBe("drift");
   });

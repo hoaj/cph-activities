@@ -1,6 +1,6 @@
 /**
  * Collects the sources' days into the store, on a schedule, reads each event page once, and has each event analysed
- * once (hoaj/cph-activities#144), and reads the organisers' own pages again before each day, for a cancellation (#154).
+ * once (hoaj/hvaskerder#144), and reads the organisers' own pages again before each day, for a cancellation (#154).
  * The website reads only the store. One date at a time per source, each source at its own pace.
  */
 import { readFileSync } from "node:fs";

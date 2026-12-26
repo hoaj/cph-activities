@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "cph-activities-cafeen-cli",
+      "name": "hvaskerder-cafeen-cli",
       "dependencies": {
         "@modelcontextprotocol/sdk": "1.32.1",
         "css-select": "7.0.0",

@@ -5,9 +5,9 @@ const WRITES = "Signing up, booking the café, buying anything or sending anythi
 const ADMIN = "The site's sign-in and admin are not for this CLI";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "cafeen",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://cafeen.org",
@@ -18,8 +18,8 @@ export default defineSite({
   dailyCheck: true,
   // One public route data document (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
-  // A client that says what it is, as every source of cph-activities does.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  // A client that says what it is, as every source of hvaskerder does.
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

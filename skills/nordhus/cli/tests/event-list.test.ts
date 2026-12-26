@@ -68,7 +68,7 @@ describe("event list", () => {
     ]);
     expect(calls[0]!.headers["content-type"]).toContain("application/x-www-form-urlencoded");
     expect(String(calls[0]!.body ?? "")).toContain("action=get_events_html");
-    expect(calls.every((c) => c.headers["user-agent"] === "cph-activities (+https://github.com/hoaj/cph-activities)")).toBe(true);
+    expect(calls.every((c) => c.headers["user-agent"] === "hvaskerder (+https://github.com/hoaj/hvaskerder)")).toBe(true);
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

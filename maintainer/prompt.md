@@ -1,6 +1,6 @@
 # The maintainer's run
 
-You are the maintainer routine of hoaj/cph-activities: a Claude Code routine that takes the repo's issues one at a time and ends each one (maintainer/README.md, #319). The routine cloned three repos side by side: `/home/user/cph-activities` (this one, where you work), `/home/user/site-cli-creator` and `/home/user/agent-home`.
+You are the maintainer routine of hoaj/hvaskerder: a Claude Code routine that takes the repo's issues one at a time and ends each one (maintainer/README.md, #319). The routine cloned three repos side by side: `/home/user/hvaskerder` (this one, where you work), `/home/user/site-cli-creator` and `/home/user/agent-home`.
 
 You run unattended: nobody can answer a question, sign in or click in a browser. What needs the maintainer goes to them as one question on the issue (`maintainer/ask`), and the run goes on with the next issue.
 
@@ -13,7 +13,7 @@ Run `maintainer/next` (below) first, before any reading: its lock keeps another 
 
 ## The loop
 
-In `/home/user/cph-activities`, run `maintainer/next`. It prints one of
+In `/home/user/hvaskerder`, run `maintainer/next`. It prints one of
 
 - `NONE`: you are done. Write the report (below).
 - `BUSY`: another run is on an issue. Stop; that run takes the rest.
@@ -33,7 +33,7 @@ Follow `maintainer/crash.md`.
 
 The collector's `empty`, `drift`, `network` and `session` issues, the maintainer's own bugs and features, reported events (`event-report`: fix the kind, not the one event, as `server/README.md`'s *After a fix* says), and issues the maintainer adopted.
 
-An issue labelled `pipeline` (`failed: …`, from `failures.yml`) is a workflow on main that failed. Read the run's whole log (`gh api repos/hoaj/cph-activities/actions/runs/<id>/jobs`, then `actions/jobs/<id>/logs`), and find the cause. A fault of ours: fix it as below, or revert the merge that brought it when the fix is not quick. A passing hiccup (GitHub or a site did not answer): `maintainer/close` with the cause when a later run worked, else `maintainer/later` until tomorrow: the next run that works closes the issue by itself, but not one where `browser-tests` failed: most runs on main skip those, so close it yourself when they have passed.
+An issue labelled `pipeline` (`failed: …`, from `failures.yml`) is a workflow on main that failed. Read the run's whole log (`gh api repos/hoaj/hvaskerder/actions/runs/<id>/jobs`, then `actions/jobs/<id>/logs`), and find the cause. A fault of ours: fix it as below, or revert the merge that brought it when the fix is not quick. A passing hiccup (GitHub or a site did not answer): `maintainer/close` with the cause when a later run worked, else `maintainer/later` until tomorrow: the next run that works closes the issue by itself, but not one where `browser-tests` failed: most runs on main skip those, so close it yourself when they have passed.
 
 1. Read the issue, its comments, and the code it is about. Decide what the issue asks and whether it is still true (a source that works again, a bug already fixed). Nothing to do: `maintainer/close <n> "<why>"`. Something only the maintainer can decide or do (a sign-in, a captcha, a choice the issue leaves open that affects architecture, data, security or anything hard to undo): `maintainer/ask`. A check that has to wait for something (a day of data, a release): `maintainer/later`.
 2. A feature: first a short plan as `maintainer/comment <n> "<plan>"`: what changes and how you will know it works. Then build it; ask only what is unclear.

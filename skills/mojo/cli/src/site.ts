@@ -5,9 +5,9 @@ const WRITES = "Buying tickets, booking a table or sending anything to Mojo Blue
 const ADMIN = "The site's Joomla sign-in and admin are not for this CLI";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "mojo",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://mojo.dk",

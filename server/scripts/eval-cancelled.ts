@@ -6,7 +6,7 @@
 // the check is merged: exits non-zero on a wrong drop, a question that failed, or when no model was asked; a miss shows a
 // cancelled event, the safe side. Needs LLM_API_KEY (LLM_BASE_URL, LLM_MODEL); without it only the prefilter runs. From
 // the repo's root, in a directory linked to the service:
-//   railway run bun server/scripts/eval-cancelled.ts [DATA_DIR, default ~/.cache/cph-activities]
+//   railway run bun server/scripts/eval-cancelled.ts [DATA_DIR, default ~/.cache/hvaskerder]
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { llmFromEnv } from "../src/analyse";
@@ -18,7 +18,7 @@ import { Store } from "../src/store";
 import { CASES } from "../tests/collect/homes/cases";
 import { row } from "../tests/events/helpers";
 
-const dir = process.argv[2] ?? join(homedir(), ".cache", "cph-activities");
+const dir = process.argv[2] ?? join(homedir(), ".cache", "hvaskerder");
 const llm = llmFromEnv(process.env);
 if (!llm) console.log("LLM_API_KEY is not set: only the prefilter runs, no model is asked\n");
 

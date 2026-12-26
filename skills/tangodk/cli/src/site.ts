@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Adding or changing an event, and any setting of the calendar, is the editor's own, on the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "tangodk",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://www.brownbearsw.com",
@@ -19,7 +19,7 @@ export default defineSite({
   bootstrap: async () => ({ headers: {} }),
   // The CLI says what it is. The host's robots.txt keeps named crawlers from every calendar address with a query
   // (/cal/*?), so the CLI asks for the plain page alone: an event's own window and the other weeks are never read.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

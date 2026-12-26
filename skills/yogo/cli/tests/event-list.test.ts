@@ -86,7 +86,7 @@ describe("event list", () => {
       ["GET", `https://api.yogo.dk/classes?client=1917&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
       ["GET", `https://api.yogo.dk/classes?client=1134&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
     ]);
-    expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(calls[0]!.headers["user-agent"]).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

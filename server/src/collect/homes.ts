@@ -1,6 +1,6 @@
 /**
  * The organiser's own page (`home`, «Læs mere»), read again before the event's day: does it say the event is cancelled?
- * A source may list an event as going ahead after its organiser has cancelled it (hoaj/cph-activities#154). A page about
+ * A source may list an event as going ahead after its organiser has cancelled it (hoaj/hvaskerder#154). A page about
  * the event whose own text has a cancel word is put to the analysis' model, which quotes what the page says is cancelled
  * and what that is of; the code decides (quotedYes). Only the page's own words of this showing count: a wrongly dropped
  * event is worse than a cancelled one shown.

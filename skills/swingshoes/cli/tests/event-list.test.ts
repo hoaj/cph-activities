@@ -52,7 +52,7 @@ describe("event list", () => {
   test("reads an event into a row with one load of the calendar, saying what it is", async () => {
     const { out, calls } = await run(page([event()]), PERIOD);
     expect(calls.map((c) => [c.method, c.url])).toEqual([["GET", "https://swingshoes.dk/events/"]]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

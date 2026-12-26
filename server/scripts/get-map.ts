@@ -33,6 +33,6 @@ export async function getMap(url: string, sha256: string, dest: string): Promise
 if (import.meta.main) {
   const server = join(import.meta.dir, "..");
   const { tag, sha256 } = await Bun.file(join(server, "data", "map.json")).json();
-  await getMap(`https://github.com/hoaj/cph-activities/releases/download/${tag}/map.tar.gz`, sha256, join(server, "map"));
+  await getMap(`https://github.com/hoaj/hvaskerder/releases/download/${tag}/map.tar.gz`, sha256, join(server, "map"));
   console.log(`server/map/ holds ${tag}`);
 }

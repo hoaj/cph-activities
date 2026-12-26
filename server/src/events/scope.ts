@@ -1,4 +1,4 @@
-/** Which rows the website is about (hoaj/cph-activities#70): the two municipalities, and not what only KultuNaut lists beside events. */
+/** Which rows the website is about (hoaj/hvaskerder#70): the two municipalities, and not what only KultuNaut lists beside events. */
 import type { Row } from "./showings";
 
 /** KultuNaut's own genre names (`kultunaut genre list`). Matches and tournaments, which people watch, are in scope. */

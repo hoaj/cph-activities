@@ -43,7 +43,7 @@ beforeEach(() => {
 const answer = (p: string, v: unknown) => writeFileSync(join(dir, `repos/owner/repo/${p}`.replace(/[^A-Za-z0-9]/g, "_")), JSON.stringify(v));
 type Options = { labels?: string[]; state?: string; title?: string; closedBy?: string; closedAt?: string; createdAt?: string; labelledAt?: string };
 /** The one issue there is, #7 of the skill shop. */
-const issue = ({ labels = ["drift"], state = "open", title = "cph-activities:shop:list:zod:x:invalid_type", closedBy = "github-actions[bot]", closedAt = BEFORE, createdAt = BEFORE, labelledAt = BEFORE }: Options = {}) => {
+const issue = ({ labels = ["drift"], state = "open", title = "hvaskerder:shop:list:zod:x:invalid_type", closedBy = "github-actions[bot]", closedAt = BEFORE, createdAt = BEFORE, labelledAt = BEFORE }: Options = {}) => {
   const closed = state === "closed";
   const it = { number: 7, state, title, created_at: createdAt, closed_at: closed ? closedAt : null, closed_by: closed ? { login: closedBy } : null, labels: labels.map((name) => ({ name })) };
   answer("issues/7", it);
@@ -78,7 +78,7 @@ test("found again while it waits: said on the issue, once a check began after th
   expect(settle("shop drift 0  #7 ") + said()).toBe("body=The daily check found this again.\n");
 });
 test("a failed check's issue that a merge closed: opened again once the fix is released and the check still fails", () => {
-  const it = { state: "closed", closedBy: "hoaj", title: "check: cph-activities:shop: the daily check failed (bug)" };
+  const it = { state: "closed", closedBy: "hoaj", title: "check: hvaskerder:shop: the daily check failed (bug)" };
   issue({ ...it, labels: ["bug"] });
   expect(settle("shop bug 0  #7 ")).toBe("");
   issue({ ...it, labels: ["bug", "fixed-in:v1.2.3"], labelledAt: AFTER });
@@ -94,7 +94,7 @@ for (const l of ["waiting", "needs-you"])
 test("a failed check's issue too, also of a site that blocked GitHub", () => {
   for (const kind of ["timeout", "blocked"]) {
     writeFileSync(join(dir, "calls"), "");
-    issue({ labels: ["bug"], title: `check: cph-activities:shop: the daily check failed (${kind})` });
+    issue({ labels: ["bug"], title: `check: hvaskerder:shop: the daily check failed (${kind})` });
     expect(settle("shop ok 9  ")).toBe(CLOSED);
   }
 });
@@ -118,14 +118,14 @@ test("left alone: one with a pull request, one being worked on; a run that died 
   expect(settle("shop ok 9  ")).toBe(CLOSED);
 });
 test("a pass that skipped an Operation closes no Drift, but a failed check's issue", () => {
-  issue({ title: "cph-activities:vega:list:zod:x:y" }); // vega is a skill of this repo
+  issue({ title: "hvaskerder:vega:list:zod:x:y" }); // vega is a skill of this repo
   expect(settle("vega ok 0  ")).toBe("");
-  issue({ labels: ["bug"], title: "check: cph-activities:vega: the daily check failed (timeout)" });
+  issue({ labels: ["bug"], title: "check: hvaskerder:vega: the daily check failed (timeout)" });
   expect(settle("vega ok 0  ")).toBe(CLOSED);
 });
 test("drift-check.yml's awk makes the lines settle reads of the check's table", () => {
   const awk = readFileSync(join(ROOT, ".github/workflows/drift-check.yml"), "utf8").match(/awk -F'\|' '(.*)' "/)![1]!;
-  const table = ["cph-activities:shop 0.66.0", "  ok: 1", "| Skill | Version | Result | Detail | Issues |", "|---|---|---|---|---|",
+  const table = ["hvaskerder:shop 0.66.0", "  ok: 1", "| Skill | Version | Result | Detail | Issues |", "|---|---|---|---|---|",
     "| shop | 0.66.0 | ok | 1 Operation(s) ok |  |", "| bar | 0.66.0 | error | a \\| b | #348 #349 |", "| p | 0.66.0 | no-session | skipped |  |"].join("\n");
   const p = Bun.spawnSync(["awk", "-F|", awk], { stdin: new TextEncoder().encode(table) });
   expect(p.stdout.toString().split("\n").map((l) => l.trim().replace(/ +/g, " "))).toEqual(["shop ok 1", "bar error 0 #348 #349", "p no-session 0", ""]);

@@ -5,9 +5,9 @@ const WRITES = "Booking, buying gift cards or sending anything to Citizen is the
 const ROBOTS = "Citizen's robots.txt disallows this part of the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "citizen",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://citizencph.dk",

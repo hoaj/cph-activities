@@ -5,9 +5,9 @@ const WRITES = "Buying a seat, a gift card or wine, or sending anything to Sydha
 const ROBOTS = "The shop's robots.txt disallows this part of the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "sydhavnensvinbar",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://sydhavnensvinbar.dk",

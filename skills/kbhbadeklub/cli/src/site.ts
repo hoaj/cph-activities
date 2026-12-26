@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Booking a gus, buying a membership or sending anything to Københavns Badeklub is the user's own, on the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "kbhbadeklub",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://kbhbadeklub.dk",
@@ -18,7 +18,7 @@ export default defineSite({
   // The club's site on the Sportyfriends platform answers its activity list as public JSON; no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // Says what the client is, as rust does, rather than claiming to be Chrome.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

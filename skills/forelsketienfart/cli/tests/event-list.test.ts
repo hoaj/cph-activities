@@ -57,7 +57,7 @@ describe("event list", () => {
 
   test("it names itself, not Chrome: the shop answers a plain fetch that says it is Chrome with 429", async () => {
     const { calls } = await run(shop([product()]));
-    expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(calls[0]!.headers["user-agent"]).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
   });
 
   test("sold out only when every ticket is; the lowest price; a mingle evening without a programme has no time", async () => {

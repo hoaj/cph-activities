@@ -225,11 +225,11 @@ describe("next", () => {
     expect(kind(issue(5, { labels: ["pipeline"], user: "github-actions[bot]", title: "failed: deployment on Railway" }))).toBe("5 crash");
     expect(kind(issue(5, { labels: ["pipeline"], user: "github-actions[bot]", title: "failed: ci on main" }))).toBe("5 general");
     for (const k of ["bug", "crash", "timeout", "input", "failed"]) expect(kind(issue(5, { labels: ["collector"], title: `collector: kultunaut pages: ${k}` }))).toBe("5 crash");
-    for (const k of ["empty", "network", "session", "drift: cph-activities:vega:x"]) expect(kind(issue(5, { labels: ["collector"], title: `collector: vega: ${k}` }))).toBe("5 general");
-    expect(kind(issue(5, { labels: ["drift"], user: "github-actions[bot]", title: "cph-activities:vega:listEvents:zod:x:invalid_type" }))).toBe("5 drift");
-    expect(kind(issue(5, { user: "github-actions[bot]", title: "check: cph-activities:vega: the daily check failed (timeout)" }))).toBe("5 drift");
-    expect(kind(issue(5, { user: "github-actions[bot]", title: "check: cph-activities:vega: the daily check failed (blocked)" }))).toBe("5 drift");
-    expect(kind(issue(5, { labels: ["drift"], title: "cph-activities:vega:listEvents:zod:x:invalid_type" }))).toBe("5 general");
+    for (const k of ["empty", "network", "session", "drift: hvaskerder:vega:x"]) expect(kind(issue(5, { labels: ["collector"], title: `collector: vega: ${k}` }))).toBe("5 general");
+    expect(kind(issue(5, { labels: ["drift"], user: "github-actions[bot]", title: "hvaskerder:vega:listEvents:zod:x:invalid_type" }))).toBe("5 drift");
+    expect(kind(issue(5, { user: "github-actions[bot]", title: "check: hvaskerder:vega: the daily check failed (timeout)" }))).toBe("5 drift");
+    expect(kind(issue(5, { user: "github-actions[bot]", title: "check: hvaskerder:vega: the daily check failed (blocked)" }))).toBe("5 drift");
+    expect(kind(issue(5, { labels: ["drift"], title: "hvaskerder:vega:listEvents:zod:x:invalid_type" }))).toBe("5 general");
   });
   test("names its open pull request", () => {
     open(issue(5));

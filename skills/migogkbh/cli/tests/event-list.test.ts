@@ -283,26 +283,26 @@ describe("event list", () => {
     expect(over.out.events).toHaveLength(1);
     expect(over.out.complete).toBe(false);
   });
-  test("every event of the period unreadable is Drift, not an empty list (hoaj/cph-activities#316)", async () => {
+  test("every event of the period unreadable is Drift, not an empty list (hoaj/hvaskerder#316)", async () => {
     // WordPress's JSON leaves out what the skill read: no event has details any more
     const noDetails = await failure(run(siteOf([{ slug: "a", detail: null }, { slug: "b", detail: null }, { slug: "c", detail: null }])));
     expect(noDetails.kind).toBe("drift");
-    expect(noDetails.fingerprint).toBe("cph-activities:migogkbh:event list:output:events:all_unreadable");
+    expect(noDetails.fingerprint).toBe("hvaskerder:migogkbh:event list:output:events:all_unreadable");
     // the pages answer, but no start in them can be read
     const noStart = await failure(run(siteOf([{ slug: "a", page: { start: "soon" } }, { slug: "b", page: { start: "soon" } }])));
-    expect(noStart.fingerprint).toBe("cph-activities:migogkbh:event list:output:events:all_unreadable");
+    expect(noStart.fingerprint).toBe("hvaskerder:migogkbh:event list:output:events:all_unreadable");
     // no page has its schema.org Event: the page's own Drift
     const noEvent = await failure(run(siteOf([{ slug: "a", page: { start: null } }, { slug: "b", page: { start: null } }])));
     expect(noEvent.kind).toBe("drift");
-    expect(noEvent.fingerprint).toStartWith("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:");
+    expect(noEvent.fingerprint).toStartWith("hvaskerder:migogkbh:GET /kalender/begivenhed/{id}/:");
     // an Event of another shape is the page's Drift too, never an entry the Contract strips down to its @type
     const otherShape = await failure(run(siteOf([{ slug: "a", page: { event: { offers: [{ "@type": "Offer", price: "10" }] } } }, { slug: "b", page: { event: { startDate: 123 } } }])));
     expect(otherShape.kind).toBe("drift");
-    expect(otherShape.fingerprint).toStartWith("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:zod:ld.@graph");
+    expect(otherShape.fingerprint).toStartWith("hvaskerder:migogkbh:GET /kalender/begivenhed/{id}/:zod:ld.@graph");
     // no title bar: the page's Drift, never the schema.org end the site may not show
     const noTitleBar = await failure(run(siteOf([{ slug: "a", page: { time: null } }, { slug: "b", page: { time: null } }])));
     expect(noTitleBar.kind).toBe("drift");
-    expect(noTitleBar.fingerprint).toBe("cph-activities:migogkbh:GET /kalender/begivenhed/{id}/:zod:when:invalid_type");
+    expect(noTitleBar.fingerprint).toBe("hvaskerder:migogkbh:GET /kalender/begivenhed/{id}/:zod:when:invalid_type");
   });
   test("an Event of another shape is never read as one with no start (review of #322)", () => {
     const parse = (ev: Record<string, unknown>) => getEventPage.response.safeParse({ ld: { "@graph": [{ "@type": "Event", startDate: "2030-12-10 16:00:00", ...ev }, { "@type": "Organization" }] }, when: [], ticketLabel: null });

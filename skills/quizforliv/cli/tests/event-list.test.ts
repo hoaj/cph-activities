@@ -49,7 +49,7 @@ describe("event list", () => {
   test("reads a card into a row with one load of the list, saying what it is", async () => {
     const { out, calls } = await run(december({}), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://quizforliv.dk/pubquizzer/"]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

@@ -1,4 +1,4 @@
-/** What the page says of a day, as pure functions (hoaj/cph-activities#85). */
+/** What the page says of a day, as pure functions (hoaj/hvaskerder#85). */
 import areas from "../data/areas-simple.geojson" with { type: "json" };
 import type { Category } from "../src/analyse";
 import type { Day, Event, Place, Source } from "../src/api";
@@ -364,7 +364,7 @@ const span = (e: Event): string => (e.start ? `${clock(e.start)}${e.end ? `–${
 export function anyReportUrl(day: string, answers: string[]): string {
   const body = ["**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", `Set på siden: ${[day, ...answers].join(" · ")}`].join("\n");
   const q = new URLSearchParams({ title: "Fejl eller manglende begivenhed: ", labels: "event-report", body });
-  return `https://github.com/hoaj/cph-activities/issues/new?${q}`;
+  return `https://github.com/hoaj/hvaskerder/issues/new?${q}`;
 }
 
 export function reportUrl(e: Event, p: Place | undefined, day: string): string {
@@ -381,7 +381,7 @@ export function reportUrl(e: Event, p: Place | undefined, day: string): string {
     "",
   ].join("\n");
   const q = new URLSearchParams({ title: `Begivenhed: ${e.title}`.slice(0, 200), labels: "event-report", body });
-  return `https://github.com/hoaj/cph-activities/issues/new?${q}`;
+  return `https://github.com/hoaj/hvaskerder/issues/new?${q}`;
 }
 
 /** The place on Google Maps: by its name and address, else by its pin; none when neither is known. */

@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Registering, buying tickets, subscribing to a calendar or sending anything to Luma is the user's own, on the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "luma",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://api.luma.com",
@@ -18,7 +18,7 @@ export default defineSite({
   // Public JSON lists (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // The user-agent says what this is, as for rust.dk, rather than claiming a Chrome it is not.
-  headers: { accept: "application/json", "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { accept: "application/json", "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

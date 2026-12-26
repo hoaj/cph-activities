@@ -1,7 +1,7 @@
 // From captures/event-list/GET-kalender-begivenhed-id.shape.json: one event's own page. Its schema.org data (one
 // @graph, the Event first) holds the exact start and end in Copenhagen time and the cheapest ticket with its link;
 // the title bar under the heading shows the end only when the site shows one, and the ticket button says "(Gratis)"
-// when a price of 0 means free. WordPress's JSON stopped carrying these in December 2026 (hoaj/cph-activities#316).
+// when a price of 0 means free. WordPress's JSON stopped carrying these in December 2026 (hoaj/hvaskerder#316).
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 import { slugOf } from "../lib/events";

@@ -5,9 +5,9 @@ const WRITES = "Buying tickets, signing up or sending anything to Stengade is th
 const ROBOTS = "Stengade's robots.txt disallows this part of the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "stengade",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://www.stengade.dk",
@@ -18,8 +18,8 @@ export default defineSite({
   dailyCheck: true,
   // A server-rendered Squarespace page, read through an HTML Operation (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
-  // The CLI says what it is, as the other cph-activities skills do, instead of passing for Chrome.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  // The CLI says what it is, as the other hvaskerder skills do, instead of passing for Chrome.
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says. The list cannot name a query

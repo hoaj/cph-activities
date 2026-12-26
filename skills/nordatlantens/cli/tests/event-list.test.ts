@@ -62,7 +62,7 @@ describe("event list", () => {
   test("reads an event into a row from the calendar and its page, saying what it is", async () => {
     const { out, calls } = await run([{ price: "60 / 80 kr", ticket: TICKET }], PERIOD);
     expect(calls.map((c) => [c.method, c.url])).toEqual([["GET", "https://www.nordatlantens.dk/kalender"], ["GET", "https://www.nordatlantens.dk/arrangement/planted-aften"]]);
-    for (const c of calls) expect(c.headers["user-agent"]).toStartWith("cph-activities ");
+    for (const c of calls) expect(c.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

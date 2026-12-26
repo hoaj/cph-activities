@@ -1,11 +1,11 @@
 # The website or its collector broke
 
-An issue about the website's server (`server/`, one Railway service `cph-activities` that serves kbh.hvaskerder.dk and runs the collector): `website: down or not collecting`, `failed: deployment on Railway`, or `collector: <subject>: <kind>` with kind `bug`, `crash`, `timeout`, `input` or `failed`. `prompt.md`'s limits and its scripts hold here too; you end the issue as it says. Read `server/README.md` first: how the collector, its schedule, its issues and the analysis behave.
+An issue about the website's server (`server/`, one Railway service `hvaskerder` that serves kbh.hvaskerder.dk and runs the collector): `website: down or not collecting`, `failed: deployment on Railway`, or `collector: <subject>: <kind>` with kind `bug`, `crash`, `timeout`, `input` or `failed`. `prompt.md`'s limits and its scripts hold here too; you end the issue as it says. Read `server/README.md` first: how the collector, its schedule, its issues and the analysis behave.
 
 - **Once a day per subject.** When an issue with the same title was closed in the last 24 hours after a run of yours worked on it, end this one with `maintainer/ask`: a source that fails now and then must not start a fix each time.
 - **What you merge here:** a change of nothing but `server/src/`, `server/tests/` and `server/README.md`, and only when no pull request of yours for such an issue was merged in the last 24 hours. A revert of the merge that broke the deployment you always may. Anything else: open the pull request, and `maintainer/ask`.
 - **A fault in a skill** (a stack in `skills/<name>/`): fix and merge it as `drift.md`'s step 2 says, under its rules instead of the one above.
-- **Railway: what you may do.** Read logs and deployments (`railway logs -s cph-activities -e production --lines 500`, `railway deployment list -s cph-activities -e production --json`), and `railway restart -s cph-activities -e production --yes`, once, for a server that is up but stuck. Nothing else: no variable, no redeploy of an old commit, no volume or service change. **Never read the service's variables** (`railway variables`, `env` or `printenv` under `railway run`): they are production's secrets.
+- **Railway: what you may do.** Read logs and deployments (`railway logs -s hvaskerder -e production --lines 500`, `railway deployment list -s hvaskerder -e production --json`), and `railway restart -s hvaskerder -e production --yes`, once, for a server that is up but stuck. Nothing else: no variable, no redeploy of an old commit, no volume or service change. **Never read the service's variables** (`railway variables`, `env` or `printenv` under `railway run`): they are production's secrets.
 - **Data.** Never run anything against the volume. The collector catches up by itself once it runs: what is due is read from the store.
 
 ## 1. What is broken
@@ -20,7 +20,7 @@ Read the issue and its comments, the server's log (the collector's events, such 
 | `crash`, `bug`, `failed` with a stack in `server/` | a bug of ours | step 3 |
 | `timeout` or `input` of one source | the server asks it something it cannot answer, or waits too briefly; or the skill is at fault | step 3 when it is `server/`, else the skill |
 
-Probe the analysis's endpoint with the real call: the `input` of four events of yesterday's archive (`curl -fsS -H "Authorization: Bearer $ARCHIVE_TOKEN" https://kbh.hvaskerder.dk/api/archive/<yesterday>`), as a JSON array of strings in `/tmp/fix/inputs.json`, then `railway run -s cph-activities -e production -- bun server/scripts/try-prompt.ts /tmp/fix/inputs.json`. Four answers: the endpoint is fine.
+Probe the analysis's endpoint with the real call: the `input` of four events of yesterday's archive (`curl -fsS -H "Authorization: Bearer $ARCHIVE_TOKEN" https://kbh.hvaskerder.dk/api/archive/<yesterday>`), as a JSON array of strings in `/tmp/fix/inputs.json`, then `railway run -s hvaskerder -e production -- bun server/scripts/try-prompt.ts /tmp/fix/inputs.json`. Four answers: the endpoint is fine.
 
 Say what you found with `maintainer/comment` before you change anything.
 

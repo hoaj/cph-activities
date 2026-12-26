@@ -19,7 +19,7 @@ const MAPSHAPER = "mapshaper@0.8.14";
 const data = join(import.meta.dir, "..", "data");
 
 async function overpass(query: string): Promise<Element[]> {
-  const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "cph-activities make-stations" } });
+  const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "hvaskerder make-stations" } });
   if (!r.ok) throw new Error(`Overpass answered ${r.status}`);
   return (await r.json()).elements;
 }

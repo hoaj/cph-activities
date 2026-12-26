@@ -1,4 +1,4 @@
-/** The page (hoaj/cph-activities#89, #145): the day, the time, the filters, the list, the map, the pressed event and a place's coming days. */
+/** The page (hoaj/hvaskerder#89, #145): the day, the time, the filters, the list, the map, the pressed event and a place's coming days. */
 import { days } from "../src/clock";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";

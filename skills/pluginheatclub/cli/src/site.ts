@@ -6,9 +6,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Booking a session, buying a ticket or a membership, or sending anything to Plugin Heat Club is the user's own, on its booking page";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "pluginheatclub",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://pluginheatclub.marianatek.com",
@@ -20,7 +20,7 @@ export default defineSite({
   // Public JSON (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // Say what this client is, as yogo and the other sources do.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

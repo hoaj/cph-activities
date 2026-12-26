@@ -47,7 +47,7 @@ describe("event list", () => {
     const { out, calls } = await run(page([{ id: 8001, ticket: TICKET }]), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://rust.dk/"]);
     // the host's firewall refuses what says Chrome and is not
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

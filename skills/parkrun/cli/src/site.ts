@@ -11,9 +11,9 @@ const WRITES = "parkrun.dk is parkrun's own: the CLI only reads its event pages"
 const PEOPLE = "Results and runners' pages hold people's data: the CLI reads only event dates and cancellations";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "parkrun",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://www.parkrun.dk",

@@ -1,12 +1,12 @@
 ---
-name: cph-activities-feedback
-description: Files a problem with the cph-activities plugin as a GitHub issue on hoaj/cph-activities, after the user approves the text. Use when a cph-activities CLI exits 3 (drift) or 1 (bug), when the plugin keeps being refused as automated traffic (exit 5 with `blocked`; a bug) or cannot do a Task the user needs (a feature request), or when the user says "report this" about it. Not for exit 2 (input), 4 (session) or other exit 5 (network).
+name: hvaskerder-feedback
+description: Files a problem with the hvaskerder plugin as a GitHub issue on hoaj/hvaskerder, after the user approves the text. Use when a hvaskerder CLI exits 3 (drift) or 1 (bug), when the plugin keeps being refused as automated traffic (exit 5 with `blocked`; a bug) or cannot do a Task the user needs (a feature request), or when the user says "report this" about it. Not for exit 2 (input), 4 (session) or other exit 5 (network).
 ---
 <!-- version: 0.74.5 -->
 
-# cph-activities feedback
+# hvaskerder feedback
 
-A CLI skill in this plugin hit Drift or a bug, or it lacks a Task the user needs. Draft one issue for `hoaj/cph-activities`, show it to the user, and file it only on a yes. The maintainer's generator picks it up from there.
+A CLI skill in this plugin hit Drift or a bug, or it lacks a Task the user needs. Draft one issue for `hoaj/hvaskerder`, show it to the user, and file it only on a yes. The maintainer's generator picks it up from there.
 
 ## When to use
 
@@ -22,7 +22,7 @@ Exit 2 (input), 4 (session) and 5 (network) without `blocked` never come here: t
 
 ## Input
 
-Work only from the error envelope the CLI just printed: `kind`, `message`, `fingerprint`, `diff`, `drifts`, `stack`, `version`, `os`. The CLI keeps site values out of it. Leave the state dirs (`~/.cph-activities/` and `~/.cph-activities-*`) unread, and add nothing from the conversation that names the user, their account, ids, amounts, addresses or tokens. For a feature request, write the Task in plain words with the same rule.
+Work only from the error envelope the CLI just printed: `kind`, `message`, `fingerprint`, `diff`, `drifts`, `stack`, `version`, `os`. The CLI keeps site values out of it. Leave the state dirs (`~/.hvaskerder/` and `~/.hvaskerder-*`) unread, and add nothing from the conversation that names the user, their account, ids, amounts, addresses or tokens. For a feature request, write the Task in plain words with the same rule.
 
 ## Steps
 
@@ -35,13 +35,13 @@ key=$(cat <<'EOF'
 <key>
 EOF
 )
-gh issue list --repo hoaj/cph-activities --state all --search "\"$key\" in:title" --json number,title,state,labels,closedAt,url
+gh issue list --repo hoaj/hvaskerder --state all --search "\"$key\" in:title" --json number,title,state,labels,closedAt,url
 ```
 
 Feature: list open feature requests and judge by meaning.
 
 ```sh
-gh issue list --repo hoaj/cph-activities --state open --label feature --json number,title,url
+gh issue list --repo hoaj/hvaskerder --state open --label feature --json number,title,url
 ```
 
 GitHub's search is fuzzy: for Drift and bug, a match is only an issue whose title is exactly the title step 3 would write (the Fingerprint, `bug: <bug key>`, or the block title). For Drift, also note open issues whose title starts with the same `<plugin>:<skill>:<operation>:` (the same Operation, seen another way, such as by `check` instead of a command; for Drift whose Fingerprint has `:output:`, the command's name stands where the Operation does, and a command's output Drift is only ever seen by running it); they are not matches, but the body names them (step 3). When `gh` is missing or not logged in, skip the search and go to step 3; step 4 gives the user a link instead.
@@ -95,17 +95,17 @@ A `check` envelope with several entries in `drifts` gives one issue per entry, e
 
 ### 4. Ask, then file
 
-Show the user the title, body and the action from step 2 (new issue, +1 or nothing). Say it goes to `hoaj/cph-activities` on GitHub. File or comment only after a yes; on a correction, show the new text and ask again. Drift is no exception.
+Show the user the title, body and the action from step 2 (new issue, +1 or nothing). Say it goes to `hoaj/hvaskerder` on GitHub. File or comment only after a yes; on a correction, show the new text and ask again. Drift is no exception.
 
 ```sh
 title=$(cat <<'EOF'
 <title>
 EOF
 )
-gh issue create --repo hoaj/cph-activities --title "$title" --label <label> --body-file - <<'EOF'
+gh issue create --repo hoaj/hvaskerder --title "$title" --label <label> --body-file - <<'EOF'
 <body>
 EOF
-gh issue comment <n> --repo hoaj/cph-activities --body "+1 on <version>, <os>"
+gh issue comment <n> --repo hoaj/hvaskerder --body "+1 on <version>, <os>"
 ```
 
 Set the title the same byte-exact way as the key in step 1, so the next user's search finds this issue. `<label>` is the one from step 3; if `gh` says a label does not exist (a repo set up before it), file again without that `--label`.
@@ -113,7 +113,7 @@ Set the title the same byte-exact way as the key in step 1, so the next user's s
 Without `gh`, without a login, or when `gh` is refused permission: give the user a pre-filled link to open instead, with the title, body and label URL-encoded:
 
 ```
-https://github.com/hoaj/cph-activities/issues/new?title=<title>&body=<body>&labels=<label>
+https://github.com/hoaj/hvaskerder/issues/new?title=<title>&body=<body>&labels=<label>
 ```
 
 Duplicates filed this way are caught later by the maintainer through the Fingerprint.

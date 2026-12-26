@@ -5,9 +5,9 @@ const WRITES = "Buying tickets, signing up or sending anything to DAC is the use
 const ADMIN = "The site's sign-in and admin are not for this CLI";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "dac",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://dac.dk",
@@ -19,7 +19,7 @@ export default defineSite({
   // Server-rendered Next.js pages, read through HTML Operations (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // Says what the client is, as the site's own pages are read.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

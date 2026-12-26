@@ -61,7 +61,7 @@ describe("event list", () => {
   test("reads a card into a row with one load of the events page, saying what it is", async () => {
     const { out, calls } = await run(page([{ id: "55kDdTHitzv", facebook: "https://www.facebook.com/events/1627391148450546" }]), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://taphouse.dk/events"]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

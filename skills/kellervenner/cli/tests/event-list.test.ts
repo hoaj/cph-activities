@@ -64,7 +64,7 @@ describe("event list", () => {
       "/wp-json/tribe/events/v1/events",
       { ends_after: "2030-11-29", starts_before: "2030-12-31", per_page: "50", page: "1" },
     ]);
-    expect(new Headers(calls[0]!.headers as any).get("user-agent")).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(new Headers(calls[0]!.headers as any).get("user-agent")).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

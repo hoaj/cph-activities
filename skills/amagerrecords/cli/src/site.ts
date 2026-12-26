@@ -7,9 +7,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Buying tickets or joining a waiting list is the user's own, on place2book";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "amagerrecords",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://place2book.com",
@@ -26,7 +26,7 @@ export default defineSite({
     accept: "application/json",
     "key-inflection": "camel",
     "x-place2book-api-v3-type": "web",
-    "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)",
+    "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)",
   },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
