@@ -56,7 +56,7 @@ Download the 14 days as the add-site skill's step 1 does (start, title, place, s
 Group the missing events by host. When the card gives only an address, open one of its events and read «Event by» and the ticket link. For each host with events the map should have:
 
 1. **Its own calendar** (its website, or a booking page it links to) that lists the events with dates: a new source, through the add-site skill. Read the site's terms and robots.txt first; terms that forbid automated reading or showing the events elsewhere end it there.
-2. **Only Facebook:** add the page to `server/data/facebook-pages.json`, after `facebook event list --page <page>` has read it signed out. Bars often hide their page from visitors who are not signed in (an age limit); those cannot be followed.
+2. **Only Facebook:** add the page to `server/cities/kbh/facebook-pages.json`, after `facebook event list --page <page>` has read it signed out. Bars often hide their page from visitors who are not signed in (an age limit); those cannot be followed.
 3. **Neither:** note it below, to look at again next time.
 
 ## Runs

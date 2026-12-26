@@ -47,6 +47,8 @@ export interface Item {
   endTime: string | null;
   venue: string | null;
   address: string | null;
+  /** When the source gives one apart from the address. */
+  postcode?: string | null;
   /** When the source gives one. */
   point?: Point | null;
   area: string;

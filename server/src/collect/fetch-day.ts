@@ -3,11 +3,12 @@
  * in-process (decision on hoaj/hvaskerder#23) with fixed broad arguments, then maps the rows to Item.
  * A failing source never throws: the result says what failed, so a caller can keep its last good data.
  */
-import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { here, type City } from "../../cities/city";
+import KBH from "../../cities/kbh";
 import { dedupe } from "./normalise";
-import { itemsOf, SOURCE_DEFS } from "./sources";
+import { itemsOf } from "./sources";
 import { everyEvent } from "./sources/source";
 import { FOLKETEATRET_BOOKING } from "./sources/teaterbilletter";
 import { AUDIENCES } from "./types";
@@ -35,8 +36,6 @@ type Skill = Source | "understory" | "billetten" | "folketeatret";
 export const EXTRA_SKILL: Partial<Record<Source, Exclude<Skill, Source>[]>> = { absalon: ["understory"], teaterbilletter: ["billetten", "folketeatret"] };
 /** Folkehuset Absalon's company at Understory. */
 const ABSALON_COMPANY = "9cb90a4674d340d1962b92603c06db31";
-/** The Facebook pages whose events the map shows, chosen by hand: their names in the address. */
-export const FACEBOOK_PAGES: string[] = JSON.parse(readFileSync(new URL("../../data/facebook-pages.json", import.meta.url), "utf8"));
 const apps = new Map<Skill, Promise<SkillApp>>();
 const appOf = (source: Skill) => {
   if (!apps.has(source)) apps.set(source, load(source));
@@ -70,6 +69,8 @@ export interface FetchDayDeps {
 }
 
 export interface FetchDayOptions {
+  /** Whose day: where the source is asked, and which of its rows count. Default: Copenhagen, the only one the website has yet. */
+  city?: City;
   /** brugbyen only: one call for this audience group. Default: all three, merged. */
   audience?: Audience;
   /** Give up on a call after this long (default 120 s). */
@@ -137,6 +138,8 @@ interface Call {
 
 export async function fetchDay(source: Source, date: string, opts: FetchDayOptions = {}): Promise<DayFetch> {
   const deps = opts.deps ?? {};
+  const city = opts.city ?? KBH;
+  const def = city.sources[source]!;
   const result: DayFetch = { source, date, ok: true, complete: true, items: [], errors: [], warnings: [], asked: [], rawCount: 0, unreadable: 0, calls: 0 };
   const collected: Item[] = [];
   const raw = (output: any, ...lists: string[]) => {
@@ -193,16 +196,18 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       // read page by page by the collector, never by the day (./facebook.ts)
       break;
     default: {
-      const argv = (SOURCE_DEFS[source].command ?? everyEvent)(D);
+      const argv = (def.command ?? everyEvent)(D);
       // "event list" answers `events`, "show list" `shows`
       calls.push({ argv, into: (o) => { raw(o, `${argv[0]}s`); collected.push(...itemsOf(source, o, D)); } });
     }
   }
 
+  if (def.args) for (const c of calls) if (!c.skill) c.argv.push(...def.args);
+
   // one call for a date answers every date of the visit (Visit)
   const visit = opts.visit;
-  const once = visit?.dates.includes(D) && !visit.perDate && !SOURCE_DEFS[source].perDate && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
-  const own = () => dedupe(collected.filter((i) => i.date === D));
+  const once = visit?.dates.includes(D) && !visit.perDate && !def.perDate && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
+  const own = () => here(city, source, dedupe(collected.filter((i) => i.date === D)));
   let range: { from: string; to: string } | undefined;
   if (once && visit) {
     if (visit.answer && visit.answer.from <= D && D <= visit.answer.to) {
@@ -296,7 +301,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     result.items = own();
     return result;
   }
-  result.items = dedupe(collected);
+  result.items = here(city, source, dedupe(collected));
   result.ok = result.errors.length === 0;
   return result;
 }

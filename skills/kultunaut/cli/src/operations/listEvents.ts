@@ -28,6 +28,7 @@ export default defineOperation({
         },
       },
       genres: { css: 'select[name="Genre"] option', attr: "value", all: true },
+      areas: { css: 'select[name="Area"] option', attr: "value", all: true },
     },
   },
   variables: z.object({
@@ -50,6 +51,7 @@ export default defineOperation({
       }),
     ),
     genres: z.array(z.string()),
+    areas: z.array(z.string()),
   }),
   needs: { Area: { value: "Kbh. og Frederiksberg" }, startnr: { value: "1" } },
 });

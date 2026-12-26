@@ -38,7 +38,9 @@ Done when the generator's version equals `generatedWith`.
 
 Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none` and daily check on. For `never`, a calendar read with GET takes every POST/PUT/PATCH/DELETE on the site (hangaren, vega); one read with a POST search or GraphQL lists only the write paths (billetto), or `regen` refuses its own read.
 
-Shape the one Task for the website: `event list` with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` and `endTime` (HH:MM or null), `venue`, `address`, `point` when the site gives one, `area: "cph"`, `priceDKK` (or `priceMinDKK` and `priceMaxDKK`), `priceText`, `free`, `ageFrom` when it states one, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
+Shape the one Task for the website: `event list` with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` and `endTime` (HH:MM or null), `venue`, `address`, `postcode` when the site gives it apart from the address, `point` when the site gives one, `area: "cph"`, `priceDKK` (or `priceMinDKK` and `priceMaxDKK`), `priceText`, `free`, `ageFrom` when it states one, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
+
+**A site that covers more than Copenhagen** is a skill for every city ([Cities](../../../server/README.md#cities)), so build the place in from the start. Copenhagen stays the default; another place is a flag in the site's own terms: its own area names (`--area`, checked against the site's list, as kultunaut does), a point and a radius (`--near`, `--radius-km`, billetto), pages or accounts (`--page`, facebook), or `--include-outside` when the site only gives the whole country (loppemarkeder). With it, every row says where it is: a `point`, a `postcode` or an address with one. A site with one place's events needs none of this.
 
 The website trusts `complete: true` to **delete** the stored rows that are missing, so `complete` is false whenever rows may be missing:
 
@@ -52,7 +54,7 @@ Done when `check --writes` is `ok: true`, the skill's own tests cover the rows, 
 
 ## 4. The website's collection
 
-A source is one file, `server/src/collect/sources/<source>.ts`, named as its skill, and one import and one line in `ALL` in `index.ts` beside it. The file holds all the website knows of the source. For rows shaped as in step 3 it is this short:
+A source is one file, `server/src/collect/sources/<source>.ts`, named as its skill, and one import and one line in `ALL` in the city's list, `server/cities/kbh/sources.ts`. The file holds all the website knows of the source. For rows shaped as in step 3 it is this short:
 
 ```ts
 /**
@@ -73,7 +75,7 @@ export default source;
 - **`items`** replaces `row` only when a row is not one event of the standard shape (several rows joined, say). It must keep only the asked date's events, since the collector asks once for all of a visit's dates (`tests/collect/visit.test.ts`); else set `perDate: true`.
 - **`command`** only when it is not `event list --from D --to D --limit 300 --include-cancelled`.
 - **How it is asked:** `crawlDelayMs` when its robots.txt has a Crawl-delay, `throughProxy` when the site refuses the server's address, `fromChrome` when the skill has `transport: "browser"`.
-- **The line in `ALL`** decides who leads an event that several sources have: a venue's own programme goes with the venues, above the ticket sellers and the calendars.
+- **The line in `ALL`** is its name, or `at(…)` or `only(…)` with the flags that ask for the city when the skill covers more. Its place decides who leads an event that several sources have: a venue's own programme goes with the venues, above the ticket sellers and the calendars.
 
 Besides those two files:
 

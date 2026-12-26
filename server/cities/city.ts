@@ -1,0 +1,40 @@
+/**
+ * What a city is to the collector: its sources, and which places are in it. A skill knows its website, and the city knows
+ * the place, so one skill serves every city: it is asked for the city in the website's own terms, says where each event
+ * is (`point`, `postcode`, or an address with one), and never has to know which city asks.
+ */
+import type { Item, Point, Source } from "../src/collect/types";
+import type { SourceDef } from "../src/collect/sources/source";
+
+export interface City {
+  id: string;
+  /** Its sources as this city asks them, who leads an event first. */
+  sources: Partial<Record<Source, SourceDef>>;
+  /** The Facebook pages whose events its map shows, chosen by hand: their names in the address. */
+  facebookPages: string[];
+  /** Its postcodes, one or from–to. */
+  postcodes: readonly (number | readonly [number, number])[];
+  /** Whether a point is in it. */
+  contains: (p: Point) => boolean;
+}
+
+/** A source asked for the city: what its command takes for that (`--area`, `--page` …). A row that does not say where it is counts as the city's. */
+export const at = (def: SourceDef, ...args: string[]): SourceDef => ({ ...def, args });
+/** A source whose answer reaches beyond the city (a list of the whole country, a circle on the map): only a row that says it is in the city counts. */
+export const only = (def: SourceDef, ...args: string[]): SourceDef => ({ ...def, args, onlyHere: true });
+
+/** "Assensvej 13, 5771 Stenstrup": four digits before a town, the last ones when there are more. */
+const postcodeIn = (address: string | null): string | null => [...(address ?? "").matchAll(/(?<!\d)\d{4}(?=\s+\p{L})/gu)].at(-1)?.[0] ?? null;
+
+/**
+ * The items that are in the city: by their point or by their postcode, as either can be off along the border. One whose
+ * postcode is another town's is not; one that gives no postcode is, unless its source reaches beyond the city (`only`).
+ */
+export function here(city: City, source: Source, items: Item[]): Item[] {
+  const { onlyHere } = city.sources[source]!;
+  return items.filter((i) => {
+    const postcode = i.postcode || postcodeIn(i.address);
+    const n = Number(postcode);
+    return (!!i.point && city.contains(i.point)) || (postcode ? city.postcodes.some((p) => (typeof p === "number" ? p === n : p[0] <= n && n <= p[1])) : !onlyHere);
+  });
+}

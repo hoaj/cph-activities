@@ -1,5 +1,5 @@
 // Pure helpers that turn loppemarkeder.dk's calendar entries (The Events Calendar) into the command's rows.
-// The calendar covers all of Denmark; the rows keep only Københavns and Frederiksberg Kommune.
+// The calendar covers all of Denmark; the rows are Københavns and Frederiksberg Kommune's unless all are asked for.
 
 export type Entry = {
   id: number;
@@ -14,7 +14,7 @@ export type Entry = {
   website?: string | null;
   hide_from_listings?: boolean;
   categories?: { name: string }[];
-  venue?: { venue?: string | null; address?: string | null } | unknown[] | null;
+  venue?: { venue?: string | null; address?: string | null; zip?: string | null } | unknown[] | null;
 };
 
 export type Row = {
@@ -26,7 +26,8 @@ export type Row = {
   endDate: string;
   venue: string | null;
   address: string | null;
-  area: "cph";
+  postcode: string | null;
+  area: "cph" | "outside";
   categories: string[];
   price: string | null;
   cancelled: boolean;
@@ -89,20 +90,23 @@ const CPH_PLACE = /k[øo]benhavn|\bkbh\b|copenhagen|frederiksberg|vanløse|valby
 /** The site's own region for the capital and its suburbs. */
 const REGION = "Storkøbenhavn";
 
+/** The market's postcode: in its place's text, else the place's own field, else in an address in its description. */
+export const marketPostcode = (venue: string | null, address: string | null, zip: string | null, description: string | null): string | null =>
+  postcodeOf(address) ?? postcodeOf(venue) ?? zip?.match(/^\d{4}$/)?.[0] ?? postcodeInText(description);
+
 /**
- * Whether the market lies in Copenhagen: a postcode in its place decides, else one in an address in its description
- * (the region Storkøbenhavn also takes in the suburbs); without one, the site's region or a Copenhagen name.
+ * Whether the market lies in Copenhagen: its postcode decides (the region Storkøbenhavn also takes in the suburbs);
+ * without one, the site's region or a Copenhagen name.
  */
-export const inCph = (venue: string | null, address: string | null, title: string, categories: readonly string[], description: string | null = null): boolean => {
-  const postcode = postcodeOf(address) ?? postcodeOf(venue) ?? postcodeInText(description);
+export const inCph = (venue: string | null, address: string | null, title: string, categories: readonly string[], postcode: string | null): boolean => {
   if (postcode) return isCphPostcode(postcode);
   return categories.includes(REGION) || CPH_PLACE.test([venue, address, title].join(" "));
 };
 
 const DAY = /^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/;
 
-/** One row per day the market is held; null when its dates cannot be read or it has no title. */
-export function toRows(e: Entry): Row[] | null {
+/** One row per day the market is held, none for one outside Copenhagen unless asked for; null when its dates cannot be read or it has no title. */
+export function toRows(e: Entry, includeOutside = false): Row[] | null {
   const title = text(e.title);
   const start = e.start_date.match(DAY);
   const end = e.end_date.match(DAY);
@@ -112,7 +116,9 @@ export function toRows(e: Entry): Row[] | null {
   const address = text(v?.address);
   const categories = (e.categories ?? []).map((c) => text(c.name)).filter((c): c is string => c !== null);
   const description = plain(e.description);
-  if (!inCph(venue, address, title, categories, description)) return [];
+  const postcode = marketPostcode(venue, address, text(v?.zip), description);
+  const area = inCph(venue, address, title, categories, postcode) ? "cph" : "outside";
+  if (area === "outside" && !includeOutside) return [];
   const rows: Row[] = [];
   for (let day = start[1]!; day <= end[1]!; day = addDays(day, 1)) {
     rows.push({
@@ -125,7 +131,8 @@ export function toRows(e: Entry): Row[] | null {
       endDate: end[1]!,
       venue,
       address,
-      area: "cph",
+      postcode,
+      area,
       categories,
       price: text(e.cost),
       cancelled: /\baflys/i.test(title),
@@ -141,6 +148,7 @@ export type Selection = {
   from: string;
   to: string;
   includeCancelled: boolean;
+  includeOutside: boolean;
   limit: number;
   /** The calendar had pages left that were not read. */
   truncated: boolean;
@@ -152,7 +160,7 @@ export function selectEvents(entries: readonly Entry[], sel: Selection) {
   let unreadable = 0;
   for (const e of entries) {
     if (e.hide_from_listings) continue;
-    const own = toRows(e);
+    const own = toRows(e, sel.includeOutside);
     if (own === null) {
       unreadable++;
       continue;

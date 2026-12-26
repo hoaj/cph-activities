@@ -22,6 +22,8 @@
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
+import { here } from "../../cities/city";
+import KBH from "../../cities/kbh";
 import { dedupe } from "./normalise";
 import { itemsOf } from "./sources";
 import type { Item } from "./types";
@@ -93,7 +95,7 @@ export function daysOf(pages: readonly string[], readings: Record<string, Readin
     const covering = kept.filter((r) => r.from <= date && date <= r.to);
     return {
       date,
-      items: dedupe(covering.flatMap((r) => itemsOf("facebook", r.output, date))),
+      items: here(KBH, "facebook", dedupe(covering.flatMap((r) => itemsOf("facebook", r.output, date)))),
       complete: pages.every((p) => whole(readings[p], date)),
       // no reading asked for the date: there is nothing to say about it
       covered: covering.length > 0,

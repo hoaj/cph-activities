@@ -5,8 +5,8 @@ import site from "../site";
 import { parseTimes, parseWhen } from "../lib/when";
 import { firstPageAtOrAfter } from "../lib/paging";
 import { isForKids } from "../lib/kids";
+import { areaNamed, COPENHAGEN } from "../lib/areas";
 
-const AREA = "Kbh. og Frederiksberg"; // Copenhagen here means Københavns + Frederiksberg Kommune
 const PAGE_SIZE = 12;
 const MAX_REQUESTS = 30; // probes and pages together
 // A day is up to about 100 pages, ordered by end date (then by start date, the latest first): what happens on it comes
@@ -20,10 +20,11 @@ const kn = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(
 
 export default defineCommand({
   name: "event list",
-  summary: "Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's)",
+  summary: "Everything on in Copenhagen (Københavns and Frederiksberg Kommune), or in another part of Denmark with --area, on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's)",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: --from)"),
+    area: z.string().trim().min(1).default(COPENHAGEN).describe("another place than Copenhagen, by KultuNaut's own name: a municipality (Svendborg, Odense), a part of the country (Fyn) or a postal district; an unknown one is refused, with the names"),
     genre: z.string().optional().describe("one genre from `genre list` (any case), e.g. musik, jazz, teater"),
     fromTime: clock.optional().describe("earliest start time, HH:MM; events with no start time are left out"),
     toTime: clock.optional().describe("latest start time, HH:MM; events with no start time are left out"),
@@ -40,7 +41,16 @@ export default defineCommand({
     if (args.fromTime && args.toTime && args.toTime < args.fromTime) inputFailure("--to-time is before --from-time.");
     if (args.all && (to !== from || args.includeOngoing || args.fromTime !== undefined || args.toTime !== undefined)) inputFailure("--all reads one whole day: leave out --to, --include-ongoing, --from-time and --to-time.");
     const timed = args.fromTime !== undefined || args.toTime !== undefined;
-    const base = { Area: AREA, ArrStartdato: kn(from), ArrSlutdato: kn(to) };
+    let requests = 0;
+    let area = COPENHAGEN;
+    if (args.area !== COPENHAGEN) {
+      requests++;
+      const known = (await call(listEvents, { Area: COPENHAGEN, startnr: "1" })).areas.filter((a) => a !== "" && a !== "nearme" && !a.includes("|"));
+      const named = areaNamed(args.area, known);
+      if (!named) inputFailure(`Unknown --area "${args.area}". Areas: ${known.join(", ")}.`);
+      area = named;
+    }
+    const base = { Area: area, ArrStartdato: kn(from), ArrSlutdato: kn(to) };
 
     let genre: string | undefined;
     const events: Record<string, unknown>[] = [];
@@ -51,7 +61,6 @@ export default defineCommand({
       genre = known.find((g) => g.toLowerCase() === args.genre!.toLowerCase());
       if (!genre) inputFailure(`Unknown --genre "${args.genre}". Genres: ${known.join(", ")}.`);
     }
-    let requests = 0;
     const fetchPage = async (page: number) => {
       requests++;
       return call(listEvents, { ...base, ...(genre ? { Genre: genre } : {}), startnr: String(page * PAGE_SIZE + 1) });
@@ -112,7 +121,7 @@ export default defineCommand({
           endTime: w.endTime,
           times: parseTimes(e.when, e.venue),
           venue: e.venue,
-          area: "cph",
+          area: area === COPENHAGEN ? "cph" : area,
           ongoing,
           url: new URL(e.url, site.origin).toString(),
         });

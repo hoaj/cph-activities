@@ -96,3 +96,37 @@ describe("event list --all", () => {
     expect(requests).toBe(4);
   });
 });
+
+describe("event list --area", () => {
+  const AREAS = ["", "nearme", "Kbh. og Frederiksberg", "Frederiksberg-storkommune", "Fyn", "Svendborg-storkommune", "København K-postby|København V-postby", "Frederiksberg-postby"];
+  async function ask(area?: string) {
+    const f = fakeFetch((req) => new Response(`<!doctype html><html><body><select name="Genre"></select><select name="Area">${AREAS.map((a) => `<option value="${a}">x</option>`).join("")}</select><div id="nautcontent">${new URL(req.url).searchParams.get("startnr") === "1" ? card("1", DAY) : ""}</div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } }));
+    const c = new Client(site, makeDeps(f.fetch, home.dir).deps, { confirm: false });
+    const out = (await eventList.run(eventList.args.parse({ from: "2026-12-05", ...(area !== undefined && { area }) }), { call: (op, vars) => c.call(op, vars), session: { ids: {} }, note: () => {} }).catch((e) => e)) as any;
+    return { out, areas: f.calls.map((r) => new URL(r.url).searchParams.get("Area")) };
+  }
+  test("Copenhagen unless asked, with no request for the names", async () => {
+    for (const area of [undefined, "Kbh. og Frederiksberg"]) {
+      const { out, areas } = await ask(area);
+      expect(areas).toEqual(["Kbh. og Frederiksberg"]);
+      expect(out.events).toMatchObject([{ area: "cph" }]);
+    }
+  });
+  test("KultuNaut's own name, or a municipality's plain name in any case", async () => {
+    for (const area of ["Svendborg-storkommune", "svendborg"]) {
+      const { out, areas } = await ask(area);
+      expect(areas).toEqual(["Kbh. og Frederiksberg", "Svendborg-storkommune"]);
+      expect(out.events).toMatchObject([{ area: "Svendborg-storkommune" }]);
+    }
+    expect((await ask("Frederiksberg")).areas[1]).toBe("Frederiksberg-storkommune");
+  });
+  test("an unknown one is refused with the names: the site would answer with all of Denmark", async () => {
+    for (const area of ["Svenborg", "nearme"]) {
+      const { out, areas } = await ask(area);
+      expect(out).toBeInstanceOf(Failure);
+      expect(out.kind).toBe("input");
+      expect(out.message).toContain("Svendborg-storkommune");
+      expect(areas).toHaveLength(1);
+    }
+  });
+});

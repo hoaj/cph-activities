@@ -6,6 +6,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 
 | Folder | What |
 |---|---|
+| `cities` | What a city is to the collector (`city.ts`), and a folder for each: its boundary, its sources in the order of who leads, its Facebook pages. Only Copenhagen (`kbh`) yet; see [Cities](#cities). |
 | `src/collect` | The collector and its schedule, `fetchDay` (one source, one day), event pages, the Drift filer. `sources/` has a file for each source, `normalise.ts` what they share. |
 | `src/store` | What has been collected, the analyses, and the archive, in SQLite. |
 | `src/archive.ts` | Each past day's events, kept before its rows are pruned. |
@@ -16,7 +17,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 | `src/site.ts`, `src/assets.ts` | The page bundled at start, the map's files, and how what is in memory is sent. |
 | `web` | The page. `model.ts` is what it says, pure; `map.ts` the map; `app.ts` the rest. |
 | `public` | The logo, and `og.png`, the picture of a shared link (the wordmark hva’skerder, its apostrophe the logo's pin); `bun server/scripts/make-icons.ts` makes them from `icon.svg`. |
-| `data` | The twelve areas, the S-train and Metro stations and lines, the hand-made table of places, the Facebook pages to follow (`facebook-pages.json`), and the pin of the map data (below). |
+| `data` | The twelve areas, the S-train and Metro stations and lines, the hand-made table of places, and the pin of the map data (below). |
 | `tests/fixtures/snapshot.json` | A recording of public listings for 18, 21 and 22 Nov 2026 in `Item` shape, with rows of two sources since removed from the plugin (wannasport, dmi's weather). Its teaterbilletter times are corrected by the hour that source was read wrong by then (#95). |
 
 A change to only this folder, `GLOSSARY.md` or the root `README.md` makes no release.
@@ -124,7 +125,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 // r = { source, date, ok, items: Item[], errors: SourceError[], warnings: SourceError[], rawCount, unreadable, calls }
 ```
 
-- Sources: one file each in `src/collect/sources/`, which says at its top what is collected and what is left out, and holds all the website needs to know of it (`SourceDef` in `source.ts`): the name on the map, the skill's command when it is not the usual one, what differs from the standard item, and how it is asked (`perDate`, `crawlDelayMs`, `throughProxy`, `fromChrome`). `index.ts` lists them in the order of who leads an event several of them have. Facebook's skill scrolls each page's events tab in Chrome, signed out, so the tab asks for the rest of its upcoming events, 8 at a time, past the 8 its page holds; when a reading stops before a page's last event, the days past the last one read are not counted as old for it.
+- Sources: one file each in `src/collect/sources/`, which says at its top what is collected and what is left out, and holds all the website needs to know of it (`SourceDef` in `source.ts`): the name on the map, the skill's command when it is not the usual one, what differs from the standard item, and how it is asked (`perDate`, `crawlDelayMs`, `throughProxy`, `fromChrome`). The city's `sources.ts` lists those it reads, in the order of who leads an event several of them have. Facebook's skill scrolls each page's events tab in Chrome, signed out, so the tab asks for the rest of its upcoming events, 8 at a time, past the 8 its page holds; when a reading stops before a page's last event, the days past the last one read are not counted as old for it.
 - Each skill is imported from `skills/<skill>/cli/src/{main,site,registry}.ts` and called as `run(argv, { site, operations, commands, deps })` with fixed broad arguments. Nothing in a skill changes. The skills keep their own `node_modules`; run `bun install` in each `skills/*/cli`.
 - `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/cph-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`.
 - It never throws for a source. A failing call becomes an entry in `errors` with the envelope's `kind` (never `instanceof`: each skill has its own runtime copy): `drift` (exit 3, with `fingerprint`), `network` (5), `input` (2: a missing Chrome, not Drift), `session` (4), `bug` (1) and `timeout` (the call took longer than `opts.timeoutMs`, default 120 s). Calls that did succeed still return their items.
@@ -132,6 +133,27 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 - absalon's day also asks the understory skill for the times of Absalon's company that date (`EXTRA_SKILL`). An occurrence is sold out (`onSale: false`) when the times of its `experienceIds` at its start, or that date's only one, have no seat left. A failing Understory call is a `warning`, not an error: the day keeps its rows, without sold-out, and the collector reports it as the subject `understory`.
 - teaterbilletter never says a show is sold out; its ticket systems do (#230). Its day also asks the billetten skill for Billetten's calendar (one call a month) and, when shows that date have a `bookingUrl` at `billet.folketeatret.dk/da/buyingflow/tickets/<id>/`, the folketeatret skill for those productions' booking pages (one call, one page a production, after the show list). A show is sold out (`onSale: false`) when Billetten's show of its `eventNo` at its date and start, or that date's only one when the show is its `eventNo`'s only one that date (the two can give different times), is sold out, or when its Folketeatret production's show at its date and start is. Each failing call is a `warning`, and the collector reports each skill as a subject of its own, `billetten` and `folketeatret`. A visit that did not ask a skill (no Folketeatret show on its dates) does not count it as working, so its open issue stays open.
 - `runSkill(source, argv, deps)` runs one other command of a skill, such as an event's page.
+
+## Cities
+
+A skill knows its website, and the city knows the place, so one skill serves every city. The skill is asked for the city in the website's own terms, says where each event is, and keeps Copenhagen as what it answers with when nobody names a place. `server/cities/<city>/` holds the rest:
+
+- **`sources.ts`**: the city's sources. One that only holds the city's own events is its name alone (`vega`). `at(kultunaut, "--area", "Svendborg")` asks a source that searches by place for the city's. `only(loppemarkeder, "--include-outside")` is for an answer that reaches beyond the city, a list of the whole country or a circle on the map: only a row that says it is in the city counts.
+- **`index.ts`**: the city's postcodes and its boundary. `here` (`city.ts`) keeps a row whose point or postcode (the row's own, or the one in its address) is in the city, and drops one whose postcode is another town's. No skill needs a filter of its own.
+- **`facebook-pages.json`**: the pages to follow.
+
+Skills that reach beyond Copenhagen today:
+
+| Skill | For another city |
+|---|---|
+| kultunaut | `at(…, "--area", "<municipality>")`; an unknown one is refused, since the site then answers with all of Denmark |
+| billetto | `only(…, "--near", "<lat>,<lng>", "--radius-km", "15")` |
+| loppemarkeder, teaterbilletter | `only(…, "--include-outside")` |
+| facebook | the city's own `facebook-pages.json` |
+| instagram, yogo, parkrun, quizforliv, tophaandbold | `only(…)`, once the city's places are in the skill's list with their addresses |
+| cykom, swingshoes, luma, salsavida, tangodk | read more than Copenhagen but keep only it: they get a flag when a city needs them |
+
+What is still Copenhagen's alone: the page, the map, the geocoder, the analysis's prompt and the collector, which reads `kbh`.
 
 ## toEvents
 

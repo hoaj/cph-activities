@@ -3,5 +3,5 @@
     "target": "ESNext", "module": "ESNext", "moduleResolution": "bundler", "strict": true,
     "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true, "lib": ["ESNext", "DOM", "DOM.Iterable"], "types": ["bun"]
   },
-  "include": ["src", "tests", "scripts", "web"]
+  "include": ["cities", "src", "tests", "scripts", "web"]
 }

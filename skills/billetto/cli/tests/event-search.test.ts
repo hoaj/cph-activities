@@ -40,6 +40,16 @@ describe("event search", () => {
   test("what began before the search and has no days is ongoing", async () => {
     expect((await run([hit({ local_dates: [20261001, 20261231], start_time: unix("2026-10-01T10:00:00+02:00"), end_time: unix("2026-12-31T17:00:00+01:00") })])).events).toMatchObject([{ ongoing: true, days: null }]);
   });
+  test("--near: everything around that point, also outside Copenhagen", async () => {
+    const svendborg = hit({ postal_code: 5700, _geoloc: { lat: 55.06, lng: 10.61 } });
+    expect((await run([svendborg])).total).toBe(0);
+    const asked: any[] = [];
+    const args = search.args.parse({ from: "2026-12-05", to: "2026-12-05", near: "55.06,10.61", radiusKm: 15 });
+    const out = (await search.run(args as never, { call: async (_: unknown, v: unknown) => (asked.push(v), { nbHits: 1, page: 0, nbPages: 1, hits: [svendborg] }), note: () => {} } as never)) as any;
+    expect(asked[0]).toMatchObject({ aroundLatLng: "55.06,10.61", aroundRadius: 15000 });
+    expect(out.events).toMatchObject([{ postcode: "5700", area: "outside" }]);
+    for (const near of ["Svendborg", "55.06", "55,06 10,61"]) expect(search.args.safeParse({ near }).success).toBe(false);
+  });
   test("the placeholder is no point, so the postcode decides the area", async () => {
     const placeholder = { _geoloc: { lat: 55.6761, lng: 12.5683 } };
     expect((await run([hit({ ...placeholder, postal_code: 4600 })])).total).toBe(0);

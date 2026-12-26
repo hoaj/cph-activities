@@ -1,6 +1,6 @@
 /**
  * Facebook pages' own events: no price, kind or text in the list, so those stay unknown.
- * Collected: the upcoming events of the Facebook pages in `data/facebook-pages.json`, chosen by hand; read from Chrome, so the collector hands it no fetch.
+ * Collected: the upcoming events of the Facebook pages in the city's `facebook-pages.json` (server/cities), chosen by hand; read from Chrome, so the collector hands it no fetch.
  */
 import type { SourceDef } from "./source";
 

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const GATE = join(import.meta.dir, "../maintainer/gate");
-const INDEX = "server/src/collect/sources/index.ts";
+const INDEX = "server/cities/kbh/sources.ts";
 const ANALYSIS = "server/src/analyse/index.ts";
 let repo: string;
 
@@ -32,7 +32,9 @@ beforeAll(() => {
     put(`skills/${s}/cli/src/commands/x.ts`, "1\n");
     put(`skills/${s}/cli/src/runtime/check.ts`, "1\n");
   }
-  put(INDEX, 'const ALL = {\n  // venues\n  vega,\n  shop,\n};\nexport const SOURCES = Object.keys(ALL);\n');
+  put(INDEX, 'import { at } from "../city";\nimport shop from "../../src/collect/sources/shop";\n\nconst ALL = {\n  // venues\n  vega,\n  shop,\n  calendar: at(calendar, "--area", "Kbh."),\n};\nexport default ALL;\n');
+  put("server/cities/kbh/index.ts", "1\n");
+  put("server/cities/kbh/facebook-pages.json", "[]\n");
   put("server/src/app.ts", "1\n");
   put(ANALYSIS, readFileSync(join(import.meta.dir, "..", ANALYSIS), "utf8"));
   put("server/src/events/scope.ts", "1\n");
@@ -68,12 +70,14 @@ describe("merged by the routine", () => {
     ["a source added", () => { swap(INDEX, '  shop,', '  shop,\n  fresh,'); }],
     ["a new skill with its generated files, and its source", () => {
       for (const f of ["cli/src/runtime/check.ts", "cli/src/main.ts", "cli/build.ts", "install.sh", "Dockerfile", "cli/src/commands/x.ts", "SKILL.md"]) put(`skills/new/${f}`, "1\n");
-      swap(INDEX, '  shop,', '  shop,\n  fresh,');
+      swap(INDEX, 'import shop', 'import fresh from "../../src/collect/sources/fresh";\nimport shop');
+      swap(INDEX, '  shop,', '  shop,\n  fresh: at(fresh, "--area", "Kbh."),');
     }],
     ["a category's words in the analysis's prompt, and its version (#359, #364)", () => {
       swap(ANALYSIS, '  - "tegning": drawing,', '  - "tegning": a painting group, accessories, drawing,');
       put(ANALYSIS, readFileSync(join(repo, ANALYSIS), "utf8").replace(/PROMPT_VERSION = \d+/, "PROMPT_VERSION = 999"));
     }],
+    ["a Facebook page added", () => put("server/cities/kbh/facebook-pages.json", '["planted"]\n')],
     ["the README", () => put("README.md", "y\n")],
     ["a file removed from a skill that stays", () => git("rm", "-q", "skills/vega/SKILL.md")],
   ];
@@ -106,7 +110,10 @@ describe("asks the maintainer", () => {
     ["a skill removed", () => git("rm", "-qr", "skills/shop"), "skills/shop: a skill removed"],
     ["a source removed from ALL", () => swap(INDEX, '  shop,\n', ""), "the source shop removed"],
     ["a source commented out of ALL", () => swap(INDEX, '  shop,\n', '  // shop,\n'), "the source shop removed"],
-    ["a source filtered out after ALL", () => swap(INDEX, "Object.keys(ALL)", 'Object.keys(ALL).filter((s) => s !== "shop")'), "more than a source's import and line changed"],
+    ["a source filtered out after ALL", () => swap(INDEX, "export default ALL", 'export default Object.fromEntries(Object.entries(ALL).filter(([s]) => s !== "shop"))'), "more than a source's import and line changed"],
+    ["a source asked for another place", () => swap(INDEX, '"Kbh."', '"Fyn"'), "where the source calendar is asked changed"],
+    ["a city's boundary", () => put("server/cities/kbh/index.ts", "2\n"), "decides which events belong on the map"],
+    ["how the boundary is applied", () => put("server/cities/city.ts", "2\n"), "decides which events belong on the map"],
     ["ALL unreadable", () => swap(INDEX, "const ALL", "let ALL"), "ALL can no longer be read"],
     ["a symlink", () => symlinkSync("/etc/passwd", join(repo, "server/src/x.ts")), "a link or a submodule"],
   ];
