@@ -137,8 +137,8 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
       const title = issueTitle(r);
       try {
         const issues = await listOpen();
-        // the daily check's own issue stands for it: the maintainer routine has it
-        if (issues.some((i) => i.title === r.fingerprint)) return "skipped";
+        // the daily check's own issue, or another city's of the same Drift, stands for it: the maintainer routine has it
+        if (r.fingerprint && issues.some((i) => i.title !== title && (i.title === r.fingerprint || i.title.endsWith(`: drift: ${r.fingerprint}`)))) return "skipped";
         const open = issues.find((i) => i.title === title);
         if (!open) {
           const made = await api("POST", `/repos/${repo}/issues`, { title, body: issueBody(r), labels: [LABEL] });

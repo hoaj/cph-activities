@@ -119,24 +119,28 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          URL: https://hvaskerder-production.up.railway.app
+          # each city has its own collector; Copenhagen is what Railway's address answers with
+          URLS: https://hvaskerder-production.up.railway.app https://svendborg.hvaskerder.dk
         # today's calendar date and its newest collection (one source's is enough): it is collected at 22 the evening before and from 3 on,
         # while the website's day (it begins at 05:00) is not collected after 22 and would always be 6 hours old by 04:00 (#237)
         run: |
           day="$(TZ=Europe/Copenhagen date +%F)"
           problem=""
-          if ! body="$(curl -fsS --max-time 60 --retry 2 --retry-delay 30 "$URL/api/days/$day" 2>&1)"; then
-            problem="it did not answer \`/api/days/$day\`: $(tail -1 <<<"$body" | cut -c1-200)"
-          elif ! newest="$(jq -er '.collectedAt | if type == "array" then ([.[].at // empty] | max // "") else error end' <<<"$body" 2>/dev/null)"; then
-            problem="its answer to \`/api/days/$day\` is not the day's JSON"
-          elif [ -z "$newest" ]; then
-            problem="no source has collected $day"
-          elif ! then_s="$(date -u -d "$newest" +%s 2>/dev/null)"; then
-            problem="its newest collection of $day has a time that cannot be read"
-          else
-            hours=$(( ( $(date -u +%s) - then_s ) / 3600 ))
-            [ "$hours" -lt 6 ] || problem="its newest data of $day is $hours hours old ($newest)"
-          fi
+          for URL in $URLS; do
+            if ! body="$(curl -fsS --max-time 60 --retry 2 --retry-delay 30 "$URL/api/days/$day" 2>&1)"; then
+              problem="it did not answer \`/api/days/$day\`: $(tail -1 <<<"$body" | cut -c1-200)"
+            elif ! newest="$(jq -er '.collectedAt | if type == "array" then ([.[].at // empty] | max // "") else error end' <<<"$body" 2>/dev/null)"; then
+              problem="its answer to \`/api/days/$day\` is not the day's JSON"
+            elif [ -z "$newest" ]; then
+              problem="no source has collected $day"
+            elif ! then_s="$(date -u -d "$newest" +%s 2>/dev/null)"; then
+              problem="its newest collection of $day has a time that cannot be read"
+            else
+              hours=$(( ( $(date -u +%s) - then_s ) / 3600 ))
+              [ "$hours" -lt 6 ] || problem="its newest data of $day is $hours hours old ($newest)"
+            fi
+            [ -z "$problem" ] || break
+          done
           title="website: down or not collecting"
           gh label create website --color d93f0b --description "The public website is down or has stopped collecting" 2>/dev/null || true
           # a list that fails is tried once more: a second issue is better than none

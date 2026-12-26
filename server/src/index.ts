@@ -4,7 +4,7 @@
 // Facebook walls the server, and SMK's calendar always). See server/README.md.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { cities, type City } from "../cities";
+import { cities, dirOf, type City } from "../cities";
 import { llmFromEnv } from "./analyse";
 import { createDays } from "./api";
 import type { CityServed } from "./app";
@@ -27,8 +27,7 @@ if (process.env.DATA_DIR && !llm) log("warning", { message: "LLM_API_KEY is not 
 /** One city: its own store, collector and pages, with nothing of another's in them. */
 function open(city: City) {
   if (!process.env.DATA_DIR) return { served: { pages: createPages(city, undefined) } satisfies CityServed };
-  // the first city's data lies where it did before there were more
-  const dir = city.id === "kbh" ? process.env.DATA_DIR : join(process.env.DATA_DIR, city.id);
+  const dir = dirOf(process.env.DATA_DIR, city);
   // Before the server listens: a folder that cannot be written to must not pass the health check.
   mkdirSync(dir, { recursive: true });
   const store = new Store(join(dir, "events.sqlite"), city);

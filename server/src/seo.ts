@@ -473,7 +473,7 @@ ${urls.join("\n")}
 
 /** The llms.txt convention (llmstxt.org): what the site is and where its readable pages are, for an agent deciding what to fetch. */
 export function llmsTxt(city: City, categories: CategoryPage[] = []): string {
-  const origin = originOf(city);
+  const origin = originOf(city), divided = city.areas.features.length > 1;
   const page = (l: LandingId) => `- [${da.landings[l](city.words.da)}](${origin}/${l}) ([English](${origin}/${l}?lang=en): ${en.landings[l](city.words.en)})`;
   return [
     "# hvaskerder",
@@ -489,7 +489,7 @@ export function llmsTxt(city: City, categories: CategoryPage[] = []): string {
     "",
     "## Kortet / The map",
     "",
-    `- [hvaskerder](${origin}/): kortet med alle begivenheder, filtre for dag, tid, kategori, gratis, for børn, for voksne og bydel / the map with every event, filtered by day, time, category, free, for kids, for adults and area`,
+    `- [hvaskerder](${origin}/): kortet med alle begivenheder, ${divided ? "filtre for dag, tid, kategori, gratis, for børn, for voksne og bydel" : "filtre for dag, tid, kategori, gratis, for børn og for voksne"} / the map with every event, filtered by day, time, category, free, for kids${divided ? ", for adults and area" : " and for adults"}`,
     "",
   ].join("\n");
 }

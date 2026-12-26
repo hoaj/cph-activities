@@ -2,7 +2,7 @@
 // reported event, for others like it (server/README.md, "After a fix"). It reads the store only.
 //   bun server/scripts/no-pin.ts <DATA_DIR> [city]
 import { join } from "node:path";
-import { cities } from "../cities";
+import { cities, dirOf } from "../cities";
 import { days } from "../src/clock";
 import { today } from "../src/collect/schedule";
 import { placedDay } from "../src/places";
@@ -11,7 +11,7 @@ import { Store } from "../src/store";
 const [dir, id = "kbh"] = process.argv.slice(2);
 const city = cities[id as keyof typeof cities];
 if (!dir || !city) throw new Error("usage: bun server/scripts/no-pin.ts <DATA_DIR> [city]");
-const store = new Store(join(dir, "events.sqlite"), city);
+const store = new Store(join(dirOf(dir, city), "events.sqlite"), city);
 const by = new Map<string, string[]>();
 let all = 0;
 for (const day of days(today(Date.now()))) {

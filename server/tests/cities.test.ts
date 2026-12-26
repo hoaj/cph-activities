@@ -4,12 +4,13 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CITIES, CITY_IDS } from "../../skills/cities";
-import { cities, cityAt, originOf } from "../cities";
+import { cities, cityAt, dirOf, originOf } from "../cities";
 import type { City } from "../cities/city";
 import KBH from "../cities/kbh";
 import SVENDBORG from "../cities/svendborg";
 import { createDays } from "../src/api";
-import { fetchDay } from "../src/collect/fetch-day";
+import { createCollector, createShare } from "../src/collect/collector";
+import { fetchDay, type DayFetch } from "../src/collect/fetch-day";
 import { filerFor, issueTitle, type FailureReport } from "../src/collect/issues";
 import { createShared } from "../src/seo";
 import { startServer } from "../src/server";
@@ -55,7 +56,7 @@ test("the code every city shares names none of them", () => {
     for (const f of readdirSync(join(root, folder), { recursive: true, encoding: "utf8" })) {
       // the list of all sources is made of each city's; a source's file is one website's own
       if (!/\.(ts|html|css)$/.test(f) || f.startsWith("collect/sources/")) continue;
-      const code = readFileSync(join(root, folder, f), "utf8").replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, "");
+      const code = readFileSync(join(root, folder, f), "utf8").replace(/(^|\s)(?:\/\*[\s\S]*?\*\/|\/\/.*$)/gm, " ");
       // the first city is what a server's old data and a test that names none mean, so src/ may say it; the page may not
       const wrong = CITY_IDS.filter((id) => folder === "web" || id !== "kbh").flatMap(names).filter((n) => new RegExp(`(?<![\\p{L}/])${n}(?!\\p{L})`, "iu").test(code.replaceAll("Europe/Copenhagen", "").replace(/\bcopenhagen\b/g, "")));
       if (wrong.length) found.push(`${folder}/${f}: ${wrong.join()}`);
@@ -79,7 +80,9 @@ test("each city has all that the page and the collector ask of one", () => {
     // a hand-made place lies where its map is
     for (const p of city.places) if (p.lat !== undefined) expect([p.key, p.lat > city.map.box[1]! && p.lat < city.map.box[3]! && p.lng! > city.map.box[0]! && p.lng! < city.map.box[2]!]).toEqual([p.key, true]);
   }
-  expect(cityAt("hvaskerder-production.up.railway.app").id).toBe("kbh");
+  for (const host of ["hvaskerder-production.up.railway.app", "localhost", "constructor.hvaskerder.dk", "__proto__.hvaskerder.dk"]) expect(cityAt(host)).toBe(KBH);
+  // Copenhagen's events stay where they were before there were more cities
+  expect([dirOf("/data", KBH), dirOf("/data", SVENDBORG)]).toEqual(["/data", "/data/svendborg"]);
 });
 
 test("each address answers with its own city's page and events", async () => {
@@ -117,4 +120,32 @@ test("an issue says whose collector it is from, and closes only that one's", asy
   await filer.resolve("kultunaut", "");
   await filer.keep("places: events without a pin", "pins", "");
   expect(seen).toEqual(["collector: svendborg kultunaut: network", "svendborg kultunaut", "svendborg places: events without a pin"]);
+});
+
+test("the cities' collectors take turns at the geocoder and at the sources", async () => {
+  const share = createShare(1);
+  const asked: number[] = [];
+  let now = 0, most = 0;
+  const stores = CITY_IDS.map((id) => new Store(":memory:", cities[id]));
+  const root = mkdtempSync(join(tmpdir(), "share-"));
+  try {
+    await Promise.all(stores.map((store, n) => createCollector({
+      store, share, stateRoot: join(root, String(n)), log: () => {}, llm: null, sources: ["yogo"], geocodePauseMs: 40, now: () => Date.parse(`${DAY}T09:00:00Z`),
+      filer: { file: async () => "logged", resolve: async () => 0, keep: async () => true },
+      fetchDay: async (source, date) => {
+        most = Math.max(most, ++now);
+        await Bun.sleep(1);
+        now--;
+        const items = date === DAY ? [row({ source: "yogo", address: "Planted Gade 1" })] : [];
+        return { source, date, asked: [], items, ok: true, complete: true, errors: [], warnings: [], calls: 1, rawCount: items.length, unreadable: 0 } as unknown as DayFetch;
+      },
+      geocode: async () => (asked.push(performance.now()), null),
+    }).round()));
+  } finally {
+    for (const s of stores) s.close();
+    rmSync(root, { recursive: true, force: true });
+  }
+  expect(most).toBe(1);
+  expect(asked).toHaveLength(2);
+  expect(asked[1]! - asked[0]!).toBeGreaterThanOrEqual(38);
 });
