@@ -1,7 +1,7 @@
 /** The page (hoaj/hvaskerder#89, #145): the day, the time, the filters, the list, the map, the pressed event and a place's coming days. */
 import { days } from "../src/clock";
 import { city } from "./city";
-import { lang, pickLang, setLang, t } from "./i18n";
+import { da, en, lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
 import { createPicture } from "./picture";
 import { ageName, cardBack, AREAS, choiceFrom, choiceLink, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inAddressBar, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
@@ -67,10 +67,11 @@ langButton.textContent = t.other.short;
 langButton.lang = t.other.lang;
 langButton.title = t.other.name;
 langButton.setAttribute("aria-label", t.other.name);
-langButton.onclick = () => {
-  store(LANG_KEY, t.other.lang);
+const pickLanguage = (l: string) => {
+  store(LANG_KEY, l);
   location.reload();
 };
+langButton.onclick = () => pickLanguage(t.other.lang);
 
 const BACK = '<path d="M15 5l-7 7 7 7"/>';
 const CLOSE = '<path d="M6 6l12 12"/><path d="M18 6L6 18"/>';
@@ -96,7 +97,7 @@ let until: string | null = null;
 /** The calendar's first press, while a second may make a period of it. */
 let pending: string | null = null;
 /** The box open under the pill over the map, or the categories' box when nothing is found. */
-type Pop = "when" | "where" | "what" | "kids" | "filters";
+type Pop = "when" | "where" | "what" | "kids" | "filters" | "others";
 let pop: Pop | null = null;
 /** The ages asked for from the sheet of filters: closed, they give it back. */
 let popUnder: "filters" | null = null;
@@ -403,17 +404,16 @@ function renderPill(): void {
   badge.hidden = !areas.length;
   badge.textContent = String(areas.length);
   whereButton.classList.toggle("on", areas.length > 0);
-  whereButton.setAttribute("aria-label", t.wherePill(whereLabel(areas)));
+  whereButton.setAttribute("aria-label", t.wherePill(AREAS.length ? `${words.name}, ${whereLabel(areas)}` : words.name));
   whereButton.setAttribute("aria-expanded", String(pop === "where"));
 }
 whenButton.onclick = () => openPop(pop === "when" ? null : "when");
-whereButton.hidden = !AREAS.length;
 whereButton.onclick = () => openPop(pop === "where" ? null : "where");
 /** What opened the box: focus goes back there. */
 let popFrom: HTMLElement | null = null;
 /** When a box was last closed: the press that closed it must not also close a card on the map. */
 let popClosedAt = 0;
-/** A box opened, another in its place, or none. A card under it is closed. */
+/** A box opened, another in its place, or none. A card under it is closed, but not by «⋯», which changes nothing that is shown. */
 function openPop(p: Pop | null): void {
   const was = pop;
   // from one box to another by a button outside it, as «For børn» is, focus goes back to that button
@@ -426,8 +426,8 @@ function openPop(p: Pop | null): void {
   // the sheet of filters begins at the categories and leaves no field open behind it; the ages, asked for from it, keep the one that is
   if (p === "filters" ? !was : !p && (was === "filters" || under)) leaveField();
   popBox.style.removeProperty("min-height");
-  if (p) close();
-  else popClosedAt = performance.now();
+  if (p && p !== "others") close();
+  if (!p) popClosedAt = performance.now();
   render();
   // back from the ages: to the button that asked for them
   if (p) popBox.querySelector<HTMLElement>(was === "kids" && p === "filters" ? '[data-key="flag-kids"]' : "h2")?.focus({ preventScroll: true });
@@ -441,6 +441,7 @@ function renderPop(): void {
   popBox.hidden = !pop;
   popBox.classList.toggle("sheet", pop === "filters" || !!popUnder);
   $("open-filters").setAttribute("aria-expanded", String(pop === "filters"));
+  $("others").setAttribute("aria-expanded", String(pop === "others"));
   $("shade").hidden = !pop;
   if (!pop) return void popBox.replaceChildren();
   const active = document.activeElement as HTMLElement | null;
@@ -511,15 +512,30 @@ function renderPop(): void {
       filters.kids && h("button", { type: "button", class: "skip", "data-key": "kids-off", click: () => { setFilters(toggled(filters, "kids")); openPop(popUnder); } }, t.kidsOff),
     ];
   } else if (pop === "where") {
-    // each area with how many there are in it
+    // the cities, each a page of its own, which opens at what is chosen here; then this one's areas, each with how many there are in it
+    const chose = choiceLink({ chosen, until, everyDay, times, areas: [], filters }, today());
     body = [
       head(t.whereTitle),
-      h("p", { class: "hint" }, t.whereHint),
-      h("div", { class: "areas", role: "group", "aria-label": t.whereTitle }, ...[{ id: "all", name: t.allCity }, ...AREAS].map(({ id, name }) => {
+      h("h3", {}, t.city),
+      h("div", { class: "cities", role: "group", "aria-label": t.city }, ...city.cities.map(({ id, name, url }) => id === city.id
+        ? h("button", { type: "button", class: "city", "data-key": `city-${id}`, "aria-current": "true", click: () => openPop(null) }, name[lang], icon(16, CHECK))
+        : h("a", { class: "city", "data-key": `city-${id}`, href: url + chose }, name[lang]))),
+      AREAS.length > 0 && h("h3", {}, t.area),
+      AREAS.length > 0 && h("div", { class: "areas", role: "group", "aria-label": t.area }, ...[{ id: "all", name: t.allCity }, ...AREAS].map(({ id, name }) => {
         const k = waiting ? null : answered(id === "all" ? [] : [id]).length;
         return h("button", { type: "button", class: `kind${k === 0 ? " zero" : ""}`, "data-key": `area-${id}`, "aria-pressed": String(id === "all" ? !areas.length : areas.includes(id)), click: () => pickArea(id) }, name, k !== null && h("small", {}, String(k)));
       })),
-      show,
+      AREAS.length > 0 && show,
+    ];
+  } else if (pop === "others") {
+    // on a phone: what has a round button of its own beside a wider map
+    const either = (label: string, key: string, options: [name: string, on: boolean, pick: () => void, lang?: string][]) => h("div", { class: "either" }, h("span", {}, label),
+      h("div", { role: "group", "aria-label": label }, ...options.map(([name, on, pick, l], i) => h("button", { type: "button", ...(l && { lang: l }), "data-key": `${key}-${i}`, "aria-pressed": String(on), click: () => { if (!on) pick(); } }, name))));
+    body = [
+      head(t.others),
+      either(t.theme, "theme", [[t.light, !isDark(), () => pickTheme(false)], [t.dark, isDark(), () => pickTheme(true)]]),
+      either(t.language, "lang", [en.other, da.other].map((o) => [o.name, o.lang === lang, () => pickLanguage(o.lang), o.lang])),
+      h("a", { class: "report-any", "data-key": "report", href: reportHref(), target: "_blank", rel: "noopener" }, icon(TOOL_ICON, REPORT), t.reportAny),
     ];
   } else if (pop === "filters") {
     // the sheet over a phone's list: the flags and the categories as under the map
@@ -587,10 +603,12 @@ function pickArea(id: string): void {
 const TOOL_ICON = 20;
 $("zoom-out").prepend(icon(TOOL_ICON, '<path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3 21l7-7"/>'));
 // a speech bubble with «!»: something wrong, or an event the page does not have; the form says what was looked at
+const REPORT = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>';
+const reportHref = () => anyReportUrl(location.hostname, everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)]);
 const reportAny = $<HTMLAnchorElement>("report-any");
-reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>'));
+reportAny.prepend(icon(TOOL_ICON, REPORT));
 reportAny.title = t.reportAny;
-reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(location.hostname, everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)])));
+reportAny.addEventListener("click", () => (reportAny.href = reportHref()));
 // light or dark: the moon, or in the dark the sun, for the other. The page is as the system is until one chooses
 const MOON = '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>';
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
@@ -607,14 +625,21 @@ function setTheme(dark: boolean): void {
   document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = getComputedStyle(root).getPropertyValue("--bg");
   nameTheme();
   map?.theme();
+  if (pop === "others") renderPop();
 }
 const systemDark = matchMedia("(prefers-color-scheme: dark)");
-themeButton.onclick = () => {
-  setTheme(!isDark());
+function pickTheme(dark: boolean): void {
+  setTheme(dark);
   // the same as the system's: no choice of their own, and the page follows it again
-  store(THEME_KEY, isDark() === systemDark.matches ? "" : isDark() ? "dark" : "light");
-};
+  store(THEME_KEY, dark === systemDark.matches ? "" : dark ? "dark" : "light");
+}
+themeButton.onclick = () => pickTheme(!isDark());
 systemDark.addEventListener("change", () => !stored(THEME_KEY) && setTheme(systemDark.matches));
+// on a phone, for the three before it
+const othersButton = $("others");
+othersButton.prepend(icon(TOOL_ICON, '<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>'));
+othersButton.title = t.others;
+othersButton.onclick = () => openPop(pop === "others" ? null : "others");
 $("zoom-out").onclick = () => {
   // out to the areas, or the city: not back to the pins it opened on, nor to those a filter leaves
   framed = zoomedOut = true;
@@ -1201,11 +1226,12 @@ const stage = $("stage");
 /**
  * While the sheet is dragged the map is as large as under the lowest sheet, once, and stays so until it is let go:
  * a map made another size is blank, grey, until it is drawn again, so made so in every frame of a drag it flickers.
- * What is on it stays where it was.
+ * What is on it stays where it was, and so do its own buttons at its foot.
  */
 function under(): void {
   const was = stage.offsetHeight;
   stage.style.bottom = `${height("down") - 24}px`;
+  stage.style.setProperty("--lower", `${stage.offsetHeight - was}px`);
   map?.resize(stage.offsetHeight - was);
 }
 /** The map is above the sheet, but no smaller than when an event is shown; what is on it stays where it was. Under the high sheet it keeps its size: made smaller, it leaves a gap over the sheet on its way up. */
@@ -1214,6 +1240,7 @@ function setSheet(s: Sheet): void {
   side.dataset.sheet = s;
   const was = stage.offsetHeight;
   stage.style.removeProperty("bottom");
+  stage.style.removeProperty("--lower");
   side.style.removeProperty("--sheet");
   const px = height(s);
   setPx(px);
@@ -1276,8 +1303,8 @@ const padding = () => (PHONE.matches ? { top: 72, right: 16, left: 16, bottom: 4
 const foldCredit = () => ($<HTMLDetailsElement>("credit").open = !PHONE.matches);
 const layout = () => {
   foldCredit();
-  // the sheet of filters is a phone's
-  if (!PHONE.matches && (pop === "filters" || popUnder)) openPop(null);
+  // the sheet of filters, and «⋯», are a phone's
+  if (!PHONE.matches && (pop === "filters" || pop === "others" || popUnder)) openPop(null);
   setSheet(sheet);
   render();
 };
@@ -1351,10 +1378,9 @@ async function goLive(): Promise<void> {
     // no WebGL: the picture stays, without what only the live map can do; and what a library that could not start left goes
     $("map").replaceChildren();
     $("map").className = "";
-    $("zoom-out").hidden = true;
+    $("map-tools").hidden = true;
     // nor can it be zoomed out: the whole city, or the areas, again
     picture.map.areas([]);
-    locate.hidden = true;
   }
 }
 for (const type of ["pointerdown", "pointermove", "wheel", "keydown"]) addEventListener(type, () => void goLive(), { passive: true, signal: waking.signal });
