@@ -1,0 +1,95 @@
+{
+  "operation": "GET /api/Search/AvailableSeats",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "aof.dk",
+  "method": "GET",
+  "path": "/api/Search/AvailableSeats",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "cookie": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "courses": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "api-supported-versions": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "application/json",
+        "date": null,
+        "referrer-policy": null,
+        "request-context": null,
+        "server": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-powered-by": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "ARRAffinity",
+        "ARRAffinitySameSite"
+      ],
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "umbracoId": {
+                "type": "number"
+              },
+              "showFewSeats": {
+                "type": "boolean"
+              },
+              "showWaitList": {
+                "type": "boolean"
+              },
+              "availableSeats": {
+                "type": "number"
+              },
+              "maxNumberOfSeats": {
+                "type": "number"
+              },
+              "showIsClosed": {
+                "type": "boolean"
+              },
+              "showIsJustStarted": {
+                "type": "boolean"
+              },
+              "isOngoing": {
+                "type": "boolean"
+              },
+              "labels": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 3,
+  "aborted": 0
+}

@@ -1,0 +1,98 @@
+{
+  "task": "event-list",
+  "startPath": "/aftenskole",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /aftenskole",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "aof.dk",
+      "path": "/aftenskole",
+      "file": "GET-aftenskole.shape.json",
+      "pages": [
+        "/aftenskole"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /umbraco/engage/pagedata/ping",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "aof.dk",
+      "path": "/umbraco/engage/pagedata/ping",
+      "file": "POST-umbraco-engage-pagedata-ping.shape.json",
+      "pages": [
+        "/aftenskole",
+        "/:id/:id/:id"
+      ],
+      "seen": 2,
+      "aborted": 2
+    },
+    {
+      "operation": "GET /api/Search/NewSearch",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "aof.dk",
+      "path": "/api/Search/NewSearch",
+      "file": "GET-api-Search-NewSearch.shape.json",
+      "pages": [
+        "/aftenskole"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/Search/AvailableSeats",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "aof.dk",
+      "path": "/api/Search/AvailableSeats",
+      "file": "GET-api-Search-AvailableSeats.shape.json",
+      "pages": [
+        "/aftenskole",
+        "/:id/:id/:id"
+      ],
+      "seen": 3,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /g/collect",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "collect.aof.dk",
+      "path": "/g/collect",
+      "file": "collect.aof.dk-GET-g-collect.shape.json",
+      "pages": [
+        "/aftenskole",
+        "/:id/:id/:id"
+      ],
+      "seen": 5,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /:id/:id/:id",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "aof.dk",
+      "path": "/:id/:id/:id",
+      "file": "GET-id-id-id.shape.json",
+      "pages": [
+        "/:id/:id/:id"
+      ],
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}

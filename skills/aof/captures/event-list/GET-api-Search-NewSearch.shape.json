@@ -1,0 +1,550 @@
+{
+  "operation": "GET /api/Search/NewSearch",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "fetch",
+  "host": "aof.dk",
+  "method": "GET",
+  "path": "/api/Search/NewSearch",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "application/json",
+      "cookie": null,
+      "credentials": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "filters": {
+          "type": "string"
+        },
+        "page": {
+          "type": "string"
+        },
+        "hideOngoing": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "api-supported-versions": null,
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "application/json",
+        "date": null,
+        "referrer-policy": null,
+        "request-context": null,
+        "server": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-powered-by": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "page": {
+              "type": "number"
+            },
+            "pageSize": {
+              "type": "number"
+            },
+            "totalCount": {
+              "type": "number"
+            },
+            "facets": {
+              "type": "object",
+              "fields": {
+                "categories": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "fields": {
+                                "key": {
+                                  "type": "string"
+                                },
+                                "value": {
+                                  "type": "string"
+                                },
+                                "hints": {
+                                  "type": "number"
+                                },
+                                "children": {
+                                  "type": "null"
+                                },
+                                "path": {
+                                  "type": "string"
+                                },
+                                "selected": {
+                                  "type": "boolean"
+                                },
+                                "relatesTo": {
+                                  "type": "null"
+                                }
+                              }
+                            }
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "regions": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "null"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "zipcodes": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "null"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "union",
+                            "anyOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "departments": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "null"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "teachers": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "null"
+                    },
+                    "list": {
+                      "type": "array"
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "levels": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "null"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "weekdays": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "null"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "afterTimes": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "null"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                },
+                "beforeTimes": {
+                  "type": "object",
+                  "fields": {
+                    "facetKey": {
+                      "type": "string"
+                    },
+                    "list": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "key": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "hints": {
+                            "type": "number"
+                          },
+                          "children": {
+                            "type": "null"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "selected": {
+                            "type": "boolean"
+                          },
+                          "relatesTo": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    "hide": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "results": {
+              "type": "null"
+            },
+            "cards": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "description": {
+                    "type": "null"
+                  },
+                  "id": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "image": {
+                    "type": "object",
+                    "fields": {
+                      "src": {
+                        "type": "string"
+                      },
+                      "height": {
+                        "type": "null"
+                      },
+                      "width": {
+                        "type": "null"
+                      },
+                      "alt": {
+                        "type": "null"
+                      },
+                      "aiContentLabel": {
+                        "type": "null"
+                      },
+                      "focalPoint": {
+                        "type": "null"
+                      }
+                    }
+                  },
+                  "location": {
+                    "type": "string"
+                  },
+                  "weekday": {
+                    "type": "string"
+                  },
+                  "weekdays": {
+                    "type": "null"
+                  },
+                  "startDate": {
+                    "type": "string"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "fromTime": {
+                    "type": "string"
+                  },
+                  "toTime": {
+                    "type": "string"
+                  },
+                  "numberOfLessons": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "lessonLength": {
+                    "type": "number"
+                  },
+                  "level": {
+                    "type": "string"
+                  },
+                  "teacher": {
+                    "type": "string"
+                  },
+                  "price": {
+                    "type": "number"
+                  },
+                  "hasStarted": {
+                    "type": "boolean"
+                  },
+                  "colorTheme": {
+                    "type": "null"
+                  },
+                  "category": {
+                    "type": "null"
+                  },
+                  "quantity": {
+                    "type": "null"
+                  },
+                  "itemListId": {
+                    "type": "null"
+                  },
+                  "itemListName": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

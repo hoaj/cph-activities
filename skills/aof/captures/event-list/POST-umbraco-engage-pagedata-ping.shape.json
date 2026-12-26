@@ -1,0 +1,27 @@
+{
+  "operation": "POST /umbraco/engage/pagedata/ping",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "ping",
+  "host": "aof.dk",
+  "method": "POST",
+  "path": "/umbraco/engage/pagedata/ping",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "text/plain",
+      "cookie": null,
+      "origin": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "text"
+    }
+  },
+  "responses": [],
+  "seen": 2,
+  "aborted": 2
+}

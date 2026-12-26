@@ -81,6 +81,7 @@ import kultunaut from "../../src/collect/sources/kultunaut";
 import migogkbh from "../../src/collect/sources/migogkbh";
 import brugbyen from "../../src/collect/sources/brugbyen";
 import loppemarkeder from "../../src/collect/sources/loppemarkeder";
+import aof from "../../src/collect/sources/aof";
 import mato from "../../src/collect/sources/mato";
 import polomaps from "../../src/collect/sources/polomaps";
 
@@ -165,6 +166,7 @@ const ALL = {
   migogkbh,
   brugbyen,
   loppemarkeder,
+  aof,
   mato,
   polomaps,
   instagram,
