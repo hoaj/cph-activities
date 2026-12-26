@@ -11,7 +11,7 @@ export default defineSite({
   skill: "amagerrecords",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   origin: "https://place2book.com",
   graphqlPath: "/graphql",
   auth: "none" as Auth,

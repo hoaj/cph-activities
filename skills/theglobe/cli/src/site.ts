@@ -9,7 +9,7 @@ export default defineSite({
   skill: "theglobe",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   origin: "https://www.the-globe.dk",
   graphqlPath: "/graphql",
   auth: "none" as Auth,

@@ -3,7 +3,7 @@ import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
 import { decode, inCph, plain, postcodeOf, toRows, type Entry } from "../src/lib/events";
 import site from "../src/site";
-import { fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
+import { failure, fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
 
 let home: ReturnType<typeof tempHome>;
 beforeEach(() => (home = tempHome()));
@@ -162,4 +162,10 @@ describe("event list", () => {
     expect(out.events).toHaveLength(2);
     expect(eventList.output!.safeParse(out).success).toBe(true);
   });
+});
+
+test("a 403 from the host's Imunify360 is a block, never Drift (#416)", async () => {
+  const refusal = { message: "Access denied by Imunify360 bot-protection. IPs used for automation should be whitelisted" };
+  const e = await failure(run(() => new Response(JSON.stringify(refusal), { status: 403, headers: { "content-type": "application/json" } })));
+  expect([e.kind, e.details.blocked]).toEqual(["network", "imunify360"]);
 });
