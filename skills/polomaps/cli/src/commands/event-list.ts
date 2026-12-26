@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import { Failure } from "../runtime/envelope";
 import listEvents from "../operations/listEvents";
 import showEvent from "../operations/showEvent";
-import { fold, isRealDate, rowsOf, timing, type Point, type Row } from "../lib/events";
+import { fold, isRealDate, PATHS, rowsOf, timing, type Point, type Row } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -36,6 +37,7 @@ export default defineCommand({
   args: z.object({
     from: isoDate.optional().describe("first date an event is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date an event is on, YYYY-MM-DD (default: the same as --from)"),
+    city: z.enum(citiesOf(PATHS)).default("kbh").describe(CITY_HELP),
     query: z.string().optional().describe("words that must all be in the title, the venue or the text (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also events whose title says they are cancelled"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
@@ -48,14 +50,14 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
     const started = Date.now();
-    const listing = await call(listEvents, {});
+    const listing = await call(listEvents, { city: PATHS[args.city]! });
 
     const words = fold(args.query ?? "").split(/\s+/).filter(Boolean);
     const seen = new Set<string>();
     const found: { row: Row; slug: string; place: string }[] = [];
     let unreadable = 0;
     for (const e of listing.events) {
-      const rows = rowsOf(e, null);
+      const rows = rowsOf(e, null, args.city);
       if (!rows) {
         unreadable++;
         continue;

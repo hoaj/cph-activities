@@ -1,6 +1,7 @@
-// Pure helpers that read MATO's Copenhagen listing pages and turn an event of them into the command's row. MATO
+// Pure helpers that read MATO's listing pages of a city and turn an event of them into the command's row. MATO
 // (ma.to) collects events from venues' and organisers' Instagram posts; each row links to that post, never to ma.to.
 import { z } from "zod";
+import { inCity, type CityId } from "../../../../cities";
 
 /** The most pages one run asks for. */
 export const MAX_PAGES = 50;
@@ -63,7 +64,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "kbh";
+  area: CityId;
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -170,8 +171,7 @@ export function copenhagen(iso: Text): { date: string; time: string } | null {
   return { date, time };
 }
 
-// Københavns and Frederiksberg Kommune by postcode.
-const inKommunePostcode = (n: number) => (n >= 1000 && n <= 2450) || n === 2500 || n === 2700 || n === 2720;
+/** Towns outside Copenhagen that an address or a venue names. */
 const OUTSIDE = new RegExp(
   `(?<!\\p{L})(?:${[
     "tårnby|kastrup|den blå planet|dragør|gentofte|hellerup|experimentarium|charlottenlund|ordrup|ordrupgaard|skovshoved|klampenborg|dyrehavsbakken",
@@ -181,15 +181,17 @@ const OUTSIDE = new RegExp(
   ].join("|")})(?!\\p{L})`,
   "iu",
 );
+/** For each city its name in MATO's addresses, and the towns outside it. MATO has no other Danish city. */
+export const LISTINGS: Partial<Record<CityId, { path: string; outside: RegExp }>> = { kbh: { path: "copenhagen", outside: OUTSIDE } };
 /**
- * Whether a place is in Københavns or Frederiksberg Kommune: by its address' postcode when it has one, else not when the
- * address or the venue names a town outside them (most events have no address: Kurhotel Skodsborg). One that names none
- * is taken as MATO's Copenhagen, where the venue's name places it.
+ * Whether a place is in the city: by its address' postcode when it has one, else not when the address or the venue names
+ * a town outside it (most events have no address: Kurhotel Skodsborg). One that names none is taken as MATO has it, in
+ * the city whose listing it is on.
  */
-export function inKommune(address: Text, venue?: Text): boolean {
+export function isIn(city: CityId, address: Text, venue?: Text): boolean {
   const postcode = /(?<!\d)(\d{4})(?=\s*$|,|\s+\p{L})/u.exec(address ?? "")?.[1];
-  if (postcode) return inKommunePostcode(Number(postcode));
-  return !OUTSIDE.test(`${address ?? ""}\n${venue ?? ""}`);
+  if (postcode) return inCity(city, postcode) === true;
+  return !LISTINGS[city]!.outside.test(`${address ?? ""}\n${venue ?? ""}`);
 }
 
 const MEMBERS = /\bmembers[- ]only\b|\bonly for members\b|\bkun for medlemmer\b/i;
@@ -226,17 +228,17 @@ export function priceOf(e: Pick<Entry, "price" | "priceNumeric" | "isFreePrice" 
 const oneLine = (s: Text) => (s ?? "").replace(/\s+/g, " ").trim() || null;
 
 /**
- * Whether the event belongs on the map: a place in Københavns or Frederiksberg Kommune (an address there, or a venue's
+ * Whether the event belongs on the map: a place in the city (an address there, or a venue's
  * name with no address), and open to anyone for a price per time, not only to members.
  */
-export function inScope(e: Entry): boolean {
+export function inScope(e: Entry, city: CityId): boolean {
   const venue = oneLine(e.venueName) ?? oneLine(e.venueLocation) ?? oneLine(e.venueAddress);
-  if (!venue || !inKommune(e.venueAddress, venue)) return false;
+  if (!venue || !isIn(city, e.venueAddress, venue)) return false;
   return !MEMBERS.test(`${e.title ?? ""} ${e.description ?? ""} ${e.longDescription ?? ""}`);
 }
 
 /** One event as a row; null for one with no title, start or Instagram link, which the command counts as unreadable. */
-export function toRow(e: Entry): Row | null {
+export function toRow(e: Entry, city: CityId = "kbh"): Row | null {
   const title = oneLine(e.title);
   const start = copenhagen(e.startDate);
   const url = instagramOf(e);
@@ -252,7 +254,7 @@ export function toRow(e: Entry): Row | null {
     endTime: time && end ? end.time : null,
     venue: (oneLine(e.venueName) ?? oneLine(e.venueLocation) ?? oneLine(e.venueAddress))!,
     address: oneLine(e.venueAddress),
-    area: "kbh",
+    area: city,
     ...priceOf(e),
     soldOut: /\b(?:sold[\s-]?out|udsolgt)\b/i.test(title) ? true : null,
     cancelled: /\b(?:cancell?ed|aflyst)\b/i.test(title),
@@ -276,7 +278,7 @@ export function readListing(scripts: readonly string[]): Listing | string {
   return { events: events.data, total: pagination.data.total };
 }
 
-export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; limit: number };
+export type Selection = { today: string; from: string; to: string; city: CityId; query?: string; includeCancelled: boolean; limit: number };
 
 const fold = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 
@@ -289,8 +291,8 @@ export function selectEvents(entries: readonly Entry[], sel: Selection & { cut: 
   for (const e of entries) {
     if (seen.has(e.id)) continue;
     seen.add(e.id);
-    if (!inScope(e)) continue;
-    const row = toRow(e);
+    if (!inScope(e, sel.city)) continue;
+    const row = toRow(e, sel.city);
     if (!row) {
       unreadable++;
       continue;

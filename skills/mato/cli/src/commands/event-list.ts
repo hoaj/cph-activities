@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listDay from "../operations/listDay";
 import listDayCategories from "../operations/listDayCategories";
-import { CATEGORIES, MAX_PAGES, NIGHT, datesOf, dayBefore, daySlug, isRealDate, selectEvents, timing, type Entry, type Listing } from "../lib/events";
+import { CATEGORIES, LISTINGS, MAX_PAGES, NIGHT, datesOf, dayBefore, daySlug, isRealDate, selectEvents, timing, type Entry, type Listing } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -34,6 +35,7 @@ export default defineCommand({
   args: z.object({
     from: isoDate.optional().describe("first date an event is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date an event is on, YYYY-MM-DD (default: the same as --from)"),
+    city: z.enum(citiesOf(LISTINGS)).default("kbh").describe(CITY_HELP),
     query: z.string().optional().describe("words that must all be in the title, the venue or the text (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also events whose title says they are cancelled"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
@@ -46,6 +48,7 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
 
+    const city = LISTINGS[args.city]!.path;
     const started = Date.now();
     let pages = 0;
     let cut = false;
@@ -59,7 +62,7 @@ export default defineCommand({
     const days: { day: string; total: number; seen: Map<string, Entry> }[] = [];
     for (const date of datesOf(from, to)) {
       const day = daySlug(date);
-      const listing = await page(() => call(listDay, { day }));
+      const listing = await page(() => call(listDay, { city, day }));
       if (!listing) {
         cut = true;
         break;
@@ -69,7 +72,7 @@ export default defineCommand({
     // MATO lists a night's events that start after midnight on the day before only: the first day's are on a day not asked.
     let night: Entry[] = [];
     if (from > now) {
-      const listing = await page(() => call(listDayCategories, { day: daySlug(dayBefore(from)), categories: NIGHT }));
+      const listing = await page(() => call(listDayCategories, { city, day: daySlug(dayBefore(from)), categories: NIGHT }));
       if (!listing || listing.total > listing.events.length) cut = true;
       night = listing?.events ?? [];
     }
@@ -78,7 +81,7 @@ export default defineCommand({
       const queue: string[][] = CATEGORIES.map((half) => [...half]);
       while (d.seen.size < d.total && queue.length > 0) {
         const group = queue.shift()!;
-        const listing = await page(() => call(listDayCategories, { day: d.day, categories: group.join("+") }));
+        const listing = await page(() => call(listDayCategories, { city, day: d.day, categories: group.join("+") }));
         if (!listing) break;
         for (const e of listing.events) d.seen.set(e.id, e);
         if (listing.total > listing.events.length && group.length > 1) {
@@ -91,6 +94,6 @@ export default defineCommand({
     }
 
     const entries = [...night, ...days.flatMap((d) => [...d.seen.values()])];
-    return selectEvents(entries, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit, cut });
+    return selectEvents(entries, { today: now, from, to, city: args.city, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit, cut });
   },
 });

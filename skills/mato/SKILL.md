@@ -16,7 +16,7 @@ description: Use when the user asks what is on in Copenhagen that venues and org
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `mato event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events whose title says they are cancelled<br>`[--limit <n>]` most events to return (default 40) | What MATO (ma.to) lists in Copenhagen on a day or period, soonest first: events it collects from venues' and organisers' Instagram posts (bars, clubs, saunas, workshops, food, film, sport), each with start, venue, price and a link to its Instagram post; only those in Københavns and Frederiksberg Kommune |
+| `mato event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--city <kbh>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events whose title says they are cancelled<br>`[--limit <n>]` most events to return (default 40) | What MATO (ma.to) lists in Copenhagen on a day or period, soonest first: events it collects from venues' and organisers' Instagram posts (bars, clubs, saunas, workshops, food, film, sport), each with start, venue, price and a link to its Instagram post; only those in Københavns and Frederiksberg Kommune |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -62,7 +62,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 
 - Signing up, liking or following on MATO, or buying tickets: never. Give the user the `url` (the Instagram post) or the `ticketUrl`.
 - A venue's own programme when the venue has its own source (`vega event list`, `rust event list`, `smk event list` …): MATO picks from Instagram and may miss or lag behind it.
-- Other cities: the CLI reads only MATO's Copenhagen.
+- Other cities: `--city` takes only Copenhagen, the one Danish city MATO has.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->

@@ -1,16 +1,16 @@
-// From captures/event-list/GET-events-id.shape.json. Polomaps' Copenhagen events, server-rendered by Next.js: the data
+// From captures/event-list/GET-events-id.shape.json. Polomaps' events in a city, server-rendered by Next.js: the data
 // is in the page's `self.__next_f.push` scripts, the first 80 events whole (`initialEvents`) and the rest as titles
 // with dates (`moreEvents`).
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
-import { readListing, type Listing } from "../lib/events";
+import { PATHS, readListing, type Listing } from "../lib/events";
 
 export default defineOperation({
-  name: "GET /events/copenhagen",
+  name: "GET /events/:city",
   effect: "read",
-  rest: { method: "GET", path: "/events/copenhagen" },
+  rest: { method: "GET", path: "/events/:city" },
   html: { fields: { scripts: { css: "script", all: true } } },
-  variables: z.object({}),
+  variables: z.object({ city: z.string().regex(/^[a-z-]+$/) }),
   response: z.object({ scripts: z.array(z.string()) }).transform((page, ctx): Listing => {
     const listing = readListing(page.scripts);
     if (typeof listing === "string") {
@@ -19,4 +19,5 @@ export default defineOperation({
     }
     return listing;
   }),
+  needs: { city: { value: PATHS.kbh } },
 });
