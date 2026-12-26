@@ -11,5 +11,5 @@ export default defineOperation({
   html: { fields: { scripts: { css: "script", all: true } } },
   variables: z.object({ slug: z.string().min(1) }),
   response: z.object({ scripts: z.array(z.string()) }).transform((page) => ({ point: pointOf(page.scripts) })),
-  needs: { slug: { from: "GET /events/copenhagen", pick: (r: { events: { slug: string }[] }) => r.events[0]?.slug } },
+  needs: { slug: { from: "GET /events/:city", pick: (r: { events: { slug: string }[] }) => r.events[0]?.slug } },
 });

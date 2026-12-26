@@ -16,7 +16,7 @@ description: Use when the user asks what is on in Copenhagen that restaurants, b
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `polomaps event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events whose title says they are cancelled<br>`[--limit <n>]` most events to return (default 40) | What Polomaps lists in Copenhagen on a day or period, soonest first: events it picks from the Instagram feeds of the venues, restaurants, bars and cinemas in its city guide, each with date, start when known, venue and a link to its Instagram post; no prices, and no event over more than 3 days |
+| `polomaps event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--city <kbh>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events whose title says they are cancelled<br>`[--limit <n>]` most events to return (default 40) | What Polomaps lists in Copenhagen on a day or period, soonest first: events it picks from the Instagram feeds of the venues, restaurants, bars and cinemas in its city guide, each with date, start when known, venue and a link to its Instagram post; no prices, and no event over more than 3 days |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -56,7 +56,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - A venue's own programme when the venue has its own source (`vega event list`, `absalon event list`, `taphouse event list` …): Polomaps picks from Instagram and may miss or lag behind it.
-- Other cities, or Polomaps' guide to places: the CLI reads only the events in Copenhagen.
+- Other cities, or Polomaps' guide to places: the CLI reads only events, and `--city` takes only Copenhagen. Polomaps also has Aarhus and cities abroad, not Svendborg.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->
