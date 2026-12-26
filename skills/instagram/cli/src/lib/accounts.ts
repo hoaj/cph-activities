@@ -18,4 +18,8 @@ export const ACCOUNTS: Partial<Record<CityId, readonly Account[]>> = {
     // a weekly round-up of what is on in the city: weekday, title, price and the place's account
     { user: "cphevents" },
   ],
+  svendborg: [
+    { user: "105barogkoekken", venue: "105 bar & køkken", address: "Møllergade 105, 5700 Svendborg" },
+    { user: "vinsted_svendborg", venue: "Vinsted", address: "Klosterplads 5A, 5700 Svendborg" },
+  ],
 };

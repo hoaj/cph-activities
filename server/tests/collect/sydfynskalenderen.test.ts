@@ -19,8 +19,9 @@ const row = (over: Record<string, unknown> = {}) => ({
 const items = (...over: Record<string, unknown>[]) => itemsOf("sydfynskalenderen", { events: over.map(row) }, DATE);
 
 describe("sydfynskalenderen", () => {
-  test("is Svendborg's last source, and not Copenhagen's", () => {
-    expect(sourcesOf(SVENDBORG).at(-1)).toBe("sydfynskalenderen");
+  test("leads none of Svendborg's calendars, and is not Copenhagen's", () => {
+    const order = sourcesOf(SVENDBORG);
+    expect(order.indexOf("sydfynskalenderen")).toBeGreaterThan(Math.max(order.indexOf("kultunaut"), order.indexOf("aof")));
     expect(sourcesOf(KBH)).not.toContain("sydfynskalenderen");
   });
 
