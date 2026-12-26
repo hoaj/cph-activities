@@ -92,6 +92,17 @@ describe("event list", () => {
     ]);
   });
 
+  test("the clubs Jolene's and Baggen's nights are at the clubs", async () => {
+    posts("jolenebar", post("J1"));
+    posts("baggenkbh", post("K1"));
+    answers["text of J1"] = [event({ title: "Mainstream" })];
+    answers["text of K1"] = [event({ title: "Bass Club" })];
+    expect((await run()).events.map((e: any) => [e.title, e.venue, e.address]).sort()).toEqual([
+      ["Bass Club", "Baggen", "Flæsketorvet 17, 1711 København V"],
+      ["Mainstream", "Jolene", "Flæsketorvet 81-85, 1711 København V"],
+    ]);
+  });
+
   test("a guide's list: an event per line and date, each at its own place with its own words, never invented ones", async () => {
     posts("cphevents", post("G1", { text: "Sat: Market, free @planted.hall\nSun: Bingo, 50kr @plantedbar" }));
     answers["Sat: Market, free @planted.hall\nSun: Bingo, 50kr @plantedbar"] = [
