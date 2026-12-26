@@ -585,8 +585,8 @@ export function createPages(days: ((day: string) => Asset | null) | undefined, n
       for (const event of d.events) {
         const path = eventPagePath(event);
         const shown = events.get(path) ?? [];
-        // one that goes on over midnight or for days is among each of their events under one id
-        if (!shown.some((s) => s.event.id === event.id)) shown.push({ day: d.day, event, place: event.placeId ? placeAs(event, places.get(event.placeId)) : undefined });
+        // one that goes on over midnight or for days is among each of their events under one id; one without a time has the same id on each of its dates
+        if (!event.start || !shown.some((s) => s.event.id === event.id)) shown.push({ day: d.day, event, place: event.placeId ? placeAs(event, places.get(event.placeId)) : undefined });
         events.set(path, shown);
       }
     }
@@ -614,7 +614,9 @@ export function createPages(days: ((day: string) => Asset | null) | undefined, n
     if (path.startsWith(EVENTS)) {
       let r = read();
       if (!r.events.has(path)) r = read(MISS_MS);
-      const shown = r.events.get(path);
+      // a place's id may be another on another day (its name, its address): the only page with the same title is the event's
+      const same = r.events.has(path) ? [] : [...r.events.keys()].filter((p) => p.slice(0, -8) === path.slice(0, -8));
+      const shown = r.events.get(path) ?? (same.length === 1 ? r.events.get(same[0]!) : undefined);
       if (!shown) return { page: asset(goneHtml(EVENTS, lang, r.categories), HTML, "no-cache"), headers: PAGE_HEADERS, status: 404 };
       // made each time: there are some 2,000 of them, each soon made
       return { page: asset(eventHtml(shown, lang, r.categories), HTML, "public, max-age=300"), headers: PAGE_HEADERS };

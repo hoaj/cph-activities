@@ -230,6 +230,22 @@ describe("served", () => {
     const html = await res.text();
     expect(html).toContain("Begivenheden er slut");
     expect(html).toContain('href="/i-dag"');
+    const again = await app(new Request("http://localhost/begivenhed/sommerfest-12345678", { headers: { "if-none-match": asset(html, "", "").etag } }));
+    expect(again.status).toBe(404);
+    expect(await again.text()).toBe(html);
+  });
+
+  test("an event's address under its place's other id is the event's page", async () => {
+    const res = await get("/begivenhed/julekoncert-12345678");
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain(`<link rel="canonical" href="${ORIGIN}${eventPagePath(day.events[0]!)}">`);
+  });
+
+  test("an event without a time has all its dates, though its id is the same on each", () => {
+    const market = event({ id: "visitorservice:77@", title: "Marked", start: null, end: null });
+    const three = (d: string) => (["2026-12-11", "2026-12-12", "2026-12-13"].includes(d) ? asset(JSON.stringify({ ...day, day: d, events: [market] }), "application/json", "no-cache") : null);
+    const html = new TextDecoder().decode(createPages(three, now)(eventPagePath(market), "da")!.page.body);
+    expect(html.match(/<time>Hele dagen<\/time>/g)).toHaveLength(3);
   });
 
   test("only GET and HEAD; without the days, no pages", async () => {

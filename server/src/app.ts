@@ -78,8 +78,9 @@ export function createApp(cfg: AppConfig): Handler {
     const page = cfg.pages?.(path, url.searchParams.get("lang") === "en" ? "en" : "da");
     if (page) {
       if (req.method !== "GET" && req.method !== "HEAD") return done(bare(405, { allow: "GET, HEAD" }));
-      const res = send(req, page.page, page.headers);
-      return done(page.status ? new Response(res.body, { status: page.status, headers: res.headers }) : res);
+      // not send(): a 304 would leave a page that is gone blank
+      if (page.status) return done(new Response(req.method === "HEAD" ? null : page.page.body, { status: page.status, headers: { ...page.headers, "content-type": page.page.type, "cache-control": page.page.cache } }));
+      return done(send(req, page.page, page.headers));
     }
 
     const map = cfg.site?.map.get(decode(path));
