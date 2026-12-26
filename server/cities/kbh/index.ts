@@ -16,8 +16,8 @@ const KBH: City = {
   sources,
   facebookPages,
   words: {
-    da: { short: "kbh", name: "København", at: "i København", around: "i København og på Frederiksberg", districts: "Bydele: Københavns Kommune (CC BY)" },
-    en: { short: "kbh", name: "Copenhagen", at: "in Copenhagen", around: "in Copenhagen and Frederiksberg", districts: "Districts: City of Copenhagen (CC BY)" },
+    da: { short: "kbh", name: "København", at: "i København", around: "i København og på Frederiksberg", credit: "Bydele: Københavns Kommune (CC BY) · Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)" },
+    en: { short: "kbh", name: "Copenhagen", at: "in Copenhagen", around: "in Copenhagen and Frederiksberg", credit: "Districts: City of Copenhagen (CC BY) · Municipal border: Klimadatastyrelsen, DAGI (CC BY 4.0)" },
   },
   areas,
   areaOfPostcode: (p) => (p >= "1800" && p <= "2000" ? "frederiksberg" : (POSTCODES[p] ?? null)),

@@ -106,7 +106,7 @@ export function registerTools(show: (day: string, id: string) => Promise<boolean
   void context.registerTool({
     name: "search_events",
     title: `Search events ${city.words.en.at}`,
-    description: `Finds events ${city.words.en.around} today and the next 13 days: concerts, clubs, theatre, comedy, exhibitions, talks, markets, food, workshops, wellness, sport, games, play and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time: when the total is larger, narrow the search to see the rest. Times are Copenhagen's. Titles and descriptions are the organisers' own, mostly in Danish.`,
+    description: `Finds events ${city.words.en.around} today and the next 13 days: concerts, clubs, theatre, comedy, exhibitions, talks, markets, food, workshops, wellness, sport, games, play and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time: when the total is larger, narrow the search to see the rest. Times are Danish. Titles and descriptions are the organisers' own, mostly in Danish.`,
     inputSchema: {
       type: "object",
       properties: {

@@ -4,10 +4,11 @@
  */
 import type { City } from "../../../cities/city";
 import KBH from "../../../cities/kbh/sources";
+import SVENDBORG from "../../../cities/svendborg/sources";
 import type { Item, Source } from "../types";
 import { toItems, type Raw, type SourceDef } from "./source";
 
-const ALL = { ...KBH };
+const ALL = { ...KBH, ...SVENDBORG };
 export type SourceName = keyof typeof ALL;
 export const SOURCE_DEFS: Record<SourceName, SourceDef> = ALL;
 /** Every source of any city. */

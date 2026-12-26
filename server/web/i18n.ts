@@ -11,8 +11,8 @@ export interface CityWords {
   at: string;
   /** All that the page has: "i København og på Frederiksberg" */
   around: string;
-  /** Whose its areas are; a city without areas has none. */
-  districts?: string;
+  /** Who made the boundaries drawn over the map, when that is not OpenStreetMap. */
+  credit?: string;
 }
 
 export const da = {
@@ -64,8 +64,7 @@ export const da = {
   notFound: "Din placering kan ikke findes",
   pin: (n: number) => `${n} ${n === 1 ? "begivenhed" : "begivenheder"}`,
   credit: "© OpenStreetMap m.fl.",
-  districts: (c: CityWords) => c.districts ?? "",
-  border: "Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)",
+  mapCredit: (c: CityWords) => c.credit ?? "",
   and: "og",
   free: "gratis",
   noPrice: "pris ikke oplyst",
@@ -227,8 +226,7 @@ export const en: typeof da = {
   notFound: "Your location cannot be found",
   pin: (n) => `${n} ${n === 1 ? "event" : "events"}`,
   credit: "© OpenStreetMap et al.",
-  districts: (c) => c.districts ?? "",
-  border: "Municipal border: Klimadatastyrelsen, DAGI (CC BY 4.0)",
+  mapCredit: (c) => c.credit ?? "",
   and: "and",
   free: "free",
   noPrice: "price not given",

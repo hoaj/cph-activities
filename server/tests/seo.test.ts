@@ -4,6 +4,7 @@ import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
 import { CATEGORIES, createPages, createShared, eventHtml, eventPagePath, isoCopenhagen, landingDays, landingHtml, llmsTxt, robotsTxt, sitemapXml, sharedHtml, sharedPlaceHtml, withLang } from "../src/seo";
+import { filled } from "../src/site";
 import { da } from "../web/i18n";
 
 const ORIGIN = "https://kbh.hvaskerder.dk";
@@ -259,10 +260,13 @@ describe("served", () => {
   });
 });
 
+/** Copenhagen's front page, as it is served. */
+const front = async (): Promise<string> => filled(await Bun.file(new URL("../web/index.html", import.meta.url)).text(), KBH, "{}");
+
 test("the front page says what it is, names the site and links to the landings by its flags, without a script", async () => {
-  const html = await Bun.file(new URL("../web/index.html", import.meta.url)).text();
+  const html = await front();
   expect(ldOf(html)).toMatchObject({ "@type": "WebSite", name: "hvaskerder", url: `${ORIGIN}/`, description: da.description(KBH.words.da) });
-  expect(html).toContain(`<meta name="description" content="${da.description}">`);
+  expect(html).toContain(`<meta name="description" content="${da.description(KBH.words.da)}">`);
   // «Gratis» and «For børn» are links to their pages, and those link to all the others
   expect(html).toMatch(/<a href="\/gratis" id="f-free"[^>]*>/);
   expect(html).toMatch(/<a href="\/for-boern" id="f-kids"[^>]*>/);
@@ -271,7 +275,6 @@ test("the front page says what it is, names the site and links to the landings b
 });
 
 describe("a shared event's address", () => {
-  const front = () => Bun.file(new URL("../web/index.html", import.meta.url)).text();
   const head = (html: string, re: RegExp) => re.exec(html)?.[1];
 
   test("has the event's title, its day, time and place in the head, for a link's preview", async () => {

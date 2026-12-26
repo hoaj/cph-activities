@@ -104,7 +104,7 @@ Besides those two files:
 | File | What |
 |---|---|
 | `server/tests/collect/<source>.test.ts` | `itemsOf("<source>", …)` for what `row` decides, and `fetchDay` running the real command against a fake answer (`mojo.test.ts` is an example) |
-| `server/data/places.json` | only when the site gives no coordinates: the venue's point, keyed `a:<street> <number>` in lower case (coordinates from Nominatim) |
+| `server/cities/<city>/places.json` | only when the site gives no coordinates: the venue's point, keyed `a:<street> <number>` in lower case (coordinates from Nominatim) |
 | `skills/hvaskerder/SKILL.md` | the guide's description, a "By mood" line and a sources-table row, so the agent routes requests to it (`tests/guide-skill.test.ts` checks only that a command is named) |
 
 The website hides an event whose rows are all cancelled: one missing from the map can be right. Look up its row before you call it a bug.

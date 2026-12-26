@@ -1349,4 +1349,4 @@ if (PHONE.matches) setSheet(sheet);
 if (multi()) void loadWeek();
 if (linkedPlace) void openLinkedPlace(linkedPlace);
 registerTools(showEvent, timeNow);
-// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvaskerder.dk, which it proxies.
+// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on hvaskerder.dk, which it proxies.

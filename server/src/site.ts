@@ -49,13 +49,13 @@ export function cityPage(city: City, drawn: Record<keyof City["drawn"], string>,
 }
 
 /** The page in Danish for one city. Its words are ours (cities/), so they are written as they are. */
-function filled(html: string, city: City, page: CityPage): string {
+export function filled(html: string, city: City, page: string): string {
   const words = city.words.da;
   const [origin, title, description] = [originOf(city), da.title(words), da.description(words)];
   const into: Record<string, string> = {
     origin, title, description,
-    districts: words.districts ? `<span data-t="districts">${words.districts}</span> · ` : "",
-    city: JSON.stringify(page).replaceAll("<", "\\u003c"),
+    credit: words.credit ? ` · <span data-t="mapCredit">${words.credit}</span>` : "",
+    city: page.replaceAll("<", "\\u003c"),
     ld: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "hvaskerder", url: `${origin}/`, description, inLanguage: ["da", "en"] }),
   };
   return html.replace(/\{\{(\w+)\}\}/g, (_, name: string) => into[name]!);
@@ -91,7 +91,7 @@ export async function buildSite(mapDir = join(import.meta.dir, "..", "map")): Pr
     const picture = (name: string) => keep(name, "image/webp", new Uint8Array(readFileSync(join(import.meta.dir, "..", "cities", city.id, "pictures", name))));
     const drawn = (what: keyof City["drawn"]) => keep(`${what}.geojson`, "application/geo+json", JSON.stringify(city.drawn[what]));
     const page = cityPage(city, { areas: drawn("areas"), stations: drawn("stations"), lines: drawn("lines") }, picture);
-    return [city.id, asset(filled(html, city, page), "text/html; charset=utf-8", "no-cache")];
+    return [city.id, asset(filled(html, city, JSON.stringify(page)), "text/html; charset=utf-8", "no-cache")];
   })) as Site["pages"];
   return { pages, files, map, headers: HEADERS };
 }

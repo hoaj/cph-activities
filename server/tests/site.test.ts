@@ -68,13 +68,14 @@ describe("the page", () => {
     expect(csp.replaceAll(/https:\/\/(static\.)?cloudflareinsights\.com/g, "")).not.toMatch(/https?:|\*/);
   });
   test("the map is a chunk of its own, not in what the page starts with", async () => {
-    const site = await buildSite(map);
-    const text = (path: string) => new TextDecoder().decode(site.files.get(path)!.body);
-    const entry = text("/").match(/\/assets\/app-[^"]+\.js/)![0];
+    const site = await buildSite(maps);
+    const read = (a: { body: Uint8Array }) => new TextDecoder().decode(a.body);
+    const text = (path: string) => read(site.files.get(path)!), page = read(site.pages.kbh);
+    const entry = page.match(/\/assets\/app-[^"]+\.js/)![0];
     expect(text(entry)).not.toContain("pmtiles://");
     expect([...site.files.keys()].some((p) => p.endsWith(".js") && text(p).includes("pmtiles://"))).toBe(true);
     // the pictures shown before it are the page's own, kept for good
-    const pictures = [...text(entry).matchAll(/\/assets\/(?:phone|desk)(?:-dark)?-[^"]+\.webp/g)].map((m) => site.files.get(m[0])!);
+    const pictures = [...page.matchAll(/\/assets\/(?:phone|desk)(?:-dark)?-[^"]+\.webp/g)].map((m) => site.files.get(m[0])!);
     expect(pictures.map((f) => [f.type, f.cache.includes("immutable")])).toEqual(Array(4).fill(["image/webp", true]));
   });
   test("shows the credit for the map", async () => {

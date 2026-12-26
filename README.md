@@ -2,7 +2,7 @@
 
 Find events and things to do in Copenhagen, with links to book them yourself.
 
-On the web: [kbh.hvaskerder.dk](https://kbh.hvaskerder.dk), a map of what is on in Copenhagen today and the next 13 days.
+On the web: a map of what is on today and the next 13 days, in Copenhagen at [kbh.hvaskerder.dk](https://kbh.hvaskerder.dk) and in Svendborg at [svendborg.hvaskerder.dk](https://svendborg.hvaskerder.dk).
 
 A plugin for coding agents (Claude Code, Cursor, Codex, GitHub Copilot CLI). Each CLI skill in `skills/` wraps one site with a small compiled CLI that your agent runs for you. It notices when the site changes (Drift) and, once you agree, reports it here so it gets fixed.
 
