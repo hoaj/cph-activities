@@ -13,7 +13,7 @@ export default defineSite({
   repo: "hoaj/cph-activities",
   version: "0.74.5",
   generatedWith: "0.35.3",
-  origin: ORIGIN,
+  origin: "https://uumaizqduratxmciylff.supabase.co",
   graphqlPath: "/graphql",
   auth: "none" as Auth,
   needsChrome: false,
