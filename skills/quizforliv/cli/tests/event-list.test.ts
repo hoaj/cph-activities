@@ -94,6 +94,13 @@ describe("event list", () => {
     expect((await run(december({ place: "Planted Pub &#8211; Odense" }), PERIOD)).out).toMatchObject({ events: [], complete: true });
   });
 
+  test("--city: another city's quizzes alone, with the addresses of its bars", async () => {
+    const body = december({}, { place: "Børsen &#8211; Svendborg", clock: "18.00" }, { place: "Planted Bar &#8211; Gudme" }, { place: "Børsen &#8211; Odense" });
+    const { out } = await run(body, { ...PERIOD, city: "svendborg" });
+    expect(out.events.map((e: any) => [e.venue, e.address, e.area])).toEqual([["Børsen", "Gerritsgade 31, 5700 Svendborg", "svendborg"], ["Planted Bar", null, "svendborg"]]);
+    expect((await run(body, PERIOD)).out.events.map((e: any) => [e.venue, e.area])).toEqual([["Pub & Sport", "kbh"]]);
+  });
+
   test("the year is the month heading's, soonest first, and only the period's", async () => {
     const body = page({ "December 2030": [{ day: "Mandag 30. december", title: "Late" }, { day: "Mandag 2. december", title: "Early" }], "Januar 2031": [{ day: "Lørdag 4. januar", title: "Next year" }] });
     expect((await run(body, PERIOD)).out.events.map((e: any) => e.title)).toEqual(["Early", "Late"]);
