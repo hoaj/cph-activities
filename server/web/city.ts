@@ -3,6 +3,9 @@ import type { CityWords, Lang } from "./i18n";
 import type { Box } from "./view";
 
 export interface CityPage {
+  id: string;
+  /** Every city there is a page for, itself too: its name, and its page. */
+  cities: { id: string; name: Record<Lang, string>; url: string }[];
   words: Record<Lang, CityWords>;
   /** Its parts, in the order the page lists them; none when there is nothing to choose. */
   areas: { id: string; name: string; frame: Box }[];

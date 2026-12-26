@@ -38,6 +38,8 @@ export function cityPage(city: City, drawn: Record<keyof City["drawn"], string>,
   const areas = city.drawn.areas.features.map((f) => ({ id: f.properties.id as string, name: f.properties.name as string, frame: f.properties.frame as Box }));
   const pictureOf = (size: "phone" | "desk") => ({ zoom: city.zooms[size], light: picture(`${size}.webp`), dark: picture(`${size}-dark.webp`) });
   return {
+    id: city.id,
+    cities: Object.values(cities).map((c) => ({ id: c.id, name: { da: c.words.da.name, en: c.words.en.name }, url: `${originOf(c)}/` })),
     words: city.words,
     areas: areas.length > 1 ? areas : [],
     frame: city.frame ?? areas.reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]),
