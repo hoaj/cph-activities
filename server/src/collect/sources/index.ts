@@ -47,6 +47,7 @@ import kareten from "./kareten";
 import nordhus from "./nordhus";
 import yogo from "./yogo";
 import inipi from "./inipi";
+import pluginheatclub from "./pluginheatclub";
 import instagram from "./instagram";
 import frederiksbergbadene from "./frederiksbergbadene";
 import dgibyen from "./dgibyen";
@@ -130,6 +131,7 @@ const ALL = {
   nordhus,
   yogo,
   inipi,
+  pluginheatclub,
   frederiksbergbadene,
   dgibyen,
   kbhbadeklub,
