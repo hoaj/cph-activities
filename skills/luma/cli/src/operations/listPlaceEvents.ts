@@ -1,8 +1,8 @@
-// From captures/event-list/GET-discover-get-paginated-events.shape.json: the events of Luma's Copenhagen page
+// From captures/event-list/GET-discover-get-paginated-events.shape.json: the events of Luma's page of a city
 // (luma.com/copenhagen), soonest first, a page at a time.
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
-import { DISCOVER_PLACE, PAGE_SIZE } from "../lib/events";
+import { LISTS, PAGE_SIZE } from "../lib/events";
 import { page } from "../lib/entry";
 
 export default defineOperation({
@@ -15,5 +15,5 @@ export default defineOperation({
   },
   variables: z.object({ place: z.string().min(1), cursor: z.string().min(1).optional() }),
   response: page,
-  needs: { place: { value: DISCOVER_PLACE } },
+  needs: { place: { value: LISTS.kbh!.place } },
 });

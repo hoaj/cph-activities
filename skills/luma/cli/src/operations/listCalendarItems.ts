@@ -2,7 +2,7 @@
 // at a time, as its page on luma.com lists them.
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
-import { CALENDARS, PAGE_SIZE } from "../lib/events";
+import { LISTS, PAGE_SIZE } from "../lib/events";
 import { page } from "../lib/entry";
 
 export default defineOperation({
@@ -15,5 +15,5 @@ export default defineOperation({
   },
   variables: z.object({ calendar: z.string().min(1), cursor: z.string().min(1).optional() }),
   response: page,
-  needs: { calendar: { value: CALENDARS[0].id } },
+  needs: { calendar: { value: LISTS.kbh!.calendars[0]!.id } },
 });

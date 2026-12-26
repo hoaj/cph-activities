@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import eventList from "../src/commands/event-list";
-import { copenhagen, daySlug, inKommune, instagramOf, priceOf, ticketOf, timing } from "../src/lib/events";
+import { copenhagen, daySlug, instagramOf, isIn, priceOf, ticketOf, timing } from "../src/lib/events";
 import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome } from "./helpers";
 
@@ -217,6 +217,16 @@ describe("event list", () => {
     expect(out).toMatchObject({ unreadable: 0, complete: true });
   });
 
+  test("--city: Copenhagen's listing unless asked, each row's area; a city MATO does not have is refused", async () => {
+    const body = [event(), event({ id: "there", title: "There", venueAddress: "Plantevej 1, 5700 Svendborg" })];
+    const { out, calls } = await run({ [DAY]: [body] }, { ...ONE, city: "kbh" });
+    expect(calls.map((c) => new URL(c.url).pathname.split("/")[2])).toEqual(["copenhagen", "copenhagen"]);
+    expect(out.events.map((e: any) => [e.id, e.area])).toEqual([["planted-1", "kbh"]]);
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+    // the postcodes are the city's
+    expect([isIn("svendborg", "Plantevej 1, 5700 Svendborg"), isIn("svendborg", "Plantevej 23, 2400 København NV")]).toEqual([true, false]);
+  });
+
   test("a day with more events than its page shows is read again by halves of the categories", async () => {
     const shown = many(18);
     const food = many(3, (i) => ({ id: `f${i}`, title: `Food ${i}` }));
@@ -317,7 +327,7 @@ describe("helpers", () => {
     expect([daySlug("2030-12-22"), daySlug("2031-01-03")]).toEqual(["22-dec-2030", "03-jan-2031"]);
     expect(copenhagen("2030-07-01T22:30:00.000Z")).toEqual({ date: "2030-07-02", time: "00:30" });
     expect(copenhagen("soon")).toBe(null);
-    expect([inKommune("Vej 1, 2720 Vanløse"), inKommune("Vej 1, 2770 Kastrup"), inKommune("Strøget"), inKommune(null), inKommune("Vej 1, Gentofte"), inKommune("Vej 4A, 1466, Copenhagen"), inKommune("Vej 4A, 2820, Gentofte"), inKommune("Vej 4, 2900"), inKommune("Lyngbyvej 4"), inKommune("Vej 4, 2100 København Ø", "Hellerup Yoga")]).toEqual([true, false, true, true, false, true, false, false, true, true]);
+    expect([isIn("kbh", "Vej 1, 2720 Vanløse"), isIn("kbh", "Vej 1, 2770 Kastrup"), isIn("kbh", "Strøget"), isIn("kbh", null), isIn("kbh", "Vej 1, Gentofte"), isIn("kbh", "Vej 4A, 1466, Copenhagen"), isIn("kbh", "Vej 4A, 2820, Gentofte"), isIn("kbh", "Vej 4, 2900"), isIn("kbh", "Lyngbyvej 4"), isIn("kbh", "Vej 4, 2100 København Ø", "Hellerup Yoga")]).toEqual([true, false, true, true, false, true, false, false, true, true]);
     expect(instagramOf({ shortcode: "x/../y", username: "planted" })).toBe("https://www.instagram.com/planted/");
     expect([ticketOf("http://tickets.example/1"), ticketOf("https://www.ma.to/e"), ticketOf("not a url"), ticketOf("https://billetto.example/1")]).toEqual([null, null, null, "https://billetto.example/1"]);
   });

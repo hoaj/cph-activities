@@ -100,6 +100,13 @@ describe("event list", () => {
     expect((await run(shop(two), { ...JANUARY, limit: 1 })).out).toMatchObject({ total: 2, complete: false, events: [{ id: "a" }] });
   });
 
+  test("--city: Copenhagen's collection unless asked, each row's area; a city the shop has none for is refused", async () => {
+    const { out, calls } = await run(shop([product()]), { ...JANUARY, city: "kbh" });
+    expect(new URL(calls[0]!.url).pathname).toBe("/collections/events-kobenhavn.oembed");
+    expect(out.events.map((e: any) => e.area)).toEqual(["kbh"]);
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+  });
+
   test("an empty collection between seasons is complete with no events", async () => {
     expect((await run(shop([]))).out).toMatchObject({ total: 0, complete: true, events: [] });
   });

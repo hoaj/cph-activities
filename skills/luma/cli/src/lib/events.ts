@@ -1,13 +1,20 @@
 // Pure helpers that turn Luma's list entries and event details into the command's rows.
+import { inCity, type CityId } from "../../../../cities";
 
-/** Luma's Copenhagen page, luma.com/copenhagen: the events Luma itself picks for the city. */
-export const DISCOVER_PLACE = "discplace-CmmHAjPdBSsqmJf";
-/** Calendars of Copenhagen hosts whose events the Copenhagen page leaves out. */
-export const CALENDARS = [
-  { id: "cal-b85oWKGMhn8kPzc", name: "Kani Events (Kani bakery, Frederiksberg)" },
-  { id: "cal-pem3s3a3N2qdjDJ", name: "Dear World (runs, quizzes, bar nights)" },
-  { id: "cal-YL5ucbimhmz6nn0", name: "Zoku Copenhagen (rooftop)" },
-] as const;
+/**
+ * What Luma has for each city: `place`, Luma's own page of it (luma.com/copenhagen), the events Luma itself picks, and
+ * `calendars` of hosts there whose events that page leaves out. Copenhagen is the only Danish city with such a page.
+ */
+export const LISTS: Partial<Record<CityId, { place: string; calendars: { id: string; name: string }[] }>> = {
+  kbh: {
+    place: "discplace-CmmHAjPdBSsqmJf",
+    calendars: [
+      { id: "cal-b85oWKGMhn8kPzc", name: "Kani Events (Kani bakery, Frederiksberg)" },
+      { id: "cal-pem3s3a3N2qdjDJ", name: "Dear World (runs, quizzes, bar nights)" },
+      { id: "cal-YL5ucbimhmz6nn0", name: "Zoku Copenhagen (rooftop)" },
+    ],
+  },
+};
 /** Entries asked for a page, and the most pages read of one list in a run. */
 export const PAGE_SIZE = 50;
 export const MAX_PAGES = 4;
@@ -50,7 +57,7 @@ export type Row = {
   venue: string;
   address: string | null;
   point: { lat: number; lng: number } | null;
-  area: "kbh";
+  area: CityId;
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -78,9 +85,6 @@ export function copenhagen(iso: Text): { date: string; time: string } | null {
   return { date: date!, time: time! };
 }
 
-/** Postcodes of Københavns and Frederiksberg Kommune: 1000-2450 (2000 Frederiksberg, 2300 Amager among them), 2500 Valby, 2700 Brønshøj, 2720 Vanløse. */
-export const insidePostcode = (code: number) => (code >= 1000 && code <= 2450) || code === 2500 || code === 2700 || code === 2720;
-
 /** The Danish postcode in an address (`Kani, Vesterbrogade 196, 1800 Frederiksberg, Denmark`), or null. */
 export function postcodeOf(full: Text): number | null {
   const all = [...(full ?? "").matchAll(/(?:^|,\s*)(\d{4})\s+\p{L}/gu)];
@@ -101,13 +105,12 @@ export function placeOf(e: Entry["event"]): { venue: string; address: string | n
   return { venue: name, address: address || null, point: c && Number.isFinite(c.latitude) && Number.isFinite(c.longitude) ? { lat: c.latitude, lng: c.longitude } : null };
 }
 
-/** Inside the two kommuner: a place in Denmark (not online) whose address has a postcode of theirs. */
-export function isInside(e: Entry["event"]): boolean {
+/** In the city: a place in Denmark (not online) whose address has a postcode of the city's. */
+export function isInside(e: Entry["event"], city: CityId): boolean {
   const geo = e.geo_address_info;
   if (e.location_type !== "offline" || !geo) return false;
   if (geo.country_code && geo.country_code !== "DK") return false;
-  const code = postcodeOf(geo.full_address || geo.address);
-  return code !== null && insidePostcode(code);
+  return inCity(city, postcodeOf(geo.full_address || geo.address)) === true;
 }
 
 const kr = (cents: number) => (cents / 100).toLocaleString("da-DK", { maximumFractionDigits: 2 });
@@ -157,7 +160,7 @@ export function statusOf(raw: string): { title: string; cancelled: boolean } {
 }
 
 /** An entry as a row without what only its detail gives; null when its start or its title cannot be read. */
-export function toRow(entry: Entry): Row | null {
+export function toRow(entry: Entry, city: CityId): Row | null {
   const e = entry.event;
   const start = copenhagen(e.start_at);
   const { title, cancelled } = statusOf(e.name ?? "");
@@ -174,7 +177,7 @@ export function toRow(entry: Entry): Row | null {
     time: start.time,
     endTime: end?.time ?? null,
     ...place,
-    area: "kbh",
+    area: city,
     ...priceOf(entry.ticket_info),
     soldOut: entry.ticket_info?.is_sold_out ? true : null,
     cancelled,
@@ -195,9 +198,9 @@ export const withDetail = (row: Row, d: Detail): Row => ({
   ...(openTickets(d).some(forMembers) ? { priceDKK: null, free: null, priceText: null } : {}),
 });
 
-export type Selection = { today: string; from: string; to: string; includeCancelled: boolean };
+export type Selection = { today: string; from: string; to: string; city: CityId; includeCancelled: boolean };
 
-/** The period's rows inside the two kommuner, each event once, soonest first, and how many entries could not be read. */
+/** The period's rows in the city, each event once, soonest first, and how many entries could not be read. */
 export function candidates(entries: readonly Entry[], sel: Selection): { rows: Row[]; unreadable: number } {
   const seen = new Set<string>();
   const rows: Row[] = [];
@@ -212,8 +215,8 @@ export function candidates(entries: readonly Entry[], sel: Selection): { rows: R
     const start = copenhagen(entry.event.start_at);
     // An entry dated outside the period says nothing about it; online and far-away events are no rows.
     if (start && (start.date < sel.from || start.date > sel.to)) continue;
-    if (start && !isInside(entry.event)) continue;
-    const row = toRow(entry);
+    if (start && !isInside(entry.event, sel.city)) continue;
+    const row = toRow(entry, sel.city);
     if (!row) {
       unreadable++;
       continue;

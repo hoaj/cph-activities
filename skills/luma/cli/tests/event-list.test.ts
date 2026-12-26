@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import eventList from "../src/commands/event-list";
-import { copenhagen, insidePostcode, isInside, placeOf, postcodeOf, priceOf, statusOf, textOf } from "../src/lib/events";
+import { candidates, copenhagen, isInside, placeOf, postcodeOf, priceOf, statusOf, textOf } from "../src/lib/events";
 import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome } from "./helpers";
 
@@ -178,6 +178,16 @@ describe("event list", () => {
     expect((await failure(run({ place: [list([{ platform: "luma", event: noId }])] }, PERIOD))).kind).toBe("drift");
   });
 
+  test("--city: Copenhagen's lists unless asked, each row's area; a city Luma has nothing for is refused", async () => {
+    const there = entry({ id: "2", full: "Planted Havn, Plantevej 1, 5700 Svendborg, Denmark" });
+    const { out, calls } = await run({ place: [list([entry(), there])] }, { ...PERIOD, city: "kbh" });
+    expect(out.events.map((e: any) => [e.id, e.area])).toEqual([["evt-1", "kbh"]]);
+    expect(new URL(calls[0]!.url).searchParams.get("discover_place_api_id")).toBe("discplace-CmmHAjPdBSsqmJf");
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+    // the postcodes are the city's
+    expect(candidates([entry(), there], { ...PERIOD, today: "2030-12-01", city: "svendborg", includeCancelled: false }).rows.map((r) => [r.id, r.area])).toEqual([["evt-2", "svendborg"]]);
+  });
+
   test("--query searches the title and the text", async () => {
     const body = [entry({ id: "1", name: "A" }), entry({ id: "2", name: "B" })];
     const { out } = await run({ place: [list(body)], details: { "2": { text: "Pub quiz på Nørrebro" } } }, { ...PERIOD, query: "NØRREBRO quiz" });
@@ -228,9 +238,9 @@ describe("helpers", () => {
 
   test("a place the host typed by hand, and one that is a street address", () => {
     const typed = { name: "A", start_at: "", location_type: "offline", geo_address_info: { address: "108 Amagerfælledvej, 2300 København" } };
-    expect(isInside(typed)).toBe(true);
+    expect(isInside(typed, "kbh")).toBe(true);
     expect(placeOf(typed)).toEqual({ venue: "108 Amagerfælledvej", address: "108 Amagerfælledvej, 2300 København", point: null });
-    expect(isInside({ ...typed, geo_address_info: { address: "Strandvejen 1, 2900 Hellerup" } })).toBe(false);
+    expect(isInside({ ...typed, geo_address_info: { address: "Strandvejen 1, 2900 Hellerup" } }, "kbh")).toBe(false);
     const street = { ...typed, geo_address_info: { address: "Amagerfælledvej 108", full_address: "Amagerfælledvej 108, 2300 København, Denmark", country_code: "DK" } };
     expect(placeOf(street)).toEqual({ venue: "Amagerfælledvej 108", address: "Amagerfælledvej 108, 2300 København", point: null });
   });
@@ -239,8 +249,6 @@ describe("helpers", () => {
     expect(postcodeOf("Kani, Vesterbrogade 196, 1800 Frederiksberg, Denmark")).toBe(1800);
     expect(postcodeOf("Hus 1200, Planted Vej 3, 2770 Kastrup")).toBe(2770);
     expect(postcodeOf("Fælledparken")).toBe(null);
-    expect([1000, 2000, 2300, 2450, 2500, 2700, 2720].every(insidePostcode)).toBe(true);
-    expect([999, 2600, 2770, 2791, 2900].some(insidePostcode)).toBe(false);
     expect(copenhagen("2030-12-24T06:00:00.000Z")).toEqual({ date: "2030-12-24", time: "07:00" });
     expect(copenhagen("2030-12-31T23:30:00.000Z")).toEqual({ date: "2031-01-01", time: "00:30" });
     expect(copenhagen("snart")).toBe(null);

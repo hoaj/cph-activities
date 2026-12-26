@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import eventList from "../src/commands/event-list";
-import { addDays, endOf, inCity, postcodeOf, priceOf, startOf, windowDaysOf } from "../src/lib/events";
+import { addDays, endOf, postcodeOf, priceOf, selectEvents, startOf, windowDaysOf } from "../src/lib/events";
 import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome } from "./helpers";
 
@@ -141,6 +141,17 @@ describe("event list", () => {
     expect(out.events[0]).toMatchObject({ address: "Jernbane Allé 38, 2720 Vanløse" });
   });
 
+  test("--city: Copenhagen unless asked, each row's area; a city without a guide is refused", async () => {
+    const { out, calls } = await run(page([{}]), { ...PERIOD, city: "kbh" });
+    expect(calls.map((c) => new URL(c.url).pathname)).toEqual(["/guides/denmark/copenhagen/"]);
+    expect(out).toEqual((await run(page([{}]), PERIOD)).out);
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+    // the postcodes are the city's: another's guide keeps its own
+    const guide = { windowStart: "2030-12-20", scripts: [], events: [{ id: "1", title: "Planted", url: "https://planted.example/", start: "2030-12-22T18:30:00+01:00", street: "Plantevej 1, 5700 Svendborg, Denmark" }] } as any;
+    const of = (city: "kbh" | "svendborg") => selectEvents(guide, { ...PERIOD, today: "2030-12-20", city, includeCancelled: false, limit: 40 }).events.map((e) => e.area);
+    expect([of("svendborg"), of("kbh")]).toEqual([["svendborg"], []]);
+  });
+
   test("--query searches the title, the place, the dance, the organiser and the text", async () => {
     const body = page([{ id: "1", dances: "bachata", title: "Non Stop" }, { id: "2" }]);
     expect((await run(body, { ...PERIOD, query: "BACHATA planted" })).out.events.map((e: any) => e.title)).toEqual(["Non Stop"]);
@@ -192,7 +203,6 @@ describe("helpers", () => {
     expect([startOf("2030-12-22T19:00:00"), startOf("2030-12-22"), startOf(null)]).toEqual([null, null, null]);
     expect([endOf("7:00 PM - 1:00 AM"), endOf("11 AM – 12 PM"), endOf("6:30 PM"), endOf("7:00 PM - 13:00 PM")]).toEqual(["01:00", "12:00", null, null]);
     expect([postcodeOf("Nyelandsvej 75A, 2000 Frederiksberg, Denmark"), postcodeOf("Copenhagen")]).toEqual([2000, null]);
-    expect([1050, 2000, 2450, 2500, 2700, 2720, 2605, 2770, 2800].map(inCity)).toEqual([true, true, true, true, true, true, false, false, false]);
     expect([windowDaysOf([null, "let x = 1; const dayWindow = 14; "]), windowDaysOf(["dayWindow"])]).toEqual([14, null]);
   });
 });

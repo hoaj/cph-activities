@@ -1,11 +1,11 @@
-// From captures/event-list/GET-guides-denmark-copenhagen.shape.json: Salsa Vida's guide to Copenhagen is a
+// From captures/event-list/GET-guides-denmark-copenhagen.shape.json: Salsa Vida's guide to a city is a
 // server-rendered WordPress page. Its day list (#sv-list-wrapper) holds one card per event and date for the days from
 // today on, each card with schema.org microdata (start, place, offer, organiser, the whole description); the page's
 // JSON-LD ItemList holds the same events with the description cut short. "Load More Events" asks admin-ajax.php by
 // POST for later days, which the CLI never sends. The jump-date input's value is the list's first day.
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
-import { toRow } from "../lib/events";
+import { GUIDES, toRow } from "../lib/events";
 
 const text = z.string().nullable();
 const card = z.object({
@@ -35,9 +35,9 @@ const card = z.object({
 const meta = (css: string) => ({ css, attr: "content" });
 
 export default defineOperation({
-  name: "GET /guides/denmark/copenhagen/",
+  name: "GET /guides/denmark/:city/",
   effect: "read",
-  rest: { method: "GET", path: "/guides/denmark/copenhagen/" },
+  rest: { method: "GET", path: "/guides/denmark/:city/" },
   html: {
     fields: {
       windowStart: { css: "#sv-jump-date-input", attr: "value" },
@@ -71,7 +71,7 @@ export default defineOperation({
       },
     },
   },
-  variables: z.object({}),
+  variables: z.object({ city: z.string().regex(/^[a-z-]+$/) }),
   response: z
     .object({ windowStart: text, scripts: z.array(text), events: z.array(card) })
     .superRefine((page, ctx) => {
@@ -81,4 +81,5 @@ export default defineOperation({
       }
       if (!page.windowStart) ctx.addIssue({ code: "custom", path: ["windowStart"], message: "the guide no longer says which day its list begins on" });
     }),
+  needs: { city: { value: GUIDES.kbh } },
 });

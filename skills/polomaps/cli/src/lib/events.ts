@@ -1,6 +1,10 @@
-// Pure helpers that read Polomaps' Copenhagen events page and turn an event of it into the command's row. Polomaps
+// Pure helpers that read Polomaps' events page of a city and turn an event of it into the command's row. Polomaps
 // picks events from venues' Instagram feeds; each row links to that post, never to polomaps.com.
 import { z } from "zod";
+import type { CityId } from "../../../../cities";
+
+/** Each city's name in its events page's address. Polomaps has Aarhus and cities abroad too, not Svendborg. */
+export const PATHS: Partial<Record<CityId, string>> = { kbh: "copenhagen" };
 
 /** The pause between two event pages, and how long after its start a run still asks for a new one (the website's collector gives a run 120 s). Tests change both. */
 export const timing = { pauseMs: 250, maxMs: 60_000 };
@@ -40,7 +44,7 @@ export type Row = {
   venue: string | null;
   address: null;
   point: Point | null;
-  area: "kbh";
+  area: CityId;
   priceDKK: null;
   free: null;
   priceText: null;
@@ -165,7 +169,7 @@ export function instagramOf(e: Pick<Entry, "sourceUrl" | "account">): string | n
 }
 
 /** One event as a row for each day it is on; null for one with no title, date or Instagram link, which the command counts as unreadable. */
-export function rowsOf(e: Entry, point: Point | null): Row[] | null {
+export function rowsOf(e: Entry, point: Point | null, city: CityId = "kbh"): Row[] | null {
   const title = oneLine(e.title);
   const url = instagramOf(e);
   if (!title || !url || !isRealDate(e.date ?? "") || (e.endDate && !isRealDate(e.endDate))) return null;
@@ -179,7 +183,7 @@ export function rowsOf(e: Entry, point: Point | null): Row[] | null {
     venue: oneLine(e.location?.name),
     address: null,
     point,
-    area: "kbh",
+    area: city,
     priceDKK: null,
     free: null,
     priceText: null,

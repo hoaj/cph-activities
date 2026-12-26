@@ -16,7 +16,7 @@ description: "Use when the user asks for salsa or bachata dancing in Copenhagen 
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `salsavida event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the place, the dance, the organiser or the text (any case, accents ignored)<br>`[--include-cancelled]` also events the guide marks as cancelled or postponed<br>`[--limit <n>]` most events to return (default 40) | Salsa and bachata socials in Copenhagen and Frederiksberg on a day or period in the next two weeks, soonest first, from Salsa Vida's guide: Salsa Libre at Kedelhallen and Havana Nights at The Old Irish Pub, Non Stop Bachata at Johannesgården, Salsa4Water and one-off parties, each date with start, end, place, price, the organiser and its link |
+| `salsavida event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--city <kbh>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--query <query>]` words that must all be in the title, the place, the dance, the organiser or the text (any case, accents ignored)<br>`[--include-cancelled]` also events the guide marks as cancelled or postponed<br>`[--limit <n>]` most events to return (default 40) | Salsa and bachata socials in Copenhagen and Frederiksberg on a day or period in the next two weeks, soonest first, from Salsa Vida's guide: Salsa Libre at Kedelhallen and Havana Nights at The Old Irish Pub, Non Stop Bachata at Johannesgården, Salsa4Water and one-off parties, each date with start, end, place, price, the organiser and its link |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -65,7 +65,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 - Signing up or paying for a social: never. Give the user the `organiserUrl` or the `ticketUrl`, which the user opens.
 - Days more than two weeks ahead: the CLI reads only the guide's first fortnight. Give https://www.salsavida.com/guides/denmark/copenhagen/ instead.
 - Socials, matinées and workshops at Copenhagen Salsa Academy, a school in Vanløse: use `salsaacademy event list`. Other dance nights (swing, tango, a ball): use `kultunaut event list` or `kulturkbh event list`.
-- Dance socials outside Copenhagen and Frederiksberg.
+- Dance socials outside Copenhagen and Frederiksberg: `--city` takes no other city yet. Salsa Vida also has guides to Aarhus, Odense and seven more Danish cities, none to Svendborg.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->

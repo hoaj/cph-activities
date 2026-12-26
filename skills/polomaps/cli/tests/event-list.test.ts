@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
-import { instagramOf, pointOf, timing } from "../src/lib/events";
+import { instagramOf, pointOf, rowsOf, timing } from "../src/lib/events";
 import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome } from "./helpers";
 
@@ -86,6 +86,14 @@ describe("event list", () => {
     const body = [event({ title: "AFLYST: Planted" })];
     expect((await run(body)).out.events).toEqual([]);
     expect((await run(body, { from: "2030-12-22", includeCancelled: true })).out.events).toMatchObject([{ cancelled: true }]);
+  });
+
+  test("--city: Copenhagen's page unless asked, each row's area; a city Polomaps does not have is refused", async () => {
+    const { out, paths } = await run([event()], { from: "2030-12-22", city: "kbh" });
+    expect(paths[0]).toBe("/events/copenhagen");
+    expect(out).toEqual((await run([event()])).out);
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+    expect(rowsOf(event({ endDate: null }) as any, null, "svendborg")).toMatchObject([{ area: "svendborg" }]);
   });
 
   test("a page without the list is Drift", async () => {

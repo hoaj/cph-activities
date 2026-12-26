@@ -1,6 +1,8 @@
-// Pure helpers that turn an event card on Salsa Vida's Copenhagen guide into the command's row.
+// Pure helpers that turn an event card on Salsa Vida's guide to a city into the command's row.
+import { inCity, type CityId } from "../../../../cities";
 
-export const GUIDE_URL = "https://www.salsavida.com/guides/denmark/copenhagen/";
+/** Each city's name in its guide's address. Salsa Vida has guides to Aarhus, Odense and seven more Danish cities, none to Svendborg. */
+export const GUIDES: Partial<Record<CityId, string>> = { kbh: "copenhagen" };
 const ZONE = "Europe/Copenhagen";
 
 type Text = string | null | undefined;
@@ -38,7 +40,7 @@ export type Row = {
   venue: string;
   address: string | null;
   point: { lat: number; lng: number } | null;
-  area: "kbh";
+  area: CityId;
   dances: string[];
   format: string | null;
   priceDKK: number | null;
@@ -89,9 +91,6 @@ export const postcodeOf = (street: Text): number | null => {
   return m ? Number(m[1]) : null;
 };
 
-/** Københavns and Frederiksberg Kommune by postcode: 1000-2450 (Frederiksberg's 2000 among them), Valby, Brønshøj, Vanløse. */
-export const inCity = (postcode: number): boolean => (postcode >= 1000 && postcode <= 2450) || [2500, 2700, 2720].includes(postcode);
-
 /**
  * The offer's price. A price of 0 is free only when the card also says Free (open to all); a 0 it does not mark is not
  * known. The site gives one price, the lowest when there are several: the text says DKK as the site does.
@@ -118,7 +117,7 @@ const point = (lat: Text, lng: Text): Row["point"] => {
 };
 
 /** One card as a row; null for one with no readable id, start, title, page or postcode, which the command counts as unreadable. */
-export function toRow(e: Entry): Row | null {
+export function toRow(e: Entry, city: CityId = "kbh"): Row | null {
   const id = /^\d+$/.test(e.id?.trim() ?? "") ? e.id!.trim() : null;
   const start = startOf(e.start);
   const title = clean(e.title);
@@ -136,7 +135,7 @@ export function toRow(e: Entry): Row | null {
     venue: clean(e.venue) ?? street!.split(",")[0]!,
     address: street!.replace(/,\s*(?:Denmark|Danmark)\s*$/i, ""),
     point: point(e.lat, e.lng),
-    area: "kbh",
+    area: city,
     dances: dancesOf(e),
     format: clean(e.format),
     ...priceOf(e),
@@ -160,7 +159,7 @@ export const windowDaysOf = (scripts: readonly (string | null)[]): number | null
 };
 
 export type Guide = { windowStart: string | null; scripts: (string | null)[]; events: Entry[] };
-export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; limit: number };
+export type Selection = { today: string; from: string; to: string; city: CityId; query?: string; includeCancelled: boolean; limit: number };
 
 export function selectEvents(guide: Guide, sel: Selection) {
   const words = fold(sel.query ?? "").split(/\s+/).filter(Boolean);
@@ -168,10 +167,9 @@ export function selectEvents(guide: Guide, sel: Selection) {
   const rows: Row[] = [];
   let unreadable = 0;
   for (const entry of guide.events) {
-    const postcode = postcodeOf(entry.street);
     // the guide also lists what is in the suburbs (Lyngby, Hvidovre): not the city
-    if (postcode !== null && !inCity(postcode)) continue;
-    const row = toRow(entry);
+    if (inCity(sel.city, postcodeOf(entry.street)) === false) continue;
+    const row = toRow(entry, sel.city);
     if (!row) {
       // An entry dated outside the period says nothing about it.
       const date = startOf(entry.start)?.date;
