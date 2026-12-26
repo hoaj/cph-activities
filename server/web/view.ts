@@ -7,6 +7,10 @@ export type Box = [number, number, number, number];
 /** The box around the areas chosen; none chosen is the whole city. */
 export const frameOf = (ids: string[]): Box => (!ids.length ? city.frame : city.areas.filter((a) => ids.includes(a.id)).reduce<Box>((a, { frame: f }) => [Math.min(a[0], f[0]), Math.min(a[1], f[1]), Math.max(a[2], f[2]), Math.max(a[3], f[3])], [180, 90, -180, -90]));
 export const BOX = city.box;
+/** The box around the pins; null with none. */
+export const boxOf = (pins: Pin[]): Box | null => (!pins.length ? null : pins.reduce<Box>((a, { place }) => [Math.min(a[0], place.point!.lng), Math.min(a[1], place.point!.lat), Math.max(a[2], place.point!.lng), Math.max(a[3], place.point!.lat)], [180, 90, -180, -90]));
+/** The closest the map opens at when it is framed on its pins: one pin alone keeps its surroundings. */
+export const NEAREST = 14;
 /** Where a point is in the world's square, 0 to 1 each way (Web Mercator). */
 export const mercator = (lng: number, lat: number) => ({ x: (lng + 180) / 360, y: (1 - Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI) / 2 });
 export const square = ([w, s, e, n]: Box) => ({ a: mercator(w, n), b: mercator(e, s) });

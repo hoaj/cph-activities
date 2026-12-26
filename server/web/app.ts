@@ -5,7 +5,7 @@ import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
 import { createPicture } from "./picture";
 import { ageName, cardBack, AREAS, choiceFrom, choiceLink, colorOf, kidsName, startClock, startMinute, subName, COLORS, dayLabel, dayTitle, detail, filtered, filtersOn, heading, hm, inAddressBar, inArea, inWindow, isNight, KINDS, kindChosen, meta, anyReportUrl, NO_FILTERS, notes, periodLabel, pins, placeAs, begun, pressDay, reportUrl, sections, slideAge, PARTS, slotLabel, slotSpans, SUBS, subKey, stateOf, tags, timeAt, timeNow, todayOf, toggled, toggleSlot, toggleSub, toggleWhole, weekdays, weeks, whatLabel, where, whereLabel, whereMore, type Category, type Day, type Event, type Filters, type Place, type Slot, type Time } from "./model";
-import { isDark } from "./view";
+import { boxOf, isDark, type Box, type Pin } from "./view";
 import { registerTools } from "./webmcp";
 
 const REFRESH_MS = 10 * 60_000;
@@ -1129,12 +1129,26 @@ function renderCard(pinMap: Map<string, Event[]>): void {
     if (focused !== null) ([card, ...presses].find((el) => nameOf(el) === focused) ?? presses[0])?.focus({ preventScroll: true });
   }
 }
+/** The map opens on the pins first shown; a link to an event or a place opens there instead. */
+let framed = !!(linked || linkedPlace);
+/** The box it opened on, and the areas chosen then. */
+let openedOn: { box: Box; areas: string[] } | null = null;
+function frameOnce(pins: Pin[]): void {
+  if (framed || !map || isOpen() || !(single() ? data : week?.state === "done")) return;
+  framed = true;
+  const box = boxOf(pins);
+  if (!box) return;
+  openedOn = { box, areas };
+  map.frame(box);
+}
 /** Each pin in the colour of its first event's category, with a ring when one goes on now. */
 function renderPins(pinMap: Map<string, Event[]>): void {
   const on = placeOf(eventOf(eventId))?.id ?? placeId;
   const going = (at: Event[]) => !multi() && !venue && isToday() && at.some((e) => stateOf(e, now) === "going");
   const places = placesNow();
-  map?.pins([...pinMap].map(([id, at]) => ({ place: places.get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) })));
+  const shown = [...pinMap].map(([id, at]) => ({ place: places.get(id)!, n: at.length, on: !!venue || id === on, color: colorOf(at[0]), now: going(at) }));
+  map?.pins(shown);
+  frameOnce(shown);
 }
 function render(): void {
   marks();
@@ -1294,6 +1308,8 @@ async function goLive(): Promise<void> {
       $("map").inert = false;
       // what was chosen while it loaded
       if (areas.length) map.areas(areas);
+      // areas chosen since it opened move it; those it opened with leave it at the pins
+      if (openedOn && openedOn.areas === areas) map.frame(openedOn.box);
       const p = venue?.place ?? placeOf(eventOf(eventId)) ?? (placeId ? placesNow().get(placeId) : undefined);
       if (p?.point) map.show(p, !opener?.place, PHONE.matches || venue ? 0 : 250);
       select();

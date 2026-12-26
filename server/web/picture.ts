@@ -1,16 +1,16 @@
 /** The map before it is live: a ready-made picture of it with the pins on it, so that the page is there at once. It lies over the live map until that one is drawn. */
 import { city } from "./city";
 import type { CityMap } from "./map";
-import { common, dress, isDark, mercator, PICTURED, pinButton, square, type Box, type Options, type Pin, type View } from "./view";
+import { common, dress, isDark, mercator, NEAREST, PICTURED, pinButton, square, type Box, type Options, type Pin, type View } from "./view";
 
 const PICTURES = (["phone", "desk"] as const).map((k) => ({ ...city.pictures[k], ...PICTURED[k] }));
 
 const between = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 
-/** Where the live map opens, the city within the padding, and nothing past the edge. `size`: the whole world's side in pixels; `x`, `y`: the box's top left corner in it. */
-export function opening(width: number, height: number, p: ReturnType<Options["padding"]>, max: Box) {
-  const whole = square(city.frame), edge = square(max);
-  const fit = Math.min((width - p.left - p.right) / (whole.b.x - whole.a.x), (height - p.top - p.bottom) / (whole.b.y - whole.a.y));
+/** Where the live map opens, `frame` (the city, or its pins) within the padding, no closer than NEAREST, and nothing past the edge. `size`: the whole world's side in pixels; `x`, `y`: the box's top left corner in it. */
+export function opening(width: number, height: number, p: ReturnType<Options["padding"]>, max: Box, frame: Box = city.frame) {
+  const whole = square(frame), edge = square(max);
+  const fit = Math.min(512 * 2 ** NEAREST, (width - p.left - p.right) / (whole.b.x - whole.a.x), (height - p.top - p.bottom) / (whole.b.y - whole.a.y));
   const size = Math.max(fit, width / (edge.b.x - edge.a.x), height / (edge.b.y - edge.a.y));
   const x = ((whole.a.x + whole.b.x) / 2) * fit - (p.left + width - p.right) / 2;
   const y = ((whole.a.y + whole.b.y) / 2) * fit - (p.top + height - p.bottom) / 2;
@@ -35,6 +35,7 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
   let shown = PICTURES[0]!;
   let width = 0;
   let held = false;
+  let framed = city.frame;
   const put = (id: string) => {
     const { x, y } = points.get(id)!;
     buttons.get(id)!.style.transform = `translate(${x * at.size - at.x}px, ${y * at.size - at.y}px) translate(-50%, -50%)`;
@@ -47,7 +48,7 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
     // the page may not be laid out yet; and once it is held, a sheet that moves leaves what is on the map where it was
     if (!container.clientWidth || !container.clientHeight || (held && width === container.clientWidth)) return;
     width = container.clientWidth;
-    at = opening(width, container.clientHeight, o.padding(), common().maxBounds);
+    at = opening(width, container.clientHeight, o.padding(), common().maxBounds, framed);
     const zoom = Math.log2(at.size / 512);
     container.dataset.zoom = zoom < 11 ? "far" : "mid";
     shown = PICTURES.toSorted((a, b) => Math.abs(a.zoom - zoom) - Math.abs(b.zoom - zoom))[0]!;
@@ -77,6 +78,15 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
     // in the corner, until there is a map to have it at its pin
     card() {},
     show: live,
+    frame(box: Box): void {
+      framed = box;
+      width = 0; // placed anew, also when held
+      place();
+      if (!width) return;
+      // much closer than the picture was made for it is blurry: the live map is asked for
+      const zoom = Math.log2(at.size / 512), whole = Math.log2(opening(width, container.clientHeight, o.padding(), common().maxBounds).size / 512);
+      if (zoom > shown.zoom + 1 && zoom > whole + 0.5) live();
+    },
     areas: (ids) => void (ids.length && live()),
     resize: place,
     theme: paint,
