@@ -61,24 +61,29 @@ const STREET = /\p{L}{2,}\.?\s+\d+\s?[A-Za-z]?(?![\p{L}\d])(?!\.?\s*sal)/u;
 
 const isCancelled = (r: Row): boolean => !!r.extra.cancelled || !!r.homeCancelled || saysCancelled(r.title);
 
-/** Christmas Eve, Christmas Day, New Year's Eve and New Year's Day. */
-const HOLIDAY = /-(12-24|12-25|12-31|01-01)$/;
+/** Christmas Eve, Christmas Day, Boxing Day, New Year's Eve and New Year's Day. */
+const HOLIDAY = /-(12-24|12-25|12-26|12-31|01-01)$/;
 /** By Date's getUTCDay. */
 const WEEKDAYS = ["sunday|søndag", "monday|mandag", "tuesday|tirsdag", "wednesday|onsdag", "thursday|torsdag", "friday|fredag", "saturday|lørdag"];
 
 /** These read Instagram posts, so their date may be worked out from a pattern. A venue's own listing gives its own dates. */
 const FROM_POSTS = new Set<Source>(["mato", "instagram", "polomaps"]);
 
+/** "through to December", "frem til december": the pattern is a season's, and so are its hours. */
+const SEASON = /(?<!\p{L})(?:through(?:\s+to)?|until|till|indtil|frem\s+til)\s+(?:the\s+end\s+of\s+|udgangen\s+af\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|marts|maj|juni|juli|oktober)(?!\p{L})/iu;
+
 /**
- * A date worked out from a weekly pattern (#444): from a post, on a holiday, with no start of its own, and a text that
- * says it is every week on that weekday, alone or in a list of them. The venue has announced nothing for the date.
+ * A date worked out from a weekly pattern (#444): from a post, on a holiday, and a text that says it is every week on
+ * that weekday, alone or in a list of them. The venue has announced nothing for the date. A start of its own counts as
+ * an announcement, unless the text names the season the pattern holds for (#462).
  */
 function assumed(s: Showing): boolean {
-  if (s.start || !HOLIDAY.test(s.row.date) || !FROM_POSTS.has(s.row.source)) return false;
+  const text = `${s.row.title} ${s.row.extra.text ?? s.row.extra.description ?? ""}`;
+  if (!HOLIDAY.test(s.row.date) || !FROM_POSTS.has(s.row.source) || (s.start && !SEASON.test(text))) return false;
   const day = WEEKDAYS[new Date(`${s.row.date}T12:00:00Z`).getUTCDay()]!;
   const others = "(?:(?:\\p{L}+day|\\p{L}+dag)(?:\\s*,\\s*|\\s+(?:and|og|&)\\s+))*";
   const weekly = `(?<!\\p{L})(?:weekly|every|each|recurring|hver(?:\\s+eneste)?)\\s+(?:on\\s+)?${others}(?:${day})`;
-  return new RegExp(weekly, "iu").test(`${s.row.title} ${s.row.extra.text ?? s.row.extra.description ?? ""}`);
+  return new RegExp(weekly, "iu").test(text);
 }
 
 /** What a link may be: a web address. Nothing else is shown. */

@@ -101,6 +101,31 @@ describe("an every-week event with no start of its own on a holiday", () => {
   });
 });
 
+// #462: MATO made 26 December's flea market out of an October post's «every Saturday through to December»; its season had ended
+describe("a season's every-week event on a holiday, with the season's hours", () => {
+  const market = (date: string, description: string, over: Partial<Row> = {}) =>
+    toEvents([row({ source: "mato", title: "Planted Loppetorv", venue: "Planted Plads", date, time: "11:00", endTime: "16:00", extra: { description }, ...over })], date);
+  test.each([
+    ["2026-12-26", "It runs every Saturday through to December, weather permitting."],
+    ["2026-12-26", "Every Saturday until the end of December."],
+    ["2026-12-26", "Hver lørdag frem til december."],
+    ["2026-12-31", "Each Thursday till December."],
+  ])("%s is left out: %s", (date, description) => {
+    expect(market(date, description)).toEqual([]);
+  });
+  test.each([
+    ["an ordinary day of the season", "2026-12-12", "Every Saturday through to December.", {}],
+    ["no season", "2026-12-26", "Every Saturday at the square.", {}],
+    ["no weekly pattern", "2026-12-26", "A Christmas market, open until December ends.", {}],
+    ["a venue's own listing", "2026-12-26", "Every Saturday through to December.", { source: "kultunaut" as const }],
+  ])("%s stays", (_, date, description, over) => {
+    expect(market(date, description, over)).toHaveLength(1);
+  });
+  test("Boxing Day is a holiday for an every-week event with no start too", () => {
+    expect(market("2026-12-26", "Every Saturday at the square.", { time: null, endTime: null })).toEqual([]);
+  });
+});
+
 describe("the day runs from 05:00 to 05:00", () => {
   test.each([["23:00", DAY], ["05:00", DAY], ["04:59", "2026-12-04"], ["00:00", "2026-12-04"], [null, DAY]])("%s", (time, day) => {
     expect(dayOf(DAY, time)).toBe(day);
