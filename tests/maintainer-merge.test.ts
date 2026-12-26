@@ -129,6 +129,12 @@ describe("merge", () => {
     // the issue's lock stays for the deploy's check, until maintainer/next runs again
     expect(calls()).toBe(`PUT repos/owner/repo/pulls/12/merge merge_method=squash sha=${fix} commit_title=Fix the server (#12) commit_message=Fixes #7\n`);
   });
+  test("the weekly check of the analysis stays open: Refs, and its own report ends it", () => {
+    issue(["analysis-check"]);
+    expect(merge()).toBe(0);
+    expect(calls()).toContain("commit_message=Refs #7\n");
+    expect(calls()).not.toContain("maintainer waiting");
+  });
   test.each(["collector", "pins"])("a %s issue closes itself: Refs, and it waits a day", (label) => {
     issue([label]);
     expect(merge()).toBe(0);
@@ -142,6 +148,12 @@ describe("merge", () => {
     expect(calls()).not.toContain("/merge ");
     expect(calls()).toContain("maintainer/gate: what the routine is told, checked or started by");
     expect(calls()).toContain("POST repos/owner/repo/issues/7/labels labels[]=needs-you");
+  });
+  test("the weekly check's refused change: merged by hand it closes nothing, so the maintainer is asked for a comment", () => {
+    setUp(pr({}, GATED, gated));
+    issue(["analysis-check"]);
+    expect(merge()).toBe(3);
+    expect(calls()).toContain("Write a comment here when you have");
   });
   test("main's gate judges, even with the branch that loosens it checked out", () => {
     setUp(pr({}, GATED, gated));

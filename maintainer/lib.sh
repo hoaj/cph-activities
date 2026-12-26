@@ -14,7 +14,7 @@ STATE="$HOME/.maintainer"
 WORKING=maintainer-working
 
 # A jq filter on a comment ({user: {login}, body, performed_via_github_app}): written by the maintainer by hand. Not
-# through an app (a routine writes as the maintainer through Claude's: this one, the judge), nor by the
+# through an app (a routine writes as the maintainer through Claude's), nor by the
 # collector (`<!-- cph-drift -->`, server/src/collect/issues.ts, with the maintainer's token), nor with the
 # routine's marks (`<!-- maintainer`). maintainer.yml asks the same of a comment before it starts the routine.
 human() { echo "(.user.login == \"$MAINTAINER\") and (.performed_via_github_app == null) and ((.body // \"\") | (contains(\"<!-- maintainer\") or startswith(\"<!-- cph-drift -->\")) | not)"; }

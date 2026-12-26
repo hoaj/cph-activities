@@ -3,7 +3,7 @@
 # rules of #319, marked maintainer-working. It prints one of
 #   NONE           nothing to do
 #   BUSY           another run holds the lock: an open issue it labelled maintainer-working less than 3 hours ago
-#   <n> <kind>     the issue, and whose steps it takes: drift (drift.md), crash (crash.md) or general (prompt.md);
+#   <n> <kind>     the issue, and whose steps it takes: drift (drift.md), crash (crash.md), analysis (analysis.md) or general (prompt.md);
 #                  then a line for each thing to know: the maintainer answered, its pull request is open, a run left it
 # Calling it again ends the issue handed out before (its lock goes), and hands out none twice in a session. An issue
 # taken twice without an end (ask, later, close, a merge) or a comment of the maintainer's is not taken a third time:
@@ -66,7 +66,6 @@ check() {
   has() { grep -qxF "$1" <<<"$labels"; }
   # since the label, a comment of the maintainer's own
   after() { local t; [ -n "$last" ] && t="$(since "$n" "$1")" && [[ "$last" > "$t" ]]; }
-  has analysis-judge && return 1 # the weekly judge's report
   [ -n "$peek" ] || ! grep -qxF "$n" "$STATE/seen" || return 1
   local theirs=; [ "$user" = "$MAINTAINER" ] || [ "$user" = "github-actions[bot]" ] || theirs=1
   if [ -n "$theirs" ] || has needs-you || has waiting; then
@@ -102,15 +101,18 @@ taken() {
 
 # kind: whose steps the issue takes.
 kind_for() {
-  if grep -qxF website <<<"$labels" || [ "$title" = "failed: deployment on Railway" ]; then kind=crash
+  if grep -qxF analysis-check <<<"$labels"; then kind=analysis
+  elif grep -qxF website <<<"$labels" || [ "$title" = "failed: deployment on Railway" ]; then kind=crash
   elif grep -qxF collector <<<"$labels" && [[ "$title" =~ ^collector:\ .+:\ (bug|crash|timeout|input|failed)$ ]]; then kind=crash
   elif [ "$user" = "github-actions[bot]" ] && [[ "$title" =~ ^(check:\ )?hvaskerder:[a-z0-9-]+: ]]; then kind=drift
   else kind=general; fi
 }
 
 # The order: a website that is down or a pipeline that failed (failures.yml), then the collector's and the daily check's issues, then the rest; oldest first.
+# The weekly check of the analysis comes last: nobody waits for it.
 order="$(jq -c 'map([(if (.labels | index("website") or index("pipeline")) then 0
     elif (.labels | index("collector") or index("drift")) or (.title | startswith("hvaskerder:") or startswith("check: hvaskerder:")) then 1
+    elif (.labels | index("analysis-check")) then 3
     else 2 end), .number, .]) | sort_by(.[0], .[1]) | .[] | .[2]' <<<"$all")"
 found=
 while IFS= read -r i; do

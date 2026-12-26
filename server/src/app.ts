@@ -1,4 +1,4 @@
-// The HTTP side: /healthz, the website, its events and its map, the pages for search engines (src/seo.ts), and the archive for the weekly judge. Anything else is a bare 404.
+// The HTTP side: /healthz, the website, its events and its map, the pages for search engines (src/seo.ts), and the archive for the weekly check of the analysis. Anything else is a bare 404.
 import { timingSafeEqual } from "node:crypto";
 import { send, type Asset } from "./assets";
 import { today } from "./collect/schedule";
@@ -15,7 +15,7 @@ export type AppConfig = {
   site?: Site;
   /** Without it nothing is collected here, and the events are unavailable. */
   days?: (day: string) => Asset | null;
-  /** A past day for the weekly judge (server/judge), to a request with `Authorization: Bearer <token>`. Without it, 404. */
+  /** A past day for the weekly check of the analysis (maintainer/analysis.md), to a request with `Authorization: Bearer <token>`. Without it, 404. */
   archive?: { token: string; day: (day: string) => unknown };
   /** The page for a shared address, an event's ?d=<day>&e=<id> or a place's ?p=<id>, with it in the head for a link's preview (src/seo.ts); null when it is not there. */
   shared?: (params: URLSearchParams) => Asset | null;

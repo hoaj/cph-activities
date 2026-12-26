@@ -86,7 +86,6 @@ describe("asks the maintainer", () => {
   const cases: [string, () => void, string][] = [
     ["a workflow", () => put(".github/workflows/ci.yml", "x\n"), "what the routine is told, checked or started by"],
     ["its own scripts", () => put("maintainer/merge", "x\n"), "what the routine is told, checked or started by"],
-    ["the judge", () => put("server/judge/prompt.md", "x\n"), "what the routine is told, checked or started by"],
     ["a name that ends in a line break", () => put("maintainer/x\n", "x\n"), "what the routine is told, checked or started by"],
     ["CLAUDE.md, which the next session reads", () => put("CLAUDE.md", "x\n"), "what the routine is told, checked or started by"],
     ["an AGENTS.md anywhere", () => put("server/AGENTS.md", "x\n"), "what the routine is told, checked or started by"],

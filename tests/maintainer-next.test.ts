@@ -109,9 +109,16 @@ describe("next", () => {
     comments(6, { body: "Looked at it.", at: ago(1), app: "claude" });
     expect(next().out).toBe("NONE\n");
   });
-  test("the weekly judge's report is skipped", () => {
-    open(issue(5, { labels: ["analysis-judge"] }));
+  test("the weekly check of the analysis: on its date, after everything else", () => {
+    open(issue(5, { labels: ["analysis-check", "waiting"] }), issue(9));
+    labelled(5, ["waiting", ago(48)]);
+    comments(5, { user: "hvaskerder-bot[bot]", body: `The report.\n<!-- maintainer waiting ${day(3)} -->\n\n<!-- maintainer -->`, at: ago(48) });
+    expect(next().out).toBe("9 general\n");
     expect(next().out).toBe("NONE\n");
+    writeFileSync(join(home, ".maintainer", "seen"), "");
+    comments(5, { user: "hvaskerder-bot[bot]", body: `The report.\n<!-- maintainer waiting ${day(0)} -->\n\n<!-- maintainer -->`, at: ago(48) });
+    expect(next().out).toBe("9 general\n");
+    expect(next().out).toBe("5 analysis\n");
   });
   test("needs-you waits for the maintainer's answer, then loses the label", () => {
     open(issue(5, { labels: ["needs-you"] }));
@@ -305,7 +312,34 @@ describe("the ends", () => {
     answer("issues/5", issue(5, { labels: ["collector"], title: "collector: vega: empty" }));
     expect(run("close", ["5", "x"]).code).toBe(2);
     expect(calls()).toBe("");
+    answer("issues/5", issue(5, { labels: ["analysis-check"] }));
+    expect(run("close", ["5", "x"]).code).toBe(2);
+    expect(calls()).toBe("");
     answer("issues/5", issue(5, { labels: ["website"], title: "TEST: does it start" }));
     expect(run("close", ["5", "It started."]).code).toBe(0);
+  });
+  test("report-generator: an issue on site-cli-creator that names ours, and its link on ours; not twice, and not blind", () => {
+    const theirs = join(dir, "repos/hoaj/site-cli-creator/issues?state=open&per_page=100".replace(/[^A-Za-z0-9]/g, "_"));
+    const report = () => run("report-generator", ["5", "capture: hangs", "It hangs."]);
+    const from = "Found by hvaskerder's maintainer routine on https://github.com/owner/repo/issues/5.";
+    expect(report().code).toBe(3); // site-cli-creator's issues cannot be read
+    expect(calls()).toBe("");
+    // another issue's report, and a pull request, are not ours
+    writeFileSync(theirs, JSON.stringify([{ html_url: "u/1", body: from.replace("/5.", "/55.") }, { html_url: "u/2", body: from, pull_request: {} }, { html_url: "u/3", body: null }]));
+    writeFileSync(join(dir, "gh-hook"), '[[ "$p" != repos/hoaj/* ]] || echo https://github.com/hoaj/site-cli-creator/issues/9');
+    const r = report();
+    expect([r.code, r.out]).toEqual([0, "https://github.com/hoaj/site-cli-creator/issues/9\n"]);
+    expect(calls()).toContain(`POST repos/hoaj/site-cli-creator/issues title=capture: hangs body=It hangs.\n\n${from}\n`);
+    expect(calls()).toContain("This is a fault in site-cli-creator: https://github.com/hoaj/site-cli-creator/issues/9");
+    writeFileSync(join(dir, "calls"), "");
+    writeFileSync(theirs, JSON.stringify([{ html_url: "u/9", body: `It hangs.\n\n${from}` }]));
+    comments(5, { body: "This is a fault in site-cli-creator: u/9", at: ago(1) });
+    expect(report().out).toBe("reported already: u/9\n");
+    expect(calls()).toBe("");
+    // opened, but the answer was lost before ours said so
+    comments(5);
+    expect(report().out).toBe("reported already: u/9\n");
+    expect(calls()).toContain("This is a fault in site-cli-creator: u/9");
+    expect(run("report-generator", ["5", "capture: hangs"]).code).toBe(2);
   });
 });

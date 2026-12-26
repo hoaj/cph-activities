@@ -22,7 +22,7 @@ bun install --frozen-lockfile && SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/
 
 Follow every step of `reference/fix.md` up to and including the commit, on your own branch (`claude/maintainer-<n>-<time>`), with two changes: no version bump, and the search for duplicates is `gh api 'search/issues?q=repo:hoaj/hvaskerder+in:title+"<key>"'`; close no duplicate, name it in your report. Where a step needs a person, use `capture.ts --script` with `--headless`, in a fresh `--profile` folder.
 
-- Change only `skills/<skill>/`, and there not what site-cli-creator generates (`cli/src/runtime/`, `cli/src/main.ts`, `cli/build.ts`, `install.sh`), nor `bun.lock` or the dependencies. A fault in the generated code: `maintainer/ask`, naming it as site-cli-creator's.
+- Change only `skills/<skill>/`, and there not what site-cli-creator generates (`cli/src/runtime/`, `cli/src/main.ts`, `cli/build.ts`, `install.sh`), nor `bun.lock` or the dependencies. A fault in the generated code: report it, as `prompt.md`'s *A fault in site-cli-creator* says.
 - Never weaken a check to make it pass: no field made optional or looser than what the site now sends, no Operation removed, no `dailyCheck: false`. A looser `output` schema, or a renamed or removed command or output field: `maintainer/ask`.
 - Before the pull request the skill typechecks, its tests and the root `./tests/` pass, and `check --writes` (above) passes against the live site with the Operation that drifted among those that ran (`check` also passes when it skips one). Say in the pull request what it answered.
 
