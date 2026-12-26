@@ -32,7 +32,7 @@ const cls = (c: C = {}) => ({
   room: { id: 7, name: c.room ?? "Planted Sauna", branch_id: null },
   signup_count: c.signups ?? 3,
 });
-type P = { id?: number; classes?: number; price?: number; types?: number[]; archived?: boolean; kind?: string; name?: string };
+type P = { id?: number; classes?: number; price?: number; types?: number[]; archived?: boolean; kind?: string; name?: string; until?: string };
 const pass = (p: P = {}) => ({
   id: p.id ?? 70,
   archived: p.archived ?? false,
@@ -40,12 +40,13 @@ const pass = (p: P = {}) => ({
   pass_type: p.kind ?? "fixed_count",
   number_of_classes: p.classes ?? 1,
   price: p.price ?? 125,
+  latest_valid_until_date: p.until ?? null,
   for_sale: false,
   class_types: (p.types ?? [501]).map((id) => ({ id, name: "Planted" })),
 });
 const TICKETS = [pass(), pass({ id: 71, classes: 10, price: 1095 })];
 
-/** Each studio's answers by its client id: 1172 Butchers Heat, 1671 Sidste Mole, 2294 Hitaya, 321 Innercise, 1651 Sauna Yard, 1917 Sauna Club Sydhavn. */
+/** Each studio's answers by its client id: 1172 Butchers Heat, 1671 Sidste Mole, 2294 Hitaya, 321 Innercise, 1651 Sauna Yard, 1917 Sauna Club Sydhavn, 1134 Analog Sauna. */
 type Studios = Record<string, { classes: unknown; passes?: unknown }>;
 const run = async (studios: Studios, args: Record<string, unknown>) => {
   const f = fakeFetch((req) => {
@@ -83,6 +84,7 @@ describe("event list", () => {
       ["GET", `https://api.yogo.dk/classes?client=321&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
       ["GET", `https://api.yogo.dk/classes?client=1651&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
       ["GET", `https://api.yogo.dk/classes?client=1917&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
+      ["GET", `https://api.yogo.dk/classes?client=1134&startDate=2030-12-01&endDate=2030-12-31&${populate}`],
     ]);
     expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
@@ -182,6 +184,15 @@ describe("event list", () => {
     expect(out.events).toMatchObject([{ id: "saunaclubsydhavn1-1", title: "Relax", venue: "Sauna Club Sydhavn", priceDKK: 230, priceText: "230 kr." }]);
   });
 
+  test("a ticket counts until its last day, not after: Analog Sauna's summer ticket is no price in December", async () => {
+    const passes = [pass({ name: "Enkeltbillet ", price: 180 }), pass({ id: 71, name: "Sommergus", price: 149, until: "2030-12-22" })];
+    const { out } = await run({ "1134": { classes: [cls({ id: 1 }), cls({ id: 2, date: "2030-12-23" })], passes } }, PERIOD);
+    expect(out.events).toMatchObject([
+      { id: "analogsauna-1", venue: "Analog Sauna", address: "Færgehavnsvej 35, 2150 Nordhavn", priceDKK: 149, priceText: "fra 149 kr." },
+      { id: "analogsauna-2", priceDKK: 180, priceText: "180 kr." },
+    ]);
+  });
+
   test("--query searches the title and the text", async () => {
     const body = MOLE([cls({ id: 1, name: "Banya" }), cls({ id: 2, name: "Åben sauna" })]);
     expect((await run(body, { ...PERIOD, query: "aben SAUNA" })).out.events.map((e: any) => e.id)).toEqual(["sidstesauna-2"]);
@@ -221,7 +232,7 @@ describe("helpers", () => {
   });
 
   test("single tickets: a pass for one class at a price, not archived", () => {
-    const prices = ticketPrices([pass({ types: [1, 2] }), pass({ id: 2, price: 99, types: [2] }), pass({ id: 3, classes: 10, types: [3] }), pass({ id: 4, price: 0, types: [4] }), pass({ id: 5, archived: true, types: [5] })]);
+    const prices = ticketPrices([pass({ types: [1, 2] }), pass({ id: 2, price: 99, types: [2] }), pass({ id: 3, classes: 10, types: [3] }), pass({ id: 4, price: 0, types: [4] }), pass({ id: 5, archived: true, types: [5] })], "2030-12-22");
     expect([...prices.entries()]).toEqual([[1, [125]], [2, [125, 99]]]);
   });
 });
