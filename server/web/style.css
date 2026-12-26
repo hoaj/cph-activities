@@ -109,7 +109,6 @@ a.flag { text-decoration: none; }
 .pill button:hover { background: var(--faint); }
 .pill button[aria-expanded="true"] { background: var(--tint); }
 .pill-when { min-width: 0; max-width: 230px; border-radius: 999px 0 0 999px; }
-.pill-when:has(+ [hidden]) { border-radius: 999px; }
 .pill-when svg { flex: none; }
 .pill-when span { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; }
 .pill-when b { max-width: 100%; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -157,6 +156,19 @@ a.flag { text-decoration: none; }
 .slot[aria-pressed="true"] { background: var(--tint); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
 .slot[aria-pressed="true"] span { color: var(--brand); }
 .areas { display: flex; flex-wrap: wrap; gap: 6px; }
+/* the cities, the one shown marked */
+.cities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.city { min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 15px; font-weight: 700; text-align: left; text-decoration: none; }
+.city:hover { background: var(--hover); }
+.city[aria-current] { background: var(--tint); color: var(--brand); box-shadow: inset 0 0 0 2px var(--brand); }
+.city svg { flex: none; }
+/* «⋯» on a phone: the theme and the language, each one of two, and «Meld fejl» */
+.either { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); font-size: 15px; font-weight: 600; }
+.either div { display: flex; border-radius: 999px; background: var(--soft); }
+.either button { height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: none; font-weight: 600; }
+.either button[aria-pressed="true"] { background: var(--brand); color: var(--on-brand); }
+.report-any { min-height: 44px; display: flex; align-items: center; gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.3; text-decoration: none; }
+.report-any svg { flex: none; }
 .kind { height: 38px; display: inline-flex; align-items: center; gap: 8px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 14px; font-weight: 500; }
 /* an area's number of events; none there, quieter */
 .kind small { font-size: 12px; font-weight: 600; color: var(--mute); }
@@ -249,8 +261,9 @@ li.sold .title { text-decoration: line-through; }
 /* «Vis hvor jeg er», «Zoom ud», the theme and the language, round, at the far end */
 .tool.icon, .lang { flex: none; width: 40px; justify-content: center; padding: 0; }
 a.tool { color: var(--ink); text-decoration: none; }
-/* on a phone only: the list in the map's place, and back */
-#to-list { display: none; }
+#map-tools { display: contents; }
+/* on a phone only: the list in the map's place, and back; and what has no round button of its own there */
+#to-list, #others { display: none; }
 .lang { font-size: 14px; font-weight: 700; letter-spacing: 0.02em; }
 .tool.busy, .tool:disabled { color: var(--mute); }
 .tool:disabled { background-color: var(--raised); cursor: default; }
@@ -358,16 +371,28 @@ a.tool { color: var(--ink); text-decoration: none; }
 @media (max-width: 760px) {
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
   #stage { position: absolute; inset: 0 0 calc(var(--under) - 24px); }
-  .tools { top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); }
+  /* the pill, the list and «⋯» at the top; down to over the credit, where the map's own two are */
+  .tools { top: max(12px, env(safe-area-inset-top)); bottom: 56px; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); align-items: flex-start; }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: var(--rim), 0 -6px 24px rgb(var(--shadow) / 0.14); }
   #side.slides:not(.dragged) { transition: height 0.25s ease; }
   /* all the way down the grip alone is over the map */
   #side[data-sheet="down"]:not(.dragged) #overview { visibility: hidden; }
   #grip { flex: none; display: block; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab; }
   #grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 0 auto; border-radius: 999px; background: var(--edge); }
-  #to-list { display: inline-flex; }
+  #to-list, #others { display: inline-flex; }
+  #report-any, #theme, #lang { display: none; }
+  .tool { position: relative; height: 44px; }
+  .tool.icon { width: 44px; }
+  /* one shape, in the thumb's corner */
+  #map-tools { position: absolute; right: 0; bottom: 0; display: flex; flex-direction: column; border-radius: 999px; background: var(--raised); box-shadow: var(--rim), 0 2px 10px rgb(var(--shadow) / 0.16); }
+  #map-tools .tool { background: none; box-shadow: none; }
+  #zoom-out::before { content: ""; position: absolute; top: 0; left: 10px; right: 10px; height: 1px; background: var(--line); }
   /* over the list the map's own buttons would do nothing that is seen */
-  body[data-covered] :is(#locate, #zoom-out) { display: none; }
+  body[data-covered] #map-tools { display: none; }
+  /* what comes and goes is at the end of its row, or on its own, so nothing else moves; it fades */
+  #to-list, #map-tools { transform-origin: 50% 50%; transition: opacity 0.2s, scale 0.2s, display 0.2s allow-discrete; }
+  #to-list[hidden], body[data-covered] #map-tools { opacity: 0; scale: 0.6; }
+  @starting-style { #to-list, #map-tools { opacity: 0; scale: 0.6; } }
   /* under the map, the overview alone, with its grip: the list is a drag or a button away */
   /* 20 px at the sides, as close to the card's 24 as the chips allow without a row more */
   #overview { gap: 10px; padding: 0 20px max(16px, env(safe-area-inset-bottom)); border-bottom: 0; }
@@ -397,22 +422,13 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* a long name breaks over two lines rather than being cut, with as much room above and below as one line has; its count at the right */
   #side:not([data-view="list"]) .field .chip { min-width: 0; height: auto; min-height: calc(var(--chip-h) + 2px); padding-block: calc((var(--chip-h) + 2px - 1.15em) / 2); padding-inline: 14px 12px; border-radius: 22px; white-space: normal; line-height: 1.15; text-align: left; }
   #side:not([data-view="list"]) .field .chip small { margin-left: auto; }
-  /* small round buttons, so the pill and six of them fit side by side: 32 px on a wide phone, 27 px at 360 px */
-  .tools { --round: clamp(26px, 7.4vw, 32px); gap: 4px; }
-  .tool { position: relative; height: var(--round); }
-  .tool.icon, .lang { width: var(--round); }
-  /* pressed also a little outside: a finger is wider than they are */
-  .tool::after { content: ""; position: absolute; inset: -8px -2px; }
-  .lang { font-size: 12px; }
-  .tool svg { width: 17px; height: 17px; }
-  .pill { height: 42px; max-width: 172px; }
-  .pill button { padding: 0 8px 0 clamp(10px, 3.6vw, 14px); gap: 7px; }
-  .pill .pill-where { width: clamp(36px, 10.8vw, 42px); padding: 0; justify-content: center; }
+  .pill { height: 44px; }
+  .pill button { padding: 0 8px 0 16px; }
+  .pill .pill-where { width: 44px; padding: 0; justify-content: center; }
   .pill-where svg { width: 21px; height: 21px; }
   .pill-when { max-width: none; }
-  /* as large as the room beside the round buttons lets them be: full at 390 px, smaller on a narrower phone */
-  .pill-when b { font-size: clamp(13px, 3.85vw, 15px); }
-  .pill-when small { font-size: clamp(11px, 3.1vw, 12.5px); }
+  .pill-when b { font-size: 15px; }
+  .pill-when small { font-size: 12.5px; }
   .pill-where i { top: 1px; right: 1px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 10px; line-height: 15px; }
   /* on a phone the pill's words have the room: its shape says what it is */
   .pill-when svg { display: none; }
@@ -448,20 +464,14 @@ a.tool { color: var(--ink); text-decoration: none; }
   #panel .card:has(.bar.solo) .spot { padding-right: 128px; }
   #panel .body h2 { font-size: 28px; }
   #credit { bottom: 24px; max-width: min(100%, 320px); }
+  /* unfolded it is as high as the map's own buttons, so it is beside them */
+  #credit[open] { right: 68px; max-width: min(100% - 68px, 320px); }
   #credit summary { display: block; list-style: none; cursor: pointer; text-align: right; }
   #credit summary::-webkit-details-marker { display: none; }
   #credit[open] summary { display: none; }
 }
-/* the smallest phones, under 360 px: a tighter pill, so its words still fit beside six round buttons */
-@media (max-width: 359px) {
-  .tools { --round: 24px; gap: 2px; }
-  .pill button { padding: 0 6px 0 10px; }
-  .pill .pill-where { width: 32px; }
-  .lang { font-size: 11px; }
-  .tool svg { width: 15px; height: 15px; }
-}
 @keyframes sheet-up { from { transform: translateY(100%); } }
-@media (prefers-reduced-motion: reduce) { #pop.sheet { animation: none !important; } #side { transition: none !important; } #searchbar *, #searchbar ~ #results { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #pop.sheet { animation: none !important; } #side { transition: none !important; } #searchbar *, #searchbar ~ #results { animation: none !important; } #to-list, #map-tools { transition: none !important; } }
 /* a short phone: smaller chips, so that the map has room above the overview */
 @media (max-width: 760px) and (max-height: 700px) {
   #overview { gap: 8px; padding: 0 16px max(12px, env(safe-area-inset-bottom)); }

@@ -14,6 +14,7 @@ import { fetchDay, type DayFetch } from "../src/collect/fetch-day";
 import { filerFor, issueTitle, type FailureReport } from "../src/collect/issues";
 import { createShared } from "../src/seo";
 import { startServer } from "../src/server";
+import { cityPage } from "../src/site";
 import { asset } from "../src/assets";
 import { Store } from "../src/store";
 import { DAY, row } from "./events/helpers";
@@ -83,6 +84,15 @@ test("each city has all that the page and the collector ask of one", () => {
   for (const host of ["hvaskerder-production.up.railway.app", "localhost", "constructor.hvaskerder.dk", "__proto__.hvaskerder.dk"]) expect(cityAt(host)).toBe(KBH);
   // Copenhagen's events stay where they were before there were more cities
   expect([dirOf("/data", KBH), dirOf("/data", SVENDBORG)]).toEqual(["/data", "/data/svendborg"]);
+});
+
+test("a city's page has every city to go to, by its name in both languages", () => {
+  const drawn = { areas: "", stations: "", lines: "" };
+  for (const city of Object.values(cities)) {
+    const page = cityPage(city, drawn, () => "");
+    expect(page.id).toBe(city.id);
+    expect(page.cities).toEqual(CITY_IDS.map((id) => ({ id, name: { da: cities[id].words.da.name, en: cities[id].words.en.name }, url: `https://${id}.hvaskerder.dk/` })));
+  }
 });
 
 test("each address answers with its own city's page and events", async () => {
