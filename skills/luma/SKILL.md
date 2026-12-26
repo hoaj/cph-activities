@@ -16,7 +16,7 @@ description: "Use when the user asks for a meetup, a talk, a free social run (Ka
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `luma event list` | `[--from <from>]` first date an event starts on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event starts on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title or the text (any case, accents ignored)<br>`[--include-cancelled]` also events whose title says they are cancelled<br>`[--limit <n>]` most events to return (default 40) | Events on Luma in Copenhagen and Frederiksberg on a day or period, soonest first: Luma's Copenhagen page (meetups, talks, social runs, quizzes) and the calendars of Kani bakery (Kani Runners on Tuesday mornings), Dear World (runs, quizzes, bar nights) and Zoku Copenhagen; each event with start, end, place, price, text and its Luma page; not online events, nor ones only for members |
+| `luma event list` | `[--from <from>]` first date an event starts on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event starts on, YYYY-MM-DD (default: the same as --from)<br>`[--city <kbh>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--query <query>]` words that must all be in the title or the text (any case, accents ignored)<br>`[--include-cancelled]` also events whose title says they are cancelled<br>`[--limit <n>]` most events to return (default 40) | Events on Luma in Copenhagen and Frederiksberg on a day or period, soonest first: Luma's Copenhagen page (meetups, talks, social runs, quizzes) and the calendars of Kani bakery (Kani Runners on Tuesday mornings), Dear World (runs, quizzes, bar nights) and Zoku Copenhagen; each event with start, end, place, price, text and its Luma page; not online events, nor ones only for members |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -61,7 +61,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Registering for an event or buying a ticket: never. Give the user the `url`.
-- Events outside Copenhagen and Frederiksberg, online events, or events only for members of a calendar: the CLI leaves them out.
+- Events outside Copenhagen and Frederiksberg, online events, or events only for members of a calendar: the CLI leaves them out. `--city` takes no other city, since Luma has a page for no other Danish one.
 - Other running clubs and runs: use `cykom event list`, `parkrun event list` or `kulturkbh event list` too (Founders Running Club, also on Luma, reaches the map through kulturkbh).
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.

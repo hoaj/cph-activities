@@ -1,4 +1,4 @@
-// The Zod shape of one entry in Luma's lists (the Copenhagen page's and a calendar's), only what the command reads.
+// The Zod shape of one entry in Luma's lists (a city's page's and a calendar's), only what the command reads.
 import { z } from "zod";
 import { copenhagen } from "./events";
 

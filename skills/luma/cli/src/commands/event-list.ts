@@ -1,9 +1,10 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listPlaceEvents from "../operations/listPlaceEvents";
 import listCalendarItems from "../operations/listCalendarItems";
 import getEvent from "../operations/getEvent";
-import { CALENDARS, DISCOVER_PLACE, MAX_PAGES, candidates, copenhagen, isRealDate, matches, membersOnly, withDetail, type Entry, type Row } from "../lib/events";
+import { LISTS, MAX_PAGES, candidates, copenhagen, isRealDate, matches, membersOnly, withDetail, type Entry, type Row } from "../lib/events";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD").refine(isRealDate, "no such date");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
@@ -38,6 +39,7 @@ export default defineCommand({
   args: z.object({
     from: isoDate.optional().describe("first date an event starts on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date an event starts on, YYYY-MM-DD (default: the same as --from)"),
+    city: z.enum(citiesOf(LISTS)).default("kbh").describe(CITY_HELP),
     query: z.string().optional().describe("words that must all be in the title or the text (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also events whose title says they are cancelled"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
@@ -65,10 +67,11 @@ export default defineCommand({
       }
       stopped = true;
     };
-    await read((cursor) => call(listPlaceEvents, { place: DISCOVER_PLACE, cursor }));
-    for (const cal of CALENDARS) await read((cursor) => call(listCalendarItems, { calendar: cal.id, cursor }));
+    const { place, calendars } = LISTS[args.city]!;
+    await read((cursor) => call(listPlaceEvents, { place, cursor }));
+    for (const cal of calendars) await read((cursor) => call(listCalendarItems, { calendar: cal.id, cursor }));
 
-    const { rows, unreadable } = candidates(entries, { today: now, from, to, includeCancelled: args.includeCancelled });
+    const { rows, unreadable } = candidates(entries, { today: now, from, to, city: args.city, includeCancelled: args.includeCancelled });
     // One request per event for its text and its tickets, only for the period's events, and no more than the limit needs.
     const events: Row[] = [];
     let checked = 0;
