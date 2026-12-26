@@ -149,6 +149,12 @@ describe("merge", () => {
     expect(calls()).toContain("maintainer/gate: what the routine is told, checked or started by");
     expect(calls()).toContain("POST repos/owner/repo/issues/7/labels labels[]=needs-you");
   });
+  test("the weekly check's refused change: merged by hand it closes nothing, so the maintainer is asked for a comment", () => {
+    setUp(pr({}, GATED, gated));
+    issue(["analysis-check"]);
+    expect(merge()).toBe(3);
+    expect(calls()).toContain("Write a comment here when you have");
+  });
   test("main's gate judges, even with the branch that loosens it checked out", () => {
     setUp(pr({}, GATED, gated));
     git(repo, "checkout", "-q", GATED);

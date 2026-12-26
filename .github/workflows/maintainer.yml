@@ -2,7 +2,7 @@
 # through its API trigger: on an issue the maintainer or the repo's automation opens, on the maintainer's own comment,
 # and every hour when an issue waits (an issue that github.token files starts no workflow). Nobody else's issue or
 # comment starts it; the maintainer adopts one by commenting on it. The routine writes as hvaskerder-bot
-# (maintainer-says.yml), the other routines as the maintainer, through Claude's GitHub app, and the collector with their token: a comment made through an app, or with the routine's mark
+# (maintainer-says.yml), any other Claude session as the maintainer, through Claude's GitHub app, and the collector with their token: a comment made through an app, or with the routine's mark
 # (`<!-- maintainer`) or the collector's, is not the maintainer's.
 name: maintainer
 

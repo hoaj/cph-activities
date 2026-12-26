@@ -1,6 +1,6 @@
 # The weekly check of the analysis
 
-The open issue labelled `analysis-check` (kind `analysis`). Nobody reported a fault: you look for them. A cheap LLM reads each event (category and the kind inside it, for kids, minimum age, adults only, free, lowest price, language, outdoors, who may go: `access`, of which `belongs` is `open`). Its prompt is `PROMPT` in `server/src/analyse/index.ts`. You grade last week's answers and, only when the prompt is the cause of a pattern of mistakes and a better prompt is shown to do better, change the prompt in a pull request and merge it. `prompt.md`'s limits and its scripts hold here too; the issue is never closed: it ends with your report and waits for next week (step 6).
+The open issue labelled `analysis-check` (kind `analysis`). Nobody reported a fault: you look for them. A cheap LLM reads each event (category and the kind inside it, for kids, minimum age, adults only, free, lowest price, language, outdoors, who may go: `access`, of which `belongs` is `open`). Its prompt is `PROMPT` in `server/src/analyse/index.ts`. You grade last week's answers and, only when the prompt is the cause of a pattern of mistakes and a better prompt is shown to do better, change the prompt in a pull request and merge it. `prompt.md`'s limits and its scripts hold here too; the issue is never closed: it ends with your report and waits for next week (step 6). Handed out with `answered:`, it is the maintainer's comment that brings it back, not the week: do what it asks, finish an open pull request of an earlier run (step 5), and end it with `maintainer/later` until the same Monday as before, without grading again.
 
 ## Rules
 
@@ -19,7 +19,7 @@ curl -fsS -H "Authorization: Bearer $ARCHIVE_TOKEN" "https://kbh.hvaskerder.dk/a
 
 Each is a JSON array of `{ title, start, sources, input, analysis, current }`: `input` is exactly what the model read, `analysis` its answer (null when never asked), and `current` whether that answer is under today's `PROMPT_VERSION`. Keep files outside the repo (`/tmp/analysis`). If `ARCHIVE_TOKEN` is unset or any request does not answer 200 (401: wrong token; 404: the server has none), stop and `maintainer/ask`: an empty day is `[]` with 200.
 
-The pool is the events with an analysis and `current` true, one per distinct `input`. Count, per day: events, analysed, current. Fewer than 50 in the pool: report and stop.
+The pool is the events with an analysis and `current` true, one per distinct `input`. Count, per day: events, analysed, current. Fewer than 50 in the pool: go to step 6 with no change.
 
 ## 2. Sample and grade
 

@@ -333,8 +333,13 @@ describe("the ends", () => {
     expect(calls()).toContain("This is a fault in site-cli-creator: https://github.com/hoaj/site-cli-creator/issues/9");
     writeFileSync(join(dir, "calls"), "");
     writeFileSync(theirs, JSON.stringify([{ html_url: "u/9", body: `It hangs.\n\n${from}` }]));
+    comments(5, { body: "This is a fault in site-cli-creator: u/9", at: ago(1) });
     expect(report().out).toBe("reported already: u/9\n");
     expect(calls()).toBe("");
+    // opened, but the answer was lost before ours said so
+    comments(5);
+    expect(report().out).toBe("reported already: u/9\n");
+    expect(calls()).toContain("This is a fault in site-cli-creator: u/9");
     expect(run("report-generator", ["5", "capture: hangs"]).code).toBe(2);
   });
 });

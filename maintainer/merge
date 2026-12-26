@@ -51,10 +51,14 @@ while :; do
   git fetch -q origin +refs/heads/main:refs/remotes/origin/main "+refs/heads/$ref:refs/remotes/origin/$ref" || { pause "fetching the branch"; continue; }
   [ "$(git rev-parse "origin/$ref")" = "$head" ] || { pause "the branch to settle"; continue; }
   verdict="$(python3 -I maintainer/gate . origin/main "$head")" || verdict="the change could not be read"
-  [ -z "$verdict" ] || stop "Pull request #$pr changes what I may not merge myself:
+  if [ -n "$verdict" ]; then
+    # merged by hand it closes every other issue; this one stays open, and waits for a word
+    word=; ! gh api "repos/$REPO/issues/$n" --jq '.labels[].name' | grep -qx analysis-check || word=" Write a comment here when you have: the weekly check waits for it."
+    stop "Pull request #$pr changes what I may not merge myself:
 $(sed 's/^/- /' <<<"$verdict")
 
-Merge it yourself if it is right, or tell me what to change."
+Merge it yourself if it is right, or tell me what to change.$word"
+  fi
   checks="$(gh api "repos/$REPO/commits/$head/check-runs?per_page=100" --jq '.check_runs
     | if any(.[]; .status != "completed") then "pending"
       elif any(.[]; .conclusion as $c | ["success", "skipped", "neutral"] | index($c) | not)

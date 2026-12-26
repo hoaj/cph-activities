@@ -58,7 +58,7 @@ What an issue comes down to can be a fault of the generator's own: the code it g
 1. Be sure it is the generator's: name the file under `/home/user/site-cli-creator/skills/site-cli-creator/`, and show it there. A site that changed or one skill's own code is not.
 2. Look for it among the open ones: `gh api 'repos/hoaj/site-cli-creator/issues?state=open&per_page=100' --jq '.[] | "\(.html_url) \(.title)"'`. There already: use that link, and report nothing.
 3. Write it as steps 1, 2 and 4 of `/home/user/site-cli-creator/skills/site-cli-creator-feedback/SKILL.md` say: the facts, the redaction (that repo is public; no raw log, no token, cookie or person's data), the headings. The maintainer has said yes to your filing it, so skip its question to the user. A hole that lets a token or a session leak is never written in an issue, there or here: `maintainer/ask` that the maintainer reads this session's report.
-4. `maintainer/report-generator <n> "<title>" "<body>"` opens it, links the two and prints the link.
+4. `maintainer/report-generator <n> "<title>" "<body>"` opens it, links the two and prints the link. One report for each issue here: a second fault goes into the same one.
 
 Then end the issue here. Fixed in the skill's own code all the same: the pull request. Nothing to do here before the generator is fixed: `maintainer/later <n> <in 14 days> "Waits for <link>"`; when it comes back and the generator's issue is still open, `maintainer/ask`.
 
@@ -66,7 +66,7 @@ Then end the issue here. Fixed in the skill's own code all the same: the pull re
 
 Exactly one of:
 
-- a merged pull request (`maintainer/merge` exits 0). `maintainer/merge` keeps the issue's lock until you run `maintainer/next` again, so check the deploy before that;
+- a merged pull request (`maintainer/merge` exits 0). Not for the weekly check of the analysis, which stays open: after its merge comes `maintainer/later`, with the report. `maintainer/merge` keeps the issue's lock until you run `maintainer/next` again, so check the deploy before that;
 - `maintainer/close <n> "<reason>"`: the reason as a comment, then closed. Never a `collector`, `website` or `pins` issue (they close themselves once the subject works again), nor the `analysis-check` one (it comes back each week); the script refuses, except a `TEST:` one;
 - `maintainer/later <n> <YYYY-MM-DD> "<why>"`, a date after today (UTC): the label `waiting`; `maintainer/next` hands it out again on that date, or once the maintainer comments;
 - `maintainer/ask <n> "<one plain question>"`: one question the maintainer can answer in a sentence, with what you found and what you would do; the label `needs-you`, assigned to them. Their comment starts the routine again.
