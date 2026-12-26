@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, setSystemTime, test } from "bu
 import { Client } from "../src/runtime/call";
 import { Failure } from "../src/runtime/envelope";
 import eventList from "../src/commands/event-list";
-import { cancelledRuns, parseDate, rosterDates } from "../src/lib/events";
+import { cancelledRuns, EVENTS, parseDate, rosterDates } from "../src/lib/events";
 import site from "../src/site";
 import { fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
 
@@ -147,6 +147,21 @@ describe("event list", () => {
       expect(out).toMatchObject({ complete: false, total: 16 });
       expect(out.events).toHaveLength(5);
     });
+  });
+
+  test("--city: only that city's parkruns are read; a city with none is refused", async () => {
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+    EVENTS.svendborg = [{ slug: "planted", title: "Planted parkrun", venue: "Planted Park", address: null, point: { lat: 55.06, lng: 10.61 } }];
+    try {
+      const f = fakeFetch((req) => (req.url.endsWith("/cancellations/") ? html(NONE) : roster(DATES)));
+      const c = new Client(site, makeDeps(f.fetch, home.dir).deps, { confirm: false });
+      const args = { ...(eventList.args as any).parse({ from: "2026-12-19" }), city: "svendborg" };
+      const out = (await eventList.run(args, { call: (op, vars) => c.call(op, vars), session: { ids: {} }, note: () => {} })) as any;
+      expect(out.events).toMatchObject([{ id: "planted-2026-12-19", area: "svendborg" }]);
+      expect(f.calls.map((r) => new URL(r.url).pathname)).toEqual(["/cancellations/", "/planted/futureroster/"]);
+    } finally {
+      delete EVENTS.svendborg;
+    }
   });
 
   test("a roster page with no roster table is Drift", async () => {
