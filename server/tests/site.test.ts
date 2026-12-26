@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CITY_IDS } from "../../skills/cities";
 import { tag } from "../cities/kbh/map.json";
 import { asset, send } from "../src/assets";
 import { createLogger } from "../src/log";
@@ -16,6 +17,7 @@ let server: ReturnType<typeof startServer>;
 let base: string;
 
 beforeAll(async () => {
+  for (const id of CITY_IDS) mkdirSync(join(maps, id), { recursive: true });
   mkdirSync(join(map, "fonts", "Planted Sans"), { recursive: true });
   writeFileSync(join(map, "copenhagen.pmtiles"), tiles);
   writeFileSync(join(map, "fonts", "Planted Sans", "0-255.pbf"), "PBF");

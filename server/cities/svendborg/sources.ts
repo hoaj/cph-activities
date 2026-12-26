@@ -12,7 +12,7 @@ import teaterbilletter from "../../src/collect/sources/teaterbilletter";
 import tophaandbold from "../../src/collect/sources/tophaandbold";
 import yogo from "../../src/collect/sources/yogo";
 
-export default {
+const ALL = {
   // venues and organisers
   yogo,
   quizforliv,
@@ -26,3 +26,4 @@ export default {
   kultunaut,
   loppemarkeder,
 };
+export default ALL;

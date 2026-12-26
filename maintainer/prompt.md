@@ -35,7 +35,7 @@ Follow `maintainer/analysis.md`.
 
 ### general: everything else
 
-The collector's `empty`, `drift`, `network` and `session` issues, the maintainer's own bugs and features, reported events (`event-report`: fix the kind, not the one event, as `server/README.md`'s *After a fix* says), and issues the maintainer adopted.
+The collector's `empty`, `drift`, `network` and `session` issues, the maintainer's own bugs and features, reported events (`event-report`, whose first line, `**By:**`, names the city's page it is from: fix the kind, not the one event, as `server/README.md`'s *After a fix* says), and issues the maintainer adopted.
 
 An issue labelled `pipeline` (`failed: …`, from `failures.yml`) is a workflow on main that failed. Read the run's whole log (`gh api repos/hoaj/hvaskerder/actions/runs/<id>/jobs`, then `actions/jobs/<id>/logs`), and find the cause. A fault of ours: fix it as below, or revert the merge that brought it when the fix is not quick. A passing hiccup (GitHub or a site did not answer): `maintainer/close` with the cause when a later run worked, else `maintainer/later` until tomorrow: the next run that works closes the issue by itself, but not one where `browser-tests` failed: most runs on main skip those, so close it yourself when they have passed.
 
