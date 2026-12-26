@@ -1,5 +1,5 @@
-/** Which of the eleven areas a point is in (hoaj/hvaskerder#67): data/areas.geojson, the full boundaries. */
-import { readFileSync } from "node:fs";
+/** Which of its city's areas a point is in (hoaj/hvaskerder#67): cities/<city>/areas.geojson, the full boundaries. */
+import type { City } from "../../cities/city";
 import type { Point } from "../collect/types";
 
 export type AreaId = string;
@@ -8,10 +8,11 @@ interface Area {
   id: AreaId;
   polygons: Ring[][];
 }
-const AREAS: Area[] = JSON.parse(readFileSync(new URL("../../data/areas.geojson", import.meta.url), "utf8")).features.map((f: any) => ({
-  id: f.properties.id,
-  polygons: f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates,
-}));
+const read = new Map<City, Area[]>();
+const areasOf = (city: City): Area[] => {
+  if (!read.has(city)) read.set(city, city.areas.features.map((f) => ({ id: f.properties.id, polygons: f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates })));
+  return read.get(city)!;
+};
 
 /** How far from every area a point may be and still belong to the nearest: a quay, a jetty, a boat. */
 const NEAR_METRES = 100;
@@ -36,12 +37,13 @@ function toSegment(p: Point, a: number[], b: number[]): number {
   return Math.hypot(ax + t * dx, ay + t * dy);
 }
 
-/** Null outside the two municipalities. On a shared border, the first. */
-export function areaOf(p: Point): AreaId | null {
-  for (const a of AREAS) if (a.polygons.some(([outer, ...holes]) => inRing(p, outer!) && !holes.some((h) => inRing(p, h)))) return a.id;
+/** Null outside the city. On a shared border, the first. */
+export function areaOf(city: City, p: Point): AreaId | null {
+  const areas = areasOf(city);
+  for (const a of areas) if (a.polygons.some(([outer, ...holes]) => inRing(p, outer!) && !holes.some((h) => inRing(p, h)))) return a.id;
   let nearest: AreaId | null = null;
   let best = NEAR_METRES;
-  for (const a of AREAS) {
+  for (const a of areas) {
     for (const ring of a.polygons.flat()) {
       for (let i = 1; i < ring.length; i++) {
         const d = toSegment(p, ring[i - 1]!, ring[i]!);

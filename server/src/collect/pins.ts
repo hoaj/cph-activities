@@ -1,7 +1,8 @@
 /**
  * The places of the 14 days' events that have no pin, kept in one GitHub issue for the maintainer routine, which looks
- * them up and adds them to data/places.json. The issue follows the list, and closes when it is empty.
+ * them up and adds them to the city's places.json. The issue follows the list, and closes when it is empty.
  */
+import type { City } from "../../cities/city";
 import { analysesOf } from "../api";
 import { days } from "../clock";
 import { inTable, placedDay } from "../places";
@@ -15,7 +16,7 @@ const LISTED = 40;
 const EXAMPLES = 3;
 
 export interface MissingPin {
-  /** The house's key, as data/places.json has it. */
+  /** The house's key, as places.json has it. */
   key: string;
   name: string;
   events: { day: string; url: string }[];
@@ -43,7 +44,7 @@ export async function missingPins(store: Store, first: string, analysed: boolean
         const q = placeQuery(row);
         return q ? [{ row, q }] : [];
       });
-      if (houses.some(({ row, q }) => inTable(row, q) === null)) return;
+      if (houses.some(({ row, q }) => inTable(store.city, row, q) === null)) return;
       const told = houses.filter(({ row }) => maySend(row));
       if (!told.length || told.some(({ q }) => !known.has(q.key))) return; // not to be told, or still to be asked for
       const { q, row } = told[0]!;
@@ -60,14 +61,14 @@ export async function missingPins(store: Store, first: string, analysed: boolean
 const code = (s: string) => `\`${s.replace(/[`\s]+/g, " ").trim().slice(0, 120)}\``;
 
 /** Null when there is none: the issue closes. No time in it: the same list is the same text. */
-export const pinsBody = (missing: MissingPin[]): string | null =>
+export const pinsBody = (city: City, missing: MissingPin[]): string | null =>
   !missing.length ? null : [
     "These places have events on the website in the next 14 days, but no pin on the map: neither the source nor OpenStreetMap gave a point.",
     "",
     ...missing.slice(0, LISTED).map((m) => `- ${code(m.key)}: ${code(m.name)}: ${m.events.slice(0, EXAMPLES).map((e) => `${e.day} <${e.url}>`).join(", ")}`),
     ...(missing.length > LISTED ? [`- and ${missing.length - LISTED} more, listed as these are placed`] : []),
     "",
-    "For each, find the address (the event's page, the venue's own site), look its point up, and add it to `server/data/places.json`, as `server/README.md` says under Places:",
+    "For each, find the address (the event's page, the venue's own site), look its point up, and add it to `server/cities/${city.id}/places.json`, as `server/README.md` says under Places:",
     "",
     "- found: `{ \"key\": \"n:the name\", \"name\": \"Venue, Street 1\", \"lat\": 55.67, \"lng\": 12.56 }`. Never guess: the address must be this venue's, in this city;",
     "- no one place (several branches, moves about, outside the map), or no address to be found: `{ \"key\": \"n:the name\", \"none\": \"why\" }`, and it is not listed again.",

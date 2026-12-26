@@ -1,7 +1,7 @@
 /** What the website asks for: one day, whole (hoaj/hvaskerder#70, #89). Types only are the browser's too. */
 import { addDays, days } from "../clock";
 import { today } from "../collect/schedule";
-import { SOURCES, type Source } from "../collect/types";
+import { sourcesOf, type Source } from "../collect/types";
 import { keysOf, upgraded, type Analysis } from "../analyse";
 import type { Event as Built } from "../events";
 import { placedDay, type Place, type PlacedDay } from "../places";
@@ -56,7 +56,7 @@ function makeDay(store: Store, day: string): Day {
   const placeById = new Map(places.map((p) => [p.id, p]));
   return {
     day,
-    collectedAt: SOURCES.map((source) => ({ source, ...(age.get(source) ?? { at: null, ok: false }) })),
+    collectedAt: sourcesOf(store.city).map((source) => ({ source, ...(age.get(source) ?? { at: null, ok: false }) })),
     places,
     // what the analysis says does not belong (a course over weeks, aid, a closed meeting) is not served; its id is counted all the same, so the others' stay
     events: events.flatMap(({ title, start, end, price, soldOut, description, home, links, rows, venue }, i) => {

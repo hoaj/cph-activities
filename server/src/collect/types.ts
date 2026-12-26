@@ -1,7 +1,7 @@
 /** Shared types: a source's name and the normalised Item. */
 import type { SourceName } from "./sources";
 
-export { SOURCES } from "./sources";
+export { SOURCES, sourcesOf } from "./sources";
 export type Source = SourceName;
 
 export const AUDIENCES = ["børn", "unge", "voksne"] as const;

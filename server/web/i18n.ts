@@ -1,17 +1,31 @@
 /** The page's own words in Danish and English. What a source says stays in its own language. */
 export type Lang = "da" | "en";
 
+/** How a language speaks of the page's city (server/cities): what names it takes one of these. */
+export interface CityWords {
+  /** The word in its address, as it is written: "kbh". */
+  short: string;
+  /** "København" */
+  name: string;
+  /** "i København" */
+  at: string;
+  /** All that the page has: "i København og på Frederiksberg" */
+  around: string;
+  /** Whose its areas are; a city without areas has none. */
+  districts?: string;
+}
+
 export const da = {
   locale: "da-DK",
-  title: "kbh, hva' sker der",
-  description: "Hvad sker der i København i dag og de næste 13 dage? Koncerter, teater, udstillinger, markeder, foredrag og meget mere, samlet fra byens kalendere og vist på et kort.",
+  title: (c: CityWords) => `${c.short}, hva' sker der`,
+  description: (c: CityWords) => `Hvad sker der ${c.at} i dag og de næste 13 dage? Koncerter, teater, udstillinger, markeder, foredrag og meget mere, samlet fra byens kalendere og vist på et kort.`,
   /** The pages made on the server (src/seo.ts), by path: each one's title. */
   landings: {
-    "i-dag": "Hvad sker der i København i dag",
-    "i-morgen": "Hvad sker der i København i morgen",
-    "weekend": "Hvad sker der i København i weekenden",
-    "gratis": "Gratis arrangementer i København",
-    "for-boern": "Ting at lave med børn i København",
+    "i-dag": (c: CityWords) => `Hvad sker der ${c.at} i dag`,
+    "i-morgen": (c: CityWords) => `Hvad sker der ${c.at} i morgen`,
+    "weekend": (c: CityWords) => `Hvad sker der ${c.at} i weekenden`,
+    "gratis": (c: CityWords) => `Gratis arrangementer ${c.at}`,
+    "for-boern": (c: CityWords) => `Ting at lave med børn ${c.at}`,
   },
   other: { lang: "en", short: "EN", name: "English" },
   today: "I dag",
@@ -45,12 +59,12 @@ export const da = {
   share: "Del",
   copied: "Link kopieret",
   unnamed: "Sted uden navn",
-  mapTitle: "Kort over København",
+  mapTitle: (c: CityWords) => `Kort over ${c.name}`,
   findMe: "Vis hvor jeg er",
   notFound: "Din placering kan ikke findes",
   pin: (n: number) => `${n} ${n === 1 ? "begivenhed" : "begivenheder"}`,
   credit: "© OpenStreetMap m.fl.",
-  districts: "Bydele: Københavns Kommune (CC BY)",
+  districts: (c: CityWords) => c.districts ?? "",
   border: "Kommunegrænse: Klimadatastyrelsen, DAGI (CC BY 4.0)",
   and: "og",
   free: "gratis",
@@ -169,14 +183,14 @@ export const da = {
 
 export const en: typeof da = {
   locale: "en-GB",
-  title: "kbh, hva' sker der",
-  description: "What's on in Copenhagen today and the next 13 days? Concerts, theatre, exhibitions, markets, talks and more, gathered from the city's calendars and shown on a map.",
+  title: (c) => `${c.short}, hva' sker der`,
+  description: (c) => `What's on ${c.at} today and the next 13 days? Concerts, theatre, exhibitions, markets, talks and more, gathered from the city's calendars and shown on a map.`,
   landings: {
-    "i-dag": "What's on in Copenhagen today",
-    "i-morgen": "What's on in Copenhagen tomorrow",
-    "weekend": "What's on in Copenhagen this weekend",
-    "gratis": "Free events in Copenhagen",
-    "for-boern": "Things to do with kids in Copenhagen",
+    "i-dag": (c) => `What's on ${c.at} today`,
+    "i-morgen": (c) => `What's on ${c.at} tomorrow`,
+    "weekend": (c) => `What's on ${c.at} this weekend`,
+    "gratis": (c) => `Free events ${c.at}`,
+    "for-boern": (c) => `Things to do with kids ${c.at}`,
   },
   other: { lang: "da", short: "DA", name: "Dansk" },
   today: "Today",
@@ -208,12 +222,12 @@ export const en: typeof da = {
   share: "Share",
   copied: "Link copied",
   unnamed: "Unnamed place",
-  mapTitle: "Map of Copenhagen",
+  mapTitle: (c) => `Map of ${c.name}`,
   findMe: "Show where I am",
   notFound: "Your location cannot be found",
   pin: (n) => `${n} ${n === 1 ? "event" : "events"}`,
   credit: "© OpenStreetMap et al.",
-  districts: "Districts: City of Copenhagen (CC BY)",
+  districts: (c) => c.districts ?? "",
   border: "Municipal border: Klimadatastyrelsen, DAGI (CC BY 4.0)",
   and: "and",
   free: "free",

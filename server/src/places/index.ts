@@ -2,9 +2,9 @@
  * Places: where each event is held (hoaj/hvaskerder#70, #88). A row's point is its source's own, else the
  * hand-made table's, else what the store has for its house. `findPlaces` fills the store.
  */
-import { readFileSync } from "node:fs";
+import type { City } from "../../cities/city";
 import { PAGED } from "../collect/pages";
-import type { Point, Source } from "../collect/types";
+import { sourcesOf, type Point, type Source } from "../collect/types";
 import { toEvents, type Event, type Row } from "../events";
 import { HOUSE_METRES, metres } from "../events/merge";
 import { inScope } from "../events/scope";
@@ -14,37 +14,27 @@ import { areaOf, type AreaId } from "./areas";
 import { geocode, type Found } from "./geocode";
 import { maySend, nameQuery, placeQuery, readAddress, type PlaceQuery } from "./query";
 
-interface Entry {
-  key: string;
-  /** Only for this source's rows: a name that another house has too. */
-  source?: Source;
-  lat?: number;
-  lng?: number;
-  /** Instead of a point: why it has none (several branches, no fixed place, no address to be found). */
-  none?: string;
-}
-/** Houses the geocoders do not know or get wrong, and the fixed venues. Checked by hand. */
-const TABLE = new Map<string, Point | null>(
-  (JSON.parse(readFileSync(new URL("../../data/places.json", import.meta.url), "utf8")) as Entry[]).map((p) => [`${p.source ?? ""} ${p.key}`, p.none ? null : { lat: p.lat!, lng: p.lng! }]),
-);
-/** Null when the table says that it has no point: it is not asked for either. */
-export const inTable = (row: Row, q: PlaceQuery): Point | null | undefined => {
-  const own = TABLE.get(`${row.source} ${q.key}`);
-  return own === undefined ? TABLE.get(` ${q.key}`) : own;
+const tables = new Map<City, Map<string, Point | null>>();
+/** The city's hand-made table: null when it says that the house has no point, and it is not asked for either. */
+export const inTable = (city: City, row: Row, q: PlaceQuery): Point | null | undefined => {
+  if (!tables.has(city)) tables.set(city, new Map(city.places.map((p) => [`${p.source ?? ""} ${p.key}`, p.none ? null : { lat: p.lat!, lng: p.lng! }])));
+  const table = tables.get(city)!;
+  const own = table.get(`${row.source} ${q.key}`);
+  return own === undefined ? table.get(` ${q.key}`) : own;
 };
 
 /** The rows with the point of their house, where their source gives none. */
-export function placed(rows: Row[], known: Map<string, Point | null>): Row[] {
+export function placed(city: City, rows: Row[], known: Map<string, Point | null>): Row[] {
   return rows.map((r) => {
-    if (ownPoint(r)) return r;
+    if (ownPoint(city, r)) return r;
     const q = placeQuery(r);
-    const table = q ? inTable(r, q) : null;
+    const table = q ? inTable(city, r, q) : null;
     const point = (table === undefined ? known.get(q!.key) : table) ?? null;
     return point || r.point ? { ...r, point } : r;
   });
 }
-/** A source's point outside the two municipalities is none: the map cannot be moved there. */
-const ownPoint = (r: Row): boolean => !!r.point && areaOf(r.point) !== null;
+/** A source's point outside the city is none: the map cannot be moved there. */
+const ownPoint = (city: City, r: Row): boolean => !!r.point && areaOf(city, r.point) !== null;
 
 /** Points of one house further apart than this are of several houses. */
 const ONE_HOUSE_METRES = 150;
@@ -56,7 +46,7 @@ function middle(points: Point[]): Point {
 
 export interface FindOptions {
   now?: () => number;
-  geocode?: (q: PlaceQuery) => Promise<Found | null>;
+  geocode?: (city: City, q: PlaceQuery) => Promise<Found | null>;
   /** Waits until the geocoders may be asked again. */
   pause: () => Promise<void>;
   /** Houses that could not be asked for, kept from one looking to the next: they come last. */
@@ -71,21 +61,22 @@ const FAILURES = 3;
  * A house that cannot be asked for is passed over until the next time; three in a row throw.
  */
 export async function findPlaces(store: Store, from: string, log: Log, o: FindOptions): Promise<void> {
+  const { city } = store;
   const at = () => new Date((o.now ?? Date.now)()).toISOString();
   const rows = store.rowsFrom(from);
   const known = store.places();
   const own = new Map<string, Point[]>();
   for (const r of rows) {
-    if (!r.point || areaOf(r.point) === null) continue;
+    if (!r.point || areaOf(city, r.point) === null) continue;
     for (const key of new Set([placeQuery(r)?.key, r.venue ? nameQuery(r.venue)?.key : undefined])) if (key) own.set(key, [...(own.get(key) ?? []), r.point]);
   }
   const missing = new Map<string, { q: PlaceQuery; send: boolean }>();
   for (const r of rows) {
     // a row whose page is still to be read may get its point or its address from it
     const waits = (PAGED as readonly Source[]).includes(r.source) && !r.pageRead;
-    const q = ownPoint(r) || waits || !inScope(r) ? null : placeQuery(r);
+    const q = ownPoint(city, r) || waits || !inScope(r) ? null : placeQuery(r);
     // of a house that several rows are of, a row whose text may be sent
-    if (q && inTable(r, q) === undefined && !known.get(q.key) && !missing.get(q.key)?.send) missing.set(q.key, { q, send: maySend(r) });
+    if (q && inTable(city, r, q) === undefined && !known.get(q.key) && !missing.get(q.key)?.send) missing.set(q.key, { q, send: maySend(r) });
   }
   let failures = 0;
   const failed = o.failed ?? new Set<string>();
@@ -102,7 +93,7 @@ export async function findPlaces(store: Store, from: string, log: Log, o: FindOp
     await o.pause();
     if (o.stopped?.()) return;
     try {
-      const found = await (o.geocode ?? geocode)(q);
+      const found = await (o.geocode ?? geocode)(city, q);
       store.savePlace(q.key, q.text, found?.point ?? null, found?.by ?? "none", at());
       log(found ? "place_found" : "place_missed", { key: q.key, text: q.text, ...(found && { by: found.by }) });
       failures = 0;
@@ -123,8 +114,8 @@ export interface PlacedDay {
 }
 /** A day as the website shows it. */
 export function placedDay(store: Store, day: string): PlacedDay {
-  const events = toEvents(placed(store.rows(day), store.places()), day);
-  return { events, ...placesOf(events) };
+  const events = toEvents(placed(store.city, store.rows(day), store.places()), day, { lead: sourcesOf(store.city) });
+  return { events, ...placesOf(store.city, events) };
 }
 
 export interface Place {
@@ -138,12 +129,9 @@ export interface Place {
 
 /** Two places of one name this far apart are two. */
 const ONE_PLACE_METRES = 300;
-/** Which area a postcode is, where it is one: for a place with an address and no point. */
-const areaOfPostcode = (postcode: string | undefined): AreaId | null =>
-  !postcode ? null : /^(?:1[89]|20)\d\d$/.test(postcode) && postcode <= "2000" ? "frederiksberg" : ({ "2150": "nordhavn", "2500": "5", "2700": "7", "2720": "6" }[postcode] ?? null);
 
 /** The places of a day's events, and for each event the id of its own; null when its rows say nothing of where it is. */
-export function placesOf(events: Event[]): { places: Place[]; placeIds: (string | null)[] } {
+export function placesOf(city: City, events: Event[]): { places: Place[]; placeIds: (string | null)[] } {
   const parent = events.map((_, i) => i);
   const root = (i: number): number => (parent[i] === i ? i : (parent[i] = root(parent[i]!)));
   const join = (i: number, j: number) => void (parent[Math.max(root(i), root(j))] = Math.min(root(i), root(j)));
@@ -191,7 +179,7 @@ export function placesOf(events: Event[]): { places: Place[]; placeIds: (string 
     const texts = group.flatMap((i) => events[i]!.venue ?? events[i]!.address ?? []).sort();
     const name = named !== undefined ? at[named]!.name!.text : (texts[0] ?? "");
     const full = address === undefined ? null : group.filter((i) => at[i]!.address?.key === id).map((i) => at[i]!.text!).sort()[0]!;
-    return { group, place: { id, name, address: full, point, area: point ? areaOf(point) : address === undefined ? null : areaOfPostcode(at[address]!.address!.postcode) } satisfies Place };
+    return { group, place: { id, name, address: full, point, area: point ? areaOf(city, point) : address === undefined ? null : city.areaOfPostcode(at[address]!.address!.postcode ?? "") } satisfies Place };
   });
   // two houses of one name or address on one day: the point says which
   const count = new Map<string, number>();

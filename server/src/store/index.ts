@@ -2,6 +2,8 @@
 import { Database } from "bun:sqlite";
 import { addDays } from "../clock";
 import type { Item, Point, Source } from "../collect/types";
+import type { City } from "../../cities/city";
+import KBH from "../../cities/kbh";
 import type { Analysis } from "../analyse";
 import type { Event, Row, RowPage } from "../events";
 import type { Place } from "../places";
@@ -44,7 +46,8 @@ export class Store {
   /** Another number after each write. */
   version = 0;
 
-  constructor(path: string) {
+  /** One city's. */
+  constructor(path: string, readonly city: City = KBH) {
     this.db = new Database(path, { create: true, strict: true });
     this.db.run("PRAGMA journal_mode = WAL");
     this.db.run("PRAGMA synchronous = NORMAL");

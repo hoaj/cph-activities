@@ -1,4 +1,5 @@
 /** What a row's text says of where it is: a house number, or only a name. Rooms and floors are no part of it. */
+import { TOWNS } from "../../../skills/cities";
 import type { Row } from "../events";
 import { COMMON, memo, norm } from "../events/text";
 
@@ -37,7 +38,7 @@ const ROOM = /(?<!\p{L})(?:sal|salen|hal|hallen|lokale|lokalet|\p{L}*lokalet?|\p
 const NEXT_IS_ROOM = /^\.?\s*(?:sal|etage|floor|hour|time|min)/iu;
 /** After a number that is a house's only a floor, a door or nothing follows. */
 const CLEAN_REST = /^\.?\s*(?:(?:\d+|st|kl|kld)\.?(?:\s?sal)?)?\s*(?:(?:th|tv|mf)\.?)?\s*$/iu;
-const TOWN = /^(?:(\d{4})(?!\d))?\s*((?:København|Frederiksberg|Valby|Vanløse|Brønshøj|Copenhagen|Christianshavn|Østerbro|Nørrebro|Vesterbro|Amager)(?:\s(?:K|V|N|S|Ø|C|F|NV|SV))?)?\.?$/u;
+const TOWN = new RegExp(`^(?:(\\d{4})(?!\\d))?\\s*((?:${TOWNS.join("|")})(?:\\s(?:K|V|N|S|Ø|C|F|NV|SV))?)?\\.?$`, "u");
 
 /**
  * The part of an address that names a street and a number, and the town after it. `strict` is for a source whose text
