@@ -332,3 +332,9 @@ describe("event list", () => {
     expect(eventList.output!.safeParse(out).success).toBe(true);
   });
 });
+
+test("a 403 from the host's Imunify360 is a block, never Drift (#417)", async () => {
+  const refusal = { message: "Access denied by Imunify360 bot-protection. IPs used for automation should be whitelisted" };
+  const e = await failure(run(() => new Response(JSON.stringify(refusal), { status: 403, headers: { "content-type": "application/json" } })));
+  expect([e.kind, e.details.blocked]).toEqual(["network", "imunify360"]);
+});

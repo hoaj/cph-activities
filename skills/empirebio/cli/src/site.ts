@@ -9,7 +9,7 @@ export default defineSite({
   skill: "empirebio",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   origin: "https://www.empirebio.dk",
   graphqlPath: "/graphql",
   auth: "none" as Auth,
