@@ -303,14 +303,13 @@ function kidsTag(a: { minAge: number | null; maxAge: number | null }): string {
   if (hi !== null) return t.kidsAges(agesLabel([a.minAge ?? 0, hi]));
   return a.minAge ? t.kidsFrom(a.minAge) : t.kidsAll;
 }
-export type Tag = { text: string; kind: "sold" | "free" | "kids" | "adults" };
+export type Tag = { text: string; kind: "sold" | "kids" | "adults" };
 /** The small marks under an event in the list and on its card, each with its own colour. */
 export function tags(e: Event): Tag[] {
   const a = e.analysis;
-  // a price that says free is said in the line above
+  // free is said by the price
   const all: (Tag | false | null | undefined)[] = [
     e.soldOut && { text: t.soldOut, kind: "sold" },
-    e.price.kind !== "free" && isFree(e) && { text: t.freeTag, kind: "free" },
     a?.forKids && { text: kidsTag(a), kind: "kids" },
     a?.adultsOnly && { text: t.adultsTag, kind: "adults" },
   ];
@@ -320,13 +319,14 @@ export function tags(e: Event): Tag[] {
 /**
  * The source's own words, when they hold a number (a lowest price read out of them may be an age) or say on what
  * condition it is free («Gratis med entrébillet»). When no source gives
- * a price, the lowest adult price the analysis read in the event's text.
+ * a price, what the analysis read in the event's text: that it is free, else the lowest adult price.
  */
 export function price(e: Event): string | null {
   const { kind, min, max, text } = e.price;
   if (kind === "free") return t.free;
   if (text && /\d|\bgratis\b/i.test(text)) return text.replace(/\bDKK\b/g, "kr.");
   if (kind !== "unknown" && min !== null) return max !== null && max !== min ? `${min}–${max} kr.` : `${min} kr.`;
+  if (isFree(e)) return t.free;
   const read = e.analysis?.lowestPrice;
   return read ? `${read} kr.` : null;
 }
