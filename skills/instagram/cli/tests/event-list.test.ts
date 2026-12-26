@@ -72,7 +72,8 @@ describe("event list", () => {
   });
 
   test("--city: only that city's accounts are read; a city with none is refused", async () => {
-    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+    expect((eventList.args as any).safeParse({ city: "plantedby" }).success).toBe(false);
+    const own = ACCOUNTS.svendborg;
     ACCOUNTS.svendborg = [{ user: "plantedbar", venue: "Planted Bar", address: "Planted Gade 1, 5700 Svendborg" }];
     try {
       posts("plantedbar", post("S1"));
@@ -84,8 +85,19 @@ describe("event list", () => {
       expect(r.events.map((e: any) => [e.venue, e.address, e.area])).toEqual([["Planted Bar", "Planted Gade 1, 5700 Svendborg", "svendborg"]]);
       expect(calls()).toEqual(["plantedbar own nokey"]);
     } finally {
-      delete ACCOUNTS.svendborg;
+      ACCOUNTS.svendborg = own;
     }
+  });
+
+  test("two cities read at once: neither forgets what the other has read", async () => {
+    posts("raindogs_nv", post("P1"));
+    posts("plantedbar", post("S1"));
+    answers["text of S1"] = answers["text of P1"] = [event()];
+    const read = (user: string) => collect([{ user }], llm(), env, () => {});
+    await Promise.all([read("raindogs_nv"), read("plantedbar")]);
+    expect(asked).toHaveLength(2);
+    await Promise.all([read("raindogs_nv"), read("plantedbar")]);
+    expect(asked).toHaveLength(2);
   });
 
   test("a programme's later slides are read too", async () => {
