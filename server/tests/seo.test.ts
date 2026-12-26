@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { Day, Event } from "../src/api";
 import { createApp } from "../src/app";
 import { asset } from "../src/assets";
-import { createPages, createShared, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml, sharedHtml, sharedPlaceHtml } from "../src/seo";
+import { CATEGORIES, createPages, createShared, eventHtml, eventPagePath, isoCopenhagen, landingDays, landingHtml, llmsTxt, ORIGIN, robotsTxt, sitemapXml, sharedHtml, sharedPlaceHtml, withLang } from "../src/seo";
 import { da } from "../web/i18n";
 
 const event = (over: Partial<Event>): Event => ({
@@ -64,8 +64,8 @@ describe("a page", () => {
     expect([...html.matchAll(/<time[^>]*>([^<]*)<\/time>/g)].map((m) => m[1])).toEqual(["10:00", "19:00–21:00", "Hele dagen"]);
   });
 
-  test("each event links to its own address on the map; a source's text is escaped", () => {
-    expect(html).toContain(`href="/?d=2026-12-11&amp;e=${encodeURIComponent("kulturkbh:1@2026-12-11T19:00")}"`);
+  test("each event links to its own page; a source's text is escaped", () => {
+    expect(html).toContain(`href="${eventPagePath(day.events[0]!)}"`);
     expect(html).toContain("Børneteater &lt;/script&gt;&lt;b&gt;");
     expect(html).not.toContain("<b>");
     // in the JSON-LD block every "<" is written \u003c, so a title cannot end or upset it
@@ -114,6 +114,72 @@ describe("a page", () => {
   });
 });
 
+test("English is asked for after what an address already asks for", () => {
+  expect(withLang("/i-dag", "en")).toBe("/i-dag?lang=en");
+  expect(withLang("/?d=2026-12-11&e=x", "en")).toBe("/?d=2026-12-11&e=x&lang=en");
+  expect(withLang("/?d=2026-12-11", "da")).toBe("/?d=2026-12-11");
+});
+
+describe("an event's own page", () => {
+  const [concert] = day.events as [Event];
+  const place = day.places[0]!;
+  const again = event({ id: "kulturkbh:2@2026-12-12T15:00", title: "JULEKONCERT", start: "2026-12-12T15:00", end: null });
+  const html = eventHtml([{ day: "2026-12-11", event: concert, place }, { day: "2026-12-12", event: again, place }], "da", CATEGORIES);
+
+  test("one address for a title at a place, whatever the day; another place's is another", () => {
+    expect(eventPagePath(concert)).toMatch(/^\/begivenhed\/julekoncert-[0-9a-f]{8}$/);
+    expect(eventPagePath(again)).toBe(eventPagePath(concert));
+    expect(eventPagePath({ ...concert, placeId: "p2" })).not.toBe(eventPagePath(concert));
+    expect(eventPagePath({ ...concert, title: "Sankt Hans på Ærø, café!" })).toContain("/sankt-hans-paa-aeroe-cafe-");
+  });
+
+  test("its title, dates, place and price, the way to the map and to its category", () => {
+    expect(html).toContain("<title>Julekoncert, Vor Frue Kirke · hvaskerder</title>");
+    expect(html).toContain('content="Fredag 11. december kl. 19:00 · Vor Frue Kirke, Nørregade 8 · 150-250 kr. Kor og orgel."');
+    expect(html).toContain(`<link rel="canonical" href="${ORIGIN}${eventPagePath(concert)}">`);
+    expect(html).toContain(`href="/?d=2026-12-12&amp;e=${encodeURIComponent(again.id)}"`);
+    expect(html).toContain('<a href="/koncerter">Koncerter i København</a>');
+    expect(ldOf(html)["@graph"].map((e: { startDate: string }) => e.startDate)).toEqual(["2026-12-11T19:00:00+01:00", "2026-12-12T15:00:00+01:00"]);
+  });
+
+  test("in English, with links that work", () => {
+    const en = eventHtml([{ day: "2026-12-11", event: concert, place }], "en", CATEGORIES);
+    expect(en).toContain(`e=${encodeURIComponent(concert.id)}&amp;lang=en"`);
+    expect(en).toContain('<a href="/koncerter?lang=en">Concerts in Copenhagen</a>');
+  });
+
+  test("a source's text is escaped", () => {
+    const bad = eventHtml([{ day: "2026-12-11", event: event({ title: "</script><b>", description: "<img src=x>", links: [{ source: "kulturkbh", url: 'https://example.dk/?a="><b>' }] }), place }], "da");
+    expect(bad).not.toContain("<b>");
+    expect(bad).not.toContain("<img src=x>");
+  });
+});
+
+describe("a category's page", () => {
+  const page = (path: string) => landingHtml(CATEGORIES.find((c) => c.path === path)!, [day], "da", "2026-12-11T12:00", CATEGORIES);
+
+  test("lists its events alone, and answers for today", () => {
+    const html = page("koncerter");
+    expect(html).toContain("<h1>Koncerter i København</h1>");
+    expect(html).toContain("Julekoncert");
+    expect(html).not.toContain("Børneteater");
+    expect(html).toContain("<dt>Hvad er der af koncerter i København i dag?</dt><dd>2 i dag. Fx Julekoncert kl. 19:00 på Vor Frue Kirke.</dd>");
+    expect(html).not.toContain("noindex");
+  });
+
+  test("with nothing on, it is kept out of the search results", () => {
+    expect(page("julemarkeder")).toContain('<meta name="robots" content="noindex">');
+  });
+
+  test("each is at its own path, of a category and a kind there is", () => {
+    expect(new Set(CATEGORIES.map((c) => c.path)).size).toBe(CATEGORIES.length);
+    for (const c of CATEGORIES) {
+      expect(Object.keys(da.categories)).toContain(c.category);
+      if (c.sub) expect(Object.keys(da.subcategories[c.category]!)).toContain(c.sub);
+    }
+  });
+});
+
 test("robots.txt, the sitemap and llms.txt", () => {
   expect(robotsTxt()).toContain("Sitemap: https://kbh.hvaskerder.dk/sitemap.xml");
   const map = sitemapXml();
@@ -144,6 +210,26 @@ describe("served", () => {
     expect(await (await get("/robots.txt")).text()).toContain("Sitemap:");
     expect((await get("/sitemap.xml")).headers.get("content-type")).toBe("application/xml; charset=utf-8");
     expect((await get("/llms.txt")).status).toBe(200);
+  });
+
+  test("an event's page and a category's; the sitemap and llms.txt name those there are", async () => {
+    const own = eventPagePath(day.events[0]!);
+    expect((await get(own)).status).toBe(200);
+    expect(await (await get("/koncerter")).text()).toContain(`href="${own}"`);
+    expect(await (await get("/i-dag")).text()).toContain('href="/koncerter"');
+    const map = await (await get("/sitemap.xml")).text();
+    expect(map).toContain(`<loc>${ORIGIN}${own}</loc>`);
+    expect(map).toContain(`<loc>${ORIGIN}/koncerter</loc>`);
+    expect(map).not.toContain("julemarkeder");
+    expect(await (await get("/llms.txt")).text()).toContain(`${ORIGIN}/koncerter`);
+  });
+
+  test("an event that is over is a 404 that shows the way on", async () => {
+    const res = await get("/begivenhed/sommerfest-12345678");
+    expect(res.status).toBe(404);
+    const html = await res.text();
+    expect(html).toContain("Begivenheden er slut");
+    expect(html).toContain('href="/i-dag"');
   });
 
   test("only GET and HEAD; without the days, no pages", async () => {
@@ -178,6 +264,7 @@ describe("a shared event's address", () => {
     expect(head(html, /<meta property="og:description" content="([^"]*)"/)).toBe(told);
     expect(head(html, /<meta name="description" content="([^"]*)"/)).toBe(told);
     expect(head(html, /<meta property="og:url" content="([^"]*)"/)).toBe(`${ORIGIN}/?d=2026-12-11&amp;e=kulturkbh%3A1%402026-12-11T19%3A00`);
+    expect(head(html, /<link rel="canonical" href="([^"]*)"/)).toBe(ORIGIN + eventPagePath(day.events[0]!));
   });
 
   test("escapes what a source wrote, and is none for an event that is not there", async () => {

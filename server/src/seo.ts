@@ -1,13 +1,13 @@
 /**
- * What search engines and AI answers read: five pages made on the server from the days (the page itself is built in
- * the browser, so a crawler that runs no script sees no events in it), robots.txt, sitemap.xml and llms.txt. Each page
- * lists its events with schema.org Event data, and a few questions answered from the same numbers. Danish at its own
+ * What search engines and AI answers read, made on the server from the days (the page itself is built in the browser,
+ * so a crawler that runs no script sees no events in it): five pages by day and audience, one for each of CATEGORIES,
+ * one for each event, robots.txt, sitemap.xml and llms.txt. Each page lists its events with schema.org Event data, and a few questions answered from the same numbers. Danish at its own
  * path, English at `?lang=en`, each canonical to itself, the pair named by hreflang (the pattern of boligher.dk).
  */
 import { addDays, copenhagen, DAYS, days as daysFrom, weekendOf } from "./clock";
 import { today } from "./collect/schedule";
 import { asset, type Asset } from "./assets";
-import type { Day, Event, Place } from "./api";
+import type { Day, Event, Place, ServedAnalysis } from "./api";
 import { da, en, type Lang } from "../web/i18n";
 import { THEME_CSP, THEME_SCRIPT } from "./theme";
 
@@ -18,6 +18,47 @@ export const LANDINGS: LandingId[] = ["i-dag", "i-morgen", "weekend", "gratis", 
 
 /** How many days /gratis and /for-boern look ahead. */
 const WEEK = 7;
+
+type Category = ServedAnalysis["category"];
+/** A page for one category or one of its kinds, at the words people search for. `what`: its events in a question. */
+export interface CategoryPage {
+  path: string;
+  category: Category;
+  sub?: string;
+  /** Fewer than the 14 where they are many. */
+  days?: number;
+  da: { title: string; what: string };
+  en: { title: string; what: string };
+}
+const cat = (path: string, kind: string, da: [string, string], en: [string, string], days?: number): CategoryPage => {
+  const [category, sub] = kind.split("/") as [Category, string?];
+  return { path, category, ...(sub && { sub }), ...(days && { days }), da: { title: `${da[0]} i København`, what: da[1] }, en: { title: `${en[0]} in Copenhagen`, what: en[1] } };
+};
+export const CATEGORIES: CategoryPage[] = [
+  cat("koncerter", "koncert", ["Koncerter", "koncerter"], ["Concerts", "concerts"]),
+  cat("jazz", "koncert/jazz", ["Jazz, blues og soul", "jazz"], ["Jazz, blues and soul", "jazz concerts"]),
+  cat("klassisk-musik", "koncert/klassisk", ["Klassisk musik og korkoncerter", "klassisk musik"], ["Classical music and choirs", "classical concerts"]),
+  cat("klub-og-fest", "klub", ["Klubaftener og fester", "klubaftener og fester"], ["Club nights and parties", "club nights and parties"]),
+  cat("scene", "scene", ["Teater, stand-up og foredrag", "forestillinger og foredrag"], ["Theatre, stand-up and talks", "shows and talks"]),
+  cat("teater", "scene/teater", ["Teater", "teater"], ["Theatre", "plays"]),
+  cat("stand-up", "scene/comedy", ["Stand-up og comedy", "stand-up"], ["Stand-up and comedy", "comedy shows"]),
+  cat("opera-og-ballet", "scene/opera", ["Opera, ballet og musicals", "opera, ballet og musicals"], ["Opera, ballet and musicals", "operas, ballets or musicals"]),
+  cat("foredrag", "scene/foredrag", ["Foredrag og oplæsninger", "foredrag"], ["Talks and readings", "talks"]),
+  cat("udstillinger", "kunst/udstilling", ["Udstillinger", "udstillinger"], ["Exhibitions", "exhibitions"]),
+  cat("byvandringer", "kunst/byvandring", ["Byvandringer", "byvandringer"], ["City walks", "city walks"]),
+  cat("markeder", "marked", ["Markeder", "markeder"], ["Markets", "markets"]),
+  cat("loppemarkeder", "marked/loppe", ["Loppemarkeder", "loppemarkeder"], ["Flea markets", "flea markets"]),
+  cat("julemarkeder", "marked/jul", ["Julemarkeder", "julemarkeder"], ["Christmas markets", "Christmas markets"]),
+  cat("mad-og-drikke", "mad", ["Madoplevelser og smagninger", "madoplevelser"], ["Food events and tastings", "food events"]),
+  cat("faellesspisning", "mad/faellesspisning", ["Fællesspisning", "fællesspisning"], ["Shared dinners", "shared dinners"]),
+  cat("workshops", "workshop", ["Workshops og kreative kurser", "workshops"], ["Workshops and crafts", "workshops"]),
+  cat("saunagus", "wellness/sauna", ["Saunagus og vinterbad", "saunagus"], ["Sauna and winter bathing", "sauna sessions"], WEEK),
+  cat("yoga", "wellness/yoga", ["Yoga og pilates", "yoga og pilates"], ["Yoga and pilates", "yoga or pilates classes"]),
+  cat("sport", "sport", ["Løb, dans og sport", "løb, dans og sport"], ["Running, dance and sport", "sports events"]),
+  cat("quiz", "spil/quiz", ["Quiz og bingo", "quiz og bingo"], ["Quiz and bingo", "quizzes"]),
+];
+const isLanding = (id: LandingId | CategoryPage): id is LandingId => typeof id === "string";
+const inCategory = (c: CategoryPage, e: Event): boolean => e.analysis?.category === c.category && (!c.sub || e.analysis.subcategory === c.sub);
 
 const words = {
   da: {
@@ -45,6 +86,16 @@ const words = {
     aKids: (n: number, examples: string) => (n ? `${n} er for børn.${examples ? ` Fx ${examples}.` : ""}` : "Ingen af dem er for børn."),
     at: (time: string, place: string) => `kl. ${time} ${place ? `på ${place}` : ""}`.trim(),
     nextDays: `de næste ${WEEK} dage`,
+    leadCategory: (title: string, n: number, days: number) => `${title} og på Frederiksberg: ${n} ${n === 1 ? "begivenhed" : "begivenheder"} de næste ${days} dage, samlet fra byens kalendere og opdateret hele dagen.`,
+    qCategory: (what: string) => `Hvad er der af ${what} i København i dag?`,
+    aCategory: (n: number, examples: string, next: string) => (n ? `${n} i dag.${examples ? ` Fx ${examples}.` : ""}` : `Ingen i dag.${next ? ` Den næste er ${next}.` : ""}`),
+    qCategoryFree: "Er noget af det gratis?",
+    categories: "Kategorier",
+    when: "Hvornår",
+    price: "Pris",
+    more: (host: string) => `Læs mere på ${host}`,
+    gone: "Begivenheden er slut",
+    goneLead: "Den er ikke blandt de næste 14 dages begivenheder. Se, hvad der ellers sker i København.",
     llms: "Begivenheder i København og på Frederiksberg i dag og de næste 13 dage, samlet fra byens kalendere (spillesteder, teatre, museer, biblioteker, kirker, markeder, Facebook-sider og flere) og opdateret hele dagen. Hver begivenhed står én gang, med tid, sted, pris og kategori. Gratis, uden login.",
   },
   en: {
@@ -72,14 +123,24 @@ const words = {
     aKids: (n: number, examples: string) => (n ? `${n} are for children.${examples ? ` For example ${examples}.` : ""}` : "None of them are for children."),
     at: (time: string, place: string) => `at ${time}${place ? ` at ${place}` : ""}`,
     nextDays: `in the next ${WEEK} days`,
+    leadCategory: (title: string, n: number, days: number) => `${title} and Frederiksberg: ${n} ${n === 1 ? "event" : "events"} in the next ${days} days, gathered from the city's calendars and updated all day.`,
+    qCategory: (what: string) => `Are there any ${what} in Copenhagen today?`,
+    aCategory: (n: number, examples: string, next: string) => (n ? `Yes, ${n} today.${examples ? ` For example ${examples}.` : ""}` : `None today.${next ? ` The next is ${next}.` : ""}`),
+    qCategoryFree: "Are any of them free?",
+    categories: "Categories",
+    when: "When",
+    price: "Price",
+    more: (host: string) => `Read more at ${host}`,
+    gone: "The event is over",
+    goneLead: "It is not among the events of the next 14 days. See what else is on in Copenhagen.",
     llms: "Events in Copenhagen and Frederiksberg today and the next 13 days, gathered from the city's calendars (venues, theatres, museums, libraries, churches, markets, Facebook pages and more) and updated all day. Each event appears once, with its time, place, price and category. Free, no login.",
   },
 };
 
 const labels = { da, en };
 
-/** `/i-dag` in Danish, `/i-dag?lang=en` in English. */
-export const withLang = (path: string, lang: Lang): string => (lang === "en" ? `${path}?lang=en` : path);
+/** `/i-dag` in Danish, `/i-dag?lang=en` in English; after what the address already asks for, `/?d=...&lang=en`. */
+export const withLang = (path: string, lang: Lang): string => (lang === "en" ? `${path}${path.includes("?") ? "&" : "?"}lang=en` : path);
 
 export const escapeHtml = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -92,8 +153,8 @@ export function landingDays(id: LandingId, first: string): string[] {
   return weekendOf(first);
 }
 
-const keep = (id: LandingId) => (e: Event): boolean =>
-  id === "gratis" ? e.price.kind === "free" || e.analysis?.free === true : id === "for-boern" ? e.analysis?.forKids === true : true;
+const keep = (id: LandingId | CategoryPage) => (e: Event): boolean =>
+  !isLanding(id) ? inCategory(id, e) : id === "gratis" ? e.price.kind === "free" || e.analysis?.free === true : id === "for-boern" ? e.analysis?.forKids === true : true;
 
 /** "fredag 11. december" */
 const dateText = (day: string, lang: Lang) =>
@@ -114,7 +175,16 @@ export function isoCopenhagen(local: string): string {
 const placeAs = (e: Event, p: Place | undefined): Place | undefined => (p && e.venue ? { ...p, name: e.venue } : p);
 const eventPath = (day: string, e: Event) => `/?d=${day}&e=${encodeURIComponent(e.id)}`;
 
-function eventLd(day: string, e: Event, place: Place | undefined): unknown | null {
+const EVENTS = "/begivenhed/";
+/** An event's own page. The same title at the same place is one page with all its dates, so what is on every day or every week has one address that lasts. */
+export function eventPagePath(e: Event): string {
+  const title = e.title.toLowerCase().trim();
+  const slug = title.replaceAll("æ", "ae").replaceAll("ø", "oe").replaceAll("å", "aa").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").slice(0, 60).replace(/^-+|-+$/g, "");
+  const code = new Bun.CryptoHasher("sha256").update(`${title}|${e.placeId ?? ""}`).digest("hex").slice(0, 8);
+  return `${EVENTS}${slug ? `${slug}-` : ""}${code}`;
+}
+
+function eventLd(e: Event, place: Place | undefined, lang: Lang): unknown | null {
   // Google requires a start and a place
   if (!e.start || !place) return null;
   const free = e.price.kind === "free" || e.analysis?.free === true;
@@ -137,7 +207,7 @@ function eventLd(day: string, e: Event, place: Place | undefined): unknown | nul
       ...(place.point && { geo: { "@type": "GeoCoordinates", latitude: place.point.lat, longitude: place.point.lng } }),
     },
     ...(e.description && { description: e.description }),
-    url: `${ORIGIN}${eventPath(day, e)}`,
+    url: `${ORIGIN}${withLang(eventPagePath(e), lang)}`,
     ...(free && { isAccessibleForFree: true }),
     ...(offer && { offers: offer }),
   };
@@ -159,8 +229,17 @@ function examples(shown: Shown[], lang: Lang, from: string, n = 3): string {
   return picked.join(", ");
 }
 
-function faq(id: LandingId, shown: Shown[], lang: Lang, from: string): { q: string; a: string }[] {
+function faq(id: LandingId | CategoryPage, shown: Shown[], lang: Lang, from: string): { q: string; a: string }[] {
   const w = words[lang];
+  if (!isLanding(id)) {
+    const today = shown.filter((s) => s.day === from.slice(0, 10));
+    const next = shown.find((s) => s.event.start && s.day > from.slice(0, 10));
+    const free = shown.filter((s) => keep("gratis")(s.event));
+    return [
+      { q: w.qCategory(id[lang].what), a: w.aCategory(today.length, examples(today, lang, from), next ? `${next.event.title}, ${dateText(next.day, lang)} ${w.at(time(next.event.start)!, next.place?.name ?? "")}` : "") },
+      { q: w.qCategoryFree, a: w.aFree(free.length, examples(free, lang, from)) },
+    ];
+  }
   if (id === "gratis" || id === "for-boern") {
     const a = id === "gratis" ? w.aFree(shown.length, examples(shown, lang, from)) : w.aKids(shown.length, examples(shown, lang, from));
     return [{ q: id === "gratis" ? w.qFree(w.nextDays) : w.qKids(w.nextDays), a }];
@@ -204,10 +283,11 @@ li.event a.title { color: var(--ink); font-weight: 600; text-decoration: none; o
 li.event a.title:hover { text-decoration: underline; }
 li.event span { color: var(--mute); font-size: 14px; }
 .cta { display: inline-block; margin-top: 24px; font-weight: 600; }
+.cta + nav { margin-top: 32px; }
 dl dt { margin-top: 16px; color: var(--ink); font-weight: 600; }
 dl dd { margin: 4px 0 0; }`;
 
-function document(p: { title: string; description: string; path: string; lang: Lang; ld: unknown; main: string }): string {
+function document(p: { title: string; description: string; path: string; lang: Lang; ld: unknown; main: string; noindex?: boolean }): string {
   const url = `${ORIGIN}${withLang(p.path, p.lang)}`;
   // "</" or "<!--" inside a script element ends or upsets it, whatever its type; a source's title may hold either
   const ld = JSON.stringify(p.ld).replaceAll("<", "\\u003c");
@@ -219,7 +299,7 @@ function document(p: { title: string; description: string; path: string; lang: L
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escapeHtml(p.title)} · hvaskerder</title>
 <meta name="description" content="${escapeHtml(p.description)}">
-<link rel="canonical" href="${url}">
+${p.noindex ? '<meta name="robots" content="noindex">\n' : ""}<link rel="canonical" href="${url}">
 <link rel="alternate" hreflang="da" href="${ORIGIN}${p.path}">
 <link rel="alternate" hreflang="en" href="${ORIGIN}${withLang(p.path, "en")}">
 <link rel="alternate" hreflang="x-default" href="${ORIGIN}${p.path}">
@@ -252,11 +332,35 @@ ${p.main}
 `;
 }
 
-/** A landing's page from its days; a day that is not there (none of the 14) is left out. Its answers name events from `from` on. */
-export function landingHtml(id: LandingId, days: Day[], lang: Lang, from = ""): string {
+const navHtml = (lang: Lang, id?: LandingId | CategoryPage) =>
+  `<nav aria-label="hvaskerder"><ul>${LANDINGS.map((l) => `<li><a href="${withLang(`/${l}`, lang)}"${l === id ? ' aria-current="page"' : ""}>${words[lang][l].short}</a></li>`).join("")}</ul></nav>`;
+
+/** The links to the categories that have something on, at the foot of every page. */
+const categoriesHtml = (categories: CategoryPage[], lang: Lang, id?: LandingId | CategoryPage) =>
+  categories.length
+    ? `<nav aria-label="${words[lang].categories}">
+<h2>${words[lang].categories}</h2>
+<ul>${categories.map((c) => `<li><a href="${withLang(`/${c.path}`, lang)}"${c === id ? ' aria-current="page"' : ""}>${escapeHtml(c[lang].title.replace(/ (i København|in Copenhagen)$/, ""))}</a></li>`).join("")}</ul>
+</nav>`
+    : "";
+
+/** An event's price in words; null when nobody says it. */
+const priceText = (e: Event, lang: Lang): string | null =>
+  e.soldOut ? words[lang].soldOut : e.price.kind === "free" || e.analysis?.free ? words[lang].free : e.price.text;
+
+/** A place's name and address; a source's address often begins with the place's name. */
+const placeText = (p: Place): string => (p.address?.startsWith(p.name) ? p.address : [p.name, p.address].filter(Boolean).join(", "));
+
+const timeText = (e: Event, lang: Lang): string => {
+  const end = time(e.end);
+  return e.start ? `${time(e.start)}${end ? `–${end}` : ""}` : words[lang].noTime;
+};
+
+/** A landing's or a category's page from its days; a day that is not there (none of the 14) is left out. Its answers name events from `from` on. `categories`: those to link to. */
+export function landingHtml(id: LandingId | CategoryPage, days: Day[], lang: Lang, from = "", categories: CategoryPage[] = []): string {
   const w = words[lang];
   const cats = labels[lang].categories as Record<string, string>;
-  const path = `/${id}`;
+  const path = `/${isLanding(id) ? id : id.path}`;
   const shownByDay = days.map((d) => {
     const places = new Map(d.places.map((p) => [p.id, p]));
     // by start; what has no time last
@@ -265,28 +369,22 @@ export function landingHtml(id: LandingId, days: Day[], lang: Lang, from = ""): 
   });
   const shown = shownByDay.flatMap((d) => d.shown);
   const when = id === "i-dag" ? `${w.whenToday}, ${dateText(days[0]?.day ?? "", lang)}` : id === "i-morgen" ? `${w.whenTomorrow}, ${dateText(days[0]?.day ?? "", lang)}` : w.whenWeekend;
-  const lead = id === "gratis" ? w.leadFree(shown.length) : id === "for-boern" ? w.leadKids(shown.length) : w.lead(shown.length, days.length ? when : "");
-  const title = labels[lang].landings[id];
+  const lead = !isLanding(id) ? w.leadCategory(id[lang].title, shown.length, days.length) : id === "gratis" ? w.leadFree(shown.length) : id === "for-boern" ? w.leadKids(shown.length) : w.lead(shown.length, days.length ? when : "");
+  const title = isLanding(id) ? labels[lang].landings[id] : id[lang].title;
   const questions = faq(id, shown, lang, from);
   const item = (s: Shown) => {
     const e = s.event;
-    const facts = [
-      e.analysis ? cats[e.analysis.category] : null,
-      e.soldOut ? w.soldOut : e.price.kind === "free" || e.analysis?.free ? w.free : e.price.text,
-    ].filter(Boolean).map((t) => escapeHtml(t!)).join(" · ");
-    // a source's address often begins with the place's name
-    const place = s.place ? escapeHtml(s.place.address?.startsWith(s.place.name) ? s.place.address : [s.place.name, s.place.address].filter(Boolean).join(", ")) : "";
-    const end = time(e.end);
-    return `<li class="event"><time${e.start ? ` datetime="${e.start}"` : ""}>${e.start ? `${time(e.start)}${end ? `–${end}` : ""}` : w.noTime}</time><a class="title" href="${escapeHtml(withLang(eventPath(s.day, e), lang))}">${escapeHtml(e.title)}</a>${place ? `<span>${place}</span>` : ""}${facts ? `<span>${facts}</span>` : ""}</li>`;
+    const facts = [e.analysis ? cats[e.analysis.category] : null, priceText(e, lang)].filter(Boolean).map((t) => escapeHtml(t!)).join(" · ");
+    const place = s.place ? escapeHtml(placeText(s.place)) : "";
+    return `<li class="event"><time${e.start ? ` datetime="${e.start}"` : ""}>${timeText(e, lang)}</time><a class="title" href="${withLang(eventPagePath(e), lang)}">${escapeHtml(e.title)}</a>${place ? `<span>${place}</span>` : ""}${facts ? `<span>${facts}</span>` : ""}</li>`;
   };
   const sections = shownByDay
     .filter((d) => d.shown.length || days.length === 1)
     .map((d) => `<section>\n<h2>${escapeHtml(dateText(d.day, lang))}</h2>\n${d.shown.length ? `<ol>\n${d.shown.map(item).join("\n")}\n</ol>` : `<p>${w.none}</p>`}\n</section>`)
     .join("\n");
-  const nav = `<nav aria-label="hvaskerder"><ul>${LANDINGS.map((l) => `<li><a href="${withLang(`/${l}`, lang)}"${l === id ? ' aria-current="page"' : ""}>${w[l].short}</a></li>`).join("")}</ul></nav>`;
   const main = `<h1>${escapeHtml(title)}</h1>
 <p class="lead">${escapeHtml(lead)}</p>
-${nav}
+${navHtml(lang, id)}
 ${sections || `<p>${w.none}</p>`}
 <a class="cta" href="${withLang("/", lang)}">${w.map}</a>
 <section>
@@ -294,8 +392,9 @@ ${sections || `<p>${w.none}</p>`}
 <dl>
 ${questions.map((q) => `<dt>${escapeHtml(q.q)}</dt><dd>${escapeHtml(q.a)}</dd>`).join("\n")}
 </dl>
-</section>`;
-  const events = shown.map((s) => eventLd(s.day, s.event, s.place)).filter(Boolean);
+</section>
+${categoriesHtml(categories, lang, id)}`;
+  const events = shown.map((s) => eventLd(s.event, s.place, lang)).filter(Boolean);
   const ld = {
     "@context": "https://schema.org",
     "@graph": [
@@ -304,19 +403,60 @@ ${questions.map((q) => `<dt>${escapeHtml(q.q)}</dt><dd>${escapeHtml(q.a)}</dd>`)
       { "@type": "FAQPage", mainEntity: questions.map((q) => ({ "@type": "Question", name: q.q, acceptedAnswer: { "@type": "Answer", text: q.a } })) },
     ],
   };
-  return document({ title, description: lead, path, lang, ld, main });
+  // a category with nothing on, as Christmas markets in summer, is not for the search results until it has
+  return document({ title, description: lead, path, lang, ld, main, noindex: !isLanding(id) && !shown.length });
 }
+
+/** An event's own page: its dates among the 14 days (`shown`, the first first), its place, price and text, and the way to it on the map. */
+export function eventHtml(shown: Shown[], lang: Lang, categories: CategoryPage[] = []): string {
+  const w = words[lang];
+  const { day, event: e, place } = shown[0]!;
+  const date = (s: Shown) => `${dateText(s.day, lang)}${s.event.start ? ` ${w.at(time(s.event.start)!, "")}` : ""}`;
+  const text = (e.description ?? "").replace(/\s+/g, " ").trim();
+  const told = [date(shown[0]!).replace(/^./, (c) => c.toUpperCase()), place && placeText(place), priceText(e, lang)].filter(Boolean).join(" · ");
+  const hosts = e.links.map((l) => `<li><a href="${escapeHtml(l.url)}" rel="noopener">${escapeHtml(w.more(new URL(l.url).hostname.replace(/^www\./, "")))}</a></li>`).join("");
+  const price = priceText(e, lang);
+  // the narrowest page it is on: the kind's before the category's
+  const own = categories.filter((c) => inCategory(c, e)).sort((a, b) => Number(!!b.sub) - Number(!!a.sub))[0];
+  const main = `<h1>${escapeHtml(e.title)}</h1>
+<p class="lead">${escapeHtml(told)}</p>
+${text ? `<p>${escapeHtml(text)}</p>` : ""}
+${own ? `<p><a href="${withLang(`/${own.path}`, lang)}">${escapeHtml(own[lang].title)}</a></p>` : ""}
+<h2>${w.when}</h2>
+<ul>
+${shown.map((s) => `<li><a href="${escapeHtml(withLang(eventPath(s.day, s.event), lang))}">${escapeHtml(dateText(s.day, lang))}</a>, <time${s.event.start ? ` datetime="${s.event.start}"` : ""}>${timeText(s.event, lang)}</time></li>`).join("\n")}
+</ul>
+${place ? `<h2>${labels[lang].where}</h2>\n<p>${escapeHtml(placeText(place))}</p>` : ""}
+${price ? `<h2>${w.price}</h2>\n<p>${escapeHtml(price)}</p>` : ""}
+${hosts ? `<ul>${hosts}</ul>` : ""}
+<a class="cta" href="${escapeHtml(withLang(eventPath(day, e), lang))}">${w.onMap}</a>
+${navHtml(lang)}
+${categoriesHtml(categories, lang)}`;
+  const description = text ? `${told.replace(/\.$/, "")}. ${text}` : told;
+  return document({
+    title: [e.title, place?.name].filter(Boolean).join(", "),
+    description: description.length > 200 ? `${description.slice(0, 199).trimEnd()}…` : description,
+    path: eventPagePath(e),
+    lang,
+    ld: { "@context": "https://schema.org", "@graph": shown.map((s) => eventLd(s.event, s.place, lang)).filter(Boolean) },
+    main,
+  });
+}
+
+/** For an event's address that is none of the 14 days' any more: a search engine's link outlives the event. */
+const goneHtml = (path: string, lang: Lang, categories: CategoryPage[]) =>
+  document({ title: words[lang].gone, description: words[lang].goneLead, path, lang, ld: {}, noindex: true, main: `<h1>${words[lang].gone}</h1>\n<p class="lead">${words[lang].goneLead}</p>\n${navHtml(lang)}\n${categoriesHtml(categories, lang)}` });
 
 export function robotsTxt(): string {
   return ["User-agent: *", "Allow: /", "", `Sitemap: ${ORIGIN}/sitemap.xml`, ""].join("\n");
 }
 
-/** The front page, and each landing in both languages, each naming the pair. */
-export function sitemapXml(): string {
+/** The front page, and each landing, category with something on and event's page (`more`, their paths), in both languages, each naming the pair. */
+export function sitemapXml(more: string[] = []): string {
   const alternates = (p: string) =>
     (["da", "en", "x-default"] as const).map((h) => `<xhtml:link rel="alternate" hreflang="${h}" href="${ORIGIN}${escapeHtml(withLang(p, h === "en" ? "en" : "da"))}"/>`).join("");
   const entry = (loc: string, extra = "") => `  <url><loc>${ORIGIN}${escapeHtml(loc)}</loc><changefreq>hourly</changefreq>${extra}</url>`;
-  const urls = [entry("/"), ...LANDINGS.map((l) => `/${l}`).flatMap((p) => [entry(p, alternates(p)), entry(withLang(p, "en"), alternates(p))])];
+  const urls = [entry("/"), ...[...LANDINGS.map((l) => `/${l}`), ...more].flatMap((p) => [entry(p, alternates(p)), entry(withLang(p, "en"), alternates(p))])];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${urls.join("\n")}
@@ -325,7 +465,7 @@ ${urls.join("\n")}
 }
 
 /** The llms.txt convention (llmstxt.org): what the site is and where its readable pages are, for an agent deciding what to fetch. */
-export function llmsTxt(): string {
+export function llmsTxt(categories: CategoryPage[] = []): string {
   const page = (l: LandingId) => `- [${da.landings[l]}](${ORIGIN}/${l}) ([English](${ORIGIN}/${l}?lang=en): ${en.landings[l]})`;
   return [
     "# hvaskerder",
@@ -337,6 +477,7 @@ export function llmsTxt(): string {
     "## Sider / Pages",
     "",
     ...LANDINGS.map(page),
+    ...categories.map((c) => `- [${c.da.title}](${ORIGIN}/${c.path}) ([English](${ORIGIN}/${c.path}?lang=en): ${c.en.title})`),
     "",
     "## Kortet / The map",
     "",
@@ -351,7 +492,9 @@ export function sharedHtml(html: string, day: Day, id: string): string | null {
   if (!e) return null;
   const place = e.venue ?? day.places.find((p) => p.id === e.placeId)?.name;
   const when = dateText(day.day, "da").replace(/^./, (c) => c.toUpperCase()) + (e.start ? ` kl. ${time(e.start)}` : "");
-  return withHead(html, e.title, [when, place].filter(Boolean).join(" · "), eventPath(day.day, e));
+  // the event's own page is the one for a search engine
+  return withHead(html, e.title, [when, place].filter(Boolean).join(" · "), eventPath(day.day, e))
+    .replace(/(<link rel="canonical" href=")[^"]*/, (_, m: string) => m + ORIGIN + eventPagePath(e));
 }
 
 /** The same for a shared place, ?p=<id>: its name, and its address; null when it is not among the day's. */
@@ -408,27 +551,88 @@ const PAGE_HEADERS = {
   "x-content-type-options": "nosniff",
 };
 
+/** All 14 days read, for the pages that need them all: an event's, a category's, the sitemap and llms.txt. */
+interface Read {
+  at: number;
+  days: Day[];
+  /** By the address of each event's page: its dates. */
+  events: Map<string, Shown[]>;
+  /** Those with something on. */
+  categories: CategoryPage[];
+  /** What has been made from it, by address and language. */
+  made: Map<string, Asset>;
+}
+/** Reading all 14 takes a second or so when the store has changed: they are read again after this, or after a minute for an event that is not there. */
+const READ_MS = 10 * 60_000;
+const MISS_MS = 60_000;
+
+const HTML = "text/html; charset=utf-8";
+type Page = { page: Asset; headers: Record<string, string>; status?: number };
+
 /** `days`: a day as the page gets it (src/api), null when it is none of the 14; without it there are no landings. */
 export function createPages(days: ((day: string) => Asset | null) | undefined, now: () => number = Date.now) {
-  const fixed = new Map<string, Asset>([
-    ["/robots.txt", asset(robotsTxt(), "text/plain; charset=utf-8", "public, max-age=3600")],
-    ["/sitemap.xml", asset(sitemapXml(), "application/xml; charset=utf-8", "public, max-age=3600")],
-    ["/llms.txt", asset(llmsTxt(), "text/markdown; charset=utf-8", "public, max-age=3600")],
-  ]);
+  const parse = (a: Asset) => JSON.parse(new TextDecoder().decode(a.body)) as Day;
+  const robots = asset(robotsTxt(), "text/plain; charset=utf-8", "public, max-age=3600");
   const kept = new Map<string, { etags: string; page: Asset }>();
+  let last: Read | null = null;
+  const read = (maxAge = READ_MS): Read => {
+    // on a new day at once: yesterday's are over
+    if (last && now() - last.at < maxAge && (!last.days.length || last.days[0]!.day >= today(now()))) return last;
+    const all = days ? daysFrom(today(now())).map(days).filter((a): a is Asset => a !== null).map(parse) : [];
+    const events = new Map<string, Shown[]>();
+    for (const d of all) {
+      const places = new Map(d.places.map((p) => [p.id, p]));
+      for (const event of d.events) {
+        const path = eventPagePath(event);
+        const shown = events.get(path) ?? [];
+        // one that goes on over midnight or for days is among each of their events under one id
+        if (!shown.some((s) => s.event.id === event.id)) shown.push({ day: d.day, event, place: event.placeId ? placeAs(event, places.get(event.placeId)) : undefined });
+        events.set(path, shown);
+      }
+    }
+    for (const shown of events.values()) shown.sort((a, b) => (a.day + (a.event.start ?? "")).localeCompare(b.day + (b.event.start ?? "")));
+    const categories = CATEGORIES.filter((c) => all.slice(0, c.days).some((d) => d.events.some((e) => inCategory(c, e))));
+    return (last = { at: now(), days: all, events, categories, made: new Map() });
+  };
+  const from = (r: Read, key: string, make: () => Asset): Asset => {
+    const have = r.made.get(key) ?? make();
+    r.made.set(key, have);
+    return have;
+  };
   /** The page at `path`, with the headers it is sent with; null when there is none. */
-  return (path: string, lang: Lang): { page: Asset; headers: Record<string, string> } | null => {
-    const file = fixed.get(path);
-    if (file) return { page: file, headers: {} };
+  return (path: string, lang: Lang): Page | null => {
+    if (path === "/robots.txt") return { page: robots, headers: {} };
+    if (path === "/sitemap.xml") {
+      const r = read();
+      return { page: from(r, path, () => asset(sitemapXml([...r.categories.map((c) => `/${c.path}`), ...r.events.keys()]), "application/xml; charset=utf-8", "public, max-age=3600")), headers: {} };
+    }
+    if (path === "/llms.txt") {
+      const r = read();
+      return { page: from(r, path, () => asset(llmsTxt(r.categories), "text/markdown; charset=utf-8", "public, max-age=3600")), headers: {} };
+    }
+    if (!days) return null;
+    if (path.startsWith(EVENTS)) {
+      let r = read();
+      if (!r.events.has(path)) r = read(MISS_MS);
+      const shown = r.events.get(path);
+      if (!shown) return { page: asset(goneHtml(EVENTS, lang, r.categories), HTML, "no-cache"), headers: PAGE_HEADERS, status: 404 };
+      // made each time: there are some 2,000 of them, each soon made
+      return { page: asset(eventHtml(shown, lang, r.categories), HTML, "public, max-age=300"), headers: PAGE_HEADERS };
+    }
+    const category = CATEGORIES.find((c) => path === `/${c.path}`);
+    if (category) {
+      const r = read();
+      return { page: from(r, `${path} ${lang}`, () => asset(landingHtml(category, r.days.slice(0, category.days), lang, copenhagen(now()), r.categories), HTML, "public, max-age=300")), headers: PAGE_HEADERS };
+    }
     const id = LANDINGS.find((l) => path === `/${l}`);
-    if (!id || !days) return null;
+    if (!id) return null;
     const sent = landingDays(id, today(now())).map(days).filter((a): a is Asset => a !== null);
-    const etags = sent.map((a) => a.etag).join(" ");
+    const { categories } = read();
+    const etags = [...sent.map((a) => a.etag), ...categories.map((c) => c.path)].join(" ");
     const key = `${id} ${lang}`;
     const have = kept.get(key);
     if (have?.etags === etags) return { page: have.page, headers: PAGE_HEADERS };
-    const parsed = sent.map((a) => JSON.parse(new TextDecoder().decode(a.body)) as Day);
-    const page = asset(landingHtml(id, parsed, lang, copenhagen(now())), "text/html; charset=utf-8", "public, max-age=300");
+    const page = asset(landingHtml(id, sent.map(parse), lang, copenhagen(now()), categories), HTML, "public, max-age=300");
     kept.set(key, { etags, page });
     return { page, headers: PAGE_HEADERS };
   };
