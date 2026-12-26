@@ -15,7 +15,7 @@ export function archivePast(store: Store, before: string, at: string): void {
   }
 }
 
-/** An archived event as the weekly judge (server/judge) grades it: what the model read, and what it answered. */
+/** An archived event as the weekly check of the analysis (maintainer/analysis.md) grades it: what the model read, and what it answered. */
 export interface Judged {
   title: string;
   start: string | null;
@@ -27,7 +27,7 @@ export interface Judged {
   current: boolean;
 }
 
-/** An archived day for the judge. Not its rows, which do not leave the server: only the text the model read. */
+/** An archived day for the weekly check. Not its rows, which do not leave the server: only the text the model read. */
 export function judgedDay(store: Store, day: string): Judged[] {
   const kept = store.archived(day);
   const inputs = kept.map((k) => inputOf(k.event, k.place));

@@ -1,4 +1,4 @@
-// Asks the analysis model with this checkout's PROMPT, for the weekly judge (server/judge): what a changed prompt answers
+// Asks the analysis model with this checkout's PROMPT, for the weekly check of the analysis (maintainer/analysis.md): what a changed prompt answers
 // before it is merged. Reads a JSON array of inputs (the archive's `input`), prints a JSON array of the answers in their
 // order, null for one that failed. Needs LLM_API_KEY (LLM_BASE_URL, LLM_MODEL), e.g. from the service's variables:
 //   railway run -s hvaskerder -e production -- bun server/scripts/try-prompt.ts <inputs.json>

@@ -1,0 +1,23 @@
+#!/bin/bash
+# How the maintainer routine reports a fault of site-cli-creator's own (its generated code, its tools or its guidance)
+# that it met on an issue here: maintainer/report-generator <issue> "<title>" "<body>". Opens an issue on
+# hoaj/site-cli-creator that names ours, says so on ours, and prints the new issue's link. An issue here with an open
+# report there gets no second one: its link is printed. Ends nothing: the issue here still needs its end.
+set -uo pipefail
+exec </dev/null
+cd "$(dirname "$0")/.." || exit 1
+. maintainer/lib.sh
+GENERATOR=hoaj/site-cli-creator
+n="${1:-}"; title="${2:-}"; body="${3:-}"
+issue_number "$n" && [ -n "$title" ] && [ -n "$body" ] || { echo "usage: maintainer/report-generator <issue> \"<title>\" \"<body>\"" >&2; exit 2; }
+from="Found by hvaskerder's maintainer routine on https://github.com/$REPO/issues/$n."
+link="$(gh api --paginate "repos/$GENERATOR/issues?state=open&per_page=100" \
+  --jq ".[] | select((.pull_request | not) and ((.body // \"\") | contains(\"$from\"))) | .html_url")" ||
+  { echo "could not read $GENERATOR's issues" >&2; exit 3; }
+if [ -n "$link" ]; then echo "reported already: ${link%%$'\n'*}"; exit 0; fi
+# One try only: a second could open it twice. Run again, it finds the first.
+link="$(gh api -X POST "repos/$GENERATOR/issues" -f title="$title" -f body="$body
+
+$from" --jq .html_url)" || { echo "could not open an issue on $GENERATOR: run it again" >&2; exit 3; }
+comment "$n" "This is a fault in site-cli-creator: $link" || echo "reported, but could not say so on #$n" >&2
+echo "$link"

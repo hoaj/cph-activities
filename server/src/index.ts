@@ -1,6 +1,6 @@
 // Entry point: PORT (default 8080), TRUST_PROXY, DATA_DIR (the collector runs when it is set) and LLM_API_KEY (with
 // LLM_BASE_URL, LLM_MODEL: the analysis runs when it is set),
-// ARCHIVE_TOKEN (the weekly judge reads the archive with it) and FACEBOOK_PROXY (Facebook's pages are read through it when
+// ARCHIVE_TOKEN (the maintainer routine reads the archive with it) and FACEBOOK_PROXY (Facebook's pages are read through it when
 // Facebook walls the server, and SMK's calendar always). See server/README.md.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
