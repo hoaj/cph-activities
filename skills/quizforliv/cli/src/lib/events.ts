@@ -1,4 +1,5 @@
 // Pure helpers that turn a card in Quiz For Liv's list of pub quizzes into the command's row.
+import type { CityId } from "../../../../cities";
 
 export const LIST_URL = "https://quizforliv.dk/pubquizzer/";
 
@@ -16,7 +17,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "kbh";
+  area: CityId;
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -35,12 +36,22 @@ export function isRealDate(s: string): boolean {
 export const fold = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
 const slug = (s: string) => fold(s.toLowerCase().replace(/ø/g, "oe").replace(/æ/g, "ae").replace(/å/g, "aa")).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-// The list names a bar and its town only: the addresses of the bars in Copenhagen it uses.
-const ADDRESSES: [RegExp, string][] = [
-  [/^pub (?:&|og) sport$/i, "Vester Voldgade 9, 1552 København V"],
-  [/^øb[\s-]*ølbar$/i, "Østerbrogade 74, 2100 København Ø"],
-];
-const HERE = /^(?:københavn|frederiksberg)(?!\p{L})/iu;
+// The list names a bar and its town only: the addresses of the bars it uses in each city.
+const ADDRESSES: Partial<Record<CityId, [RegExp, string][]>> = {
+  kbh: [
+    [/^pub (?:&|og) sport$/i, "Vester Voldgade 9, 1552 København V"],
+    [/^øb[\s-]*ølbar$/i, "Østerbrogade 74, 2100 København Ø"],
+  ],
+  svendborg: [
+    [/^børsen$/i, "Gerritsgade 31, 5700 Svendborg"],
+    [/^guldsalen$/i, "Ramsherred 4, 5700 Svendborg"],
+  ],
+};
+/** The towns that are the city, as the list writes them. */
+const TOWNS: Record<CityId, RegExp> = {
+  kbh: /^(?:københavn|frederiksberg)(?!\p{L})/iu,
+  svendborg: /^(?:svendborg|thurø|tåsinge|troense|vester skerninge|ollerup|stenstrup|skårup|vejstrup|oure|gudme|gudbjerg|hesselager|lundeborg)(?!\p{L})/iu,
+};
 
 const MONTHS = ["januar", "februar", "marts", "april", "maj", "juni", "juli", "august", "september", "oktober", "november", "december"];
 
@@ -94,7 +105,7 @@ export function factsOf(card: Card, heading: string | null): Facts {
 const http = (s: string | null): string | null => (s && /^https?:\/\//.test(s) ? s : null);
 
 /** One card as a row; null for one with no readable title, day, clock or place, which the command counts as unreadable. */
-export function toRow(card: Card, heading: string | null): Row | null {
+export function toRow(card: Card, heading: string | null, city: CityId = "kbh"): Row | null {
   const f = factsOf(card, heading);
   const raw = (card.title ?? "").replace(/\s+/g, " ").trim();
   const title = raw.replace(LEADING, "").replace(TRAILING, "").trim();
@@ -111,8 +122,8 @@ export function toRow(card: Card, heading: string | null): Row | null {
     time: f.time,
     endTime: f.endTime,
     venue: f.venue,
-    address: ADDRESSES.find(([re]) => re.test(f.venue!))?.[1] ?? null,
-    area: "kbh",
+    address: ADDRESSES[city]?.find(([re]) => re.test(f.venue!))?.[1] ?? null,
+    area: city,
     ...priceOf(f.priceText),
     priceText: f.priceText,
     soldOut: SOLD_OUT.test(status) || null,
@@ -123,7 +134,7 @@ export function toRow(card: Card, heading: string | null): Row | null {
   };
 }
 
-export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; limit: number };
+export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; city: CityId; limit: number };
 
 /** `onPage` is how many quizzes the page holds, in a month or not: more than the months hold means some were not read. */
 export function selectEvents(months: readonly Month[], onPage: number, sel: Selection) {
@@ -137,9 +148,9 @@ export function selectEvents(months: readonly Month[], onPage: number, sel: Sele
       cards++;
       const { date, town } = factsOf(card, month.heading);
       // A quiz in another town, or on a day outside the period, says nothing about the period here.
-      if (town && !HERE.test(town)) continue;
+      if (town && !TOWNS[sel.city].test(town)) continue;
       if (date && (date < sel.from || date > sel.to)) continue;
-      const row = toRow(card, month.heading);
+      const row = toRow(card, month.heading, sel.city);
       if (!row) {
         unreadable++;
         continue;

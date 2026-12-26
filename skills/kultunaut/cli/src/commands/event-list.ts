@@ -1,12 +1,15 @@
 import { z } from "zod";
+import { CITY_HELP, CITY_IDS } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
+import { Failure } from "../runtime/envelope";
+import { driftFingerprint } from "../runtime/fingerprint";
 import listEvents from "../operations/listEvents";
 import site from "../site";
 import { parseTimes, parseWhen } from "../lib/when";
 import { firstPageAtOrAfter } from "../lib/paging";
 import { isForKids } from "../lib/kids";
+import { AREAS } from "../lib/areas";
 
-const AREA = "Kbh. og Frederiksberg"; // Copenhagen here means Københavns + Frederiksberg Kommune
 const PAGE_SIZE = 12;
 const MAX_REQUESTS = 30; // probes and pages together
 // A day is up to about 100 pages, ordered by end date (then by start date, the latest first): what happens on it comes
@@ -18,12 +21,20 @@ const clock = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, "use HH:MM");
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Copenhagen" });
 const kn = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)} ${iso.slice(0, 4)}`;
 
+/** The site no longer has the city's area by this name: it would answer with all of Denmark. */
+const noArea = (area: string) =>
+  new Failure("drift", `${listEvents.name}: KultuNaut has no area "${area}" any more.`, {
+    fingerprint: driftFingerprint(site, listEvents.name, "html", "areas[]", "no_area"),
+    diff: [{ path: "areas[]", code: "no_area", expected: area }],
+  });
+
 export default defineCommand({
   name: "event list",
-  summary: "Everything on in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's)",
+  summary: "Everything on in Copenhagen (Københavns and Frederiksberg Kommune), or in another city with --city, on a day or period from KultuNaut, the broadest calendar, with a link to each event's page; `times` holds every showing that day; no prices (`event show --url <url>` reads one event's)",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: --from)"),
+    city: z.enum(CITY_IDS).default("kbh").describe(CITY_HELP),
     genre: z.string().optional().describe("one genre from `genre list` (any case), e.g. musik, jazz, teater"),
     fromTime: clock.optional().describe("earliest start time, HH:MM; events with no start time are left out"),
     toTime: clock.optional().describe("latest start time, HH:MM; events with no start time are left out"),
@@ -40,7 +51,8 @@ export default defineCommand({
     if (args.fromTime && args.toTime && args.toTime < args.fromTime) inputFailure("--to-time is before --from-time.");
     if (args.all && (to !== from || args.includeOngoing || args.fromTime !== undefined || args.toTime !== undefined)) inputFailure("--all reads one whole day: leave out --to, --include-ongoing, --from-time and --to-time.");
     const timed = args.fromTime !== undefined || args.toTime !== undefined;
-    const base = { Area: AREA, ArrStartdato: kn(from), ArrSlutdato: kn(to) };
+    let requests = 0;
+    const base = { Area: AREAS[args.city], ArrStartdato: kn(from), ArrSlutdato: kn(to) };
 
     let genre: string | undefined;
     const events: Record<string, unknown>[] = [];
@@ -51,10 +63,11 @@ export default defineCommand({
       genre = known.find((g) => g.toLowerCase() === args.genre!.toLowerCase());
       if (!genre) inputFailure(`Unknown --genre "${args.genre}". Genres: ${known.join(", ")}.`);
     }
-    let requests = 0;
     const fetchPage = async (page: number) => {
       requests++;
-      return call(listEvents, { ...base, ...(genre ? { Genre: genre } : {}), startnr: String(page * PAGE_SIZE + 1) });
+      const r = await call(listEvents, { ...base, ...(genre ? { Genre: genre } : {}), startnr: String(page * PAGE_SIZE + 1) });
+      if (r.areas.length && !r.areas.includes(base.Area)) throw noArea(base.Area);
+      return r;
     };
     // The day is in start-time order and can hold 600+ rows: for a late --from-time on one day, search for
     // the page the time falls on instead of paging from the morning.
@@ -112,7 +125,7 @@ export default defineCommand({
           endTime: w.endTime,
           times: parseTimes(e.when, e.venue),
           venue: e.venue,
-          area: "kbh",
+          area: args.city,
           ongoing,
           url: new URL(e.url, site.origin).toString(),
         });

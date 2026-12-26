@@ -40,7 +40,7 @@ beforeEach(() => {
   const bin = join(home.dir, "bin");
   writeFileSync(bin, `#!/bin/sh\necho "$4 \${SITE_CLI_PROXY:-own} \${LLM_API_KEY:-nokey}" >> ${home.dir}/calls\nf=${home.dir}/$4\nif [ -z "$SITE_CLI_PROXY" ] && [ -f "$f.wall" ]; then echo '{"error":{"blocked":"sign-in-wall"}}'; exit 5; fi\ncat "$f"; exit $(cat "$f.exit" 2>/dev/null || echo 0)\n`);
   chmodSync(bin, 0o755);
-  for (const a of ACCOUNTS) posts(a.user);
+  for (const a of ACCOUNTS.kbh!) posts(a.user);
   env = { PATH: process.env.PATH!, HOME: home.dir, SITE_CLI_HOME: join(home.dir, "state"), INSTAGRAM_POSTS_BIN: bin, LLM_API_KEY: "planted", LLM_BASE_URL: String(model.url).replace(/\/$/, "") };
 });
 afterEach(() => {
@@ -69,6 +69,23 @@ describe("event list", () => {
     ]);
     expect(asked).toEqual([{ text: "text of P1", pictures: 1 }]);
     expect((eventList.output as any).safeParse(r).success).toBe(true);
+  });
+
+  test("--city: only that city's accounts are read; a city with none is refused", async () => {
+    expect((eventList.args as any).safeParse({ city: "svendborg" }).success).toBe(false);
+    ACCOUNTS.svendborg = [{ user: "plantedbar", venue: "Planted Bar", address: "Planted Gade 1, 5700 Svendborg" }];
+    try {
+      posts("plantedbar", post("S1"));
+      posts("raindogs_nv", post("P1"));
+      answers["text of S1"] = answers["text of P1"] = [event()];
+      process.env = { ...env };
+      const args = { ...(eventList.args as any).parse({ from: day(1), to: day(14) }), city: "svendborg" };
+      const r = (await eventList.run(args, { note: () => {} } as never)) as any;
+      expect(r.events.map((e: any) => [e.venue, e.address, e.area])).toEqual([["Planted Bar", "Planted Gade 1, 5700 Svendborg", "svendborg"]]);
+      expect(calls()).toEqual(["plantedbar own nokey"]);
+    } finally {
+      delete ACCOUNTS.svendborg;
+    }
   });
 
   test("a programme's later slides are read too", async () => {
@@ -189,12 +206,12 @@ describe("event list", () => {
     answers["text of P1"] = [event()];
     await run();
     const before = calls().length;
-    for (const a of ACCOUNTS) writeFileSync(join(home.dir, `${a.user}.wall`), "");
+    for (const a of ACCOUNTS.kbh!) writeFileSync(join(home.dir, `${a.user}.wall`), "");
     expect(await run()).toMatchObject({ total: 1, complete: false });
     expect(calls()).toHaveLength(before + 1); // the first wall ends the asking
     await run();
     expect(calls()).toHaveLength(before + 1);
-    expect(await failure(collect(llm(), env, () => {}, Date.now() + 4 * DAY))).toMatchObject({ kind: "network", details: { blocked: "sign-in-wall" } });
+    expect(await failure(collect(ACCOUNTS.kbh!, llm(), env, () => {}, Date.now() + 4 * DAY))).toMatchObject({ kind: "network", details: { blocked: "sign-in-wall" } });
   });
 
   test("with the server's proxy a walled account is read through it, and the program never sees the model's key", async () => {

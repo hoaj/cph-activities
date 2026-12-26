@@ -10,7 +10,8 @@ import { inScope } from "../events/scope";
 import type { Log } from "../log";
 import type { Store } from "../store";
 import { join } from "node:path";
-import { EXTRA_SKILL, FACEBOOK_PAGES, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError, type Visit } from "./fetch-day";
+import { EXTRA_SKILL, fetchDay, runSkill, type DayFetch, type FetchDayDeps, type SourceError, type Visit } from "./fetch-day";
+import KBH from "../../cities/kbh";
 import { daysOf, EVENT_PAGE_EVERY, facebookArgs, FRESH_FOR, pagesDue, pagesGone, pagesStore, RETRY_AFTER } from "./facebook";
 import type { FailureReport, IssueFiler } from "./issues";
 import { askHome, homeKey, homeOf, homePage, homeQuestion, homesDue, quotedYes, readHome, type HomePage } from "./homes";
@@ -39,7 +40,7 @@ export interface CollectorOptions {
   pagePauseMs?: number;
   /** Between two Facebook pages. Default 5 seconds. */
   facebookPauseMs?: number;
-  /** The Facebook pages to follow. Default: server/data/facebook-pages.json. */
+  /** The Facebook pages to follow. Default: server/cities/kbh/facebook-pages.json. */
   facebookPages?: readonly string[];
   /** A proxy (http://user:password@host:port) that Facebook's pages are read through while Facebook walls the server's own address, and the sources marked `throughProxy` always. */
   facebookProxy?: string;
@@ -207,7 +208,7 @@ export function createCollector(o: CollectorOptions) {
   }
 
   const facebook = pagesStore(join(o.stateRoot, "facebook-readings.json"));
-  const facebookPages = o.facebookPages ?? FACEBOOK_PAGES;
+  const facebookPages = o.facebookPages ?? KBH.facebookPages;
   // an issue a page left open before a restart is closed by the page's first reading after it
   if (sources.includes("facebook")) for (const p of facebookPages) maybeOpen.add(`facebook ${p}`);
   /**

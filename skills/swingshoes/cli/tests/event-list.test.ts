@@ -143,6 +143,18 @@ describe("event list", () => {
     expect(out).toMatchObject({ unreadable: 0, complete: true });
   });
 
+  test("--city: another city's events alone, by postcode; without one, a point outside it is outside", async () => {
+    const body = page([
+      event({ id: 1 }),
+      event({ id: 2, title: "Planted Swing", address: "Planted Vej 1, 5700 Svendborg" }),
+      event({ id: 3, address: "Planted Vej 2, 5900 Rudkøbing" }),
+      event({ id: 4, address: "Planted Vej 18" }),
+    ]);
+    const { out } = await run(body, { ...PERIOD, city: "svendborg" });
+    expect(out).toMatchObject({ total: 1, unreadable: 0, events: [{ title: "Planted Swing", area: "svendborg" }] });
+    expect((await run(body, PERIOD)).out).toMatchObject({ unreadable: 1, events: [{ id: "1", area: "kbh" }] });
+  });
+
   test("--query searches the title, the genres, the organiser, the venue and the text", async () => {
     const body = page([event({ id: 1, title: "A", genreNames: ["Balboa"], venue: "Café Planted" }), event({ id: 2, title: "B", when: "Sun 22 Dec, 13:00" })]);
     expect(titles((await run(body, { ...PERIOD, query: "cafe BALBOA shoes" })).out)).toEqual(["A"]);

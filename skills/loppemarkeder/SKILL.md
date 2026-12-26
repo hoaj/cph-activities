@@ -1,6 +1,6 @@
 ---
 name: loppemarkeder
-description: "Use when the user asks for flea markets (loppemarkeder), Christmas markets or other markets in Copenhagen or Frederiksberg on a day, a weekend or in a period. Reads the national calendar Loppemarkeder.dk, kept to Københavns and Frederiksberg Kommune: opening hours, place and address, the site's categories, and links to the market's page and the organiser's own. Read only."
+description: "Use when the user asks for flea markets (loppemarkeder), Christmas markets or other markets in Copenhagen or Frederiksberg, or in Svendborg (`--city svendborg`), on a day, a weekend or in a period. Reads the national calendar Loppemarkeder.dk, kept to the city: opening hours, place and address, the site's categories, and links to the market's page and the organiser's own. Read only."
 ---
 <!-- version: 0.74.5 -->
 
@@ -16,7 +16,7 @@ description: "Use when the user asks for flea markets (loppemarkeder), Christmas
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `loppemarkeder event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--include-cancelled]` also markets whose title says they are cancelled (aflyst)<br>`[--limit <n>]` most market days to return (default 40) | Flea markets, Christmas markets and other markets in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period from the national calendar Loppemarkeder.dk, soonest first, with opening hours, place and address, the site's categories, and links to the market's page and the organiser's own (often Facebook) |
+| `loppemarkeder event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--include-cancelled]` also markets whose title says they are cancelled (aflyst)<br>`[--city <kbh\|svendborg>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--limit <n>]` most market days to return (default 40) | Flea markets, Christmas markets and other markets in Copenhagen (Københavns and Frederiksberg Kommune), or in another city with --city, on a day or period from the national calendar Loppemarkeder.dk, soonest first, with opening hours, place and address, the site's categories, and links to the market's page and the organiser's own (often Facebook) |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -46,7 +46,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Booking a stall, adding a market or contacting an organiser: never. Give the user `url` or `website`.
-- Markets outside Københavns and Frederiksberg Kommune (Gentofte, Gladsaxe, Dragør and the rest of Denmark): left out on purpose.
+- Markets outside the city (for Copenhagen Gentofte, Gladsaxe, Dragør and the rest of Denmark): left out on purpose.
 - Prices and sold-out stalls: the calendar does not say. `cancelled` is only what the title says.
 - More markets: also `kultunaut event list --genre Loppemarked/Genbrug`, `brugbyen event list --category Marked` and, for Christmas markets, `visitorservice market list`.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.

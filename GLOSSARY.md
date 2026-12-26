@@ -1,8 +1,20 @@
-# Copenhagen events
+# hvaskerder
 
-The public map website of what happens in Københavns and Frederiksberg Kommune on a day, collected from more than seventy sources.
+The public map website of what happens in a city on a day, Copenhagen first, collected from more than seventy sources.
 
 ## Language
+
+**City**:
+One of the cities the website is for, by the word in its address: `kbh`, `svendborg`. Copenhagen is Københavns and Frederiksberg Kommune together. A CLI is asked for one with `--city`.
+_Avoid_: Area (a part of a city), place, town, cph
+
+**CLI**:
+The program that reads one website, a skill in `skills/`. One CLI serves every city its website covers.
+_Avoid_: Scraper, crawler
+
+**Maintainer routine**:
+The one Claude Code routine that takes the repo's issues, checks the analysis each week and reports the generator's faults.
+_Avoid_: Drift fixer, judge
 
 **Source**:
 A website the events come from, such as KultuNaut or Billetto.

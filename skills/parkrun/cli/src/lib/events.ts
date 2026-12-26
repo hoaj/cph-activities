@@ -1,17 +1,21 @@
 // Pure helpers that turn parkrun.dk's roster dates and cancellations into the command's rows.
+import type { CityId } from "../../../../cities";
 
+export type ParkrunEvent = { slug: string; title: string; venue: string; address: string | null; point: { lat: number; lng: number } };
 /**
- * The parkruns in Copenhagen and Frederiksberg, a fixed list: names and points from parkrun's own events.json
- * (https://images.parkrun.com/events.json, Danish events have countrycode 23), read once on 2026-12-16 and kept to
- * those in lat 55.61–55.74, lng 12.45–12.66 (Lyngby is outside). A new Copenhagen parkrun is one more line here.
+ * Each city's parkruns, a fixed list: names and points from parkrun's own events.json
+ * (https://images.parkrun.com/events.json, Danish events have countrycode 23), read once on 2026-12-16 and for
+ * Copenhagen kept to those in lat 55.61–55.74, lng 12.45–12.66 (Lyngby is outside). A new parkrun is one more line here.
+ * Svendborg has none (2026-12-26).
  */
-export const EVENTS = [
-  { slug: "faelledparken", title: "Fælledparken parkrun", venue: "Fælledparken", address: "Fælledparken på Østerbro, København", point: { lat: 55.701775, lng: 12.568917 } },
-  { slug: "amager", title: "Amager Fælled parkrun", venue: "Amager Fælled", address: "Amager Fælled, København", point: { lat: 55.653057, lng: 12.575108 } },
-  { slug: "amagerstrandpark", title: "Amager Strandpark parkrun", venue: "Amager Strandpark", address: "Amager Strandpark, København", point: { lat: 55.662538, lng: 12.635341 } },
-  { slug: "damhusengen", title: "Damhusengen parkrun", venue: "Damhusengen", address: null, point: { lat: 55.681924, lng: 12.471907 } },
-] as const;
-export type ParkrunEvent = (typeof EVENTS)[number];
+export const EVENTS: Partial<Record<CityId, readonly ParkrunEvent[]>> = {
+  kbh: [
+    { slug: "faelledparken", title: "Fælledparken parkrun", venue: "Fælledparken", address: "Fælledparken på Østerbro, København", point: { lat: 55.701775, lng: 12.568917 } },
+    { slug: "amager", title: "Amager Fælled parkrun", venue: "Amager Fælled", address: "Amager Fælled, København", point: { lat: 55.653057, lng: 12.575108 } },
+    { slug: "amagerstrandpark", title: "Amager Strandpark parkrun", venue: "Amager Strandpark", address: "Amager Strandpark, København", point: { lat: 55.662538, lng: 12.635341 } },
+    { slug: "damhusengen", title: "Damhusengen parkrun", venue: "Damhusengen", address: null, point: { lat: 55.681924, lng: 12.471907 } },
+  ],
+};
 
 const ORIGIN = "https://www.parkrun.dk";
 /** Every parkrun starts at 09:00; the roster names dates only. */
@@ -87,7 +91,7 @@ export type Row = {
   venue: string;
   address: string | null;
   point: { lat: number; lng: number };
-  area: "kbh";
+  area: CityId;
   priceDKK: number;
   soldOut: boolean;
   cancelled: boolean;
@@ -96,7 +100,7 @@ export type Row = {
   description: string;
 };
 
-export const toRow = (e: ParkrunEvent, date: string, cancelled: boolean): Row => ({
+export const toRow = (e: ParkrunEvent, city: CityId, date: string, cancelled: boolean): Row => ({
   id: `${e.slug}-${date}`,
   title: e.title,
   date,
@@ -104,7 +108,7 @@ export const toRow = (e: ParkrunEvent, date: string, cancelled: boolean): Row =>
   venue: e.venue,
   address: e.address,
   point: { ...e.point },
-  area: "kbh",
+  area: city,
   priceDKK: 0,
   soldOut: false,
   cancelled,
@@ -114,7 +118,7 @@ export const toRow = (e: ParkrunEvent, date: string, cancelled: boolean): Row =>
 });
 
 export type Roster = { event: ParkrunEvent; cells: readonly string[] };
-export type Selection = { today: string; from: string; to: string; includeCancelled: boolean; limit: number };
+export type Selection = { today: string; from: string; to: string; includeCancelled: boolean; city: CityId; limit: number };
 
 export function selectEvents(rosters: readonly Roster[], cancellations: Cancellations, sel: Selection) {
   const cancelled = cancelledRuns(cancellations);
@@ -129,7 +133,7 @@ export function selectEvents(rosters: readonly Roster[], cancellations: Cancella
     if (!last || last < sel.to) shortRoster = true;
     for (const date of r.dates) {
       if (date < sel.from || date > sel.to) continue;
-      const row = toRow(event, date, cancelled.has(`${event.slug} ${date}`));
+      const row = toRow(event, sel.city, date, cancelled.has(`${event.slug} ${date}`));
       if (row.cancelled && !sel.includeCancelled) continue;
       rows.push(row);
     }

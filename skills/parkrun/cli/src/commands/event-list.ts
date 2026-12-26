@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import getFutureRoster from "../operations/getFutureRoster";
 import listCancellations from "../operations/listCancellations";
@@ -15,6 +16,7 @@ export default defineCommand({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: the same as --from)"),
     includeCancelled: z.boolean().default(false).describe("also runs parkrun has cancelled"),
+    city: z.enum(citiesOf(EVENTS)).default("kbh").describe(CITY_HELP),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most runs to return (default 40)"),
   }),
   uses: [listCancellations, getFutureRoster],
@@ -49,10 +51,10 @@ export default defineCommand({
     if (to < from) inputFailure("--to is before --from.");
     const cancellations = await call(listCancellations, {});
     const rosters: Roster[] = [];
-    for (const event of EVENTS) {
+    for (const event of EVENTS[args.city]!) {
       const r = await call(getFutureRoster, { event: event.slug });
       rosters.push({ event, cells: r.dates });
     }
-    return selectEvents(rosters, cancellations, { today: now, from, to, includeCancelled: args.includeCancelled, limit: args.limit });
+    return selectEvents(rosters, cancellations, { today: now, from, to, includeCancelled: args.includeCancelled, city: args.city, limit: args.limit });
   },
 });

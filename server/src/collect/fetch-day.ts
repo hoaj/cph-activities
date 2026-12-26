@@ -3,11 +3,13 @@
  * in-process (decision on hoaj/hvaskerder#23) with fixed broad arguments, then maps the rows to Item.
  * A failing source never throws: the result says what failed, so a caller can keep its last good data.
  */
-import { readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { City } from "../../cities/city";
+import type { CityId } from "../../../skills/cities";
+import KBH from "../../cities/kbh";
 import { dedupe } from "./normalise";
-import { itemsOf, SOURCE_DEFS } from "./sources";
+import { itemsOf } from "./sources";
 import { everyEvent } from "./sources/source";
 import { FOLKETEATRET_BOOKING } from "./sources/teaterbilletter";
 import { AUDIENCES } from "./types";
@@ -18,7 +20,7 @@ interface SkillApp {
   run: (argv: string[], app: unknown) => Promise<{ output: any; code: number }>;
   site: unknown;
   operations: unknown;
-  commands: unknown;
+  commands: { name: string; args: { shape: Record<string, unknown> } }[];
 }
 /** The skills sit in this repo's `skills/`; each is imported by path, with its own node_modules, or in the server's image one they share (scripts/install-skills.ts). */
 async function load(skill: Skill): Promise<SkillApp> {
@@ -35,8 +37,6 @@ type Skill = Source | "understory" | "billetten" | "folketeatret";
 export const EXTRA_SKILL: Partial<Record<Source, Exclude<Skill, Source>[]>> = { absalon: ["understory"], teaterbilletter: ["billetten", "folketeatret"] };
 /** Folkehuset Absalon's company at Understory. */
 const ABSALON_COMPANY = "9cb90a4674d340d1962b92603c06db31";
-/** The Facebook pages whose events the map shows, chosen by hand: their names in the address. */
-export const FACEBOOK_PAGES: string[] = JSON.parse(readFileSync(new URL("../../data/facebook-pages.json", import.meta.url), "utf8"));
 const apps = new Map<Skill, Promise<SkillApp>>();
 const appOf = (source: Skill) => {
   if (!apps.has(source)) apps.set(source, load(source));
@@ -52,6 +52,10 @@ async function browserLike(skill: Skill, f: typeof fetch, env: Record<string, st
   const h = await import(`../../../skills/${skill}/cli/src/runtime/browser-headers`);
   return h.withBrowserHeaders(f, h.defaultSources(env)) as typeof fetch;
 }
+
+/** A command that covers several cities is asked for this one (`--city`, skills/cities.ts); one of a single city has no such flag. */
+const forCity = (app: SkillApp, argv: string[], city: CityId): string[] =>
+  "city" in (app.commands.find((c) => c.name === `${argv[0]} ${argv[1]}`)?.args.shape ?? {}) ? [...argv, "--city", city] : argv;
 
 /** Per-call injection: the collector hands in a counting fetch and its own state directory. */
 export interface FetchDayDeps {
@@ -70,6 +74,8 @@ export interface FetchDayDeps {
 }
 
 export interface FetchDayOptions {
+  /** Whose day. Default: Copenhagen. */
+  city?: City;
   /** brugbyen only: one call for this audience group. Default: all three, merged. */
   audience?: Audience;
   /** Give up on a call after this long (default 120 s). */
@@ -137,6 +143,8 @@ interface Call {
 
 export async function fetchDay(source: Source, date: string, opts: FetchDayOptions = {}): Promise<DayFetch> {
   const deps = opts.deps ?? {};
+  const city = opts.city ?? KBH;
+  const def = city.sources[source]!;
   const result: DayFetch = { source, date, ok: true, complete: true, items: [], errors: [], warnings: [], asked: [], rawCount: 0, unreadable: 0, calls: 0 };
   const collected: Item[] = [];
   const raw = (output: any, ...lists: string[]) => {
@@ -193,7 +201,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
       // read page by page by the collector, never by the day (./facebook.ts)
       break;
     default: {
-      const argv = (SOURCE_DEFS[source].command ?? everyEvent)(D);
+      const argv = (def.command ?? everyEvent)(D);
       // "event list" answers `events`, "show list" `shows`
       calls.push({ argv, into: (o) => { raw(o, `${argv[0]}s`); collected.push(...itemsOf(source, o, D)); } });
     }
@@ -201,7 +209,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
 
   // one call for a date answers every date of the visit (Visit)
   const visit = opts.visit;
-  const once = visit?.dates.includes(D) && !visit.perDate && !SOURCE_DEFS[source].perDate && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
+  const once = visit?.dates.includes(D) && !visit.perDate && !def.perDate && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
   const own = () => dedupe(collected.filter((i) => i.date === D));
   let range: { from: string; to: string } | undefined;
   if (once && visit) {
@@ -259,7 +267,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
           throw new Error(`could not load the ${c.skill} skill: ${(e as Error).message}`);
         }
       }
-      const run = a.run(c.argv, { site: a.site, operations: a.operations, commands: a.commands, deps: await skillDeps(c.skill ?? source) });
+      const run = a.run(forCity(a, c.argv, city.id), { site: a.site, operations: a.operations, commands: a.commands, deps: await skillDeps(c.skill ?? source) });
       const timeout = new Promise<"timeout">((res) => { timer = setTimeout(() => res("timeout"), timeoutMs); });
       const r = await Promise.race([run, timeout]);
       if (r === "timeout") {

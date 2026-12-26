@@ -1,8 +1,9 @@
 import { z } from "zod";
+import { CITIES, CITY_HELP, CITY_IDS } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listCategories from "../operations/listCategories";
 import listEvents from "../operations/listEvents";
-import { bookingUrl, fitsAge, fitsMinAgeFrom, matchesCategory, isCopenhagen, localDate, localTime, pageUrl, showDescription } from "../lib/shows";
+import { bookingUrl, fitsAge, fitsMinAgeFrom, matchesCategory, localDate, localTime, pageUrl, showDescription } from "../lib/shows";
 
 // 356 productions over 8 pages of 50 at the time of writing; the site has no date filter, so a run reads every page.
 const PAGE_SIZE = 50;
@@ -15,7 +16,7 @@ const orNull = (s: string | null | undefined) => (s && s.trim() ? s.trim() : nul
 export default defineCommand({
   name: "show list",
   summary:
-    "Theatre, revue, stand-up, musicals, opera, ballet and children's theatre in Copenhagen (Københavns and Frederiksberg Kommune) on a day or period, soonest first, with price, age limit, the production's eventNo and a link to buy tickets yourself",
+    "Theatre, revue, stand-up, musicals, opera, ballet and children's theatre in Copenhagen (Københavns and Frederiksberg Kommune), or in another city with --city, on a day or period, soonest first, with price, age limit, the production's eventNo and a link to buy tickets yourself",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: the same as --from)"),
@@ -26,11 +27,13 @@ export default defineCommand({
     fromTime: hhmm.optional().describe("earliest start time, HH:MM"),
     toTime: hhmm.optional().describe("latest start time, HH:MM"),
     query: z.string().optional().describe("words that must all be in the title"),
-    includeOutside: z.boolean().default(false).describe("also venues outside Copenhagen (Københavns and Frederiksberg Kommune), e.g. Gentofte, Lyngby, Hvidovre …"),
+    city: z.enum(CITY_IDS).default("kbh").describe(CITY_HELP),
+    includeOutside: z.boolean().default(false).describe("also venues outside the city, in all of Denmark"),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most shows to return (default 40)"),
   }),
   uses: [listCategories, listEvents],
   run: async (args, { call }) => {
+    const municipalities = CITIES[args.city].municipalities;
     const from = args.from ?? today();
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
@@ -62,7 +65,7 @@ export default defineCommand({
           categoryHit = true;
         }
         const municipality = item.venue?.municipality ?? null;
-        const area = isCopenhagen(municipality) ? "kbh" : "outside";
+        const area = municipalities.some((m) => m === municipality) ? args.city : "outside";
         if (area === "outside" && !args.includeOutside) continue;
         if (args.age != null && !fitsAge(item.ageFrom, args.age)) continue;
         if (args.minAgeFrom != null && !fitsMinAgeFrom(item.ageFrom, args.minAgeFrom)) continue;

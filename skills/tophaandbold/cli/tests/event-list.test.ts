@@ -27,12 +27,14 @@ const detail = (over: Record<string, unknown> = {}) => ({
   id: 9001, round: 15, league: { id: 6, name: "Planted Kvindeligaen" }, bracket: { name: "Grundspil" }, arena: { id: 33, name: "Frederiksberg Opvisning" }, status: "pending", ...over,
 });
 
-type Site = { kbh?: M[]; ajax?: M[]; details?: Record<string, unknown>; kbhPage?: string };
+type Site = { kbh?: M[]; ajax?: M[]; gog?: M[]; details?: Record<string, unknown>; kbhPage?: string };
 const run = async (s: Site, args: Record<string, unknown>) => {
   const f = fakeFetch((c: { url: string }) => {
     const url = new URL(c.url);
     const id = /^\/match\/(\d+)\.json$/.exec(url.pathname)?.[1];
     if (id) return Response.json(s.details?.[id] ?? detail());
+    const team = url.searchParams.get("team");
+    if (team === "3" || team === "51") return new Response(team === "3" ? page("GOG", s.gog ?? []) : page("GOG Dame Elite", []), { headers: { "content-type": "text/html; charset=UTF-8" } });
     const body = url.pathname === "/kampprogram/kvindeligaen" ? (s.kbhPage ?? page("København Håndbold", s.kbh ?? [])) : page("Ajax København", s.ajax ?? []);
     return new Response(body, { headers: { "content-type": "text/html; charset=UTF-8" } });
   });
@@ -74,6 +76,15 @@ describe("event list", () => {
   test("Ajax København is in its own hall, and its entrance is not known", async () => {
     const { out } = await run({ ajax: [{ id: "9002", start: "16-01-30 14:00" }], details: { "9002": BAVNEHOJ } }, PERIOD);
     expect(out.events[0]).toMatchObject({ title: "Ajax København – Planted HK", venue: "Bavnehøj Arena", address: "Enghavevej 90, 2450 København SV", free: null, ticketUrl: null, description: "Håndbold for kvinder: Planted 1. Division" });
+  });
+
+  test("--city: only that city's clubs are read, in that city's halls", async () => {
+    const arena = (name: string) => detail({ league: { name: "Planted Herreliga" }, arena: { name } });
+    const s = { kbh: [{}], gog: [{ id: "9001" }, { id: "9002", start: "14-01-30 18:30" }], details: { "9001": arena("Arena Svendborg"), "9002": arena("Frederiksberg Opvisning") } };
+    const { out, calls } = await run(s, { ...PERIOD, city: "svendborg" });
+    expect(out.events).toMatchObject([{ title: "GOG – Planted HK", venue: "Arena Svendborg", address: "Ryttervej 70, 5700 Svendborg", area: "svendborg", description: "Håndbold for mænd: Planted Herreliga, Grundspil, runde 15" }]);
+    expect(out.elsewhere).toEqual(["2030-01-14 GOG – Planted HK"]);
+    expect(calls.map((c) => new URL(c.url)).flatMap((u) => u.searchParams.get("team") ?? [])).toEqual(["3", "51"]);
   });
 
   test("two matches on one day are two rows, soonest first across the clubs; --query searches title, league and hall", async () => {

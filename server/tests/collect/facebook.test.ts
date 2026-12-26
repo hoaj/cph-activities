@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { facebookArgs } from "../../src/collect/facebook";
-import { FACEBOOK_PAGES, runSkill } from "../../src/collect/fetch-day";
+import KBH from "../../cities/kbh";
+import { runSkill } from "../../src/collect/fetch-day";
 import { itemsOf } from "../../src/collect/sources";
 import { SOURCES } from "../../src/collect/types";
 
@@ -36,8 +37,8 @@ const page = (events: { id: string; name: string; start: number }[]) =>
 describe("facebook", () => {
   test("is a source, with the pages chosen by hand", () => {
     expect(SOURCES).toContain("facebook");
-    expect(FACEBOOK_PAGES.length).toBeGreaterThan(0);
-    expect(FACEBOOK_PAGES.every((p) => /^[\w.-]+$/.test(p))).toBe(true);
+    expect(KBH.facebookPages.length).toBeGreaterThan(0);
+    expect(KBH.facebookPages.every((p) => /^[\w.-]+$/.test(p))).toBe(true);
   });
 
   test("an event with its place, start and Facebook link; price, kind and indoors unknown", () => {

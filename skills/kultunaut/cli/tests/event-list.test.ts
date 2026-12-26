@@ -96,3 +96,25 @@ describe("event list --all", () => {
     expect(requests).toBe(4);
   });
 });
+
+describe("event list --city", () => {
+  async function ask(city: string | undefined, areas = ["", "nearme", "Kbh. og Frederiksberg", "Fyn", "Svendborg-storkommune"]) {
+    const f = fakeFetch(() => new Response(`<!doctype html><html><body><select name="Genre"></select><select name="Area">${areas.map((a) => `<option value="${a}">x</option>`).join("")}</select><div id="nautcontent">${card("1", DAY)}</div></body></html>`, { headers: { "content-type": "text/html; charset=utf-8" } }));
+    const c = new Client(site, makeDeps(f.fetch, home.dir).deps, { confirm: false });
+    const out = (await eventList.run(eventList.args.parse({ from: "2026-12-05", ...(city && { city }) }), { call: (op, vars) => c.call(op, vars), session: { ids: {} }, note: () => {} }).catch((e) => e)) as any;
+    return { out, asked: new URL(f.calls[0]!.url).searchParams.get("Area") };
+  }
+  test("Copenhagen unless asked; each city by KultuNaut's own name", async () => {
+    for (const [city, id, area] of [[undefined, "kbh", "Kbh. og Frederiksberg"], ["kbh", "kbh", "Kbh. og Frederiksberg"], ["svendborg", "svendborg", "Svendborg-storkommune"]] as const) {
+      const { out, asked } = await ask(city);
+      expect(asked).toBe(area);
+      expect(out.events).toMatchObject([{ area: id }]);
+    }
+    expect(eventList.args.safeParse({ city: "Svenborg" }).success).toBe(false);
+  });
+  test("an area the site no longer has is Drift: it would answer with all of Denmark", async () => {
+    const { out } = await ask("svendborg", ["Kbh. og Frederiksberg", "Svendborg Kommune"]);
+    expect(out).toBeInstanceOf(Failure);
+    expect(out.kind).toBe("drift");
+  });
+});

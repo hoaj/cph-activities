@@ -2,10 +2,6 @@
 // The apex serves the site and its JSON API; www answers every request with a redirect.
 const ORIGIN = "https://teaterbilletter.dk";
 
-/** The site's municipality names for Copenhagen as this plugin counts it. */
-export const isCopenhagen = (municipality: string | null | undefined): boolean =>
-  municipality === "Københavns Kommune" || municipality === "Frederiksberg Kommune";
-
 export const pageUrl = (item: { slug: string; eventNo: number }): string => `${ORIGIN}/forestillinger/${item.slug}-${item.eventNo}`;
 
 /** The ticket seller's page when it is a real http(s) address, else the production's page on the site. */

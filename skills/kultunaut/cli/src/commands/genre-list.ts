@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { defineCommand } from "../runtime/command";
 import listEvents from "../operations/listEvents";
+import { AREAS } from "../lib/areas";
 
 export default defineCommand({
   name: "genre list",
@@ -8,7 +9,7 @@ export default defineCommand({
   args: z.object({}),
   uses: [listEvents],
   run: async (_args, { call }) => {
-    const page = await call(listEvents, { Area: "Kbh. og Frederiksberg", startnr: "1" });
+    const page = await call(listEvents, { Area: AREAS.kbh, startnr: "1" });
     return { genres: page.genres.filter((g) => g.trim() !== "") };
   },
 });

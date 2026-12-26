@@ -3,7 +3,8 @@
 import { z } from "zod";
 import { defineOperation } from "../runtime/operation";
 
-const venue = z.object({ venue: z.string().nullable().optional(), address: z.string().nullable().optional() });
+const text = z.string().nullable().optional();
+const venue = z.object({ venue: text, address: text, zip: text });
 
 export default defineOperation({
   name: "GET /wp-json/tribe/events/v1/events",

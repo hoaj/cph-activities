@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
-import { decode, inCph, plain, postcodeOf, toRows, type Entry } from "../src/lib/events";
+import { decode, isIn, marketPostcode, plain, postcodeOf, toRows, type Entry } from "../src/lib/events";
 import site from "../src/site";
 import { failure, fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
 
@@ -44,6 +44,9 @@ describe("text", () => {
   });
 });
 
+const inPlace = (venue: string | null, address: string | null, title: string, categories: string[], description: string | null = null, zip: string | null = null) =>
+  isIn("kbh", venue, address, title, categories, marketPostcode(venue, address, zip, description));
+
 describe("Copenhagen", () => {
   test("a postcode is four digits before a town, never a house number", () => {
     expect(postcodeOf("Blegdamsvej 132, 2100 Kbh Ø")).toBe("2100");
@@ -51,20 +54,34 @@ describe("Copenhagen", () => {
     expect(postcodeOf("Industrivej 1234")).toBeNull();
   });
   test("the postcode decides: Copenhagen and Frederiksberg in, the suburbs out, whatever the region says", () => {
-    expect(inCph(null, "Brønshøjvej 3, 2700 Brønshøj", "x", [])).toBe(true);
-    expect(inCph(null, "Falkoner Allé 1, 2000 Frederiksberg", "x", [])).toBe(true);
-    expect(inCph(null, "Værebrovej 72, 2880 Bagsværd", "x", ["Storkøbenhavn"])).toBe(false);
-    expect(inCph(null, "Strandvejen 235, 2920 Charlottenlund", "x", ["Storkøbenhavn"])).toBe(false);
+    expect(inPlace(null, "Brønshøjvej 3, 2700 Brønshøj", "x", [])).toBe(true);
+    expect(inPlace(null, "Falkoner Allé 1, 2000 Frederiksberg", "x", [])).toBe(true);
+    expect(inPlace(null, "Værebrovej 72, 2880 Bagsværd", "x", ["Storkøbenhavn"])).toBe(false);
+    expect(inPlace(null, "Strandvejen 235, 2920 Charlottenlund", "x", ["Storkøbenhavn"])).toBe(false);
   });
   test("without a postcode, the site's region Storkøbenhavn or a Copenhagen name", () => {
-    expect(inCph("Vanløse Torv Loppemarked", "Vanløse Torv", "Vanløse Torv Loppemarked", [])).toBe(true);
-    expect(inCph("Falkoner alle 63", "Falkoner alle 63", "Falkoner Loppemarked", ["Storkøbenhavn"])).toBe(true);
-    expect(inCph("Torvet", "Torvet", "Loppemarked i Ærøskøbing", ["Fyn"])).toBe(false);
+    expect(inPlace("Vanløse Torv Loppemarked", "Vanløse Torv", "Vanløse Torv Loppemarked", [])).toBe(true);
+    expect(inPlace("Falkoner alle 63", "Falkoner alle 63", "Falkoner Loppemarked", ["Storkøbenhavn"])).toBe(true);
+    expect(inPlace("Torvet", "Torvet", "Loppemarked i Ærøskøbing", ["Fyn"])).toBe(false);
   });
   test("without one in the place, an address in the description decides, never a year", () => {
-    expect(inCph("Kometen", "Kometen", "Weekend loppemarked i Kometen", ["Storkøbenhavn"], "Kom til Kometen, Hvidovrevej 280, 2650 Hvidovre.")).toBe(false);
-    expect(inCph("Remisen", "Remisen", "Loppemarked", ["Storkøbenhavn"], "Remisen, Blegdamsvej 132, 2100 København Ø")).toBe(true);
-    expect(inCph("Kometen", "Kometen", "Loppemarked", ["Storkøbenhavn"], "Lørdag 7/11 2026 fra kl. 10")).toBe(true);
+    expect(inPlace("Kometen", "Kometen", "Weekend loppemarked i Kometen", ["Storkøbenhavn"], "Kom til Kometen, Hvidovrevej 280, 2650 Hvidovre.")).toBe(false);
+    expect(inPlace("Remisen", "Remisen", "Loppemarked", ["Storkøbenhavn"], "Remisen, Blegdamsvej 132, 2100 København Ø")).toBe(true);
+    expect(inPlace("Kometen", "Kometen", "Loppemarked", ["Storkøbenhavn"], "Lørdag 7/11 2026 fra kl. 10")).toBe(true);
+  });
+  test("the place's own postcode field decides when its text has none; no field, or something else in it, is none", () => {
+    expect(inPlace("Kometen", "Hvidovrevej 280", "Loppemarked", ["Storkøbenhavn"], null, "2650")).toBe(false);
+    expect(inPlace("Remisen", "Blegdamsvej 132", "Loppemarked", [], null, "2100")).toBe(true);
+    expect(inPlace("Remisen", "Blegdamsvej 132, 2100 København Ø", "Loppemarked", [], null, "5000")).toBe(true);
+    for (const zip of ["", "DK", null]) expect(inPlace("Kometen", "Kometen", "Loppemarked", ["Storkøbenhavn"], null, zip)).toBe(true);
+  });
+  test("--city: another city's markets, by postcode or name", async () => {
+    const market = (id: number, venue: object) => entry({ id, title: "Loppemarked", categories: [{ name: "Fyn" }], venue });
+    const markets = [entry(), market(2, { venue: "Kirkeby Gamle Mejeri", address: "Assensvej 13", zip: "5771" }), market(3, { venue: "Hallen", address: "Ørbækvej 350, 5220 Odense" }), market(4, { venue: "Arena Svendborg", address: "Ryttervej 70" })];
+    const asked = { from: "2030-12-01", to: "2030-12-31" };
+    const of = async (city?: string) => (await run(() => page(markets), { ...asked, ...(city && { city }) })).out.events.map((e: any) => [e.id, e.postcode, e.area]);
+    expect(await of("svendborg")).toEqual([["2-2030-12-07", "5771", "svendborg"], ["4-2030-12-07", null, "svendborg"]]);
+    expect(await of()).toEqual([["1-2030-12-07", "2100", "kbh"]]);
   });
   test("a market whose description puts it outside Copenhagen is no row", () => {
     expect(toRows(entry({ venue: { venue: "Kometen", address: "Kometen" }, description: "<p>Kometen, Hvidovrevej 280, 2650 Hvidovre</p>" }))).toEqual([]);
@@ -82,6 +99,7 @@ describe("rows", () => {
       endDate: "2030-12-07",
       venue: "Blegdamsvej 132, 2100 Kbh Ø",
       address: "Blegdamsvej 132, 2100 Kbh Ø",
+      postcode: "2100",
       area: "kbh",
       categories: ["Storkøbenhavn"],
       price: null,
