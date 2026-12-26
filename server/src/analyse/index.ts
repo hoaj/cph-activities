@@ -132,7 +132,7 @@ category, exactly one of, each thing in one only; subcategory, exactly one of th
 - "sport": moving your body for sport or play, and a match to watch: a run, a run club, a walk to move, a dance class, a gym, a ball game, skating. Yoga, pilates, sauna and meditation are wellness; a holiday camp or a youth base is leg, whatever it does
   - "loeb": a run, parkrun, a running club, a social run, a walk to move
   - "dans": dancing yourself: a dance class or workshop, free, morning or conscious dance, dancing with a baby in your arms
-  - "traening": training or a sport played yourself: a gym, badminton, table tennis, an open hall, skating, training with a baby, a bike ride (never "loeb")
+  - "traening": training or a sport played yourself: a gym, badminton, table tennis, an open hall, skating, training with a baby, a club or training bike ride (never "loeb")
   - "tilskuer": a match, a race, a final, a battle or a contest to watch, a breakdance battle too
 - "spil": games: a quiz (a football quiz too), bingo, banko, board, card and dice games, chess, role-playing, Magic, Warhammer, darts, shuffleboard, pétanque
   - "quiz": a quiz, a pub quiz, bingo, banko, music bingo, drag bingo

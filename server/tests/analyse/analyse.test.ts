@@ -197,5 +197,5 @@ describe("a looking", () => {
 
 test("a bike ride is filed as training, not as a run", async () => {
   const { default: kbh } = await import("../../cities/kbh");
-  expect(promptOf(kbh).split("\n").find((l) => l.includes('- "traening":'))).toContain('a bike ride (never "loeb")');
+  expect(promptOf(kbh).split("\n").find((l) => l.includes('- "traening":'))).toContain('a club or training bike ride (never "loeb")');
 });
