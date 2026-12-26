@@ -56,5 +56,15 @@ describe("sydfynskalenderen", () => {
     expect(r).toMatchObject({ errors: [], calls: 1, complete: true });
     expect(urls).toEqual(["https://sydfynskalenderen.dk/"]);
     expect(r.items).toMatchObject([{ id: "sydfynskalenderen:901", title: "Planted koncert", time: "19:30", venue: "Planted Hus", area: "svendborg", free: true }]);
+
+    // a visit asks for all its dates at once, further than the page goes: no date is incomplete for that, or the map would call its events old
+    urls.length = 0;
+    const visit = { dates: [DATE, "2030-12-20", "2030-12-31"] };
+    for (const [date, n] of [[DATE, 1], ["2030-12-20", 1], ["2030-12-31", 0]] as const) {
+      const d = await fetchDay("sydfynskalenderen", date, { city: SVENDBORG, visit, deps: { fetch: fake, stateRoot, retryDelays: [] } });
+      expect(d).toMatchObject({ ok: true, complete: true });
+      expect(d.items).toHaveLength(n);
+    }
+    expect(urls).toHaveLength(1);
   });
 });

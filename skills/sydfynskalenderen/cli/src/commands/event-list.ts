@@ -57,8 +57,8 @@ export default defineCommand({
     return {
       source: "Sydfynskalenderen (sydfynskalenderen.dk)",
       total: found.length,
-      // the page drops today's events once they have begun
-      complete: from > today && lastDay !== null && to < lastDay && found.length <= args.limit,
+      // the page drops today's events once they have begun; how far it goes is `lastDay`, not this
+      complete: from > today && lastDay !== null && found.length <= args.limit,
       lastDay,
       events: found.slice(0, args.limit),
     };

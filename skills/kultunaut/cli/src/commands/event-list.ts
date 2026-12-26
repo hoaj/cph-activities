@@ -130,6 +130,7 @@ export default defineCommand({
           url: new URL(e.url, site.origin).toString(),
         });
       }
+      const lastRow = ends.at(-1);
       // the page's median: one row whose text holds another date says nothing of the list's order
       const middle = ends.sort()[ends.length >> 1];
       if (middle !== undefined) {
@@ -141,8 +142,9 @@ export default defineCommand({
         break;
       }
       if (r.events.length < PAGE_SIZE) {
-        // a whole day's list always goes on to its ongoing rows: one that stops before them was cut short
-        complete = !args.all || genre !== undefined;
+        // a whole day's list always goes on to its ongoing rows: one that stops before them was cut short. In a
+        // small town both fit on the last page, which then ends with an ongoing row.
+        complete = !args.all || genre !== undefined || (inOrder && lastRow !== undefined && lastRow > lastEnd);
         break;
       }
       if (!args.all && events.length >= args.limit) break;

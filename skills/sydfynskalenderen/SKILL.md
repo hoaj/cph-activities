@@ -27,7 +27,7 @@ Run the command the user's question needs. There is no setup step; recover only 
 
 Source: **Sydfynskalenderen** (https://sydfynskalenderen.dk/), where organisers on South Funen enter their own events. Name it when you present a row, and always give the row's `url`. One run is one load of the front page, whatever the period.
 
-- **How far ahead:** the front page shows the next ten days or so; `lastDay` is the last day it has events for. The rest of the calendar is behind a search with a reCAPTCHA, which this CLI does not use: for a later day, say so and give the user https://sydfynskalenderen.dk/.
+- **How far ahead:** the front page shows the next ten days or so; `lastDay` is the last day it has events for, and may have more of them than the page shows. No row after `lastDay` does not mean that nothing is on. The rest of the calendar is behind a search with a reCAPTCHA, which this CLI does not use: for a later day, say so and give the user https://sydfynskalenderen.dk/.
 - **Where:** Svendborg Kommune (`area`). What the calendar has on Langeland and Ærø and in Faaborg-Midtfyn is left out, and so are exhibitions, which it lists apart.
 - `date`, `time` and `endTime` are Copenhagen time. `endTime` is null when the organiser gives none, or one more than twelve hours later.
 - `title`: the calendar writes titles in capitals. The CLI writes them as a sentence, so a name may have lost its capital: the organiser's page (`link`) has it right.
@@ -35,7 +35,7 @@ Source: **Sydfynskalenderen** (https://sydfynskalenderen.dk/), where organisers 
 - **Prices:** `priceText` is what the organiser wrote. `priceMinDKK` and `priceMaxDKK` are the lowest and the highest amount in it (members, children and early birds included), null when it names none. `free` is null when the organiser has not said: say so, never "free". «Gratis når entreen er betalt» is not free: the place takes an entrance fee.
 - `link` is the organiser's own page or Facebook event, where one signs up or buys; null when there is none. `description` ends with the organiser's note on the hours, if any.
 - `soldOut` is true, and `cancelled` too, only when the organiser has written so. Cancelled events are left out unless you pass `--include-cancelled`.
-- `complete: false` means something may be missing: the period takes in today (the page drops an event once it has begun) or reaches `lastDay` or later, or the `--limit` cut the list.
+- `complete: false` means something may be missing: the period takes in today (the page drops an event once it has begun), or the `--limit` cut the list. It says nothing of the days after `lastDay`.
 
 ## When it fails
 
