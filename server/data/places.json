@@ -169,5 +169,6 @@
   { "key": "n:mirror", "name": "MIRROR, Gammeltorv 8", "lat": 55.67842, "lng": 12.57201 },
   { "key": "n:arturel", "name": "Arturel, Bredgade 73", "lat": 55.68703, "lng": 12.59233 },
   { "key": "n:a matcha space", "name": "A Matcha Space, Store Kongensgade 74", "lat": 55.68475, "lng": 12.58829 },
-  { "key": "n:det optiske tårn", "name": "Blocs & Walls, Refshalevej 163D", "lat": 55.69294, "lng": 12.61061 }
+  { "key": "n:det optiske tårn", "name": "Blocs & Walls, Refshalevej 163D", "lat": 55.69294, "lng": 12.61061 },
+  { "key": "n:sobo house", "none": "A run club whose listing gives no meeting point, only København" }
 ]
