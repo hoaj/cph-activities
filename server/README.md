@@ -6,7 +6,7 @@ The server that was here before, and the planner, are at the tag [`mcp-server-la
 
 | Folder | What |
 |---|---|
-| `cities` | What a city is to the collector (`city.ts`), and a folder for each: its boundary, its sources in the order of who leads, its Facebook pages. Only Copenhagen (`kbh`) yet; see [Cities](#cities). |
+| `cities` | A folder for each city: its sources in the order of who leads, and its Facebook pages. Only Copenhagen (`kbh`) yet; see [Cities](#cities). |
 | `src/collect` | The collector and its schedule, `fetchDay` (one source, one day), event pages, the Drift filer. `sources/` has a file for each source, `normalise.ts` what they share. |
 | `src/store` | What has been collected, the analyses, and the archive, in SQLite. |
 | `src/archive.ts` | Each past day's events, kept before its rows are pruned. |
@@ -136,25 +136,13 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 
 ## Cities
 
-A skill knows its website, and the city knows the place, so one skill serves every city. The skill is asked for the city in the website's own terms, says where each event is, and keeps Copenhagen as what it answers with when nobody names a place. `server/cities/<city>/` holds the rest:
+One CLI serves every city. A city has one short name, the word in its address: `kbh`, `svendborg`.
 
-- **`sources.ts`**: the city's sources. One that only holds the city's own events is its name alone (`vega`). `at(kultunaut, "--area", "Svendborg")` asks a source that searches by place for the city's. `only(loppemarkeder, "--include-outside")` is for an answer that reaches beyond the city, a list of the whole country or a circle on the map: only a row that says it is in the city counts.
-- **`index.ts`**: the city's postcodes and its boundary. `here` (`city.ts`) keeps a row whose point or postcode (the row's own, or one in its address) is in the city, and drops one whose postcodes are all another town's. No skill needs a filter of its own.
-- **`facebook-pages.json`**: the pages to follow.
+- **[`skills/cities.ts`](../skills/cities.ts)** says what a city is: its name, municipalities, postcodes and centre. The CLIs and the server read the same.
+- **`--city <city>`** is the flag of every CLI whose website covers more than one city, Copenhagen when nobody names one. What the website itself calls the city (KultuNaut's `Svendborg-storkommune`), or has for it (its own page, its accounts), is a table in that skill. A CLI of one city's own website, such as VEGA's, has no such flag. `fetchDay` adds the flag to the commands that have it.
+- **`server/cities/<city>/`** is what the website has for the city: `sources.ts`, its sources in the order of who leads, and `facebook-pages.json`, the pages to follow.
 
-Skills that reach beyond Copenhagen today:
-
-| Skill | For another city |
-|---|---|
-| kultunaut | `at(…, "--area", "<municipality>")`; an unknown one is refused, since the site then answers with all of Denmark |
-| billetto | `only(…, "--near", "<lat>,<lng>", "--radius-km", "15")` |
-| loppemarkeder, teaterbilletter | `only(…, "--include-outside")` |
-| facebook | the city's own `facebook-pages.json` |
-| yogo, parkrun, quizforliv, tophaandbold | first the city's places in the skill's list, each with a point or a postcode; then `only(…)`, in Copenhagen's list too |
-| instagram | first a city for each account in the skill's list: a post that names another place has no address |
-| cykom, swingshoes, luma, salsavida, tangodk | read more than Copenhagen but keep only it: they get a flag when a city needs them |
-
-What is still Copenhagen's alone: the page, the map, the geocoder, the analysis's prompt, and the collector, which reads `kbh` and knows only the sources Copenhagen has (`Source`): a venue that only another city has comes with that city's page.
+What is still Copenhagen's alone: the page, the map, the geocoder, the analysis's prompt, and the collector, which reads `kbh` and knows only the sources Copenhagen has (`Source`).
 
 ## toEvents
 

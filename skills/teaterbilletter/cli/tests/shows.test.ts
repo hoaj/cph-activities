@@ -1,15 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { bookingUrl, showDescription, fitsAge, fitsMinAgeFrom, matchesCategory, isCopenhagen, localDate, localTime, pageUrl } from "../src/lib/shows";
-
-describe("isCopenhagen", () => {
-  test("Københavns and Frederiksberg Kommune only", () => {
-    expect(isCopenhagen("Københavns Kommune")).toBe(true);
-    expect(isCopenhagen("Frederiksberg Kommune")).toBe(true);
-    expect(isCopenhagen("Gentofte Kommune")).toBe(false);
-    expect(isCopenhagen(null)).toBe(false);
-    expect(isCopenhagen(undefined)).toBe(false);
-  });
-});
+import { bookingUrl, showDescription, fitsAge, fitsMinAgeFrom, matchesCategory, localDate, localTime, pageUrl } from "../src/lib/shows";
 
 describe("pageUrl", () => {
   test("slug and event number", () => {

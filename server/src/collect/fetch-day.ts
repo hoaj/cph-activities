@@ -5,7 +5,8 @@
  */
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { here, type City } from "../../cities/city";
+import type { City } from "../../cities/city";
+import type { CityId } from "../../../skills/cities";
 import KBH from "../../cities/kbh";
 import { dedupe } from "./normalise";
 import { itemsOf } from "./sources";
@@ -19,7 +20,7 @@ interface SkillApp {
   run: (argv: string[], app: unknown) => Promise<{ output: any; code: number }>;
   site: unknown;
   operations: unknown;
-  commands: unknown;
+  commands: { name: string; args: { shape: Record<string, unknown> } }[];
 }
 /** The skills sit in this repo's `skills/`; each is imported by path, with its own node_modules, or in the server's image one they share (scripts/install-skills.ts). */
 async function load(skill: Skill): Promise<SkillApp> {
@@ -52,6 +53,10 @@ async function browserLike(skill: Skill, f: typeof fetch, env: Record<string, st
   return h.withBrowserHeaders(f, h.defaultSources(env)) as typeof fetch;
 }
 
+/** A command that covers several cities is asked for this one (`--city`, skills/cities.ts); one of a single city has no such flag. */
+const forCity = (app: SkillApp, argv: string[], city: CityId): string[] =>
+  "city" in (app.commands.find((c) => c.name === `${argv[0]} ${argv[1]}`)?.args.shape ?? {}) ? [...argv, "--city", city] : argv;
+
 /** Per-call injection: the collector hands in a counting fetch and its own state directory. */
 export interface FetchDayDeps {
   /** Replaces the skill's network fetch (to count or fake upstream requests). */
@@ -69,7 +74,7 @@ export interface FetchDayDeps {
 }
 
 export interface FetchDayOptions {
-  /** Whose day: where the source is asked, and which of its rows count. Default: Copenhagen, the only one the website has yet. */
+  /** Whose day. Default: Copenhagen. */
   city?: City;
   /** brugbyen only: one call for this audience group. Default: all three, merged. */
   audience?: Audience;
@@ -202,12 +207,10 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     }
   }
 
-  if (def.args) for (const c of calls) if (!c.skill) c.argv.push(...def.args);
-
   // one call for a date answers every date of the visit (Visit)
   const visit = opts.visit;
   const once = visit?.dates.includes(D) && !visit.perDate && !def.perDate && calls.length === 1 && then === noThen && finish === noFinish && calls[0]!.argv.includes("--to") ? calls[0]! : undefined;
-  const own = () => here(city, source, dedupe(collected.filter((i) => i.date === D)));
+  const own = () => dedupe(collected.filter((i) => i.date === D));
   let range: { from: string; to: string } | undefined;
   if (once && visit) {
     if (visit.answer && visit.answer.from <= D && D <= visit.answer.to) {
@@ -264,7 +267,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
           throw new Error(`could not load the ${c.skill} skill: ${(e as Error).message}`);
         }
       }
-      const run = a.run(c.argv, { site: a.site, operations: a.operations, commands: a.commands, deps: await skillDeps(c.skill ?? source) });
+      const run = a.run(forCity(a, c.argv, city.id), { site: a.site, operations: a.operations, commands: a.commands, deps: await skillDeps(c.skill ?? source) });
       const timeout = new Promise<"timeout">((res) => { timer = setTimeout(() => res("timeout"), timeoutMs); });
       const r = await Promise.race([run, timeout]);
       if (r === "timeout") {
@@ -301,7 +304,7 @@ export async function fetchDay(source: Source, date: string, opts: FetchDayOptio
     result.items = own();
     return result;
   }
-  result.items = here(city, source, dedupe(collected));
+  result.items = dedupe(collected);
   result.ok = result.errors.length === 0;
   return result;
 }

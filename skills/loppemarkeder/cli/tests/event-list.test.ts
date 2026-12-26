@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { Client } from "../src/runtime/call";
 import eventList from "../src/commands/event-list";
-import { decode, inCph, marketPostcode, plain, postcodeOf, toRows, type Entry } from "../src/lib/events";
+import { decode, isIn, marketPostcode, plain, postcodeOf, toRows, type Entry } from "../src/lib/events";
 import site from "../src/site";
 import { failure, fakeFetch, makeDeps, tempHome, type Recorded } from "./helpers";
 
@@ -45,7 +45,7 @@ describe("text", () => {
 });
 
 const inPlace = (venue: string | null, address: string | null, title: string, categories: string[], description: string | null = null, zip: string | null = null) =>
-  inCph(venue, address, title, categories, marketPostcode(venue, address, zip, description));
+  isIn("kbh", venue, address, title, categories, marketPostcode(venue, address, zip, description));
 
 describe("Copenhagen", () => {
   test("a postcode is four digits before a town, never a house number", () => {
@@ -75,12 +75,13 @@ describe("Copenhagen", () => {
     expect(inPlace("Remisen", "Blegdamsvej 132, 2100 København Ø", "Loppemarked", [], null, "5000")).toBe(true);
     for (const zip of ["", "DK", null]) expect(inPlace("Kometen", "Kometen", "Loppemarked", ["Storkøbenhavn"], null, zip)).toBe(true);
   });
-  test("--include-outside: also the rest of the country, with its postcode", async () => {
-    const markets = [entry(), entry({ id: 2, categories: [{ name: "Fyn" }], venue: { venue: "Kirkeby Gamle Mejeri", address: "Assensvej 13, Kirkeby", zip: "5771" } })];
+  test("--city: another city's markets, by postcode or name", async () => {
+    const market = (id: number, venue: object) => entry({ id, title: "Loppemarked", categories: [{ name: "Fyn" }], venue });
+    const markets = [entry(), market(2, { venue: "Kirkeby Gamle Mejeri", address: "Assensvej 13", zip: "5771" }), market(3, { venue: "Hallen", address: "Ørbækvej 350, 5220 Odense" }), market(4, { venue: "Arena Svendborg", address: "Ryttervej 70" })];
     const asked = { from: "2030-12-01", to: "2030-12-31" };
-    const { out } = await run(() => page(markets), { ...asked, includeOutside: true });
-    expect(out.events.map((e: any) => [e.postcode, e.area])).toEqual([["2100", "kbh"], ["5771", "outside"]]);
-    expect((await run(() => page(markets), asked)).out.events).toHaveLength(1);
+    const of = async (city?: string) => (await run(() => page(markets), { ...asked, ...(city && { city }) })).out.events.map((e: any) => [e.id, e.postcode, e.area]);
+    expect(await of("svendborg")).toEqual([["2-2030-12-07", "5771", "svendborg"], ["4-2030-12-07", null, "svendborg"]]);
+    expect(await of()).toEqual([["1-2030-12-07", "2100", "kbh"]]);
   });
   test("a market whose description puts it outside Copenhagen is no row", () => {
     expect(toRows(entry({ venue: { venue: "Kometen", address: "Kometen" }, description: "<p>Kometen, Hvidovrevej 280, 2650 Hvidovre</p>" }))).toEqual([]);

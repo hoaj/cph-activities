@@ -1,9 +1,8 @@
 /**
  * Copenhagen's sources: a new one is its file in src/collect/sources, its import and its line in ALL. The order is who
  * leads an event that several sources list (events/merge): the venue's own programme first, then the ticket sellers, then
- * the calendars. `at` and `only` (../city) say where a source that covers more than the city is asked.
+ * the calendars.
  */
-import { at } from "../city";
 import kglteater from "../../src/collect/sources/kglteater";
 import visitorservice from "../../src/collect/sources/visitorservice";
 import culturebox from "../../src/collect/sources/culturebox";
@@ -160,7 +159,7 @@ const ALL = {
   swingshoes,
   tangodk,
   salsavida,
-  kultunaut: at(kultunaut, "--area", "Kbh. og Frederiksberg"),
+  kultunaut,
   migogkbh,
   brugbyen,
   loppemarkeder,

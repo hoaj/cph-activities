@@ -45,7 +45,7 @@ A card's lines are its start («Tomorrow at 4 PM», «This Sunday at 7 PM», «T
 
 ## 2. Compare with the map
 
-Download the 14 days as the add-site skill's step 1 does (start, title, place, sources). Then, per Facebook event:
+Download the 14 days as the add-site skill's step 2 does (start, title, place, sources). Then, per Facebook event:
 
 - **Leave out** what is outside the two municipalities (a postcode other than 1000–2000, 2100, 2150, 2200, 2300, 2400, 2450, 2500, 2700 and 2720; Malmö, Roskilde, Lyngby, Gentofte and the like), online, members only (a study board's Christmas lunch, an annual meeting) or no event at all (a ticket offer for Tivoli).
 - **Found** when the map has it on the same day: a close title, or the same place and a title that shares its distinctive words. Titles differ between sources ("The Ocean // Lille VEGA // 18. december - Få billetter!" is "The Ocean"; Culture Box calls Elevate's Bass Rave "FROM A-Z"), so look at the near misses by hand.

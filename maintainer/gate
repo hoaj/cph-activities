@@ -27,12 +27,12 @@ OWN = re.compile(rb"(\.github/workflows|maintainer|\.claude)/.+"
 GENERATED = re.compile(rb"skills/[^/]+/(cli/(src/runtime/.+|src/main\.ts|build\.ts)|install\.sh)|scripts/.+", re.S)
 # Which events belong on the map: the rules of scope, and in the analysis what says who may go (`belonging`). The rest of
 # the analysis, such as the categories, is the routine's own to fix.
-# A city's boundary too, and how it is applied (server/cities); Copenhagen's is its areas.
-SCOPE = re.compile(rb"server/src/events/scope\.ts|server/cities/(?:city|[^/]+/index)\.ts|server/src/places/areas\.ts|server/data/areas\.geojson")
+# What a city is, its postcodes among it (skills/cities.ts), too.
+SCOPE = re.compile(rb"server/src/events/scope\.ts|skills/cities\.ts")
 ANALYSIS = "server/src/analyse/index.ts"
-# Each city's sources: a line is one source, by its name alone or asked for a place. What the server makes of the lists is not the routine's.
+# Each city's sources, a name a line. What the server makes of the lists is not the routine's.
 LISTS = re.compile(rb"server/cities/[^/]+/sources\.ts")
-SOURCE = re.compile(r"  (\w+)(?:: (?:at|only)\(\1(?:, \"[^\"]*\")*\))?,")
+SOURCE = re.compile(r"  (\w+),")
 INDEX = b"server/src/collect/sources/index.ts"
 
 
@@ -78,7 +78,7 @@ found += [f"{s.decode('utf-8', 'replace')}: a skill removed" for s in sorted(old
 
 
 def read(commit, file):
-    """A city's list: ALL's lines by the source's name, and the rest of the file without its imports."""
+    """A city's list: the names in ALL, and the rest of the file without its imports."""
     try:
         text = git("show", f"{commit}:{file}").decode("utf-8", "replace")
     except subprocess.CalledProcessError:
@@ -88,7 +88,7 @@ def read(commit, file):
         return None, None
     # a name in a comment is no source
     lines = [line for line in m[1].splitlines() if not re.fullmatch(r"\s*(//.*)?", line)]
-    names = {n[1]: line for line in lines if (n := SOURCE.fullmatch(line))}
+    names = {n[1] for line in lines if (n := SOURCE.fullmatch(line))}
     rest = re.sub(r"^import \w+ from \"\.\./\.\./src/collect/sources/\w+\";\n", "", text.replace(m[0], ""), flags=re.M)
     return names, (rest, [line for line in lines if not SOURCE.fullmatch(line)])
 
@@ -100,8 +100,7 @@ for file in (p.decode() for p in git("ls-tree", "-r", "-z", "--name-only", base,
     if after is None:
         found.append(f"{file}: ALL can no longer be read")
         continue
-    found += [f"{file}: the source {s} removed" for s in sorted(before.keys() - after.keys())]
-    found += [f"{file}: where the source {s} is asked changed" for s in sorted(before.keys() & after.keys()) if before[s] != after[s]]
+    found += [f"{file}: the source {s} removed" for s in sorted(before - after)]
     if around != now_around:
         found.append(f"{file}: more than a source's import and line changed")
 print("\n".join(found))

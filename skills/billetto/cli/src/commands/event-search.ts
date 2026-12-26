@@ -1,13 +1,13 @@
 import { z } from "zod";
+import { CITIES, CITY_HELP, CITY_IDS, inCity } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import searchEvents from "../operations/searchEvents";
-import { areaOf, dayBoundary } from "../lib/area";
+import { dayBoundary } from "../lib/area";
 import { areaAt } from "../lib/kbh-boundary";
 import { whenOf } from "../lib/days";
 import { pointOf } from "../lib/point";
 import { groupSlots } from "../lib/slots";
 
-const CPH_CENTER = "55.6761,12.5683"; // Rådhuspladsen
 // Algolia serves at most 1000 hits per query, and up to 1000 per page: one request reads them all.
 const PAGE_SIZE = 1000;
 const MAX_PAGES = 1;
@@ -22,21 +22,22 @@ const orNull = (s: string | null | undefined) => (s && s.trim() ? s.trim() : nul
 
 export default defineCommand({
   name: "event search",
-  summary: "Events on Billetto around Copenhagen, or around another place in Denmark with --near (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count. `days` lists the days an event is on (null: only a period is known); an event of several days is given on its first day in the search, `timeMayDiffer` says the time is another day's, and `endsAt` is null unless that is known",
+  summary: "Events on Billetto in Copenhagen, or in another city with --city (small venues, culture houses, clubs, talks, workshops), soonest first, with a link to each event's page to buy tickets. An event sold as many short time slots on one day is one row: `startsAt` the first slot, `endsAt` the last, `times` every slot's start (HH:MM) and `slots` their count. `days` lists the days an event is on (null: only a period is known); an event of several days is given on its first day in the search, `timeMayDiffer` says the time is another day's, and `endsAt` is null unless that is known",
   args: z.object({
     query: z.string().default("").describe("words to search for (default: everything)"),
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: no limit)"),
     category: z.string().optional().describe("Billetto category or subcategory, as printed in `category`/`subcategory` (e.g. music, rock, science)"),
     free: z.boolean().default(false).describe("only free events (price 0)"),
-    near: z.string().regex(/^-?\d{1,2}(?:\.\d+)?,-?\d{1,3}(?:\.\d+)?$/, "use <lat>,<lng>, e.g. 55.06,10.61").optional().describe("search around this point, <lat>,<lng>, instead of Copenhagen's centre; the answer is then everything within --radius-km, as with --include-outside"),
-    includeOutside: z.boolean().default(false).describe("also events whose postcode is outside Copenhagen (Københavns and Frederiksberg Kommune), e.g. Gentofte, Hvidovre, Tårnby …"),
-    radiusKm: z.coerce.number().min(1).max(50).default(10).describe("search radius around the city centre, or --near, in km (default 10)"),
+    city: z.enum(CITY_IDS).default("kbh").describe(CITY_HELP),
+    includeOutside: z.boolean().default(false).describe("also events within the radius but outside the city, e.g. Gentofte, Hvidovre, Tårnby …"),
+    radiusKm: z.coerce.number().min(1).max(50).optional().describe("search radius around the city's centre in km (default: the city's, 10 for kbh)"),
     fullText: z.boolean().default(false).describe("also each event's whole text as `text` (often over 1,000 characters; `description` is its first line, cut short); e-mail addresses in it are replaced by [e-mail]"),
     limit: z.coerce.number().int().min(1).max(500).default(50).describe("most events to return (default 50)"),
   }),
   uses: [searchEvents],
   run: async (args, { call }) => {
+    const { center, radiusKm } = CITIES[args.city];
     const from = args.from ?? today();
     if (args.to && args.to < from) inputFailure("--to is before --from.");
     const fromStart = dayBoundary(from, false);
@@ -53,20 +54,21 @@ export default defineCommand({
         query: args.query,
         hitsPerPage: PAGE_SIZE,
         page,
-        aroundLatLng: args.near ?? CPH_CENTER,
-        aroundRadius: Math.round(args.radiusKm * 1000),
+        aroundLatLng: `${center.lat},${center.lng}`,
+        aroundRadius: Math.round((args.radiusKm ?? radiusKm) * 1000),
         filters: range.join(" AND "),
       });
       for (const h of r.hits) {
         if (h.start_time != null && h.start_time > latest) continue;
         const postcode = h.postal_code == null || h.postal_code === "" ? null : String(h.postal_code);
-        // The event's coordinates against the municipality's boundaries; the postcode decides
+        // In Copenhagen the event's coordinates against the municipality's boundaries; the postcode decides
         // only when there are none, or when they fall in the 300 m band along the border.
         const point = pointOf(h._geoloc);
-        const fromPlace = point ? areaAt(point.lng, point.lat) : "unknown";
-        const area = fromPlace !== "unknown" ? fromPlace : areaOf(postcode);
+        const fromPlace = point && args.city === "kbh" ? areaAt(point.lng, point.lat) : "unknown";
+        const inside = inCity(args.city, postcode);
+        const area = fromPlace !== "unknown" ? fromPlace : inside === null ? "unknown" : inside ? args.city : "outside";
         const free = h.price == null ? null : h.price === 0;
-        if (!args.includeOutside && !args.near && area === "outside") continue;
+        if (!args.includeOutside && area === "outside") continue;
         if (args.free && free !== true) continue;
         if (wanted && h.category?.toLowerCase() !== wanted && h.subcategory?.toLowerCase() !== wanted) continue;
         const when = whenOf(h, from, args.to, fromStart);

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CITY_HELP, CITY_IDS } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listEvents from "../operations/listEvents";
 import { addDays, isRealDate, MARGIN_DAYS, selectEvents, type Entry } from "../lib/events";
@@ -14,12 +15,12 @@ const MAX_PAGES = 20;
 export default defineCommand({
   name: "event list",
   summary:
-    "Flea markets, Christmas markets and other markets in Copenhagen (Københavns and Frederiksberg Kommune), or in all of Denmark with --include-outside, on a day or period from the national calendar Loppemarkeder.dk, soonest first, with opening hours, place and address, the site's categories, and links to the market's page and the organiser's own (often Facebook)",
+    "Flea markets, Christmas markets and other markets in Copenhagen (Københavns and Frederiksberg Kommune), or in another city with --city, on a day or period from the national calendar Loppemarkeder.dk, soonest first, with opening hours, place and address, the site's categories, and links to the market's page and the organiser's own (often Facebook)",
   args: z.object({
     from: isoDate.optional().describe("first date, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date, YYYY-MM-DD (default: the same as --from)"),
     includeCancelled: z.boolean().default(false).describe("also markets whose title says they are cancelled (aflyst)"),
-    includeOutside: z.boolean().default(false).describe("also markets outside Copenhagen (Københavns and Frederiksberg Kommune), in all of Denmark: `postcode` says where"),
+    city: z.enum(CITY_IDS).default("kbh").describe(CITY_HELP),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most market days to return (default 40)"),
   }),
   uses: [listEvents],
@@ -66,6 +67,6 @@ export default defineCommand({
         break;
       }
     }
-    return selectEvents(entries, { from, to, includeCancelled: args.includeCancelled, includeOutside: args.includeOutside, limit: args.limit, truncated });
+    return selectEvents(entries, { from, to, includeCancelled: args.includeCancelled, city: args.city, limit: args.limit, truncated });
   },
 });

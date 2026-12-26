@@ -10,7 +10,7 @@ function items(raw: Raw, date: string): Item[] {
       id: rowId("kulturkbh", d, hhmm(e.time), e.title, e.venue), source: "kulturkbh", title: e.title, date: d, time: hhmm(e.time),
       endTime: endInText(hhmm(e.time), e.description),
       // the source's own address when it gives one; else the place's text, which often holds it
-      venue: e.venue?.split(",")[0] ?? null, address: e.address ?? e.venue ?? null, postcode: e.postcode ?? null, area: e.area ?? "kbh", priceText: e.price ?? null,
+      venue: e.venue?.split(",")[0] ?? null, address: e.address ?? e.venue ?? null, area: e.area ?? "kbh", priceText: e.price ?? null,
       priceMin: e.free ? 0 : p.min, priceMax: e.free ? 0 : p.max, free: e.free ?? null, categories: [e.type].filter(Boolean),
       indoor: ["film", "teater", "udstilling", "foredrag", "litteratur"].includes(e.type) ? true : null,
       url: e.url ?? null, extra: { ...describe(e.description), alsoAt: e.alsoAt ?? [] },

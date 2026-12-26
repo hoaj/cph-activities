@@ -16,7 +16,7 @@ function items(raw: Raw, date: string): Item[] {
       return base({
         id: `billetto:${e.id}`, source: "billetto", title: e.title, date: startDate, time: hhmm(e.startsAt?.slice(11)),
         endTime: endsSoon(e.startsAt, e.endsAt) ? hhmm(e.endsAt.slice(11)) : null,
-        venue: e.venue ?? null, address: e.address ?? null, postcode: e.postcode ?? null, priceText: e.priceRange ?? null, priceMin: e.free ? 0 : num(e.price),
+        venue: e.venue ?? null, address: e.address ?? null, priceText: e.priceRange ?? null, priceMin: e.free ? 0 : num(e.price),
         priceMax: e.free ? 0 : (parsePrice(e.priceRange).max ?? num(e.price)), free: e.free ?? null,
         categories: [e.category, e.subcategory].filter(Boolean), url: e.url ?? null, times: e.times ?? undefined,
         ...(e.point ? { point: e.point } : {}),

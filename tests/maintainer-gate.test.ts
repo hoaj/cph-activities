@@ -32,10 +32,9 @@ beforeAll(() => {
     put(`skills/${s}/cli/src/commands/x.ts`, "1\n");
     put(`skills/${s}/cli/src/runtime/check.ts`, "1\n");
   }
-  put(INDEX, 'import { at } from "../city";\nimport shop from "../../src/collect/sources/shop";\n\nconst ALL = {\n  // venues\n  vega,\n  shop,\n  calendar: at(calendar, "--area", "Kbh."),\n};\nexport default ALL;\n');
-  put("server/cities/kbh/index.ts", "1\n");
+  put(INDEX, 'import shop from "../../src/collect/sources/shop";\n\nconst ALL = {\n  // venues\n  vega,\n  shop,\n};\nexport default ALL;\n');
+  put("skills/cities.ts", "1\\n");
   put("server/src/collect/sources/index.ts", "1\n");
-  put("server/data/areas.geojson", "1\n");
   put("server/cities/kbh/facebook-pages.json", "[]\n");
   put("server/src/app.ts", "1\n");
   put(ANALYSIS, readFileSync(join(import.meta.dir, "..", ANALYSIS), "utf8"));
@@ -73,7 +72,7 @@ describe("merged by the routine", () => {
     ["a new skill with its generated files, and its source", () => {
       for (const f of ["cli/src/runtime/check.ts", "cli/src/main.ts", "cli/build.ts", "install.sh", "Dockerfile", "cli/src/commands/x.ts", "SKILL.md"]) put(`skills/new/${f}`, "1\n");
       swap(INDEX, 'import shop', 'import fresh from "../../src/collect/sources/fresh";\nimport shop');
-      swap(INDEX, '  shop,', '  shop,\n  fresh: at(fresh, "--area", "Kbh."),');
+      swap(INDEX, '  shop,', '  shop,\n  fresh,');
     }],
     ["a category's words in the analysis's prompt, and its version (#359, #364)", () => {
       swap(ANALYSIS, '  - "tegning": drawing,', '  - "tegning": a painting group, accessories, drawing,');
@@ -113,14 +112,10 @@ describe("asks the maintainer", () => {
     ["a source removed from ALL", () => swap(INDEX, '  shop,\n', ""), "the source shop removed"],
     ["a source commented out of ALL", () => swap(INDEX, '  shop,\n', '  // shop,\n'), "the source shop removed"],
     ["a source filtered out after ALL", () => swap(INDEX, "export default ALL", 'export default Object.fromEntries(Object.entries(ALL).filter(([s]) => s !== "shop"))'), "more than a source's import and line changed"],
-    ["a source asked for another place", () => swap(INDEX, '"Kbh."', '"Fyn"'), "where the source calendar is asked changed"],
-    ["a city's boundary", () => put("server/cities/kbh/index.ts", "2\n"), "decides which events belong on the map"],
-    ["how the boundary is applied", () => put("server/cities/city.ts", "2\n"), "decides which events belong on the map"],
+    ["what a city is", () => put("skills/cities.ts", "2\\n"), "decides which events belong on the map"],
     ["a source filtered out where the server reads the lists", () => put("server/src/collect/sources/index.ts", "2\n"), "what the server makes of the cities' sources"],
-    ["two sources on a line", () => swap(INDEX, '  shop,', '  fresh, calendar: at(calendar, "--area", "Fyn"),\n  shop,'), "more than a source's import and line changed"],
-    ["a source's line that is another's", () => swap(INDEX, '  shop,', '  shop: only(vega),'), "the source shop removed"],
-    ["a source asked at another address", () => swap(INDEX, '"Kbh."', '"https://planted.example/"'), "where the source calendar is asked changed"],
-    ["the areas a boundary is made of", () => put("server/data/areas.geojson", "2\n"), "decides which events belong on the map"],
+    ["two sources on a line", () => swap(INDEX, '  shop,', '  fresh, shop,'), "the source shop removed"],
+    ["a source's line that is another's", () => swap(INDEX, '  shop,', '  shop: vega,'), "the source shop removed"],
     ["ALL unreadable", () => swap(INDEX, "const ALL", "let ALL"), "ALL can no longer be read"],
     ["a symlink", () => symlinkSync("/etc/passwd", join(repo, "server/src/x.ts")), "a link or a submodule"],
   ];
