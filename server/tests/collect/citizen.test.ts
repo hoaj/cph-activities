@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const BOOK = `https://citizencph.dk/upcoming-events/book?experienceId=exp1&eventId=ev1&from=${DATE}`;
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "ev1", title: "Cocktails & Comedy - Dansk", date: DATE, time: "18:00", venue: "Citizen", address: "Valkendorfsgade 22, 1151 København K", area: "cph",
+  id: "ev1", title: "Cocktails & Comedy - Dansk", date: DATE, time: "18:00", venue: "Citizen", address: "Valkendorfsgade 22, 1151 København K", area: "kbh",
   priceDKK: 75, priceText: "Fra 75 kr.", soldOut: false, cancelled: false, description: null,
   url: "https://citizencph.dk/experience/exp1", ticketUrl: BOOK, ...over,
 });
@@ -28,7 +28,7 @@ describe("citizen", () => {
     expect(itemsOf("citizen", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "citizen:ev1", source: "citizen", kind: "event", title: "Cocktails & Comedy - Dansk", date: DATE, time: "18:00",
-        venue: "Citizen", address: "Valkendorfsgade 22, 1151 København K", area: "cph", priceText: "Fra 75 kr.", priceMin: 75, priceMax: null, free: false,
+        venue: "Citizen", address: "Valkendorfsgade 22, 1151 København K", area: "kbh", priceText: "Fra 75 kr.", priceMin: 75, priceMax: null, free: false,
         categories: ["Comedy"], indoor: true, url: "https://citizencph.dk/experience/exp1",
         extra: { onSale: null },
       }),

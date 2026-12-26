@@ -56,7 +56,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -122,7 +122,7 @@ export function toRow(studio: Studio, c: Class, passes: readonly PassType[]): Ro
     endTime: clock(c.end_time),
     venue: studio.venue,
     address: studio.address,
-    area: "cph",
+    area: "kbh",
     priceDKK,
     free,
     priceText: free ? "Gratis" : `${prices.length > 1 ? "fra " : ""}${priceDKK} kr.`,

@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "fck-testby", title: "F.C. København-FC Testby", date: DATE, time: "18:45", venue: "Parken", address: "Per Henrik Lings Allé 2, 2100 København Ø",
-  area: "cph", cancelled: false, url: "https://www.parkenstadion.dk/begivenheder/fck-testby", ...over,
+  area: "kbh", cancelled: false, url: "https://www.parkenstadion.dk/begivenheder/fck-testby", ...over,
 });
 
 describe("parken", () => {
@@ -25,7 +25,7 @@ describe("parken", () => {
     expect(itemsOf("parken", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "parken:fck-testby", source: "parken", kind: "event", title: "F.C. København-FC Testby", date: DATE, time: "18:45", venue: "Parken",
-        address: "Per Henrik Lings Allé 2, 2100 København Ø", area: "cph", priceText: null, priceMin: null, categories: ["Fodbold"],
+        address: "Per Henrik Lings Allé 2, 2100 København Ø", area: "kbh", priceText: null, priceMin: null, categories: ["Fodbold"],
         url: "https://www.parkenstadion.dk/begivenheder/fck-testby", extra: {},
       }),
     ]);

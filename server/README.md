@@ -127,7 +127,7 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 
 - Sources: one file each in `src/collect/sources/`, which says at its top what is collected and what is left out, and holds all the website needs to know of it (`SourceDef` in `source.ts`): the name on the map, the skill's command when it is not the usual one, what differs from the standard item, and how it is asked (`perDate`, `crawlDelayMs`, `throughProxy`, `fromChrome`). The city's `sources.ts` lists those it reads, in the order of who leads an event several of them have. Facebook's skill scrolls each page's events tab in Chrome, signed out, so the tab asks for the rest of its upcoming events, 8 at a time, past the 8 its page holds; when a reading stops before a page's last event, the days past the last one read are not counted as old for it.
 - Each skill is imported from `skills/<skill>/cli/src/{main,site,registry}.ts` and called as `run(argv, { site, operations, commands, deps })` with fixed broad arguments. Nothing in a skill changes. The skills keep their own `node_modules`; run `bun install` in each `skills/*/cli`.
-- `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/cph-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`.
+- `deps.env` is per call, with `SITE_CLI_HOME=<stateRoot>/<source>` (default `<tmp>/hvaskerder-state/<source>`). `deps.fetch` replaces the skill's network fetch. Billetto reads `SITE_CLI_CHROME` from `process.env`, not `deps.env`.
 - It never throws for a source. A failing call becomes an entry in `errors` with the envelope's `kind` (never `instanceof`: each skill has its own runtime copy): `drift` (exit 3, with `fingerprint`), `network` (5), `input` (2: a missing Chrome, not Drift), `session` (4), `bug` (1) and `timeout` (the call took longer than `opts.timeoutMs`, default 120 s). Calls that did succeed still return their items.
 - brugbyen filters on the site by audience: `opts.audience` makes one call for one group (børn, unge, voksne); without it all three are asked and merged. kultunaut reads the whole day (`--all`, 20 to 50 requests), without what lasts three days or more; one that does not go on to its end is not `complete`.
 - absalon's day also asks the understory skill for the times of Absalon's company that date (`EXTRA_SKILL`). An occurrence is sold out (`onSale: false`) when the times of its `experienceIds` at its start, or that date's only one, have no seat left. A failing Understory call is a `warning`, not an error: the day keeps its rows, without sold-out, and the collector reports it as the subject `understory`.
@@ -239,8 +239,8 @@ bun run typecheck
 The build context is the repo root, because the image copies `server/` and `skills/`. Google Chrome ships for amd64 only, so on an Apple-silicon Mac add `--platform linux/amd64`.
 
 ```sh
-docker build --platform linux/amd64 -f server/Dockerfile -t cph-server .
-docker run --rm -p 8080:8080 cph-server
+docker build --platform linux/amd64 -f server/Dockerfile -t hvaskerder-server .
+docker run --rm -p 8080:8080 hvaskerder-server
 curl localhost:8080/healthz
 ```
 

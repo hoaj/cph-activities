@@ -99,7 +99,7 @@ describe("event list", () => {
       venue: "Fælledparken",
       address: "Fælledparken på Østerbro, København",
       point: { lat: 55.701775, lng: 12.568917 },
-      area: "cph",
+      area: "kbh",
       priceDKK: 0,
       soldOut: false,
       cancelled: false,

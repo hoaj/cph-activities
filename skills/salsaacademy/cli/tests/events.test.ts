@@ -116,7 +116,7 @@ describe("row", () => {
       time: "19:15",
       venue: "Copenhagen Salsa Academy",
       address: "Kastanie Alle 20, 2720 Vanløse",
-      area: "cph",
+      area: "kbh",
       cancelled: false,
       soldOut: null,
       url: "https://copenhagensalsaacademy.dk/events-kalender/",

@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-ungdomshuset-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: "1001", title: "PLANTED RELEASE", category: "Koncerter", date: DATE, time: "20:00", endTime: null, venue: "Ungdomshuset", room: "Salen", address: "Dortheavej 61, 2400 København NV",
-  area: "cph", priceDKK: 60, free: false, priceText: "60 DKK", soldOut: null, cancelled: false, url: "https://www.ungdomshuset.dk/kalender/1001", ticketUrl: null,
+  area: "kbh", priceDKK: 60, free: false, priceText: "60 DKK", soldOut: null, cancelled: false, url: "https://www.ungdomshuset.dk/kalender/1001", ticketUrl: null,
   description: "PLANTED BAND\nFast and loud", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("ungdomshuset", { events: [row(over)] }, DATE)[0]!;

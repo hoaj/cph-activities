@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-amagerrecords-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "900001", title: "Planted Trio", date: DATE, time: "19:30", endTime: null, venue: "Amager Records", address: "Amagerbrogade 135, 2300 København S", area: "cph",
+  id: "900001", title: "Planted Trio", date: DATE, time: "19:30", endTime: null, venue: "Amager Records", address: "Amagerbrogade 135, 2300 København S", area: "kbh",
   priceDKK: 100, free: false, priceText: "100 kr. + 6,94 kr. gebyr", soldOut: null, cancelled: false, url: "https://place2book.com/da/sw2/sales/plant3d001",
   ticketUrl: "https://place2book.com/da/sw2/sales/plant3d001", description: "En intim koncert med jazzens stille sider.", ...over,
 });

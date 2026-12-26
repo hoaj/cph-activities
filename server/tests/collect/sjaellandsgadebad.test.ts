@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-sjaellandsgadebad-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "900001", title: "Planted gus for alle køn", date: DATE, time: "18:00", endTime: "19:00", venue: "Sjællandsgade Bad", address: "Sjællandsgade 12A, 2200 København N", area: "cph",
+  id: "900001", title: "Planted gus for alle køn", date: DATE, time: "18:00", endTime: "19:00", venue: "Sjællandsgade Bad", address: "Sjællandsgade 12A, 2200 København N", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://place2book.com/da/sw2/sales/plant3d001", ticketUrl: "https://place2book.com/da/sw2/sales/plant3d001",
   description: null, ...over,
 });

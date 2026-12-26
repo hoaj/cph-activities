@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const event = (over: Record<string, unknown> = {}) => ({
   id: "planted-workshop", title: "Planted Workshop", date: DATE, time: "16:00", endTime: "18:00", venue: "Broens Skøjtebane", district: null,
-  address: null, area: "cph", categories: ["Events", "Børn"], priceDKK: 120, free: null, soldOut: null, cancelled: false,
+  address: null, area: "kbh", categories: ["Events", "Børn"], priceDKK: 120, free: null, soldOut: null, cancelled: false,
   url: "https://migogkbh.dk/kalender/begivenhed/planted-workshop/", ticketUrl: "https://tickets.example.test/1", description: "A planted afternoon.", ...over,
 });
 

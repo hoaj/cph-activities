@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-bodenhoffs-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: "9001", title: "Planted nytårsløb", category: "Løb og træning", date: DATE, time: "10:00", endTime: "11:30", venue: "Bodenhoff Christianshavn",
-  address: "Torvegade 50, 1400 København K", area: "cph", priceDKK: 50, free: false, priceText: "50 kr / person", soldOut: null, cancelled: false,
+  address: "Torvegade 50, 1400 København K", area: "kbh", priceDKK: 50, free: false, priceText: "50 kr / person", soldOut: null, cancelled: false,
   url: "https://www.bodenhoffs.dk/events", ticketUrl: "https://www.bodenhoffs.dk/shop-nu/events", description: "Vi løber 5 km.", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("bodenhoffs", { events: [row(over)] }, DATE)[0]!;

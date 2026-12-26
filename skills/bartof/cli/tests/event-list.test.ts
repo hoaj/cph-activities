@@ -67,7 +67,7 @@ describe("event list", () => {
         time: "20:00",
         venue: "Bartof Café",
         address: "Nordre Fasanvej 46, 2000 Frederiksberg",
-        area: "cph",
+        area: "kbh",
         priceMinDKK: 0,
         priceMaxDKK: 0,
         free: true,

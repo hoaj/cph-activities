@@ -28,7 +28,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -151,7 +151,7 @@ export function toRows(e: Entry, from: string, to: string): Row[] | null {
     endTime: e.all_day || e.end_date === e.start_date ? null : end[2]!,
     venue: own ? VENUE : (text(v?.venue) ?? street!),
     address: own ? ADDRESS : [street, [zip, text(v?.city)].filter(Boolean).join(" ")].filter(Boolean).join(", "),
-    area: "cph" as const,
+    area: "kbh" as const,
     ...priceOf(e.cost),
     ...status,
     category: (e.categories ?? []).map((c) => text(c.name)).filter(Boolean).join(", ") || null,

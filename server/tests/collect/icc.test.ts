@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const show = (over: Record<string, unknown> = {}) => ({
   id: "P1@2026-12-18T20:00", title: "Planted Improv", date: DATE, time: "20:00", endTime: "21:30", venue: "The ICC Theatre",
-  address: "Frederiksholms Kanal 2, 1220 København K", area: "cph", soldOut: false, cancelled: false, ageFrom: 15,
+  address: "Frederiksholms Kanal 2, 1220 København K", area: "kbh", soldOut: false, cancelled: false, ageFrom: 15,
   url: "https://icc.culmas.io/show/P1", ticketUrl: "https://icc.culmas.io/show/P1", description: "A planted improv show.", ...over,
 });
 

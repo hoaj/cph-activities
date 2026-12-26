@@ -33,7 +33,7 @@ export type Row = {
   venue: string;
   address: string;
   point: { lat: number; lng: number } | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -116,7 +116,7 @@ const inside = (postcode: number) => (postcode >= 1000 && postcode <= 2450) || [
 /** Further out than either kommune reaches, for a venue whose address has no postcode. */
 const farOut = (p: { lat: number; lng: number }) => p.lat < 55.61 || p.lat > 55.735 || p.lng < 12.45 || p.lng > 12.66;
 
-export type Place = { venue: string; address: string; point: Row["point"]; area: "cph" | "outside" };
+export type Place = { venue: string; address: string; point: Row["point"]; area: "kbh" | "outside" };
 
 /** Where an event is: its venue and the address beside it, or the address the organiser wrote as the venue. Null when that says too little. */
 export function placeOf(e: Pick<Entry, "venue" | "lat" | "lng">, listed: Text): Place | null {
@@ -132,7 +132,7 @@ export function placeOf(e: Pick<Entry, "venue" | "lat" | "lng">, listed: Text): 
   }
   const postcode = postcodeOf(address);
   if (postcode ? !inside(postcode) : point && farOut(point)) return { venue, address: address ?? "", point, area: "outside" };
-  return postcode && address && venue ? { venue, address, point, area: "cph" } : null;
+  return postcode && address && venue ? { venue, address, point, area: "kbh" } : null;
 }
 
 // The associations' own meetings.
@@ -162,7 +162,7 @@ export function toRow(e: Entry, address: Text): Row | "outside" | null {
     date: e.date,
     ...hoursOf(e.when),
     ...place,
-    area: "cph",
+    area: "kbh",
     ...priceOf(e.fee),
     soldOut,
     cancelled: cancelled || e.cancelled,

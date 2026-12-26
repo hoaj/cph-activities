@@ -58,7 +58,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Empire Bio",
         address: "Guldbergsgade 29F, 2200 København N",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: null,

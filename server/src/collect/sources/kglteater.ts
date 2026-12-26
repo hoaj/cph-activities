@@ -16,7 +16,7 @@ function items(raw: Raw, date: string): Item[] {
       return base({
         // a cancelled performance and one put up in its place are two rows
         id: rowId("kglteater", e.date, hhmm(e.time), e.title, e.stage) + (e.availability === "cancelled" ? ":cancelled" : ""), source: "kglteater", kind: "show", title: e.title,
-        date: e.date, time: hhmm(e.time), venue: e.stage ?? e.venue ?? null, address: e.venue ?? null, area: e.area ?? "cph",
+        date: e.date, time: hhmm(e.time), venue: e.stage ?? e.venue ?? null, address: e.venue ?? null, area: e.area ?? "kbh",
         priceText, priceMin: min, priceMax: max, free, ageFrom: num(e.ageFrom), audience: e.forChildren ? ["børn"] : [],
         categories: [e.genre].filter(Boolean), indoor: true, url: e.bookingUrl ?? e.url ?? null,
         extra: { ...describe(e.description), premiere: !!e.premiere, onSale, ...cancelled },

@@ -73,7 +73,7 @@ describe("event list", () => {
       endTime: "19:00",
       venue: "The Pond",
       address: "Poppelgade 6, 2200 København N",
-      area: "cph",
+      area: "kbh",
       priceMinDKK: 0,
       priceMaxDKK: 0,
       free: true,

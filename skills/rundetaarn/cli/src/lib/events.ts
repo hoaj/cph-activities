@@ -23,7 +23,7 @@ export type Row = {
   venue: string;
   room: string | null;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -207,7 +207,7 @@ export function rowsOf(item: Item, page: Page, hours: readonly Hours[] | null, f
     venue: VENUE,
     room: plain(infoOf(page, "sted")?.join(" ")) ?? header.room,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(infoOf(page, "pris")?.join(" ")),
     ...status,
     url: `${ORIGIN}/event/${slug}/`,

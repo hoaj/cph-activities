@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-tangodk-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const URL_OF = `https://www.brownbearsw.com/cal/tangodk_mil_kbh?Op=PopupWindow&CalendarName=tangodk_mil_kbh&Date=2030/12/20&ID=7001`;
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `7001-${DATE}`, title: "Planted Milonga", kind: "milonga", date: DATE, time: "20:00", endTime: "23:59", venue: "Kedelhallen", address: "Nyelandsvej 75C, 2000 Frederiksberg", area: "cph",
+  id: `7001-${DATE}`, title: "Planted Milonga", kind: "milonga", date: DATE, time: "20:00", endTime: "23:59", venue: "Kedelhallen", address: "Nyelandsvej 75C, 2000 Frederiksberg", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: URL_OF, ticketUrl: null, description: null, ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("tangodk", { events: [row(over)] }, DATE)[0]!;

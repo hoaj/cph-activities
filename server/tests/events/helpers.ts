@@ -8,7 +8,7 @@ export function row(over: Partial<Row> = {}): Row {
   n++;
   return {
     id: `t:${String(n).padStart(4, "0")}`, source: "kultunaut", kind: "event", title: `Planted title ${n}`, date: DAY, time: "19:00", endTime: null, venue: `Planted venue ${n}`,
-    address: null, area: "cph", priceText: null, priceMin: null, priceMax: null, free: null, ageFrom: null, audience: [], categories: [],
+    address: null, area: "kbh", priceText: null, priceMin: null, priceMax: null, free: null, ageFrom: null, audience: [], categories: [],
     indoor: null, url: `https://example.test/${n}`, extra: {}, ...over,
   };
 }

@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-kbhallen-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: `planted-band_${DATE}`, title: "Planted Band", subtitle: "Support: Planted Too", date: DATE, time: "20:00", doorsTime: "18:30", endTime: null, venue: "K.B. Hallen",
-  address: "Peter Bangs Vej 147, 2000 Frederiksberg", area: "cph", priceDKK: null, free: null, priceText: null, status: null, soldOut: null, cancelled: false,
+  address: "Peter Bangs Vej 147, 2000 Frederiksberg", area: "kbh", priceDKK: null, free: null, priceText: null, status: null, soldOut: null, cancelled: false,
   url: `https://kbhallen.dk/event/planted-band_${DATE}/`, ticketUrl: null, description: "En planted koncert.", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("kbhallen", { events: [row(over)] }, DATE)[0]!;

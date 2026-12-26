@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "planted-aften", title: "Live Music - Planted Band", date: DATE, time: "19:00", endDate: DATE, endTime: "22:00", venue: "Jernbanecaféen",
-  address: "Reventlowsgade 16, 1651 København V", area: "cph", priceMinDKK: null, priceMaxDKK: null, free: null, priceText: null, soldOut: null, cancelled: false,
+  address: "Reventlowsgade 16, 1651 København V", area: "kbh", priceMinDKK: null, priceMaxDKK: null, free: null, priceText: null, soldOut: null, cancelled: false,
   url: "https://www.jernbanecafeen.dk/kalender/planted-aften", ticketUrl: null, description: "Planted Band spiller swing.", ...over,
 });
 
@@ -26,7 +26,7 @@ describe("jernbanecafeen", () => {
     expect(itemsOf("jernbanecafeen", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "jernbanecafeen:planted-aften", source: "jernbanecafeen", kind: "event", title: "Live Music - Planted Band", date: DATE, time: "19:00", endTime: "22:00",
-        venue: "Jernbanecaféen", address: "Reventlowsgade 16, 1651 København V", area: "cph", priceText: null, priceMin: null, priceMax: null, free: null,
+        venue: "Jernbanecaféen", address: "Reventlowsgade 16, 1651 København V", area: "kbh", priceText: null, priceMin: null, priceMax: null, free: null,
         categories: ["Koncert"], indoor: true, url: "https://www.jernbanecafeen.dk/kalender/planted-aften",
         extra: { description: "Planted Band spiller swing.", onSale: null },
       }),

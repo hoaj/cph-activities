@@ -12,7 +12,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-sydhavnensvinbar-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "900", title: "Planted VinQuiz", date: DATE, time: "18:00", venue: "Sydhavnens Vinbar", address: "Borgbjergsvej 52, 2450 København SV", area: "cph",
+  id: "900", title: "Planted VinQuiz", date: DATE, time: "18:00", venue: "Sydhavnens Vinbar", address: "Borgbjergsvej 52, 2450 København SV", area: "kbh",
   priceDKK: 99, soldOut: false, cancelled: false, description: "En aften\nmed vin",
   url: "https://sydhavnensvinbar.dk/products/planted", ticketUrl: "https://sydhavnensvinbar.dk/products/planted?variant=900", ...over,
 });
@@ -27,7 +27,7 @@ describe("sydhavnensvinbar", () => {
     expect(itemsOf("sydhavnensvinbar", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "sydhavnensvinbar:900", source: "sydhavnensvinbar", kind: "event", title: "Planted VinQuiz", date: DATE, time: "18:00",
-        venue: "Sydhavnens Vinbar", address: "Borgbjergsvej 52, 2450 København SV", area: "cph", priceMin: 99, free: false,
+        venue: "Sydhavnens Vinbar", address: "Borgbjergsvej 52, 2450 København SV", area: "kbh", priceMin: 99, free: false,
         categories: ["Quiz"], indoor: true, url: "https://sydhavnensvinbar.dk/products/planted?variant=900",
         extra: { description: "En aften med vin", onSale: null },
       }),

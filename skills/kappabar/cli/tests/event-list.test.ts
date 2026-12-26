@@ -60,7 +60,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Kappa Bar CPH",
         address: "Rådhusstræde 4A, 1466 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: null,

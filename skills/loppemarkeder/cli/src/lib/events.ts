@@ -27,7 +27,7 @@ export type Row = {
   venue: string | null;
   address: string | null;
   postcode: string | null;
-  area: "cph" | "outside";
+  area: "kbh" | "outside";
   categories: string[];
   price: string | null;
   cancelled: boolean;
@@ -117,7 +117,7 @@ export function toRows(e: Entry, includeOutside = false): Row[] | null {
   const categories = (e.categories ?? []).map((c) => text(c.name)).filter((c): c is string => c !== null);
   const description = plain(e.description);
   const postcode = marketPostcode(venue, address, text(v?.zip), description);
-  const area = inCph(venue, address, title, categories, postcode) ? "cph" : "outside";
+  const area = inCph(venue, address, title, categories, postcode) ? "kbh" : "outside";
   if (area === "outside" && !includeOutside) return [];
   const rows: Row[] = [];
   for (let day = start[1]!; day <= end[1]!; day = addDays(day, 1)) {

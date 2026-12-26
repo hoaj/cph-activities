@@ -29,7 +29,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   types: string[];
   priceDKK: null;
   free: true | null;
@@ -161,7 +161,7 @@ export function toRow(o: Occurrence, events: ReadonlyMap<string, Event>, catalog
     endTime: end && end.date === start.date && end.time !== start.time ? end.time : null,
     venue: place?.name.trim() || ORGANISER,
     address: addressOf(place),
-    area: "cph",
+    area: "kbh",
     types,
     priceDKK: null,
     free: freeOf(description),

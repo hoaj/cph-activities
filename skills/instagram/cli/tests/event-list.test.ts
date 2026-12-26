@@ -63,7 +63,7 @@ describe("event list", () => {
     expect(r).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(r.events).toEqual([
       {
-        id: `P1-0-${day(3)}`, title: "Planted Quiz", date: day(3), time: "19:00", endTime: null, venue: "Rain Dogs NV", address: "Borgskrivervej 1, 2400 København NV", area: "cph", priceDKK: 0, priceText: null, free: true,
+        id: `P1-0-${day(3)}`, title: "Planted Quiz", date: day(3), time: "19:00", endTime: null, venue: "Rain Dogs NV", address: "Borgskrivervej 1, 2400 København NV", area: "kbh", priceDKK: 0, priceText: null, free: true,
         soldOut: null, cancelled: false, url: "https://www.instagram.com/p/P1/", account: "raindogs_nv", ticketUrl: null, description: "text of P1",
       },
     ]);

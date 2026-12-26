@@ -60,7 +60,7 @@ describe("event list", () => {
         time: "21:00",
         venue: "Mojo Blues Bar",
         address: "Løngangstræde 21C, 1468 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 0,
         free: true,
         priceText: "Free entry",

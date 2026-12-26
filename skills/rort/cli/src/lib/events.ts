@@ -36,7 +36,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   category: string | null;
   summary: string | null;
   priceDKK: number | null;
@@ -99,7 +99,7 @@ export function toRow(e: LdEvent, card: Card): Row | null {
     endTime: end?.time ?? null,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     category: collapse(card.tags[0]) || null,
     summary: collapse(card.meta) || null,
     priceDKK,

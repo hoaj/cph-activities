@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-dac-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: `901-${DATE}-1500`, title: "Omvisning på dansk – gratis med billet", category: "Omvisning", date: DATE, time: "15:00", endTime: "15:45", venue: "Dansk Arkitektur Center",
-  address: "Bryghuspladsen 10, 1473 København K", area: "cph", priceDKK: null, free: null, priceText: "Gratis (når entréen er betalt)", soldOut: null, cancelled: false,
+  address: "Bryghuspladsen 10, 1473 København K", area: "kbh", priceDKK: null, free: null, priceText: "Gratis (når entréen er betalt)", soldOut: null, cancelled: false,
   url: `https://dac.dk/begivenheder/planted?date=${DATE}`, ticketUrl: null, description: "En planted tur", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("dac", { events: [row(over)] }, DATE)[0]!;

@@ -14,7 +14,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -105,7 +105,7 @@ export function toRow(e: Entry): Row | null {
     endTime: null,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(text),
     ...status,
     // the events page opens at the event's row

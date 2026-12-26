@@ -64,7 +64,7 @@ describe("rows", () => {
       doorsOpen: "19:00",
       venue: "Lille VEGA",
       address: "Enghavevej 40, 1674 København V",
-      area: "cph",
+      area: "kbh",
       priceDKK: 250,
       genres: ["Rock", "Indie"],
       status: "Køb",

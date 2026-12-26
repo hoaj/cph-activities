@@ -45,7 +45,7 @@ describe("event list", () => {
       time: "18:50",
       venue: null,
       address: null,
-      area: "cph",
+      area: "kbh",
       priceDKK: 265,
       soldOut: false,
       cancelled: false,

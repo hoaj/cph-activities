@@ -63,7 +63,7 @@ describe("event list", () => {
       time: "18:00",
       venue: "Citizen",
       address: "Valkendorfsgade 22, 1151 København K",
-      area: "cph",
+      area: "kbh",
       priceDKK: 75,
       priceText: "Fra 75 kr.",
       soldOut: false,

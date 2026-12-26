@@ -68,7 +68,7 @@ describe("event list", () => {
         endTime: "19:00",
         venue: "Store Sal – Vartov",
         address: "Farvergade 27, opgang H, 1. sal, 1463 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 60,
         free: false,
         priceText: "ENTRÉ: 60 kr. / 40 kr. for studerende og medlemmer af Grundtvigsk Forum",

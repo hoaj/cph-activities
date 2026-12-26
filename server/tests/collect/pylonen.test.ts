@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: `planted-night:${DATE}`, title: "Planted Night", date: DATE, time: "21:00", endDate: "2030-12-07", endTime: "04:00", venue: "Pylonen",
-  address: "Christians Brygge 31, 1219 København K", area: "cph", organiser: "Planted Crew", price: "DKK 110", priceMinDKK: 110, priceMaxDKK: 110, free: false,
+  address: "Christians Brygge 31, 1219 København K", area: "kbh", organiser: "Planted Crew", price: "DKK 110", priceMinDKK: 110, priceMaxDKK: 110, free: false,
   soldOut: null, cancelled: false, url: "https://pylonen.horse/events/planted-night/", ticketUrl: "https://tickets.example.test/planted", description: "A planted party.", detailsRead: true, ...over,
 });
 
@@ -26,7 +26,7 @@ describe("pylonen", () => {
     expect(itemsOf("pylonen", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `pylonen:planted-night:${DATE}`, source: "pylonen", kind: "event", title: "Planted Night", date: DATE, time: "21:00", endTime: "04:00",
-        venue: "Pylonen", address: "Christians Brygge 31, 1219 København K", area: "cph", priceText: "DKK 110", priceMin: 110, priceMax: 110, free: false,
+        venue: "Pylonen", address: "Christians Brygge 31, 1219 København K", area: "kbh", priceText: "DKK 110", priceMin: 110, priceMax: 110, free: false,
         categories: [], indoor: null, url: "https://pylonen.horse/events/planted-night/",
         extra: { description: "A planted party.", onSale: null },
       }),

@@ -12,7 +12,7 @@ import { Store } from "../../src/store";
 const HOUR = 3600_000;
 const START = Date.parse("2026-12-01T12:00:00+01:00");
 const ev = (page: string, date: string, id = `${page}-${date}`) => ({
-  id, title: `Planted ${id}`, date, time: "20:00", venue: page, address: null, host: page, page, area: "cph", cancelled: false, url: `https://www.facebook.com/events/${id}/`,
+  id, title: `Planted ${id}`, date, time: "20:00", venue: page, address: null, host: page, page, area: "kbh", cancelled: false, url: `https://www.facebook.com/events/${id}/`,
 });
 const reading = (page: string, over: Partial<Reading> = {}, out: Partial<Reading["output"]> = {}): Reading => ({
   at: START, from: "2026-12-01", to: "2026-12-15",

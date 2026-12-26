@@ -79,7 +79,7 @@ describe("Copenhagen", () => {
     const markets = [entry(), entry({ id: 2, categories: [{ name: "Fyn" }], venue: { venue: "Kirkeby Gamle Mejeri", address: "Assensvej 13, Kirkeby", zip: "5771" } })];
     const asked = { from: "2030-12-01", to: "2030-12-31" };
     const { out } = await run(() => page(markets), { ...asked, includeOutside: true });
-    expect(out.events.map((e: any) => [e.postcode, e.area])).toEqual([["2100", "cph"], ["5771", "outside"]]);
+    expect(out.events.map((e: any) => [e.postcode, e.area])).toEqual([["2100", "kbh"], ["5771", "outside"]]);
     expect((await run(() => page(markets), asked)).out.events).toHaveLength(1);
   });
   test("a market whose description puts it outside Copenhagen is no row", () => {
@@ -99,7 +99,7 @@ describe("rows", () => {
       venue: "Blegdamsvej 132, 2100 Kbh Ø",
       address: "Blegdamsvej 132, 2100 Kbh Ø",
       postcode: "2100",
-      area: "cph",
+      area: "kbh",
       categories: ["Storkøbenhavn"],
       price: null,
       cancelled: false,

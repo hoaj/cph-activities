@@ -115,7 +115,7 @@ export default defineCommand({
             recurring: others > 0,
             timeMayDiffer: occurrence({ from, to, shownDate: d.startDate, otherDates: others }).timeMayDiffer,
             ongoing,
-            area: "cph",
+            area: "kbh",
             url: new URL(e.href, site.origin).toString(),
           });
         }

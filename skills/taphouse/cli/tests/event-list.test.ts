@@ -72,7 +72,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Taphouse",
         address: "Lavendelstræde 15, 1462 København K",
-        area: "cph",
+        area: "kbh",
         // the price per head, not the winners' gift card
         priceDKK: 60,
         free: false,

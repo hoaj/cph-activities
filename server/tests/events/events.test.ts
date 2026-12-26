@@ -227,7 +227,7 @@ describe("fields", () => {
     expect(toEvents([k("1", true), k("2", true)], DAY)).toEqual([]);
   });
   test("a teaterbilletter show its ticket system says is sold out is sold out, though KultuNaut lists it too (#230)", () => {
-    const show = { eventNo: 146001, title: "Omgivet af idioter", date: DAY, time: "17:00", venue: "Folketeatret", area: "cph", bookingUrl: "https://billet.folketeatret.dk/da/buyingflow/tickets/30513/" };
+    const show = { eventNo: 146001, title: "Omgivet af idioter", date: DAY, time: "17:00", venue: "Folketeatret", area: "kbh", bookingUrl: "https://billet.folketeatret.dk/da/buyingflow/tickets/30513/" };
     const tixly = [{ productionId: "30513", showId: "85640", date: DAY, time: "17:00", soldOut: true, cancelled: false }];
     const [teater] = itemsOf("teaterbilletter", { shows: [show] }, DAY, undefined, tixly);
     const kultunaut = row({ source: "kultunaut", title: "Omgivet af idioter", venue: "Folketeatret", time: "17:00" });

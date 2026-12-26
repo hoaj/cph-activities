@@ -146,7 +146,7 @@ describe("parsing", () => {
       endTime: "10:30",
       venue: "Mokkariet",
       address: "Jagtvej 72",
-      area: "cph",
+      area: "kbh",
       place: "Copenhagen",
       organiser: "Test Runners",
       categories: ["Running", "Social"],

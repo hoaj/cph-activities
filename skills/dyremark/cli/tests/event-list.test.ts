@@ -49,7 +49,7 @@ describe("rows", () => {
         lastDate: "2030-03-20",
         venue: "Børnenes Dyremark",
         address: "Wagnersvej 19, 2450 København SV",
-        area: "cph",
+        area: "kbh",
         price: "50 kr.",
         cancelled: false,
         url: "https://boernenesdyremark.dk/event/juletraessalg-paa-boernenes-dyremark/",
@@ -82,15 +82,15 @@ describe("rows", () => {
       time: null,
       endTime: null,
     });
-    expect(toRows(entry({ venue: [] }), "2030-03-01", "2030-03-31")![0]).toMatchObject({ venue: null, address: null, area: "cph" });
+    expect(toRows(entry({ venue: [] }), "2030-03-01", "2030-03-31")![0]).toMatchObject({ venue: null, address: null, area: "kbh" });
     expect(toRows(entry({ start_date: "soon" }), "2030-03-01", "2030-03-31")).toBeNull();
     expect(toRows(entry({ title: " " }), "2030-03-01", "2030-03-31")).toBeNull();
   });
   test("the postcode decides Copenhagen", () => {
-    expect(areaOf("2450")).toBe("cph");
-    expect(areaOf("1620")).toBe("cph");
+    expect(areaOf("2450")).toBe("kbh");
+    expect(areaOf("1620")).toBe("kbh");
     expect(areaOf("2650")).toBe("outside");
-    expect(areaOf(null)).toBe("cph");
+    expect(areaOf(null)).toBe("kbh");
   });
 });
 

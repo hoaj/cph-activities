@@ -12,7 +12,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-femoeren-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "9879", title: "Planted Band (US)", date: DATE, time: "20:00", venue: "Kulturhuset Islands Brygge", address: null, area: "cph",
+  id: "9879", title: "Planted Band (US)", date: DATE, time: "20:00", venue: "Kulturhuset Islands Brygge", address: null, area: "kbh",
   price: "Ståpladser 305,- DKK + gebyr i forsalg 320,- DKK i døren", soldOut: false, cancelled: false, url: "https://5oeren.dk/event/planted-band/",
   ticketUrl: "https://www.ticketmaster.dk/event/1", description: "Musikforeningen 5-øren præsenterer: PLANTED BAND", ...over,
 });
@@ -26,7 +26,7 @@ describe("femoeren", () => {
     expect(itemsOf("femoeren", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "femoeren:9879", source: "femoeren", kind: "event", title: "Planted Band (US)", date: DATE, time: "20:00", endTime: null,
-        venue: "Kulturhuset Islands Brygge", address: null, area: "cph", priceText: "Ståpladser 305,- DKK + gebyr i forsalg 320,- DKK i døren", priceMin: 305, priceMax: 320,
+        venue: "Kulturhuset Islands Brygge", address: null, area: "kbh", priceText: "Ståpladser 305,- DKK + gebyr i forsalg 320,- DKK i døren", priceMin: 305, priceMax: 320,
         categories: ["Koncert"], indoor: true, url: "https://5oeren.dk/event/planted-band/",
         extra: { description: "Musikforeningen 5-øren præsenterer: PLANTED BAND", onSale: null },
       }),

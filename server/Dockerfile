@@ -1,5 +1,5 @@
 # hvaskerder server. Build context is the REPO ROOT (the image copies server/ and skills/):
-#   docker build --platform linux/amd64 -f server/Dockerfile -t cph-server .
+#   docker build --platform linux/amd64 -f server/Dockerfile -t hvaskerder-server .
 # (Google Chrome stable ships for amd64 only.) Railway: RAILWAY_DOCKERFILE_PATH=/server/Dockerfile,
 # root directory unset. See server/README.md.
 FROM oven/bun:1.4.3-debian
@@ -23,8 +23,8 @@ RUN apt-get update \
 ENV SITE_CLI_CHROME=/opt/google/chrome/chrome
 
 WORKDIR /app
-# One writable state folder per skill (the skills write their state under SITE_CLI_HOME = <stateRoot>/<skill>, by default /tmp/cph-state/<skill>).
-RUN mkdir -p /tmp/cph-state && chown -R bun:bun /app /tmp/cph-state
+# One writable state folder per skill (the skills write their state under SITE_CLI_HOME = <stateRoot>/<skill>, by default /tmp/hvaskerder-state/<skill>).
+RUN mkdir -p /tmp/hvaskerder-state && chown -R bun:bun /app /tmp/hvaskerder-state
 USER bun
 
 # The collector imports each skill's cli/src by path, so the image holds server/ and skills/. The server has

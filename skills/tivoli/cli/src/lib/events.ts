@@ -35,7 +35,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -151,7 +151,7 @@ export function toRows(e: Entity): Row[] | null {
       endTime: first.endTime,
       venue: VENUE,
       address: ADDRESS,
-      area: "cph",
+      area: "kbh",
       ...priceOf(p),
       ...status,
       url: `${ORIGIN}${e.route.path}`,

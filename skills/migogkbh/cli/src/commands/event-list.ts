@@ -41,7 +41,7 @@ const row = z.object({
   venue: z.string().min(1).nullable(),
   district: z.string().min(1).nullable(),
   address: z.null(),
-  area: z.literal("cph"),
+  area: z.literal("kbh"),
   categories: z.array(z.string().min(1)),
   priceDKK: z.number().min(0).nullable(),
   free: z.literal(true).nullable(),

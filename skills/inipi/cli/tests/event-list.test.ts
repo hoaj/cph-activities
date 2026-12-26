@@ -50,7 +50,7 @@ describe("event list", () => {
     expect(out.events).toEqual([
       {
         id: "planted-1", title: "Saunagus", date: "2030-12-22", time: "17:00", endTime: "18:00", venue: "Inipi Amagerstrand", address: "Havkajakvej 8, 2300 København S",
-        area: "cph", priceDKK: 200, free: false, priceText: "200 kr.", soldOut: null, cancelled: false,
+        area: "kbh", priceDKK: 200, free: false, priceText: "200 kr.", soldOut: null, cancelled: false,
         url: "https://www.inipi.dk/sessions?type=Fyraftensgus", ticketUrl: "https://www.inipi.dk/sessions?type=Fyraftensgus", description: "Planted gus. Medbring håndklæde.",
       },
     ]);

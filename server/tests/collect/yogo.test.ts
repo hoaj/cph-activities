@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-yogo-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "sidstesauna-9001", title: "Sauna Gus", date: DATE, time: "18:00", endTime: "19:15", venue: "Sidste Mole", address: "Sydløbsvej 3, 2450 København SV", area: "cph",
+  id: "sidstesauna-9001", title: "Sauna Gus", date: DATE, time: "18:00", endTime: "19:15", venue: "Sidste Mole", address: "Sydløbsvej 3, 2450 København SV", area: "kbh",
   priceDKK: 125, free: false, priceText: "125 kr.", soldOut: null, cancelled: false, url: "https://sidstemole.dk", ticketUrl: "https://sidstesauna.yogo.dk/frontend/index.html#/schedule",
   description: "Planted gus med dukkert i havnen.", ...over,
 });

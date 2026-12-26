@@ -21,7 +21,7 @@ const run = async (rows: unknown[]) => {
 
 test("a row that says nothing of where it is, is at its source's house", async () => {
   const { events } = await run([row({}), row({ src: "club", title: "Planted Run" })]);
-  expect(events[0]).toMatchObject({ venue: "Planted Museum", address: "Planted Plads 2, 1213 København K", postcode: "1213", area: "cph" });
+  expect(events[0]).toMatchObject({ venue: "Planted Museum", address: "Planted Plads 2, 1213 København K", postcode: "1213", area: "kbh" });
   expect(events[1]).toMatchObject({ venue: "Planted Club", address: null, postcode: null });
 });
 test("a row's own place is kept, and only its postcode may come from the house", async () => {

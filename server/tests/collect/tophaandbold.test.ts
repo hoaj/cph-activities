@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-tophaandbold-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "9001", title: "København Håndbold – Planted HK", date: DATE, time: "18:30", endTime: null, venue: "Frederiksberg-Hallerne", address: "Jens Jessens Vej 20, 2000 Frederiksberg", area: "cph",
+  id: "9001", title: "København Håndbold – Planted HK", date: DATE, time: "18:30", endTime: null, venue: "Frederiksberg-Hallerne", address: "Jens Jessens Vej 20, 2000 Frederiksberg", area: "kbh",
   priceDKK: null, free: false, priceText: null, soldOut: null, cancelled: false, url: "https://tophaandbold.dk/match/9001", ticketUrl: "https://tickets.example/",
   description: "Håndbold for kvinder: Planted Kvindeligaen, runde 15", ...over,
 });

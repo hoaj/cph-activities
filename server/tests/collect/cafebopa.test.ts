@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-cafebopa-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `dj-planted-${DATE}-2200`, title: "DJ Planted", date: DATE, time: "22:00", endTime: "03:00", venue: "Café Bopa", address: "Løgstørgade 8, 2100 København Ø", area: "cph",
+  id: `dj-planted-${DATE}-2200`, title: "DJ Planted", date: DATE, time: "22:00", endTime: "03:00", venue: "Café Bopa", address: "Løgstørgade 8, 2100 København Ø", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://www.cafebopa.dk/events/planted", ticketUrl: null,
   description: "House / Disko", ...over,
 });

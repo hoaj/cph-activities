@@ -69,16 +69,16 @@ describe("text", () => {
 
 describe("Copenhagen", () => {
   test("the postcode decides: Copenhagen and Frederiksberg in, Kastrup and Greve out", () => {
-    expect(areaOf("Mojo Blues Bar", "1468")).toBe("cph");
-    expect(areaOf("Kulturhus", "2300")).toBe("cph");
+    expect(areaOf("Mojo Blues Bar", "1468")).toBe("kbh");
+    expect(areaOf("Kulturhus", "2300")).toBe("kbh");
     expect(areaOf("Aulaen, Skottegårdsskolen", "2770")).toBe("outside");
     expect(areaOf("Portalen", "2670")).toBe("outside");
   });
   test("without one, a town outside in the name; else Copenhagen", () => {
     expect(areaOf("Kulturværftet, Helsingør", null)).toBe("outside");
     expect(areaOf("Sneglen, Kastrup Strandpark", null)).toBe("outside");
-    expect(areaOf("Poolen", null)).toBe("cph");
-    expect(areaOf(null, null)).toBe("cph");
+    expect(areaOf("Poolen", null)).toBe("kbh");
+    expect(areaOf(null, null)).toBe("kbh");
   });
 });
 
@@ -105,7 +105,7 @@ describe("rows", () => {
     expect(toRow(entry({ title: "AFLYST: Backseat" }))).toMatchObject({ cancelled: true });
   });
   test("no place is null; an all-day entry has no time; one that cannot be read is null", () => {
-    expect(toRow(entry({ venue: [] }))).toMatchObject({ venue: null, address: null, area: "cph" });
+    expect(toRow(entry({ venue: [] }))).toMatchObject({ venue: null, address: null, area: "kbh" });
     expect(toRow(entry({ all_day: true, start_date: "2030-03-20 00:00:00" }))).toMatchObject({ time: null });
     expect(toRow(entry({ start_date: "soon" }))).toBeNull();
     expect(toRow(entry({ title: " " }))).toBeNull();

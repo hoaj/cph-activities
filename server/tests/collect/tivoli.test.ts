@@ -10,7 +10,7 @@ const DATE = "2030-12-25";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-tivoli-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `aaaa-1111-${DATE}`, title: "Planted fyrværkeri", date: DATE, time: "20:45", endTime: "21:00", venue: "Tivoli", address: "Vesterbrogade 3, 1630 København V", area: "cph",
+  id: `aaaa-1111-${DATE}`, title: "Planted fyrværkeri", date: DATE, time: "20:45", endTime: "21:00", venue: "Tivoli", address: "Vesterbrogade 3, 1630 København V", area: "kbh",
   priceDKK: null, free: null, priceText: "Gratis med entré til Tivoli", soldOut: null, cancelled: false, url: "https://www.tivoli.dk/program/events/planted-fyrvaerkeri",
   ticketUrl: "https://www.tivoli.dk/shop/tivolikort", description: "En planted hilsen til hele byen. I Tivoli: Haven.", ...over,
 });

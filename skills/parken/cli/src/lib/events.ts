@@ -13,7 +13,7 @@ export type Row = {
   time: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   cancelled: boolean;
   url: string;
 };
@@ -52,7 +52,7 @@ export function toRow(card: Card): Row | null {
     time: when.time,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     cancelled: /\b(aflyst|udsat|cancelled|postponed)\b/i.test(title),
     url: url.href,
   };

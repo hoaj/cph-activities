@@ -64,7 +64,7 @@ describe("event list", () => {
         endTime: "23:59",
         venue: "Kedelhallen",
         address: "Nyelandsvej 75C, 2000 Frederiksberg",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: null,

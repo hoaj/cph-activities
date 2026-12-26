@@ -121,7 +121,7 @@ export default defineCommand({
           endTime: w.endTime,
           times: parseTimes(e.when, e.venue),
           venue: e.venue,
-          area: area === COPENHAGEN ? "cph" : area,
+          area: area === COPENHAGEN ? "kbh" : area,
           ongoing,
           url: new URL(e.url, site.origin).toString(),
         });

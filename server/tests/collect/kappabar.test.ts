@@ -10,7 +10,7 @@ const DATE = "2030-12-18";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-kappabar-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "1913", title: "Planted Quiz", date: DATE, time: "19:00", endTime: null, venue: "Kappa Bar CPH", address: "Rådhusstræde 4A, 1466 København K", area: "cph",
+  id: "1913", title: "Planted Quiz", date: DATE, time: "19:00", endTime: null, venue: "Kappa Bar CPH", address: "Rådhusstræde 4A, 1466 København K", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://kappabar.dk/copenhagen/events/#post-1913", ticketUrl: null, description: null, ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("kappabar", { events: [row(over)] }, DATE)[0]!;

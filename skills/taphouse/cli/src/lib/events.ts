@@ -15,7 +15,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -125,7 +125,7 @@ export function toRow(e: Entry, today: string): Row | null {
     endTime,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(`${e.title ?? ""}\n${text ?? ""}`),
     ...status,
     // the events have no page of their own on the site: this opens the list at the card

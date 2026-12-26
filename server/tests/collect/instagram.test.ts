@@ -5,7 +5,7 @@ import { SOURCES } from "../../src/collect/types";
 
 const DATE = "2030-12-20";
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `p1-0-${DATE}`, title: "Planted Quiz", date: DATE, time: "19:00", endTime: null, venue: "Planted Bar", address: "Plantevej 1, 2400 København NV", area: "cph", priceDKK: 0, priceText: null, free: true,
+  id: `p1-0-${DATE}`, title: "Planted Quiz", date: DATE, time: "19:00", endTime: null, venue: "Planted Bar", address: "Plantevej 1, 2400 København NV", area: "kbh", priceDKK: 0, priceText: null, free: true,
   soldOut: null, cancelled: false, url: "https://www.instagram.com/p/PlAnTeD123/", account: "plantedbar", ticketUrl: null, description: "A planted quiz.", ...over,
 });
 

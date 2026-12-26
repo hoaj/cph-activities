@@ -67,7 +67,7 @@ describe("event list", () => {
         venue: "Ungdomshuset",
         room: "Salen",
         address: "Dortheavej 61, 2400 København NV",
-        area: "cph",
+        area: "kbh",
         priceDKK: 60,
         free: false,
         priceText: "60 DKK",

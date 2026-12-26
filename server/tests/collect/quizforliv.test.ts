@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-quizforliv-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const TICKET = "https://quizforliv.dk/billetter-til-planted-quiz/";
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `${DATE}-1900-pub-sport`, title: "Fodboldquiz på Pub & Sport", category: "FODBOLD", date: DATE, time: "19:00", endTime: "21:15", venue: "Pub & Sport", address: "Vester Voldgade 9, 1552 København V", area: "cph",
+  id: `${DATE}-1900-pub-sport`, title: "Fodboldquiz på Pub & Sport", category: "FODBOLD", date: DATE, time: "19:00", endTime: "21:15", venue: "Pub & Sport", address: "Vester Voldgade 9, 1552 København V", area: "kbh",
   priceDKK: null, free: false, priceText: "200 kr. pr. holdbillet", soldOut: null, cancelled: false, url: TICKET, ticketUrl: TICKET, description: "Maks. 4 pr. hold", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("quizforliv", { events: [row(over)] }, DATE)[0]!;

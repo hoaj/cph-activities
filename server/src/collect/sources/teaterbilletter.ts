@@ -28,7 +28,7 @@ function items(raw: Raw, date: string, billetten?: Raw[], tixly?: Raw[]): Item[]
     .map((e: Raw) =>
       base({
         id: rowId("teaterbilletter", e.date, hhmm(e.time), e.title, e.venue), source: "teaterbilletter", kind: "show", title: e.title,
-        date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null, postcode: e.postcode ?? null, point: e.point ?? null, area: e.area ?? "cph",
+        date: e.date, time: hhmm(e.time), venue: e.venue ?? null, address: e.address ?? null, postcode: e.postcode ?? null, point: e.point ?? null, area: e.area ?? "kbh",
         priceText: e.priceMinDKK != null ? `${e.priceMinDKK}–${e.priceMaxDKK} kr.` : null, priceMin: num(e.priceMinDKK),
         priceMax: num(e.priceMaxDKK), free: e.priceMaxDKK === 0, ageFrom: num(e.ageFrom),
         audience: (e.ageFrom != null && e.ageFrom <= 12) || /børn/i.test(e.subCategory ?? "") ? ["børn"] : [],

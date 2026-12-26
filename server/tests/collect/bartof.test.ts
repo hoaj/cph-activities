@@ -14,7 +14,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const BILLETTO = "https://billetto.dk/e/planted-koncert-billetter-1";
 const row = (over: Record<string, unknown> = {}) => ({
   id: `${DATE}-2000-stand-up-comedy-open-mic-december-2030`, title: "Stand Up Comedy – Open Mic – December 2030", date: DATE, time: "20:00",
-  venue: "Bartof Café", address: "Nordre Fasanvej 46, 2000 Frederiksberg", area: "cph", priceMinDKK: 0, priceMaxDKK: 0, free: true, priceText: "Gratis",
+  venue: "Bartof Café", address: "Nordre Fasanvej 46, 2000 Frederiksberg", area: "kbh", priceMinDKK: 0, priceMaxDKK: 0, free: true, priceText: "Gratis",
   soldOut: null, cancelled: false, url: "https://bartofcafe.dk/#program", ticketUrl: null, description: "A planted open mic.\nCome early!", ...over,
 });
 
@@ -27,7 +27,7 @@ describe("bartof", () => {
     expect(itemsOf("bartof", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `bartof:${DATE}-2000-stand-up-comedy-open-mic-december-2030`, source: "bartof", kind: "event", title: "Stand Up Comedy – Open Mic – December 2030",
-        date: DATE, time: "20:00", venue: "Bartof Café", address: "Nordre Fasanvej 46, 2000 Frederiksberg", area: "cph", priceText: "Gratis",
+        date: DATE, time: "20:00", venue: "Bartof Café", address: "Nordre Fasanvej 46, 2000 Frederiksberg", area: "kbh", priceText: "Gratis",
         priceMin: 0, priceMax: 0, free: true, categories: ["Comedy"], indoor: true, url: "https://bartofcafe.dk/#program",
         extra: { description: "A planted open mic. Come early!", onSale: null },
       }),

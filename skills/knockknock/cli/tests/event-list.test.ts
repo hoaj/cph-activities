@@ -79,7 +79,7 @@ describe("event list", () => {
         endTime: "21:00",
         venue: "Knock Knock Comedy Club",
         address: "Vimmelskaftet 41, 1161 København",
-        area: "cph",
+        area: "kbh",
         priceDKK: 35.88,
         free: false,
         priceText: "35,88 kr. inkl. gebyr",

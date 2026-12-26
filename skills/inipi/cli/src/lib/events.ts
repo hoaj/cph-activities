@@ -29,7 +29,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -71,7 +71,7 @@ export function toRow(s: Session): Row | null | "unreadable" {
     venue: VENUE,
     // Every session is at the sauna on Havkajakvej; one that names another place is not put there.
     address: !s.location || /havkajakvej|amager ?strand/i.test(s.location) ? ADDRESS : s.location,
-    area: "cph",
+    area: "kbh",
     priceDKK: price,
     free: price === null ? null : price === 0,
     priceText: price === null ? null : price === 0 ? "Gratis" : `${price} kr.`,

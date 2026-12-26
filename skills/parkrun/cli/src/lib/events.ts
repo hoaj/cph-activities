@@ -87,7 +87,7 @@ export type Row = {
   venue: string;
   address: string | null;
   point: { lat: number; lng: number };
-  area: "cph";
+  area: "kbh";
   priceDKK: number;
   soldOut: boolean;
   cancelled: boolean;
@@ -104,7 +104,7 @@ export const toRow = (e: ParkrunEvent, date: string, cancelled: boolean): Row =>
   venue: e.venue,
   address: e.address,
   point: { ...e.point },
-  area: "cph",
+  area: "kbh",
   priceDKK: 0,
   soldOut: false,
   cancelled,

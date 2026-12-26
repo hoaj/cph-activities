@@ -158,7 +158,7 @@ export type Night = Price & {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   rooms: Room[];
   soldOut: true | null;
   ageFrom: number | null;
@@ -186,7 +186,7 @@ export function toNight(card: Card, origin: string): Night | null {
     endTime,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     rooms,
     ...priceOf(entrance),
     soldOut: soldOutOf([entrance]),

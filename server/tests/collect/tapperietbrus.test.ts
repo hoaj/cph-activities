@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-tapperietbrus-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `9001-${DATE}`, title: "Planted DJ", date: DATE, time: "22:00", endTime: "02:00", venue: "Tapperiet BRUS", address: "Guldbergsgade 29F, 2200 København N", area: "cph",
+  id: `9001-${DATE}`, title: "Planted DJ", date: DATE, time: "22:00", endTime: "02:00", venue: "Tapperiet BRUS", address: "Guldbergsgade 29F, 2200 København N", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, category: "DJ Lineup", url: "https://tapperietbrus.dk/event/planted-dj/", ticketUrl: null,
   description: "Planted DJ plays all night", ...over,
 });
@@ -23,7 +23,7 @@ describe("tapperietbrus", () => {
     expect(itemsOf("tapperietbrus", { events: [row(), row({ id: "9002-2030-12-21", date: "2030-12-21" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: `tapperietbrus:9001-${DATE}`, source: "tapperietbrus", kind: "event", title: "Planted DJ", date: DATE, time: "22:00", endTime: "02:00", venue: "Tapperiet BRUS",
-        address: "Guldbergsgade 29F, 2200 København N", area: "cph", priceText: null, priceMin: null, priceMax: null, free: null, audience: ["voksne"], categories: ["DJ"], indoor: true,
+        address: "Guldbergsgade 29F, 2200 København N", area: "kbh", priceText: null, priceMin: null, priceMax: null, free: null, audience: ["voksne"], categories: ["DJ"], indoor: true,
         url: "https://tapperietbrus.dk/event/planted-dj/", extra: { description: "Planted DJ plays all night", onSale: null },
       }),
     ]);

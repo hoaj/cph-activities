@@ -56,7 +56,7 @@ describe("event list", () => {
       time: "18:00",
       venue: "Sydhavnens Vinbar",
       address: "Borgbjergsvej 52, 2450 København SV",
-      area: "cph",
+      area: "kbh",
       priceDKK: 99,
       soldOut: false,
       cancelled: false,

@@ -63,7 +63,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -252,7 +252,7 @@ export function toRow(e: Entry): Row | null {
     endTime: time && end ? end.time : null,
     venue: (oneLine(e.venueName) ?? oneLine(e.venueLocation) ?? oneLine(e.venueAddress))!,
     address: oneLine(e.venueAddress),
-    area: "cph",
+    area: "kbh",
     ...priceOf(e),
     soldOut: /\b(?:sold[\s-]?out|udsolgt)\b/i.test(title) ? true : null,
     cancelled: /\b(?:cancell?ed|aflyst)\b/i.test(title),

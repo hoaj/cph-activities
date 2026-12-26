@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: `faelledparken-${DATE}`, title: "Fælledparken parkrun", date: DATE, time: "09:00", venue: "Fælledparken", address: "Fælledparken på Østerbro, København",
-  point: { lat: 55.701775, lng: 12.568917 }, area: "cph", priceDKK: 0, soldOut: false, cancelled: false, url: "https://www.parkrun.dk/faelledparken/", ticketUrl: null,
+  point: { lat: 55.701775, lng: 12.568917 }, area: "kbh", priceDKK: 0, soldOut: false, cancelled: false, url: "https://www.parkrun.dk/faelledparken/", ticketUrl: null,
   description: "Gratis, tidtaget 5 km løb eller gåtur hver lørdag kl. 9.", ...over,
 });
 
@@ -27,7 +27,7 @@ describe("parkrun", () => {
     expect(itemsOf("parkrun", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `parkrun:faelledparken-${DATE}`, source: "parkrun", kind: "event", title: "Fælledparken parkrun", date: DATE, time: "09:00",
-        venue: "Fælledparken", address: "Fælledparken på Østerbro, København", point: { lat: 55.701775, lng: 12.568917 }, area: "cph",
+        venue: "Fælledparken", address: "Fælledparken på Østerbro, København", point: { lat: 55.701775, lng: 12.568917 }, area: "kbh",
         priceText: "Gratis", priceMin: 0, priceMax: 0, free: true, categories: ["Løb"], indoor: false, url: "https://www.parkrun.dk/faelledparken/",
         extra: { description: "Gratis, tidtaget 5 km løb eller gåtur hver lørdag kl. 9." },
       }),

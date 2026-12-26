@@ -24,7 +24,7 @@ export type Row = {
   venue: string | null;
   district: string | null;
   address: null;
-  area: "cph";
+  area: "kbh";
   categories: string[];
   priceDKK: number | null;
   free: true | null;
@@ -174,7 +174,7 @@ export function toRow(item: Item, detail: Detail | undefined, page: Page | undef
       venue: places.find((p) => !isDistrict(p)) ?? null,
       district: places.find(isDistrict) ?? null,
       address: null,
-      area: "cph",
+      area: "kbh",
       categories: item.categories.map((c) => c.trim()).filter(Boolean),
       priceDKK: price,
       free: price === 0 ? true : null,
