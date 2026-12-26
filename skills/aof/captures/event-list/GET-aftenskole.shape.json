@@ -1,0 +1,2664 @@
+{
+  "operation": "GET /aftenskole",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "aof.dk",
+  "method": "GET",
+  "path": "/aftenskole",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "zipcodes": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "content-encoding": null,
+        "content-security-policy": null,
+        "content-type": "text/html",
+        "date": null,
+        "referrer-policy": null,
+        "request-context": null,
+        "server": null,
+        "vary": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-powered-by": null,
+        "x-xss-protection": null
+      },
+      "setCookies": [
+        "ARRAffinity",
+        "ARRAffinitySameSite",
+        "umbracoEngageAnalyticsVisitorId"
+      ],
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "div",
+            "id": "root",
+            "classes": [
+              "grid",
+              "grid-body-layout",
+              "min-h-screen"
+            ],
+            "children": [
+              {
+                "tag": "header",
+                "classes": [
+                  "bg-white",
+                  "min-h-:id",
+                  "sticky",
+                  "top-0",
+                  "z-:id"
+                ],
+                "attrs": [
+                  "data-module"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "container",
+                      "h-full",
+                      "text-blue-:id"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "flex",
+                          "h-full",
+                          "items-center",
+                          "justify-between",
+                          "relative"
+                        ],
+                        "children": [
+                          {
+                            "tag": "a",
+                            "classes": [
+                              "font-bold",
+                              "py-2"
+                            ],
+                            "attrs": [
+                              "href"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "attrs": [
+                                  "aria-label",
+                                  "fill",
+                                  "focusable",
+                                  "height",
+                                  "viewbox",
+                                  "width",
+                                  "xmlns"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "classes": [
+                                  "sr-only"
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "button",
+                            "classes": [
+                              "-m-2",
+                              "absolute",
+                              "flex",
+                              "items-center",
+                              "justify-center",
+                              "p-2",
+                              "right-0"
+                            ],
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "classes": [
+                                  "size-6"
+                                ],
+                                "attrs": [
+                                  "aria-hidden"
+                                ]
+                              },
+                              {
+                                "tag": "span",
+                                "classes": [
+                                  "sr-only"
+                                ],
+                                "text": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "contents"
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "hidden"
+                            ],
+                            "children": [
+                              {
+                                "tag": "nav",
+                                "classes": [
+                                  "bg-white",
+                                  "border",
+                                  "border-black-:id",
+                                  "bottom-0",
+                                  "fixed",
+                                  "inset-x-0",
+                                  "overflow-hidden",
+                                  "top-:id"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "hidden"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "hidden"
+                                            ],
+                                            "attrs": [
+                                              "data-headlessui-state"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "button",
+                                                "classes": [
+                                                  "hidden",
+                                                  "rounded",
+                                                  "text-orange-:id"
+                                                ],
+                                                "attrs": [
+                                                  "aria-expanded",
+                                                  "data-headlessui-state",
+                                                  "type"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "classes": [
+                                                      "ml-2",
+                                                      "size-3"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "bg-white",
+                                                  "border-black-:id",
+                                                  "border-y",
+                                                  "fixed",
+                                                  "inset-x-0",
+                                                  "shadow-md",
+                                                  "z-:id"
+                                                ],
+                                                "attrs": [
+                                                  "data-headlessui-state",
+                                                  "hidden",
+                                                  "tabindex"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "container",
+                                                      "py-8"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "classes": [
+                                                          "gap-4",
+                                                          "grid"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "classes": [
+                                                              "flex",
+                                                              "gap-4",
+                                                              "group",
+                                                              "items-start",
+                                                              "p-3",
+                                                              "rounded",
+                                                              "transition-colors"
+                                                            ],
+                                                            "attrs": [
+                                                              "href"
+                                                            ],
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "bg-orange-:id",
+                                                                  "flex",
+                                                                  "items-center",
+                                                                  "justify-center",
+                                                                  "rounded",
+                                                                  "shrink-0",
+                                                                  "size-:id",
+                                                                  "text-orange-:id",
+                                                                  "transition-colors"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "svg",
+                                                                    "classes": [
+                                                                      "size-5"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "aria-hidden"
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "min-w-0"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "classes": [
+                                                                      "flex",
+                                                                      "font-semibold",
+                                                                      "gap-2",
+                                                                      "items-center",
+                                                                      "text-orange-:id",
+                                                                      "transition-colors"
+                                                                    ],
+                                                                    "text": true
+                                                                  },
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "classes": [
+                                                                      "block",
+                                                                      "mt-1",
+                                                                      "text-black-:id",
+                                                                      "text-sm"
+                                                                    ],
+                                                                    "text": true
+                                                                  },
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "classes": [
+                                                                      "flex",
+                                                                      "font-semibold",
+                                                                      "gap-2",
+                                                                      "items-center",
+                                                                      "text-blue-:id",
+                                                                      "transition-colors"
+                                                                    ],
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              },
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "bg-blue-:id",
+                                                                  "flex",
+                                                                  "items-center",
+                                                                  "justify-center",
+                                                                  "rounded",
+                                                                  "shrink-0",
+                                                                  "size-:id",
+                                                                  "text-blue-:id",
+                                                                  "transition-colors"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "svg",
+                                                                    "classes": [
+                                                                      "size-5"
+                                                                    ],
+                                                                    "attrs": [
+                                                                      "aria-hidden"
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "button",
+                                                "classes": [
+                                                  "hidden",
+                                                  "rounded"
+                                                ],
+                                                "attrs": [
+                                                  "aria-expanded",
+                                                  "data-headlessui-state",
+                                                  "type"
+                                                ],
+                                                "text": true,
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "classes": [
+                                                      "ml-2",
+                                                      "size-3"
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "hidden"
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "block",
+                                          "border-b",
+                                          "border-black-:id",
+                                          "p-6",
+                                          "text-xl",
+                                          "transition-colors"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "span",
+                                            "classes": [
+                                              "gap-2",
+                                              "inline-flex",
+                                              "items-center"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "span",
+                                                "classes": [
+                                                  "gap-2",
+                                                  "inline-flex",
+                                                  "items-center"
+                                                ],
+                                                "text": true
+                                              },
+                                              {
+                                                "tag": "svg",
+                                                "classes": [
+                                                  "size-5"
+                                                ],
+                                                "attrs": [
+                                                  "aria-hidden"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ],
+                                    "many": true
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "script",
+                "attrs": [
+                  "data-site-config",
+                  "type"
+                ],
+                "type": "application/json",
+                "json": {
+                  "type": "object",
+                  "fields": {
+                    "logoLink": {
+                      "type": "object",
+                      "fields": {
+                        "href": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "menuItems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "subItems": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "fields": {
+                                "href": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "text": {
+                                  "type": "string"
+                                },
+                                "iconName": {
+                                  "type": "string"
+                                },
+                                "active": {
+                                  "type": "boolean"
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "actionItems": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "href": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "iconName": {
+                            "type": "string"
+                          }
+                        },
+                        "optional": [
+                          "iconName"
+                        ]
+                      }
+                    },
+                    "searchLink": {
+                      "type": "string"
+                    },
+                    "moduleName": {
+                      "type": "string"
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "fields": {
+                          "href": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "target": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "language": {
+                      "type": "string"
+                    },
+                    "pathname": {
+                      "type": "string"
+                    },
+                    "dictionary": {
+                      "type": "object",
+                      "fields": {
+                        "translation": {
+                          "type": "record",
+                          "values": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "authorized": {
+                      "type": "boolean"
+                    }
+                  },
+                  "optional": [
+                    "actionItems",
+                    "authorized",
+                    "dictionary",
+                    "language",
+                    "links",
+                    "logoLink",
+                    "menuItems",
+                    "moduleName",
+                    "pathname",
+                    "searchLink"
+                  ]
+                },
+                "many": true
+              },
+              {
+                "tag": "main",
+                "id": "main",
+                "children": [
+                  {
+                    "tag": "div",
+                    "attrs": [
+                      "data-layout"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "attrs": [
+                          "data-server-module"
+                        ],
+                        "children": [
+                          {
+                            "tag": "nav",
+                            "classes": [
+                              "mb-2"
+                            ],
+                            "attrs": [
+                              "aria-label"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "container"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "flex",
+                                      "gap-x-2",
+                                      "items-center",
+                                      "text-blue-:id"
+                                    ],
+                                    "attrs": [
+                                      "href"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "svg",
+                                        "classes": [
+                                          "flex-none",
+                                          "size-3"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "span",
+                                        "text": true
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "ol",
+                                    "classes": [
+                                      "flex-wrap",
+                                      "hidden",
+                                      "max-w-full"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "li",
+                                        "classes": [
+                                          "flex",
+                                          "items-center"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "min-w-0",
+                                              "truncate"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "classes": [
+                                              "text-orange-:id",
+                                              "truncate"
+                                            ],
+                                            "attrs": [
+                                              "aria-current"
+                                            ],
+                                            "text": true
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "tag": "section",
+                        "attrs": [
+                          "data-module",
+                          "data-server-module"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "container",
+                              "mb-:id"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "pb-6",
+                                  "pt-4"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "h1",
+                                    "classes": [
+                                      "style-headline-lg"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "gap-x-4",
+                                  "items-start"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "aside",
+                                    "classes": [
+                                      "hidden"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "ul",
+                                        "children": [
+                                          {
+                                            "tag": "li",
+                                            "classes": [
+                                              "block"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "classes": [
+                                                  "block",
+                                                  "font-medium",
+                                                  "px-3.5",
+                                                  "py-3",
+                                                  "text-orange-:id"
+                                                ],
+                                                "attrs": [
+                                                  "href"
+                                                ],
+                                                "text": true
+                                              },
+                                              {
+                                                "tag": "a",
+                                                "classes": [
+                                                  "block",
+                                                  "px-3.5",
+                                                  "py-3"
+                                                ],
+                                                "attrs": [
+                                                  "aria-expanded",
+                                                  "href"
+                                                ],
+                                                "text": true
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "gap-2",
+                                          "gap-x-6",
+                                          "grid",
+                                          "mb-6"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "form",
+                                            "classes": [
+                                              "w-full"
+                                            ],
+                                            "attrs": [
+                                              "novalidate",
+                                              "role"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "relative"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "input",
+                                                    "classes": [
+                                                      "bg-none",
+                                                      "font-medium",
+                                                      "text-blue-:id"
+                                                    ],
+                                                    "attrs": [
+                                                      "aria-label",
+                                                      "autocomplete",
+                                                      "name",
+                                                      "placeholder",
+                                                      "type",
+                                                      "value"
+                                                    ],
+                                                    "type": "search"
+                                                  },
+                                                  {
+                                                    "tag": "button",
+                                                    "classes": [
+                                                      "absolute",
+                                                      "left-4",
+                                                      "top-3"
+                                                    ],
+                                                    "attrs": [
+                                                      "aria-label",
+                                                      "tabindex",
+                                                      "type"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "svg",
+                                                        "classes": [
+                                                          "size-5",
+                                                          "text-blue-:id"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "attrs": [
+                                              "data-headlessui-state",
+                                              "hidden"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "children": [
+                                                  {
+                                                    "tag": "button",
+                                                    "classes": [
+                                                      "bg-blue-:id",
+                                                      "border",
+                                                      "border-blue-:id",
+                                                      "font-semibold",
+                                                      "group",
+                                                      "leading-6",
+                                                      "px-5",
+                                                      "py-2.5",
+                                                      "rounded-full",
+                                                      "select-none",
+                                                      "text-blue-:id",
+                                                      "transition-colors",
+                                                      "w-full"
+                                                    ],
+                                                    "attrs": [
+                                                      "aria-describedby",
+                                                      "aria-expanded",
+                                                      "aria-label",
+                                                      "data-headlessui-state"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "flex",
+                                                          "items-center",
+                                                          "space-x-2"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "svg",
+                                                            "classes": [
+                                                              "size-5"
+                                                            ],
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "label",
+                                                            "id": "location-label",
+                                                            "classes": [
+                                                              "cursor-pointer",
+                                                              "grow",
+                                                              "text-left"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "flex",
+                                          "flex-col",
+                                          "gap-6",
+                                          "mb-4"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "space-y-6"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "flex",
+                                                  "flex-wrap",
+                                                  "gap-2",
+                                                  "relative"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "attrs": [
+                                                      "data-headlessui-state"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "div",
+                                                        "children": [
+                                                          {
+                                                            "tag": "button",
+                                                            "classes": [
+                                                              "bg-blue-:id",
+                                                              "font-medium",
+                                                              "px-4",
+                                                              "py-3",
+                                                              "rounded-full",
+                                                              "text-blue-:id"
+                                                            ],
+                                                            "attrs": [
+                                                              "aria-expanded",
+                                                              "data-headlessui-state"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "flex",
+                                                                  "gap-x-2",
+                                                                  "items-center"
+                                                                ],
+                                                                "text": true,
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "svg",
+                                                                    "classes": [
+                                                                      "size-5"
+                                                                    ]
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "button",
+                                                            "classes": [
+                                                              "bg-white",
+                                                              "border",
+                                                              "border-black-:id",
+                                                              "font-medium",
+                                                              "group",
+                                                              "px-5",
+                                                              "py-3",
+                                                              "rounded-full",
+                                                              "select-none",
+                                                              "text-blue-:id",
+                                                              "transition-colors"
+                                                            ],
+                                                            "attrs": [
+                                                              "aria-describedby",
+                                                              "aria-expanded",
+                                                              "aria-label",
+                                                              "data-headlessui-state"
+                                                            ],
+                                                            "children": [
+                                                              {
+                                                                "tag": "span",
+                                                                "classes": [
+                                                                  "flex",
+                                                                  "items-center",
+                                                                  "space-x-2"
+                                                                ],
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "label",
+                                                                    "id": "time-label",
+                                                                    "classes": [
+                                                                      "cursor-pointer"
+                                                                    ],
+                                                                    "text": true
+                                                                  },
+                                                                  {
+                                                                    "tag": "svg",
+                                                                    "classes": [
+                                                                      "size-5",
+                                                                      "transition-transform"
+                                                                    ]
+                                                                  },
+                                                                  {
+                                                                    "tag": "span",
+                                                                    "id": "teacher-label",
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      }
+                                                    ],
+                                                    "many": true
+                                                  },
+                                                  {
+                                                    "tag": "label",
+                                                    "classes": [
+                                                      "border",
+                                                      "border-black-:id",
+                                                      "cursor-pointer",
+                                                      "flex",
+                                                      "gap-2",
+                                                      "has-focus-outline",
+                                                      "items-center",
+                                                      "px-4",
+                                                      "py-3",
+                                                      "rounded-full",
+                                                      "transition-colors"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "input",
+                                                        "classes": [
+                                                          "appearance-none",
+                                                          "bg-white",
+                                                          "border",
+                                                          "border-black-:id",
+                                                          "cursor-pointer",
+                                                          "peer",
+                                                          "relative",
+                                                          "rounded-none",
+                                                          "shrink-0",
+                                                          "size-4",
+                                                          "text-blue-:id"
+                                                        ],
+                                                        "attrs": [
+                                                          "checked",
+                                                          "type"
+                                                        ],
+                                                        "type": "checkbox"
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "font-medium",
+                                                          "peer",
+                                                          "text-blue-:id"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "svg",
+                                                        "classes": [
+                                                          "absolute",
+                                                          "hidden",
+                                                          "p-2",
+                                                          "size-2",
+                                                          "text-white"
+                                                        ],
+                                                        "attrs": [
+                                                          "name"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "attrs": [
+                                                  "hidden"
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "flex",
+                                                  "flex-wrap",
+                                                  "gap-2"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "button",
+                                                    "classes": [
+                                                      "bg-blue-:id",
+                                                      "gap-x-1",
+                                                      "inline-flex",
+                                                      "items-center",
+                                                      "justify-center",
+                                                      "max-w-full",
+                                                      "pl-2",
+                                                      "pr-0.5",
+                                                      "py-0.5",
+                                                      "rounded-full",
+                                                      "text-blue-:id",
+                                                      "text-sm"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "truncate"
+                                                        ],
+                                                        "text": true
+                                                      },
+                                                      {
+                                                        "tag": "svg",
+                                                        "classes": [
+                                                          "flex-none",
+                                                          "size-5"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "flex-none",
+                                              "w-:id"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "span"
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "h-screen"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "fill-white",
+                                              "h-:id",
+                                              "relative",
+                                              "text-orange-:id"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "grid",
+                                                  "h-full",
+                                                  "place-items-center"
+                                                ],
+                                                "attrs": [
+                                                  "role"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "classes": [
+                                                      "animate-spin",
+                                                      "h-8",
+                                                      "w-8"
+                                                    ],
+                                                    "attrs": [
+                                                      "aria-hidden",
+                                                      "fill",
+                                                      "viewbox"
+                                                    ]
+                                                  },
+                                                  {
+                                                    "tag": "span",
+                                                    "classes": [
+                                                      "sr-only"
+                                                    ],
+                                                    "text": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "container"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "prose"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "p",
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "strong",
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "container",
+                              "gap-6",
+                              "grid"
+                            ],
+                            "children": [
+                              {
+                                "tag": "h2",
+                                "classes": [
+                                  "style-headline-sm"
+                                ],
+                                "text": true
+                              },
+                              {
+                                "tag": "div",
+                                "many": true,
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "max-w-none",
+                                      "prose",
+                                      "relative"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "p",
+                                        "attrs": [
+                                          "dir"
+                                        ],
+                                        "text": true,
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true
+                                          },
+                                          {
+                                            "tag": "span",
+                                            "classes": [
+                                              "block",
+                                              "my-8"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "img",
+                                                "classes": [
+                                                  "object-center",
+                                                  "object-cover",
+                                                  "w-full"
+                                                ],
+                                                "attrs": [
+                                                  "alt",
+                                                  "height",
+                                                  "loading",
+                                                  "sizes",
+                                                  "src",
+                                                  "srcset",
+                                                  "width"
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "bg-blue-:id",
+                                      "h-full",
+                                      "max-w-none",
+                                      "p-:id",
+                                      "prose",
+                                      "relative"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "h2",
+                                        "classes": [
+                                          "style-headline-sm"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "attrs": [
+                                          "dir"
+                                        ],
+                                        "text": true,
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "text": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "bg-black-:id",
+                                      "bg-blue-:id",
+                                      "p-6",
+                                      "p-:id",
+                                      "space-y-6"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "h3",
+                                        "classes": [
+                                          "font-medium"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "ul",
+                                        "classes": [
+                                          "space-y-6"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "li",
+                                            "classes": [
+                                              "flex"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "children": [
+                                                  {
+                                                    "tag": "svg",
+                                                    "classes": [
+                                                      "mr-2",
+                                                      "mt-1",
+                                                      "p-1",
+                                                      "shrink-0",
+                                                      "size-5"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "leading-normal",
+                                                  "max-w-none",
+                                                  "prose",
+                                                  "text-black"
+                                                ],
+                                                "text": true
+                                              }
+                                            ],
+                                            "many": true
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  {
+                                    "tag": "figure",
+                                    "classes": [
+                                      "h-full"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "classes": [
+                                          "-mx-6",
+                                          "w-screen"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "img",
+                                            "classes": [
+                                              "object-center",
+                                              "object-cover",
+                                              "w-full"
+                                            ],
+                                            "attrs": [
+                                              "alt",
+                                              "height",
+                                              "loading",
+                                              "sizes",
+                                              "src",
+                                              "srcset",
+                                              "width"
+                                            ]
+                                          },
+                                          {
+                                            "tag": "img",
+                                            "classes": [
+                                              "object-center",
+                                              "object-contain",
+                                              "w-full"
+                                            ],
+                                            "attrs": [
+                                              "alt",
+                                              "height",
+                                              "loading",
+                                              "src",
+                                              "width"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "bg-black-:id"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "container",
+                                  "gap-y-6",
+                                  "grid",
+                                  "grid-cols-:id"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "col-span-:id"
+                                    ],
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "img",
+                                        "classes": [
+                                          "object-center",
+                                          "object-cover",
+                                          "w-full"
+                                        ],
+                                        "attrs": [
+                                          "alt",
+                                          "height",
+                                          "sizes",
+                                          "src",
+                                          "srcset",
+                                          "width"
+                                        ]
+                                      },
+                                      {
+                                        "tag": "h2",
+                                        "classes": [
+                                          "pb-4",
+                                          "style-headline-md"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "p",
+                                        "classes": [
+                                          "pb-:id"
+                                        ],
+                                        "text": true
+                                      },
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "bg-blue-:id",
+                                          "font-medium",
+                                          "group",
+                                          "px-5",
+                                          "py-3",
+                                          "rounded",
+                                          "select-none",
+                                          "shadow-none",
+                                          "text-white",
+                                          "transition-colors"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      },
+                      {
+                        "tag": "script",
+                        "attrs": [
+                          "type"
+                        ],
+                        "type": "application/json",
+                        "json": {
+                          "type": "object",
+                          "fields": {
+                            "path": {
+                              "type": "string"
+                            },
+                            "queryString": {
+                              "type": "string"
+                            },
+                            "allCategoriesLink": {
+                              "type": "object",
+                              "fields": {
+                                "href": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                },
+                                "active": {
+                                  "type": "boolean"
+                                }
+                              }
+                            },
+                            "title": {
+                              "type": "string"
+                            },
+                            "filters": {
+                              "type": "object",
+                              "fields": {
+                                "categories": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          },
+                                          "children": {
+                                            "type": "array",
+                                            "items": {
+                                              "type": "object",
+                                              "fields": {
+                                                "key": {
+                                                  "type": "string"
+                                                },
+                                                "value": {
+                                                  "type": "string"
+                                                },
+                                                "hints": {
+                                                  "type": "number"
+                                                },
+                                                "path": {
+                                                  "type": "string"
+                                                },
+                                                "selected": {
+                                                  "type": "boolean"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "regions": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "zipcodes": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "relatesTo": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        },
+                                        "optional": [
+                                          "relatesTo"
+                                        ]
+                                      }
+                                    }
+                                  }
+                                },
+                                "departments": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "levels": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "teachers": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "weekdays": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "afterTimes": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "beforeTimes": {
+                                  "type": "object",
+                                  "fields": {
+                                    "facetKey": {
+                                      "type": "string"
+                                    },
+                                    "hide": {
+                                      "type": "boolean"
+                                    },
+                                    "list": {
+                                      "type": "array",
+                                      "items": {
+                                        "type": "object",
+                                        "fields": {
+                                          "key": {
+                                            "type": "string"
+                                          },
+                                          "value": {
+                                            "type": "string"
+                                          },
+                                          "hints": {
+                                            "type": "number"
+                                          },
+                                          "path": {
+                                            "type": "string"
+                                          },
+                                          "selected": {
+                                            "type": "boolean"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "hideOngoing": {
+                              "type": "string"
+                            },
+                            "moduleName": {
+                              "type": "string"
+                            },
+                            "subtitle": {
+                              "type": "string"
+                            },
+                            "column1": {
+                              "type": "object",
+                              "fields": {
+                                "htmlText": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "column2": {
+                              "type": "object",
+                              "fields": {
+                                "htmlText": {
+                                  "type": "string"
+                                },
+                                "listTitle": {
+                                  "type": "string"
+                                },
+                                "list": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                },
+                                "imageCaption": {
+                                  "type": "string"
+                                },
+                                "image": {
+                                  "type": "object",
+                                  "fields": {
+                                    "src": {
+                                      "type": "string"
+                                    },
+                                    "height": {
+                                      "type": "number"
+                                    },
+                                    "width": {
+                                      "type": "number"
+                                    },
+                                    "alt": {
+                                      "type": "string"
+                                    },
+                                    "focalPoint": {
+                                      "type": "object",
+                                      "fields": {
+                                        "x": {
+                                          "type": "number"
+                                        },
+                                        "y": {
+                                          "type": "number"
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "optional": [
+                                    "height",
+                                    "width"
+                                  ]
+                                }
+                              },
+                              "optional": [
+                                "htmlText",
+                                "image",
+                                "imageCaption",
+                                "list",
+                                "listTitle"
+                              ]
+                            },
+                            "showAllLink": {
+                              "type": "string"
+                            },
+                            "bgColor": {
+                              "type": "string"
+                            },
+                            "allCourseLink": {
+                              "type": "object",
+                              "fields": {
+                                "href": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "cardCountTranslationKey": {
+                              "type": "string"
+                            },
+                            "categoryCards": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "fields": {
+                                  "id": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "title": {
+                                    "type": "string"
+                                  },
+                                  "image": {
+                                    "type": "object",
+                                    "fields": {
+                                      "src": {
+                                        "type": "string"
+                                      },
+                                      "height": {
+                                        "type": "number"
+                                      },
+                                      "width": {
+                                        "type": "number"
+                                      },
+                                      "alt": {
+                                        "type": "string"
+                                      },
+                                      "focalPoint": {
+                                        "type": "object",
+                                        "fields": {
+                                          "x": {
+                                            "type": "number"
+                                          },
+                                          "y": {
+                                            "type": "number"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "count": {
+                                    "type": "number"
+                                  }
+                                }
+                              }
+                            },
+                            "smallVariant": {
+                              "type": "boolean"
+                            },
+                            "image": {
+                              "type": "object",
+                              "fields": {
+                                "src": {
+                                  "type": "string"
+                                },
+                                "height": {
+                                  "type": "number"
+                                },
+                                "width": {
+                                  "type": "number"
+                                },
+                                "alt": {
+                                  "type": "string"
+                                },
+                                "focalPoint": {
+                                  "type": "object",
+                                  "fields": {
+                                    "x": {
+                                      "type": "number"
+                                    },
+                                    "y": {
+                                      "type": "number"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "text": {
+                              "type": "string"
+                            },
+                            "link": {
+                              "type": "object",
+                              "fields": {
+                                "href": {
+                                  "type": "string"
+                                },
+                                "label": {
+                                  "type": "string"
+                                }
+                              }
+                            },
+                            "reverse": {
+                              "type": "boolean"
+                            }
+                          },
+                          "optional": [
+                            "allCategoriesLink",
+                            "allCourseLink",
+                            "bgColor",
+                            "cardCountTranslationKey",
+                            "categoryCards",
+                            "column1",
+                            "column2",
+                            "filters",
+                            "hideOngoing",
+                            "image",
+                            "link",
+                            "path",
+                            "queryString",
+                            "reverse",
+                            "showAllLink",
+                            "smallVariant",
+                            "subtitle",
+                            "text",
+                            "title"
+                          ]
+                        },
+                        "many": true
+                      },
+                      {
+                        "tag": "section",
+                        "classes": [
+                          "overflow-x-hidden"
+                        ],
+                        "attrs": [
+                          "data-module"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "container"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "-mb-6",
+                                  "flex",
+                                  "items-center",
+                                  "justify-between",
+                                  "py-1.5",
+                                  "relative",
+                                  "z-:id"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "h2",
+                                    "classes": [
+                                      "style-headline-md"
+                                    ],
+                                    "text": true
+                                  },
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "bg-transparent",
+                                      "font-medium",
+                                      "group",
+                                      "hidden",
+                                      "items-center",
+                                      "px-5",
+                                      "py-3",
+                                      "rounded-full",
+                                      "select-none",
+                                      "text-blue-:id",
+                                      "transition-colors"
+                                    ],
+                                    "attrs": [
+                                      "href"
+                                    ],
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "ml-2",
+                                          "p-1"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "classes": [
+                                              "size-3"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "carousel",
+                                  "flex",
+                                  "full-bleed",
+                                  "hide-scrollbar",
+                                  "overflow-x-scroll",
+                                  "py-:id",
+                                  "snap-mandatory",
+                                  "snap-x"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "shrink-0",
+                                      "snap-start"
+                                    ],
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "article",
+                                        "classes": [
+                                          "bg-white",
+                                          "border",
+                                          "border-black-:id",
+                                          "relative",
+                                          "rounded",
+                                          "shadow-orange-sm"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "a",
+                                            "classes": [
+                                              "overflow-hidden"
+                                            ],
+                                            "attrs": [
+                                              "href"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "children": [
+                                                  {
+                                                    "tag": "img",
+                                                    "classes": [
+                                                      "bg-black-:id",
+                                                      "object-center",
+                                                      "object-cover",
+                                                      "w-full"
+                                                    ],
+                                                    "attrs": [
+                                                      "alt",
+                                                      "height",
+                                                      "loading",
+                                                      "sizes",
+                                                      "src",
+                                                      "srcset",
+                                                      "width"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "classes": [
+                                                  "overflow-hidden",
+                                                  "p-6",
+                                                  "space-y-2",
+                                                  "w-full"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "h3",
+                                                    "classes": [
+                                                      "style-headline-sm",
+                                                      "truncate"
+                                                    ],
+                                                    "attrs": [
+                                                      "title"
+                                                    ],
+                                                    "text": true
+                                                  },
+                                                  {
+                                                    "tag": "div",
+                                                    "classes": [
+                                                      "flex",
+                                                      "items-start",
+                                                      "space-x-2"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "children": [
+                                                          {
+                                                            "tag": "svg",
+                                                            "classes": [
+                                                              "mt-1",
+                                                              "size-4"
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "line-clamp-2"
+                                                        ],
+                                                        "attrs": [
+                                                          "title"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "flex",
+                                  "justify-center"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "flex",
+                                      "font-medium",
+                                      "items-center",
+                                      "text-blue-:id"
+                                    ],
+                                    "attrs": [
+                                      "href"
+                                    ],
+                                    "text": true,
+                                    "children": [
+                                      {
+                                        "tag": "span",
+                                        "classes": [
+                                          "ml-2",
+                                          "p-1"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "classes": [
+                                              "size-3"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "hidden",
+                                  "relative"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "-top-6",
+                                      "absolute",
+                                      "right-0",
+                                      "z-:id"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "button",
+                                        "classes": [
+                                          "p-3",
+                                          "rounded-full",
+                                          "transition-colors"
+                                        ],
+                                        "attrs": [
+                                          "aria-disabled",
+                                          "aria-label"
+                                        ],
+                                        "many": true,
+                                        "children": [
+                                          {
+                                            "tag": "svg",
+                                            "classes": [
+                                              "size-4"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "section",
+                "attrs": [
+                  "data-module"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "py-:id"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "container"
+                        ],
+                        "children": [
+                          {
+                            "tag": "h2",
+                            "classes": [
+                              "mb-6",
+                              "style-headline-sm"
+                            ],
+                            "text": true
+                          },
+                          {
+                            "tag": "ul",
+                            "classes": [
+                              "gap-6",
+                              "grid",
+                              "grid-cols-1"
+                            ],
+                            "children": [
+                              {
+                                "tag": "li",
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "classes": [
+                                      "text-blue-:id"
+                                    ],
+                                    "attrs": [
+                                      "href"
+                                    ],
+                                    "text": true
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "footer",
+                "classes": [
+                  "bg-blue-:id",
+                  "py-:id"
+                ],
+                "attrs": [
+                  "data-server-module"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "container"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "grid",
+                          "grid-cols-:id",
+                          "text-blue-:id"
+                        ],
+                        "children": [
+                          {
+                            "tag": "div",
+                            "classes": [
+                              "col-span-:id"
+                            ],
+                            "text": true,
+                            "many": true,
+                            "children": [
+                              {
+                                "tag": "svg",
+                                "attrs": [
+                                  "aria-label",
+                                  "fill",
+                                  "focusable",
+                                  "height",
+                                  "viewbox",
+                                  "width",
+                                  "xmlns"
+                                ]
+                              },
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "h-:id",
+                                  "max-w-:id",
+                                  "mt-6",
+                                  "trustpilot-widget",
+                                  "w-full"
+                                ],
+                                "attrs": [
+                                  "data-businessunit-id",
+                                  "data-locale",
+                                  "data-style-height",
+                                  "data-style-width",
+                                  "data-template-id",
+                                  "data-token"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "a",
+                                    "attrs": [
+                                      "href",
+                                      "rel",
+                                      "target"
+                                    ],
+                                    "text": true
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "h2",
+                                "classes": [
+                                  "mb-6",
+                                  "mt-:id",
+                                  "text-2xl"
+                                ]
+                              },
+                              {
+                                "tag": "ul",
+                                "classes": [
+                                  "mb-6",
+                                  "space-y-6"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "li",
+                                    "many": true,
+                                    "children": [
+                                      {
+                                        "tag": "a",
+                                        "classes": [
+                                          "flex",
+                                          "items-center"
+                                        ],
+                                        "attrs": [
+                                          "href"
+                                        ],
+                                        "text": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              },
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "pt-6"
+                                ],
+                                "attrs": [
+                                  "href"
+                                ],
+                                "text": true,
+                                "many": true
+                              },
+                              {
+                                "tag": "a",
+                                "classes": [
+                                  "group"
+                                ],
+                                "attrs": [
+                                  "href",
+                                  "target"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "svg",
+                                    "classes": [
+                                      "mr-:id",
+                                      "size-6"
+                                    ]
+                                  },
+                                  {
+                                    "tag": "span",
+                                    "classes": [
+                                      "sr-only"
+                                    ],
+                                    "text": true
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          }
+                        ],
+                        "many": true
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}

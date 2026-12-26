@@ -1,0 +1,50 @@
+{
+  "operation": "GET /api/sports-v2/upcoming-live-games",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "www.basketligaen.dk",
+  "method": "GET",
+  "path": "/api/sports-v2/upcoming-live-games",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-s8y-instance-id": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "accept-ranges": null,
+        "access-control-allow-credentials": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-length": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-powered-by": null,
+        "x-varnish": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array"
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

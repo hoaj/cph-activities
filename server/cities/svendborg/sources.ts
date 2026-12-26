@@ -5,6 +5,8 @@
  * Not Billetto: its site asks a second browser from the server for a captcha, and all it had here was a museum's day ticket
  * (December 2026).
  */
+import aof from "../../src/collect/sources/aof";
+import basketligaen from "../../src/collect/sources/basketligaen";
 import cykom from "../../src/collect/sources/cykom";
 import facebook from "../../src/collect/sources/facebook";
 import kammerateriet from "../../src/collect/sources/kammerateriet";
@@ -26,6 +28,7 @@ const ALL = {
   yogo,
   quizforliv,
   tophaandbold,
+  basketligaen,
   facebook,
   // ticket sellers
   teaterbilletter,
@@ -34,5 +37,6 @@ const ALL = {
   swingshoes,
   kultunaut,
   loppemarkeder,
+  aof,
 };
 export default ALL;

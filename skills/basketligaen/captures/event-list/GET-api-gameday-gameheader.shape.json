@@ -1,0 +1,146 @@
+{
+  "operation": "GET /api/gameday/gameheader",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "www.basketligaen.dk",
+  "method": "GET",
+  "path": "/api/gameday/gameheader",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-s8y-instance-id": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-powered-by": null,
+        "x-varnish": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "record",
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "fields": {
+                "startDateTime": {
+                  "type": "string",
+                  "format": "datetime"
+                },
+                "uuid": {
+                  "type": "string"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "played": {
+                  "type": "boolean"
+                },
+                "overtime": {
+                  "type": "boolean"
+                },
+                "shootout": {
+                  "type": "null"
+                },
+                "ssgtUuid": {
+                  "type": "string"
+                },
+                "seriesCode": {
+                  "type": "string"
+                },
+                "seriesNames": {
+                  "type": "record",
+                  "values": {
+                    "type": "object",
+                    "fields": {
+                      "language": {
+                        "type": "string"
+                      },
+                      "translation": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "displayName": {
+                  "type": "string"
+                },
+                "venue": {
+                  "type": "string"
+                },
+                "venueAddress": {
+                  "type": "string"
+                },
+                "homeTeam": {
+                  "type": "object",
+                  "fields": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "number"
+                    },
+                    "logo": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "awayTeam": {
+                  "type": "object",
+                  "fields": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    },
+                    "result": {
+                      "type": "number"
+                    },
+                    "logo": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "roundNumber": {
+                  "type": "number"
+                },
+                "roundLabel": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
