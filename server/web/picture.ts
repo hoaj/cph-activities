@@ -62,6 +62,12 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
   }
   const watch = new ResizeObserver(place);
   watch.observe(container);
+  /** Opens on this box, also when held. */
+  const frame = (box: Box): void => {
+    framed = box;
+    width = 0;
+    place();
+  };
   const map: CityMap = {
     pins(pins: Pin[]): void {
       const ids = new Set(pins.map((p) => p.place.id));
@@ -79,15 +85,14 @@ export function createPicture(container: HTMLElement, o: Options, live: () => vo
     card() {},
     show: live,
     frame(box: Box): void {
-      framed = box;
-      width = 0; // placed anew, also when held
-      place();
+      frame(box);
       if (!width) return;
       // much closer than the picture was made for it is blurry: the live map is asked for
       const zoom = Math.log2(at.size / 512), whole = Math.log2(opening(width, container.clientHeight, o.padding(), common().maxBounds).size / 512);
       if (zoom > shown.zoom + 1 && zoom > whole + 0.5) live();
     },
-    areas: (ids) => void (ids.length && live()),
+    // the whole city is something a picture can show
+    areas: (ids) => (ids.length ? live() : frame(city.frame)),
     resize: place,
     theme: paint,
     locate: () => (live(), true),
