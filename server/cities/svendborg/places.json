@@ -8,6 +8,5 @@
   { "key": "a:lundevej 2", "source": "facebook", "name": "Svendborg Forsamlingshus", "lat": 55.05841, "lng": 10.60539 },
   { "key": "n:koncerten", "source": "facebook", "name": "Ollerup Efterskole", "lat": 55.07292, "lng": 10.51482 },
   { "key": "n:svendborg brætspilscafé", "name": "Svendborg Brætspilscafé", "lat": 55.05847, "lng": 10.61109 },
-  { "key": "a:ryttervej 70", "name": "Arena Svendborg", "lat": 55.057218, "lng": 10.576774 },
-  { "key": "a:ole rømersvej 57", "name": "Maxi Zoo, Ole Rømers Vej 57", "lat": 55.061262, "lng": 10.585549 }
+  { "key": "a:ryttervej 70", "name": "Arena Svendborg", "lat": 55.057218, "lng": 10.576774 }
 ]
