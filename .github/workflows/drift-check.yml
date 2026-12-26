@@ -119,7 +119,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          URL: https://cph-activities-production.up.railway.app
+          URL: https://hvaskerder-production.up.railway.app
         # today's calendar date and its newest collection (one source's is enough): it is collected at 22 the evening before and from 3 on,
         # while the website's day (it begins at 05:00) is not collected after 22 and would always be 6 hours old by 04:00 (#237)
         run: |
