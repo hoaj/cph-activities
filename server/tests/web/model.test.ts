@@ -168,7 +168,9 @@ describe("the list", () => {
     expect(price(ev({ price: known, analysis: A }))).toBe("80 kr.");
     expect(price(ev({ price: { kind: "unknown", min: null, max: null, text: "Fra 349" }, analysis: A }))).toBe("Fra 349");
     expect(cost("unknown", null, null, "Gratis med entrébillet")).toBe("Gratis med entrébillet");
-    expect([price(ev({ analysis: { ...A, lowestPrice: null } })), price(ev({ analysis: { ...A, lowestPrice: 0, free: true } }))]).toEqual([null, null]);
+    expect([price(ev({ analysis: { ...A, lowestPrice: null } })), price(ev({ analysis: { ...A, lowestPrice: 0, free: true } }))]).toEqual([null, "gratis"]);
+    // a source's price comes before what the analysis says
+    expect(price(ev({ price: known, analysis: { ...A, free: true } }))).toBe("80 kr.");
   });
   test("an area has its own events only", () => {
     const places = of(pl(), pl({ id: "q", area: "1" }), pl({ id: "r", area: null }));
@@ -271,7 +273,8 @@ describe("the filters", () => {
   });
   test("the marks under an event, each of its kind, and the colour of its category", () => {
     const marks = (e: Event) => tags(e).map((x) => `${x.kind}:${x.text}`);
-    expect(marks(puppets)).toEqual(["free:Gratis", "kids:Børn 3+"]);
+    expect(marks(puppets)).toEqual(["kids:Børn 3+"]);
+    expect(price(puppets)).toBe("gratis");
     expect([3, 0, 2].map((maxAge) => marks(ev({ analysis: { ...A, forKids: true, minAge: 1, maxAge } }))[0])).toEqual(["kids:Børn 1–3 år", "kids:Børn 1+", "kids:Børn 1–2 år"]);
     expect(marks(ev({ analysis: { ...A, forKids: true, minAge: null, maxAge: 4 } }))).toEqual(["kids:Børn <1–4 år"]);
     expect(marks(ev({ analysis: { ...A, forKids: true, adultsOnly: false } }))).toEqual(["kids:Børn · alder ikke oplyst"]);
@@ -279,7 +282,7 @@ describe("the filters", () => {
     expect(marks(ev({ analysis: { ...A, adultsOnly: true } }))).toEqual(["adults:18+"]);
     expect(marks(ev({ soldOut: true }))).toEqual(["sold:Udsolgt"]);
     expect(marks(fresh)).toEqual([]);
-    // the price says it already
+    // free is said by the price, never by a mark
     expect(marks(talk)).toEqual([]);
     expect(meta(puppets, pl())).toMatch(/^Scene/);
     // its kind when it has one, in the list after the category's dot
