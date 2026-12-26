@@ -69,16 +69,24 @@ const WEEKDAYS = ["sunday|søndag", "monday|mandag", "tuesday|tirsdag", "wednesd
 /** These read Instagram posts, so their date may be worked out from a pattern. A venue's own listing gives its own dates. */
 const FROM_POSTS = new Set<Source>(["mato", "instagram", "polomaps"]);
 
+/** "through to December", "frem til december": where a weekly pattern's season ends, and then its hours are the season's too. */
+const SEASON = /(?<!\p{L})(?:through(?:\s+to)?|until|till|indtil|frem\s+til)\s+(?:the\s+end\s+of\s+|udgangen\s+af\s+)?(?:january|february|march|april|may|june|july|august|september|october|november|december|januar|februar|marts|maj|juni|juli|oktober)(?!\p{L})/iu;
+
 /**
- * A date worked out from a weekly pattern (#444): from a post, on a holiday, with no start of its own, and a text that
- * says it is every week on that weekday, alone or in a list of them. The venue has announced nothing for the date.
+ * A date worked out from a weekly pattern (#444): from a post, on a holiday, and a text that says it is every week on
+ * that weekday, alone or in a list of them. The venue has announced nothing for the date. A start of its own counts as
+ * an announcement, unless the same sentence names where the pattern's season ends; such a season's Boxing Day counts as
+ * a holiday too (#462).
  */
 function assumed(s: Showing): boolean {
-  if (s.start || !HOLIDAY.test(s.row.date) || !FROM_POSTS.has(s.row.source)) return false;
+  const text = `${s.row.title} ${s.row.extra.text ?? s.row.extra.description ?? ""}`;
+  const boxingDay = s.row.date.endsWith("-12-26");
+  if (!(HOLIDAY.test(s.row.date) || boxingDay) || !FROM_POSTS.has(s.row.source)) return false;
   const day = WEEKDAYS[new Date(`${s.row.date}T12:00:00Z`).getUTCDay()]!;
   const others = "(?:(?:\\p{L}+day|\\p{L}+dag)(?:\\s*,\\s*|\\s+(?:and|og|&)\\s+))*";
   const weekly = `(?<!\\p{L})(?:weekly|every|each|recurring|hver(?:\\s+eneste)?)\\s+(?:on\\s+)?${others}(?:${day})`;
-  return new RegExp(weekly, "iu").test(`${s.row.title} ${s.row.extra.text ?? s.row.extra.description ?? ""}`);
+  if (new RegExp(`${weekly}[^.!?\\n]*?${SEASON.source}`, "iu").test(text)) return true;
+  return !s.start && !boxingDay && new RegExp(weekly, "iu").test(text);
 }
 
 /** What a link may be: a web address. Nothing else is shown. */
