@@ -25,6 +25,7 @@ export const STUDIOS: readonly Studio[] = [
   // Its open sauna is a slot every hour, all day: sauna time, not a session.
   { client: "1651", app: "saunayard", venue: "Sauna Yard", address: "Otto Busses Vej 7X, 2450 København SV", url: "https://www.saunayard.dk/book-saunagus", skips: (room) => /open sauna/i.test(room) },
   { client: "1917", app: "saunaclubsydhavn1", venue: "Sauna Club Sydhavn", address: "Christian Langes Plads 7, 2450 København SV", url: "https://saunaclubsydhavn.dk/saunagus/" },
+  { client: "1134", app: "analogsauna", venue: "Analog Sauna", address: "Færgehavnsvej 35, 2150 Nordhavn", url: "https://analogsauna.dk" },
 ];
 export const bookingUrl = (s: Studio) => `https://${s.app}.yogo.dk/frontend/index.html#/schedule`;
 
@@ -45,7 +46,7 @@ export type Class = {
   room?: { name?: Text } | null;
   signup_count?: number | null;
 };
-export type PassType = { id: number; name?: Text; archived?: boolean | number | null; pass_type: string; number_of_classes?: number | null; price?: number | null; class_types?: { id: number }[] | null };
+export type PassType = { id: number; name?: Text; archived?: boolean | number | null; pass_type: string; number_of_classes?: number | null; price?: number | null; latest_valid_until_date?: Text; class_types?: { id: number }[] | null };
 
 export type Row = {
   id: string;
@@ -87,27 +88,29 @@ const PRIVATE = /(?<!\p{L})priva(?:te|t)(?!\p{L})/iu;
 const SPECIAL = /(?<!\p{L})(?:klip|medlem|member|gavekort|gift ?card|offer|tilbud)/iu;
 
 /**
- * The single tickets each class type is sold with: a pass for one class, at a price. A class type no such ticket
- * covers is booked with a membership or a punch card only, and is no row.
+ * The single tickets each class type is sold with on a date: a pass for one class, at a price, that is still valid then
+ * (a summer ticket is not, in December). A class type no such ticket covers is booked with a membership or a punch card
+ * only, and is no row.
  */
-export function ticketPrices(passes: readonly PassType[]): Map<number, number[]> {
+export function ticketPrices(passes: readonly PassType[], date: string): Map<number, number[]> {
   const prices = new Map<number, number[]>();
   for (const p of passes) {
     if (p.archived || p.pass_type !== "fixed_count" || p.number_of_classes !== 1 || !(typeof p.price === "number" && p.price > 0) || SPECIAL.test(p.name ?? "")) continue;
+    if (p.latest_valid_until_date && p.latest_valid_until_date < date) continue;
     for (const t of p.class_types ?? []) prices.set(t.id, [...(prices.get(t.id) ?? []), p.price]);
   }
   return prices;
 }
 
 /** One class as a row; null for one the command leaves out on purpose (private, members only, in a room the studio skips), "unreadable" for one it cannot read. */
-export function toRow(studio: Studio, c: Class, tickets: Map<number, number[]>): Row | null | "unreadable" {
+export function toRow(studio: Studio, c: Class, passes: readonly PassType[]): Row | null | "unreadable" {
   const title = plain(c.class_type?.name);
   const time = clock(c.start_time);
   if (!title || !isRealDate(c.date) || !time) return "unreadable";
   if (c.archived || c.studio_attendance_enabled === false) return null;
   if (c.seats <= 0 || PRIVATE.test(`${title} ${c.subtitle ?? ""}`)) return null;
   if (studio.skips?.(c.room?.name ?? "")) return null;
-  const prices = [...new Set(tickets.get(c.class_type_id) ?? [])].sort((a, b) => a - b);
+  const prices = [...new Set(ticketPrices(passes, c.date).get(c.class_type_id) ?? [])].sort((a, b) => a - b);
   if (!c.free && prices.length === 0) return null;
   const free = c.free === true;
   const priceDKK = free ? 0 : prices[0]!;
@@ -140,9 +143,8 @@ export function selectEvents(answers: readonly StudioAnswer[], sel: Selection) {
   const rows: Row[] = [];
   let unreadable = 0;
   for (const { studio, classes, passes } of answers) {
-    const tickets = ticketPrices(passes);
     for (const c of classes) {
-      const row = toRow(studio, c, tickets);
+      const row = toRow(studio, c, passes);
       if (row === "unreadable") {
         // A class dated outside the period says nothing about it.
         if (!isRealDate(c.date) || (c.date >= sel.from && c.date <= sel.to)) unreadable++;
@@ -158,7 +160,7 @@ export function selectEvents(answers: readonly StudioAnswer[], sel: Selection) {
   }
   rows.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`) || a.venue.localeCompare(b.venue));
   return {
-    source: "YOGO (the booking of Butchers Heat, Sidste Mole, Hitaya Sauna, Innercise, Sauna Yard and Sauna Club Sydhavn)",
+    source: "YOGO (the booking of Butchers Heat, Sidste Mole, Hitaya Sauna, Innercise, Sauna Yard, Sauna Club Sydhavn and Analog Sauna)",
     total: rows.length,
     // The schedule may drop today's classes once they have begun.
     complete: sel.from > sel.today && unreadable === 0 && rows.length <= sel.limit,

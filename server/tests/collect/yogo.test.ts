@@ -1,4 +1,4 @@
-/** Saunagus with a single ticket at Butchers Heat, Sidste Mole, Hitaya Sauna, Innercise, Sauna Yard and Sauna Club Sydhavn, from their schedules in the YOGO booking system. Values are planted. */
+/** Saunagus with a single ticket at Butchers Heat, Sidste Mole, Hitaya Sauna, Innercise, Sauna Yard, Sauna Club Sydhavn and Analog Sauna, from their schedules in the YOGO booking system. Values are planted. */
 import { describe, expect, test } from "bun:test";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -67,7 +67,7 @@ describe("yogo", () => {
     }) as unknown as typeof fetch;
     const r = await fetchDay("yogo", DATE, { deps: { fetch: fake, stateRoot, retryDelays: [] } });
     expect(r).toMatchObject({ errors: [], calls: 1, complete: true });
-    expect(urls).toEqual(["/classes?client=1172", "/classes?client=1671", "/class-pass-types?client=1671", "/classes?client=2294", "/classes?client=321", "/classes?client=1651", "/classes?client=1917"]);
+    expect(urls).toEqual(["/classes?client=1172", "/classes?client=1671", "/class-pass-types?client=1671", "/classes?client=2294", "/classes?client=321", "/classes?client=1651", "/classes?client=1917", "/classes?client=1134"]);
     expect(r.items).toMatchObject([
       { id: "yogo:sidstesauna-9001", title: "Sauna Gus", time: "18:00", endTime: "19:15", venue: "Sidste Mole", priceMin: 125, categories: ["Saunagus"], extra: { description: "Planted gus.", onSale: false } },
     ]);
