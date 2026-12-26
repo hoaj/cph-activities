@@ -51,7 +51,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 - Remote mode (`mcp --http`) in a container without Chrome, which this skill needs to read billetto.dk's search settings. Run it on your own machine.
-- `area` comes from the event's coordinates and the districts of Københavns Kommune plus Frederiksberg Kommune, or from its postcode when it has no coordinates; events `outside` Copenhagen are left out unless `--include-outside`.
+- `area` is the city, or `outside` it (left out unless `--include-outside`): in Copenhagen by the event's coordinates and the districts of Københavns Kommune plus Frederiksberg Kommune, else, and in every other city, by its postcode.
 <!-- never:start -->
 - Billetto's search index is Billetto's: the CLI only searches it. The CLI never sends `PUT /1/*`; the user does it on the site.
 - Billetto's search index is Billetto's: the CLI only searches it. The CLI never sends `PATCH /1/*`; the user does it on the site.

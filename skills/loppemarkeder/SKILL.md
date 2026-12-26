@@ -46,7 +46,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Booking a stall, adding a market or contacting an organiser: never. Give the user `url` or `website`.
-- Markets outside Københavns and Frederiksberg Kommune (Gentofte, Gladsaxe, Dragør and the rest of Denmark): left out on purpose.
+- Markets outside the city (for Copenhagen Gentofte, Gladsaxe, Dragør and the rest of Denmark): left out on purpose.
 - Prices and sold-out stalls: the calendar does not say. `cancelled` is only what the title says.
 - More markets: also `kultunaut event list --genre Loppemarked/Genbrug`, `brugbyen event list --category Marked` and, for Christmas markets, `visitorservice market list`.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
