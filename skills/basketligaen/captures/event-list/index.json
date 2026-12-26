@@ -1,0 +1,177 @@
+{
+  "task": "event-list",
+  "startPath": "/game-schedule",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /game-schedule",
+      "kind": "rest",
+      "effect": "read",
+      "navigation": true,
+      "html": true,
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/game-schedule",
+      "file": "GET-game-schedule.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/sports-v2/season-series-game-types-filter",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/sports-v2/season-series-game-types-filter",
+      "file": "GET-api-sports-v2-season-series-game-types-filter.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/ecal/button-config",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/ecal/button-config",
+      "file": "GET-api-ecal-button-config.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/layouts/site-layouts-list",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/layouts/site-layouts-list",
+      "file": "GET-api-layouts-site-layouts-list.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/gameday/gameheader",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/gameday/gameheader",
+      "file": "GET-api-gameday-gameheader.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/sports-v2/upcoming-live-games",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/sports-v2/upcoming-live-games",
+      "file": "GET-api-sports-v2-upcoming-live-games.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/sports-v2/game-schedule",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/sports-v2/game-schedule",
+      "file": "GET-api-sports-v2-game-schedule.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/meta/game-metadata/multiple-uuids",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/meta/game-metadata/multiple-uuids",
+      "file": "GET-api-meta-game-metadata-multiple-uuids.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/sponsors/main-sponsor-groups",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/sponsors/main-sponsor-groups",
+      "file": "GET-api-sponsors-main-sponsor-groups.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/meta/game-metadata/series/:id",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/meta/game-metadata/series/:id",
+      "file": "GET-api-meta-game-metadata-series-id.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/sponsors/site-sponsor-groups",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "www.basketligaen.dk",
+      "path": "/api/sponsors/site-sponsor-groups",
+      "file": "GET-api-sponsors-site-sponsor-groups.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "POST /cdn-cgi/rum",
+      "kind": "rest",
+      "effect": "write",
+      "method": "POST",
+      "host": "www.basketligaen.dk",
+      "path": "/cdn-cgi/rum",
+      "file": "POST-cdn-cgi-rum.shape.json",
+      "pages": [
+        "/game-schedule"
+      ],
+      "seen": 1,
+      "aborted": 1
+    }
+  ]
+}

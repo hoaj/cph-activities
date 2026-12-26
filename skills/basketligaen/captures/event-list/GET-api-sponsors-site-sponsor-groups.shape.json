@@ -1,0 +1,203 @@
+{
+  "operation": "GET /api/sponsors/site-sponsor-groups",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "www.basketligaen.dk",
+  "method": "GET",
+  "path": "/api/sponsors/site-sponsor-groups",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-s8y-instance-id": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-powered-by": null,
+        "x-varnish": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "fields": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "published": {
+                "type": "boolean"
+              },
+              "displayHeading": {
+                "type": "boolean"
+              },
+              "sequenceNumber": {
+                "type": "number"
+              },
+              "type": {
+                "type": "string"
+              },
+              "displayAwayGame": {
+                "type": "boolean"
+              },
+              "siteInstanceId": {
+                "type": "string"
+              },
+              "maxWidth": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string",
+                    "format": "numeric"
+                  }
+                ]
+              },
+              "maxHeight": {
+                "type": "union",
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "datetime"
+              },
+              "sponsors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "fields": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "sequenceNumber": {
+                      "type": "number"
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "datetime"
+                    },
+                    "updatedAt": {
+                      "type": "string",
+                      "format": "datetime"
+                    },
+                    "sponsor": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "siteInstanceId": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "img": {
+                          "type": "string"
+                        },
+                        "link": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "updatedAt": {
+                          "type": "string",
+                          "format": "datetime"
+                        },
+                        "renderedImg": {
+                          "type": "object",
+                          "fields": {
+                            "url": {
+                              "type": "string"
+                            },
+                            "alt": {
+                              "type": "string"
+                            },
+                            "srcset": {
+                              "type": "string"
+                            },
+                            "urlImgOriginalProportion": {
+                              "type": "string"
+                            },
+                            "srcsetImgOriginalProportion": {
+                              "type": "string"
+                            },
+                            "urlPlaceholderImage": {
+                              "type": "string"
+                            },
+                            "videourl": {
+                              "type": "string"
+                            },
+                            "photographer": {
+                              "type": "string"
+                            },
+                            "focalPoint": {
+                              "type": "object",
+                              "fields": {
+                                "fpy": {
+                                  "type": "number"
+                                },
+                                "fpx": {
+                                  "type": "number"
+                                }
+                              },
+                              "optional": [
+                                "fpx",
+                                "fpy"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

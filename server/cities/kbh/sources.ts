@@ -66,6 +66,7 @@ import nordatlantens from "../../src/collect/sources/nordatlantens";
 import vartov from "../../src/collect/sources/vartov";
 import empirebio from "../../src/collect/sources/empirebio";
 import tophaandbold from "../../src/collect/sources/tophaandbold";
+import basketligaen from "../../src/collect/sources/basketligaen";
 import kbhallen from "../../src/collect/sources/kbhallen";
 import facebook from "../../src/collect/sources/facebook";
 import billetto from "../../src/collect/sources/billetto";
@@ -147,6 +148,7 @@ const ALL = {
   vartov,
   empirebio,
   tophaandbold,
+  basketligaen,
   kbhallen,
   // the ticket sellers, and Facebook
   facebook,

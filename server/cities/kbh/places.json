@@ -123,6 +123,8 @@
   { "key": "n:fristaden christiania", "source": "tangodk", "name": "Christiania, by the main entrance; the calendar names no house", "lat": 55.67402, "lng": 12.59732 },
   { "key": "a:jens jessens vej 20", "name": "Frederiksberg-Hallerne", "lat": 55.675827, "lng": 12.497638 },
   { "key": "a:enghavevej 90", "name": "Bavnehøj Arena", "lat": 55.659686, "lng": 12.538606 },
+  { "key": "a:nørrebrogade 208", "name": "Nørrebrohallen", "lat": 55.699199, "lng": 12.542721 },
+  { "key": "a:julius andersens vej 3", "name": "Valbyhallen", "lat": 55.649381, "lng": 12.51651 },
   { "key": "a:peter bangs vej 147", "name": "K.B. Hallen", "lat": 55.677635, "lng": 12.494848 },
   { "key": "n:no stress", "source": "facebook", "name": "No Stress Bar, Nørregade", "lat": 55.681424, "lng": 12.571293 },
   { "key": "n:bar godt", "source": "facebook", "name": "Bar' Godt, Kejsergade 1", "lat": 55.679997, "lng": 12.57512 },

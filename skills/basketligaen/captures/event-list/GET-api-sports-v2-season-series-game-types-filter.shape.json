@@ -1,0 +1,199 @@
+{
+  "operation": "GET /api/sports-v2/season-series-game-types-filter",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "www.basketligaen.dk",
+  "method": "GET",
+  "path": "/api/sports-v2/season-series-game-types-filter",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-s8y-instance-id": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-powered-by": null,
+        "x-varnish": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "series": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "uuid": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "null"
+                  },
+                  "createdBy": {
+                    "type": "string"
+                  },
+                  "deleted": {
+                    "type": "boolean"
+                  },
+                  "lastModified": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "names": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "translation": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "season": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "uuid": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "createdAt": {
+                    "type": "null"
+                  },
+                  "createdBy": {
+                    "type": "string"
+                  },
+                  "deleted": {
+                    "type": "boolean"
+                  },
+                  "lastModified": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "datetime"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "names": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "translation": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "gameType": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "uuid": {
+                    "type": "string"
+                  },
+                  "code": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "null"
+                  },
+                  "createdBy": {
+                    "type": "string"
+                  },
+                  "deleted": {
+                    "type": "boolean"
+                  },
+                  "lastModified": {
+                    "type": "null"
+                  },
+                  "names": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "language": {
+                          "type": "string"
+                        },
+                        "translation": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "defaultSsgtFilter": {
+              "type": "object",
+              "fields": {
+                "season": {
+                  "type": "string"
+                },
+                "series": {
+                  "type": "string"
+                },
+                "gameType": {
+                  "type": "string"
+                }
+              }
+            },
+            "ssgtUuid": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

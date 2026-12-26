@@ -1,0 +1,464 @@
+{
+  "operation": "GET /api/sports-v2/game-schedule",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "www.basketligaen.dk",
+  "method": "GET",
+  "path": "/api/sports-v2/game-schedule",
+  "request": {
+    "headers": {
+      "accept": "application/json",
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null,
+      "x-s8y-instance-id": null
+    },
+    "query": {
+      "type": "object",
+      "fields": {
+        "seasonUuid": {
+          "type": "string"
+        },
+        "seriesUuid": {
+          "type": "string"
+        },
+        "gameTypeUuid": {
+          "type": "string"
+        },
+        "gamePlace": {
+          "type": "string"
+        },
+        "played": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-credentials": null,
+        "cf-cache-status": null,
+        "cf-ray": null,
+        "content-encoding": null,
+        "content-type": "application/json",
+        "date": null,
+        "etag": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-powered-by": null,
+        "x-varnish": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "gameInfo": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "uuid": {
+                    "type": "string"
+                  },
+                  "rawStartDateTime": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "startDateTime": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "state": {
+                    "type": "string"
+                  },
+                  "overtime": {
+                    "type": "boolean"
+                  },
+                  "shootout": {
+                    "type": "null"
+                  },
+                  "ssgtUuid": {
+                    "type": "string"
+                  },
+                  "homeTeamInfo": {
+                    "type": "object",
+                    "fields": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "uuid": {
+                        "type": "string"
+                      },
+                      "ownerInstanceId": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "names": {
+                        "type": "object",
+                        "fields": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "short": {
+                            "type": "string"
+                          },
+                          "long": {
+                            "type": "string"
+                          },
+                          "full": {
+                            "type": "string"
+                          },
+                          "codeSite": {
+                            "type": "string"
+                          },
+                          "shortSite": {
+                            "type": "string"
+                          },
+                          "fullSite": {
+                            "type": "string"
+                          },
+                          "longSite": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "score": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "icon": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "awayTeamInfo": {
+                    "type": "object",
+                    "fields": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "uuid": {
+                        "type": "string"
+                      },
+                      "ownerInstanceId": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "names": {
+                        "type": "object",
+                        "fields": {
+                          "code": {
+                            "type": "string"
+                          },
+                          "short": {
+                            "type": "string"
+                          },
+                          "long": {
+                            "type": "string"
+                          },
+                          "full": {
+                            "type": "string"
+                          },
+                          "codeSite": {
+                            "type": "string"
+                          },
+                          "shortSite": {
+                            "type": "string"
+                          },
+                          "fullSite": {
+                            "type": "string"
+                          },
+                          "longSite": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "score": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      "icon": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "venueInfo": {
+                    "type": "object",
+                    "fields": {
+                      "uuid": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "seriesInfo": {
+                    "type": "object",
+                    "fields": {
+                      "uuid": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string"
+                      },
+                      "displayName": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "roundNumber": {
+                    "type": "number"
+                  },
+                  "roundLabel": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "teamList": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "uuid": {
+                    "type": "string"
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "createdBy": {
+                    "type": "null"
+                  },
+                  "deleted": {
+                    "type": "boolean"
+                  },
+                  "gender": {
+                    "type": "string"
+                  },
+                  "graphicsLibrary": {
+                    "type": "null"
+                  },
+                  "lastModified": {
+                    "type": "string",
+                    "format": "datetime"
+                  },
+                  "nationality": {
+                    "type": "string"
+                  },
+                  "ownerInstanceId": {
+                    "type": "string"
+                  },
+                  "ownersite": {
+                    "type": "null"
+                  },
+                  "teamCode": {
+                    "type": "string"
+                  },
+                  "series": {
+                    "type": "array"
+                  },
+                  "sport": {
+                    "type": "array"
+                  },
+                  "teamMedia": {
+                    "type": "array"
+                  },
+                  "teamNames": {
+                    "type": "object",
+                    "fields": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "short": {
+                        "type": "string"
+                      },
+                      "long": {
+                        "type": "string"
+                      },
+                      "full": {
+                        "type": "string"
+                      },
+                      "codeSite": {
+                        "type": "string"
+                      },
+                      "shortSite": {
+                        "type": "string"
+                      },
+                      "fullSite": {
+                        "type": "string"
+                      },
+                      "longSite": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "clubName": {
+                    "type": "object",
+                    "fields": {}
+                  },
+                  "teamInfo": {
+                    "type": "object",
+                    "fields": {
+                      "founded": {
+                        "type": "string",
+                        "format": "numeric"
+                      },
+                      "facebook": {
+                        "type": "string"
+                      },
+                      "instagram": {
+                        "type": "string"
+                      }
+                    },
+                    "optional": [
+                      "facebook",
+                      "founded",
+                      "instagram"
+                    ]
+                  },
+                  "teamExtIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "extId": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "locked": {
+                          "type": "boolean"
+                        },
+                        "extIdType": {
+                          "type": "object",
+                          "fields": {
+                            "uuid": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "null"
+                            },
+                            "createdBy": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            },
+                            "lastModified": {
+                              "type": "null"
+                            },
+                            "visible": {
+                              "type": "boolean"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "extIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "number"
+                        },
+                        "extId": {
+                          "type": "string",
+                          "format": "numeric"
+                        },
+                        "locked": {
+                          "type": "boolean"
+                        },
+                        "extIdType": {
+                          "type": "object",
+                          "fields": {
+                            "uuid": {
+                              "type": "string"
+                            },
+                            "code": {
+                              "type": "string"
+                            },
+                            "createdAt": {
+                              "type": "null"
+                            },
+                            "createdBy": {
+                              "type": "string"
+                            },
+                            "deleted": {
+                              "type": "boolean"
+                            },
+                            "lastModified": {
+                              "type": "null"
+                            },
+                            "visible": {
+                              "type": "boolean"
+                            },
+                            "name": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "logo": {
+                    "type": "string"
+                  },
+                  "socialMedia": {
+                    "type": "array"
+                  },
+                  "displayName": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "ssgtUuid": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

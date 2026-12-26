@@ -1,0 +1,164 @@
+{
+  "operation": "POST /cdn-cgi/rum",
+  "kind": "rest",
+  "effect": "write",
+  "resourceType": "xhr",
+  "host": "www.basketligaen.dk",
+  "method": "POST",
+  "path": "/cdn-cgi/rum",
+  "request": {
+    "headers": {
+      "accept": "*/*",
+      "content-type": "application/json",
+      "cookie": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    },
+    "body": {
+      "kind": "json",
+      "shape": {
+        "type": "object",
+        "fields": {
+          "startTime": {
+            "type": "number"
+          },
+          "pageloadId": {
+            "type": "string"
+          },
+          "eventType": {
+            "type": "number"
+          },
+          "nt": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "versions": {
+            "type": "object",
+            "fields": {
+              "fl": {
+                "type": "string"
+              },
+              "js": {
+                "type": "string"
+              },
+              "timings": {
+                "type": "number"
+              }
+            }
+          },
+          "bi": {
+            "type": "object",
+            "fields": {
+              "be": {
+                "type": "string"
+              },
+              "bev": {
+                "type": "string",
+                "format": "numeric"
+              },
+              "bv": {
+                "type": "string",
+                "format": "numeric"
+              },
+              "ov": {
+                "type": "string",
+                "format": "numeric"
+              }
+            }
+          },
+          "memory": {
+            "type": "object",
+            "fields": {
+              "totalJSHeapSize": {
+                "type": "number"
+              },
+              "usedJSHeapSize": {
+                "type": "number"
+              },
+              "jsHeapSizeLimit": {
+                "type": "number"
+              }
+            }
+          },
+          "firstPaint": {
+            "type": "number"
+          },
+          "firstContentfulPaint": {
+            "type": "number"
+          },
+          "timingsV2": {
+            "type": "object",
+            "fields": {
+              "nextHopProtocol": {
+                "type": "string"
+              },
+              "domainLookupStart": {
+                "type": "number"
+              },
+              "domainLookupEnd": {
+                "type": "number"
+              },
+              "connectStart": {
+                "type": "number"
+              },
+              "connectEnd": {
+                "type": "number"
+              },
+              "secureConnectionStart": {
+                "type": "number"
+              },
+              "requestStart": {
+                "type": "number"
+              },
+              "responseStart": {
+                "type": "number"
+              },
+              "responseEnd": {
+                "type": "number"
+              },
+              "domInteractive": {
+                "type": "number"
+              },
+              "domComplete": {
+                "type": "number"
+              },
+              "loadEventStart": {
+                "type": "number"
+              },
+              "loadEventEnd": {
+                "type": "number"
+              },
+              "finalResponseHeadersStart": {
+                "type": "number"
+              },
+              "firstInterimResponseStart": {
+                "type": "number"
+              },
+              "transferSize": {
+                "type": "number"
+              },
+              "decodedBodySize": {
+                "type": "number"
+              }
+            }
+          },
+          "siteToken": {
+            "type": "string"
+          },
+          "st": {
+            "type": "number"
+          }
+        }
+      }
+    }
+  },
+  "responses": [],
+  "seen": 1,
+  "aborted": 1
+}
