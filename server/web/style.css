@@ -372,7 +372,7 @@ a.tool { color: var(--ink); text-decoration: none; }
   /* to just under the sheet's round corners: the map's edge (maxBounds) is then never behind the sheet */
   #stage { position: absolute; inset: 0 0 calc(var(--under) - 24px); }
   /* the pill, the list and «⋯» at the top; down to over the credit, where the map's own two are */
-  .tools { top: max(12px, env(safe-area-inset-top)); bottom: 56px; left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); align-items: flex-start; }
+  .tools { top: max(12px, env(safe-area-inset-top)); bottom: calc(56px + var(--lower, 0px)); left: max(12px, env(safe-area-inset-left)); right: max(12px, env(safe-area-inset-right)); align-items: flex-start; }
   #side { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-radius: 24px 24px 0 0; overflow: hidden; box-shadow: var(--rim), 0 -6px 24px rgb(var(--shadow) / 0.14); }
   #side.slides:not(.dragged) { transition: height 0.25s ease; }
   /* all the way down the grip alone is over the map */
@@ -472,6 +472,13 @@ a.tool { color: var(--ink); text-decoration: none; }
 }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @media (prefers-reduced-motion: reduce) { #pop.sheet { animation: none !important; } #side { transition: none !important; } #searchbar *, #searchbar ~ #results { animation: none !important; } #to-list, #map-tools { transition: none !important; } }
+/* a low one, as on its side: the map's own two in a row at its left, beside the credit, clear of the buttons at the top */
+@media (max-width: 760px) and (max-height: 520px) {
+  .tools { bottom: calc(32px + var(--lower, 0px)); }
+  #map-tools { right: auto; left: 0; flex-direction: row; }
+  #zoom-out::before { inset: 10px auto 10px 0; width: 1px; height: auto; }
+  #credit[open] { right: 0; max-width: calc(100% - 112px); }
+}
 /* a short phone: smaller chips, so that the map has room above the overview */
 @media (max-width: 760px) and (max-height: 700px) {
   #overview { gap: 8px; padding: 0 16px max(12px, env(safe-area-inset-bottom)); }

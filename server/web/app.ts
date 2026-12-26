@@ -529,12 +529,12 @@ function renderPop(): void {
     ];
   } else if (pop === "others") {
     // on a phone: what has a round button of its own beside a wider map
-    const either = (label: string, key: string, options: [string, boolean, () => void][]) => h("div", { class: "either" }, h("span", {}, label),
-      h("div", { role: "group", "aria-label": label }, ...options.map(([name, on, pick], i) => h("button", { type: "button", "data-key": `${key}-${i}`, "aria-pressed": String(on), click: () => { if (!on) pick(); } }, name))));
+    const either = (label: string, key: string, options: [name: string, on: boolean, pick: () => void, lang?: string][]) => h("div", { class: "either" }, h("span", {}, label),
+      h("div", { role: "group", "aria-label": label }, ...options.map(([name, on, pick, l], i) => h("button", { type: "button", ...(l && { lang: l }), "data-key": `${key}-${i}`, "aria-pressed": String(on), click: () => { if (!on) pick(); } }, name))));
     body = [
       head(t.others),
       either(t.theme, "theme", [[t.light, !isDark(), () => pickTheme(false)], [t.dark, isDark(), () => pickTheme(true)]]),
-      either(t.language, "lang", [en.other, da.other].map((o) => [o.name, o.lang === lang, () => pickLanguage(o.lang)])),
+      either(t.language, "lang", [en.other, da.other].map((o) => [o.name, o.lang === lang, () => pickLanguage(o.lang), o.lang])),
       h("a", { class: "report-any", "data-key": "report", href: reportHref(), target: "_blank", rel: "noopener" }, icon(TOOL_ICON, REPORT), t.reportAny),
     ];
   } else if (pop === "filters") {
@@ -1212,11 +1212,12 @@ const stage = $("stage");
 /**
  * While the sheet is dragged the map is as large as under the lowest sheet, once, and stays so until it is let go:
  * a map made another size is blank, grey, until it is drawn again, so made so in every frame of a drag it flickers.
- * What is on it stays where it was.
+ * What is on it stays where it was, and so do its own buttons at its foot.
  */
 function under(): void {
   const was = stage.offsetHeight;
   stage.style.bottom = `${height("down") - 24}px`;
+  stage.style.setProperty("--lower", `${stage.offsetHeight - was}px`);
   map?.resize(stage.offsetHeight - was);
 }
 /** The map is above the sheet, but no smaller than when an event is shown; what is on it stays where it was. Under the high sheet it keeps its size: made smaller, it leaves a gap over the sheet on its way up. */
@@ -1225,6 +1226,7 @@ function setSheet(s: Sheet): void {
   side.dataset.sheet = s;
   const was = stage.offsetHeight;
   stage.style.removeProperty("bottom");
+  stage.style.removeProperty("--lower");
   side.style.removeProperty("--sheet");
   const px = height(s);
   setPx(px);
