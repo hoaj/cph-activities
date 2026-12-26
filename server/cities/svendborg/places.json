@@ -10,5 +10,10 @@
   { "key": "n:svendborg brætspilscafé", "name": "Svendborg Brætspilscafé", "lat": 55.05847, "lng": 10.61109 },
   { "key": "a:møllergade 105", "name": "105 bar & køkken", "lat": 55.064848, "lng": 10.613683 },
   { "key": "a:klosterplads 5a", "name": "Vinsted", "lat": 55.059108, "lng": 10.61122 },
-  { "key": "a:ryttervej 70", "name": "Arena Svendborg", "lat": 55.057218, "lng": 10.576774 }
+  { "key": "a:ryttervej 70", "name": "Arena Svendborg", "lat": 55.057218, "lng": 10.576774 },
+  { "key": "a:møllergade 30", "name": "Kong Volmer", "lat": 55.060249, "lng": 10.610824 },
+  { "key": "n:bagergade 16", "source": "facebook", "name": "Studio Flow", "lat": 55.061542, "lng": 10.609061 },
+  { "key": "n:fyns amts avis", "name": "Fyns Amts Avis", "lat": 55.058272, "lng": 10.608573 },
+  { "key": "a:nordre havnevej 4", "name": "Giant Steps", "lat": 55.062431, "lng": 10.617064 },
+  { "key": "a:nyvej 60a", "name": "AUTO", "lat": 55.072976, "lng": 10.420976 }
 ]
