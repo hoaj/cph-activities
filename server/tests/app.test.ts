@@ -85,7 +85,7 @@ describe("icons", () => {
 
 describe("the archive", () => {
   const ask = async (path: string, init: RequestInit = {}, archive = true) => {
-    const s = startServer({ port: 0, log: () => {}, ...(archive && { archive: { token: "planted-token", day: (day: string) => [{ day }] } }) });
+    const s = startServer({ port: 0, log: () => {}, ...(archive && { cities: { kbh: { archive: { token: "planted-token", day: (day: string) => [{ day }] } } } }) });
     try {
       return await fetch(`http://localhost:${s.port}${path}`, init);
     } finally {

@@ -4,6 +4,7 @@
 // maintainer routine fixes by maintainer/drift.md, so the collector must not file it first. The filer is an interface: tests use a fake, a server without
 // GITHUB_TOKEN only logs what it would file. Issue text holds shapes only (the source, the kind, the Fingerprint, the
 // skill version, the time), never a value from the site: there is no field to carry one.
+import type { City } from "../../cities/city";
 import type { Log } from "../log";
 
 const LABEL = "collector";
@@ -58,6 +59,13 @@ export const issueBody = (r: FailureReport) =>
 const MARKER = "<!-- cph-drift -->";
 export const commentBody = (r: FailureReport) => `${MARKER}\nStill failing. Seen: ${r.at}${r.skillVersion ? ` (skill version ${r.skillVersion})` : ""}.`;
 export const resolvedBody = (at: string) => `Works again: ${at}. Closed by the website's collector.`;
+
+/** One city's reports: each subject, and so each title, begins with the city, "kbh kultunaut". */
+export const filerFor = (city: City, filer: IssueFiler): IssueFiler => ({
+  file: (r) => filer.file({ ...r, source: `${city.id} ${r.source}` }),
+  resolve: (subject, at) => filer.resolve(`${city.id} ${subject}`, at),
+  keep: (title, label, body) => filer.keep(`${city.id} ${title}`, label, body),
+});
 
 /** Logs what it would file. For a server without GITHUB_TOKEN. */
 export function loggingFiler(log: Log): IssueFiler {
@@ -129,8 +137,8 @@ export function githubFiler(o: GitHubFilerOptions): IssueFiler {
       const title = issueTitle(r);
       try {
         const issues = await listOpen();
-        // the daily check's own issue stands for it: the maintainer routine has it
-        if (issues.some((i) => i.title === r.fingerprint)) return "skipped";
+        // the daily check's own issue, or another city's of the same Drift, stands for it: the maintainer routine has it
+        if (r.fingerprint && issues.some((i) => i.title !== title && (i.title === r.fingerprint || i.title.endsWith(`: drift: ${r.fingerprint}`)))) return "skipped";
         const open = issues.find((i) => i.title === title);
         if (!open) {
           const made = await api("POST", `/repos/${repo}/issues`, { title, body: issueBody(r), labels: [LABEL] });

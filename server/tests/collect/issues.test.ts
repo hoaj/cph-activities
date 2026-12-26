@@ -87,6 +87,15 @@ test("a closed issue does not block a new one; another Fingerprint gets its own"
   expect(gh.issues.length).toBe(3);
 });
 
+test("a Drift that one city's collector has filed is not filed again by another's; another kind of failure is", async () => {
+  const gh = fakeGitHub(() => Date.parse("2026-12-01T10:00:00Z"));
+  const filer = githubFiler({ token: "tok", fetch: gh.fetch, now: () => Date.parse("2026-12-01T10:00:00Z") });
+  expect(await filer.file({ ...report(), source: "kbh yogo" })).toBe("created");
+  expect(await filer.file({ ...report(), source: "svendborg yogo" })).toBe("skipped");
+  expect(await filer.file({ source: "kbh yogo", kind: "network", at: "" })).toBe("created");
+  expect(await filer.file({ source: "svendborg yogo", kind: "network", at: "" })).toBe("created");
+});
+
 test("files nothing while an issue titled with the bare Fingerprint is open, whatever its label", async () => {
   let now = Date.parse("2026-12-01T10:00:00Z");
   const gh = fakeGitHub(() => now);

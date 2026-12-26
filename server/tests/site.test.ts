@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { tag } from "../data/map.json";
+import { CITY_IDS } from "../../skills/cities";
+import { tag } from "../cities/kbh/map.json";
 import { asset, send } from "../src/assets";
 import { createLogger } from "../src/log";
 import { startServer } from "../src/server";
@@ -11,17 +12,18 @@ import { buildSite } from "../src/site";
 const tiles = Uint8Array.from({ length: 1000 }, (_, i) => i % 251);
 const logs: string[] = [];
 const dir = mkdtempSync(join(tmpdir(), "site-test-"));
-const map = join(dir, "map");
+const maps = join(dir, "map"), map = join(maps, "kbh");
 let server: ReturnType<typeof startServer>;
 let base: string;
 
 beforeAll(async () => {
+  for (const id of CITY_IDS) mkdirSync(join(maps, id), { recursive: true });
   mkdirSync(join(map, "fonts", "Planted Sans"), { recursive: true });
   writeFileSync(join(map, "copenhagen.pmtiles"), tiles);
   writeFileSync(join(map, "fonts", "Planted Sans", "0-255.pbf"), "PBF");
   writeFileSync(join(dir, "secret.txt"), "SECRET");
   const days = (day: string) => (day === "2026-12-05" ? asset(JSON.stringify({ day, text: "planted ".repeat(100) }), "application/json", "no-cache") : null);
-  server = startServer({ port: 0, log: createLogger((l) => logs.push(l)), site: await buildSite(map), days });
+  server = startServer({ port: 0, log: createLogger((l) => logs.push(l)), site: await buildSite(maps), cities: { kbh: { days } } });
   base = `http://localhost:${server.port}`;
 });
 afterAll(() => {
@@ -68,13 +70,14 @@ describe("the page", () => {
     expect(csp.replaceAll(/https:\/\/(static\.)?cloudflareinsights\.com/g, "")).not.toMatch(/https?:|\*/);
   });
   test("the map is a chunk of its own, not in what the page starts with", async () => {
-    const site = await buildSite(map);
-    const text = (path: string) => new TextDecoder().decode(site.files.get(path)!.body);
-    const entry = text("/").match(/\/assets\/app-[^"]+\.js/)![0];
+    const site = await buildSite(maps);
+    const read = (a: { body: Uint8Array }) => new TextDecoder().decode(a.body);
+    const text = (path: string) => read(site.files.get(path)!), page = read(site.pages.kbh);
+    const entry = page.match(/\/assets\/app-[^"]+\.js/)![0];
     expect(text(entry)).not.toContain("pmtiles://");
     expect([...site.files.keys()].some((p) => p.endsWith(".js") && text(p).includes("pmtiles://"))).toBe(true);
     // the pictures shown before it are the page's own, kept for good
-    const pictures = [...text(entry).matchAll(/\/assets\/(?:phone|desk)(?:-dark)?-[^"]+\.webp/g)].map((m) => site.files.get(m[0])!);
+    const pictures = [...page.matchAll(/\/assets\/(?:phone|desk)(?:-dark)?-[^"]+\.webp/g)].map((m) => site.files.get(m[0])!);
     expect(pictures.map((f) => [f.type, f.cache.includes("immutable")])).toEqual(Array(4).fill(["image/webp", true]));
   });
   test("shows the credit for the map", async () => {

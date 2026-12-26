@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { analyseDays, ask, CATEGORIES, keysOf, parseAnalysis, PROMPT, PROMPT_VERSION, SUBCATEGORIES, TRIES, upgraded, type Analysis } from "../../src/analyse";
+import KBH from "../../cities/kbh";
+import { analyseDays, ask, CATEGORIES, keysOf, parseAnalysis, promptOf, PROMPT_VERSION, SUBCATEGORIES, TRIES, upgraded, type Analysis } from "../../src/analyse";
 import { placedDay } from "../../src/places";
 import { Store } from "../../src/store";
 import { DAY, row } from "../events/helpers";
@@ -18,7 +19,7 @@ afterEach(() => store.close());
 const opts = (over: Partial<Parameters<typeof analyseDays>[2]> = {}) => ({ llm: LLM, log: (e: string, f?: any) => void logs.push([e, f]), now: () => Date.parse(AT), stopped: () => false, ...over });
 const counting = (answer: (input: string) => Analysis = () => ANSWER) => {
   const inputs: string[] = [];
-  return { inputs, ask: async (_: unknown, input: string) => (inputs.push(input), { analysis: answer(input), tokens: 800 }) };
+  return { inputs, ask: async (_: unknown, _city: unknown, input: string) => (inputs.push(input), { analysis: answer(input), tokens: 800 }) };
 };
 
 describe("the answer", () => {
@@ -38,7 +39,7 @@ describe("the answer", () => {
   test("the prompt lists the categories and each one's kinds by the keys the page knows, in their order", () => {
     const listed: Record<string, string[]> = {};
     let at = "";
-    for (const line of PROMPT.slice(PROMPT.indexOf("\ncategory,"), PROMPT.indexOf("\nforKids:")).split("\n")) {
+    for (const line of promptOf(KBH).slice(promptOf(KBH).indexOf("\ncategory,"), promptOf(KBH).indexOf("\nforKids:")).split("\n")) {
       const c = /^- "([a-z-]+)":/.exec(line), k = /^  - "([a-z-]+)":/.exec(line);
       if (c) listed[(at = c[1]!)] = [];
       else if (k) listed[at]!.push(k[1]!);
@@ -96,13 +97,13 @@ describe("the answer", () => {
   test("is asked of an OpenAI-compatible endpoint, which answers no shape: thrown", async () => {
     const sent: any[] = [];
     const answering = (content: string) => (async (url: string, init: RequestInit) => (sent.push([url, JSON.parse(init.body as string), (init.headers as any).Authorization]), Response.json({ choices: [{ message: { content } }], usage: { total_tokens: 812 } }))) as unknown as typeof fetch;
-    expect(await ask(LLM, "Title: Planted", answering(JSON.stringify(ANSWER)))).toEqual({ analysis: ANSWER, tokens: 812 });
+    expect(await ask(LLM, KBH, "Title: Planted", answering(JSON.stringify(ANSWER)))).toEqual({ analysis: ANSWER, tokens: 812 });
     expect(sent[0][0]).toBe("https://llm.example.test/v1/chat/completions");
     expect(sent[0][1]).toMatchObject({ model: "planted-model", temperature: 0, response_format: { type: "json_object" } });
     expect(sent[0][1].messages[1]).toEqual({ role: "user", content: "Title: Planted" });
     expect(sent[0][2]).toBe("Bearer planted-key");
-    await expect(ask(LLM, "x", answering("{}"))).rejects.toThrow("no analysis");
-    await expect(ask(LLM, "x", (async () => new Response("", { status: 503 })) as unknown as typeof fetch)).rejects.toThrow("503");
+    await expect(ask(LLM, KBH, "x", answering("{}"))).rejects.toThrow("no analysis");
+    await expect(ask(LLM, KBH, "x", (async () => new Response("", { status: 503 })) as unknown as typeof fetch)).rejects.toThrow("503");
   });
 });
 
@@ -169,7 +170,7 @@ describe("a looking", () => {
   test("one failure among answers is asked again the next time", async () => {
     store.saveDay("kultunaut", DAY, [row({ title: "Planted a" }), row({ title: "Planted b" })], AT);
     let first = true;
-    const once = async (_: unknown, input: string) => {
+    const once = async (_: unknown, _city: unknown, input: string) => {
       if (first && input.includes("Planted a")) return (first = false), Promise.reject(new Error("timeout"));
       return { analysis: ANSWER, tokens: 1 };
     };
@@ -180,7 +181,7 @@ describe("a looking", () => {
     store.saveDay("kultunaut", DAY, [row({ title: "Planted poison" }), row({ title: "Planted fine" })], AT);
     const tries = new Map<string, number>();
     let poisoned = 0;
-    const ask = async (_: unknown, input: string) => (input.includes("poison") ? (poisoned++, Promise.reject(new Error("LLM answered no analysis"))) : { analysis: ANSWER, tokens: 1 });
+    const ask = async (_: unknown, _city: unknown, input: string) => (input.includes("poison") ? (poisoned++, Promise.reject(new Error("LLM answered no analysis"))) : { analysis: ANSWER, tokens: 1 });
     for (let k = 0; k < TRIES + 3; k++) await analyseDays(store, DAY, opts({ ask, tries, concurrency: 1 }));
     expect(poisoned).toBe(TRIES);
     expect(logs.filter(([e, f]) => e === "analyse_failed" && f.gaveUp)).toHaveLength(1);
@@ -189,7 +190,7 @@ describe("a looking", () => {
     store.saveDay("kultunaut", DAY, Array.from({ length: 5 }, (_, k) => row({ title: `Planted ${k}` })), AT);
     const c = counting();
     let stop = false;
-    await analyseDays(store, DAY, opts({ ask: async (l, i) => ((stop = true), c.ask(l, i)), stopped: () => stop, concurrency: 1 }));
+    await analyseDays(store, DAY, opts({ ask: async (l, city, i) => ((stop = true), c.ask(l, city, i)), stopped: () => stop, concurrency: 1 }));
     expect(c.inputs).toHaveLength(1);
   });
 });

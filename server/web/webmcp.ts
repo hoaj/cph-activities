@@ -1,5 +1,6 @@
 /** The page's tools for the visitor's AI agent, over WebMCP (https://webmachinelearning.github.io/webmcp/): find events, and show one on the map. In English, as agents read them; what a source says stays in its own words. */
 import { days, weekendOf } from "../src/clock";
+import { city } from "./city";
 import { AREAS, areaName, filtered, hm, inArea, inWindow, isFree, KINDS, MIN, SUBS, subKey, minutes, NO_FILTERS, PARTS, placeAs, price, slotSpans, startMinute, timeAt, todayOf, type Category, type Day, type Slot, type Time } from "./model";
 
 interface Tool {
@@ -104,8 +105,8 @@ export function registerTools(show: (day: string, id: string) => Promise<boolean
   if (!context) return;
   void context.registerTool({
     name: "search_events",
-    title: "Search events in Copenhagen",
-    description: "Finds events in Copenhagen and Frederiksberg today and the next 13 days: concerts, clubs, theatre, comedy, exhibitions, talks, markets, food, workshops, wellness, sport, games, play and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time: when the total is larger, narrow the search to see the rest. Times are Copenhagen's. Titles and descriptions are the organisers' own, mostly in Danish.",
+    title: `Search events ${city.words.en.at}`,
+    description: `Finds events ${city.words.en.around} today and the next 13 days: concerts, clubs, theatre, comedy, exhibitions, talks, markets, food, workshops, wellness, sport, games, play and more, each with its time, place, price and links. Returns the total number of matches and the first of them, by day and start time: when the total is larger, narrow the search to see the rest. Times are Danish. Titles and descriptions are the organisers' own, mostly in Danish.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -113,7 +114,7 @@ export function registerTools(show: (day: string, id: string) => Promise<boolean
         query: { type: "string", description: "Words that must all be in the event's title, description, place or address. Danish words find the most" },
         categories: { type: "array", items: { type: "string", enum: KINDS() }, description: "Any of: koncert (concert, sing-along), klub (club, party), scene (theatre, stand-up and comedy, dance, opera, musical, talk, reading), kunst (exhibition, museum, guided tour, city walk), marked (market), mad (food, drink, cooking class), workshop (making a thing, crafts), wellness (yoga, pilates, sauna and aufguss, winter bathing, meditation, sound bath), sport (running, dance class, training, a match), spil (games, quiz, bingo), leg (play rooms, holiday camps, youth clubs), andet (meeting people, language cafés, dating, other)" },
         subcategories: { type: "array", items: { type: "string", enum: ALL_SUBS() }, description: "Any of these kinds inside a category, as category/kind, such as scene/comedy (stand-up), scene/foredrag (a talk), koncert/jazz, koncert/klassisk (classical, choir, church), koncert/faellessang (sing-along), marked/loppe (flea market), wellness/yoga, wellness/sauna, spil/quiz. With categories too, an event of either is found" },
-        areas: { type: "array", items: { type: "string", enum: AREA_NAMES }, description: "Any of these parts of the city; leave out for the whole city" },
+        ...(AREA_NAMES.length && { areas: { type: "array", items: { type: "string", enum: AREA_NAMES }, description: "Any of these parts of the city; leave out for the whole city" } }),
         timesOfDay: { type: "array", items: { type: "string", enum: PARTS }, description: `Any of: ${PARTS.map((p) => `${p} (${slotSpans([p], 0, false)[0]!.map(hm).join("-")})`).join(", ")}. What goes on already when it begins is there too` },
         startFrom: { type: "string", description: "Only events that start at this time or later, HH:MM. For those that start at 20:00, give 20:00 as both startFrom and startTo" },
         startTo: { type: "string", description: "Only events that start at this time or earlier, HH:MM; before 05:00 is the night after the day" },

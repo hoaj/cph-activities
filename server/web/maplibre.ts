@@ -2,9 +2,9 @@
 import { layers, namedFlavor, type Flavor } from "@protomaps/basemaps";
 import maplibregl, { type FilterSpecification, type StyleSpecification } from "maplibre-gl";
 import { Protocol } from "pmtiles";
-import { tag } from "../data/map.json";
+import { city } from "./city";
 import { lang } from "./i18n";
-import { FONT, over, SOURCES, tracks, wire, type CityMap } from "./map";
+import { FONT, over, sources, tracks, wire, type CityMap } from "./map";
 import { common, isDark, type Options, type View } from "./view";
 
 const LAND = "#f4f1ef", GREEN = "#b9ebae", WOOD = "#a6e0a0", SAND = "#f7eed3";
@@ -45,25 +45,25 @@ export const DARK: Flavor = {
 const HIDDEN = /^(pois|address_label|roads_(oneway|shields))$/;
 /** The streets' names only zoomed in close, where one looks for a street: the main ones from where a pressed pin takes the map (map.ts), the rest from the tiles' deepest. The whole city opens at about 11. */
 const STREETS: Record<string, number> = { roads_labels_major: 14, roads_labels_minor: 15 };
-/** Names nobody looks for: the tiles' towns also hold ramparts, farms and other spots (Fyns Ravelin, Quinti Lynette), and a few districts and an island go by names no longer used. */
-const SPOTS = ["locality", "farm", "isolated_dwelling"], OLD = ["Nørrevold", "Østervold", "Vestervold", "Sundbyerne", "Bjørnsholm"];
-export const known = (filter: unknown) => ["all", filter, ["!in", "kind_detail", ...SPOTS], ["!in", "name", ...OLD]] as FilterSpecification;
+/** Names nobody looks for: the tiles' towns also hold ramparts, farms and other spots (Fyns Ravelin, Quinti Lynette), and a few of a city's parts go by names no longer used. */
+const SPOTS = ["locality", "farm", "isolated_dwelling"];
+export const known = (filter: unknown) => ["all", filter, ["!in", "kind_detail", ...SPOTS], ["!in", "name", ...city.oldNames]] as FilterSpecification;
 
 /** The map as it is drawn, live and in the pictures of it (scripts/make-pictures.ts). */
 export function style(dark: boolean): StyleSpecification {
   maplibregl.addProtocol("pmtiles", new Protocol().tile);
-  const root = `${location.origin}/map/${tag}`;
+  const root = location.origin + city.map.root;
   const base = layers("protomaps", dark ? DARK : FLAVOR, { lang })
     .filter((l) => !HIDDEN.test(l.id))
     // one font, as each is a file of its own to wait for; zoomed out our areas' names stand for the tiles' many small neighbourhoods
-    .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && { minzoom: 12.5 }), ...(l.id in STREETS && { minzoom: STREETS[l.id] }), ...(["places", "earth"].includes(l["source-layer"]!) && { filter: known(l.filter) }) }));
+    .map((l) => (l.type !== "symbol" ? l : { ...l, layout: { ...l.layout, "text-font": FONT }, ...(l.id === "places_subplace" && city.areas.length && { minzoom: 12.5 }), ...(l.id in STREETS && { minzoom: STREETS[l.id] }), ...(["places", "earth"].includes(l["source-layer"]!) && { filter: known(l.filter) }) }));
   const labels = base.findIndex((l) => l.type === "symbol");
   return {
     version: 8,
     // the theme changes at once, as the page's own colours do
     transition: { duration: 0, delay: 0 },
     glyphs: `${root}/fonts/{fontstack}/{range}.pbf`,
-    sources: { protomaps: { type: "vector", url: `pmtiles://${root}/copenhagen.pmtiles` }, ...SOURCES },
+    sources: { protomaps: { type: "vector", url: `pmtiles://${root}/${city.map.tiles}` }, ...sources() },
     layers: [...base.slice(0, labels), ...tracks(dark), ...base.slice(labels), ...over(dark)],
   };
 }

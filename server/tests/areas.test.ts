@@ -1,10 +1,10 @@
-/** data/areas.geojson and areas-simple.geojson: twelve areas that do not overlap, in the right places. */
+/** cities/kbh/areas.geojson and areas-simple.geojson: twelve areas that do not overlap, in the right places. */
 import { describe, expect, test } from "bun:test";
 import { join } from "node:path";
 
 type Point = [number, number];
 type Area = { properties: { id: string; name: string; postcode: string; frame: [number, number, number, number] }; geometry: { type: string; coordinates: any } };
-const read = async (file: string): Promise<Area[]> => (await Bun.file(join(import.meta.dir, "..", "data", file)).json()).features;
+const read = async (file: string): Promise<Area[]> => (await Bun.file(join(import.meta.dir, "..", "cities", "kbh", file)).json()).features;
 const full = await read("areas.geojson");
 const simple = await read("areas-simple.geojson");
 

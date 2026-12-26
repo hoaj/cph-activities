@@ -1,15 +1,17 @@
 // The events of the 14 days that have no pin, by source, with a few of each: what to look over after fixing a
 // reported event, for others like it (server/README.md, "After a fix"). It reads the store only.
-//   bun server/scripts/no-pin.ts <DATA_DIR>
+//   bun server/scripts/no-pin.ts <DATA_DIR> [city]
 import { join } from "node:path";
+import { cities, dirOf } from "../cities";
 import { days } from "../src/clock";
 import { today } from "../src/collect/schedule";
 import { placedDay } from "../src/places";
 import { Store } from "../src/store";
 
-const dir = process.argv[2];
-if (!dir) throw new Error("usage: bun server/scripts/no-pin.ts <DATA_DIR>");
-const store = new Store(join(dir, "events.sqlite"));
+const [dir, id = "kbh"] = process.argv.slice(2);
+const city = cities[id as keyof typeof cities];
+if (!dir || !city) throw new Error("usage: bun server/scripts/no-pin.ts <DATA_DIR> [city]");
+const store = new Store(join(dirOf(dir, city), "events.sqlite"), city);
 const by = new Map<string, string[]>();
 let all = 0;
 for (const day of days(today(Date.now()))) {

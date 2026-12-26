@@ -1,6 +1,6 @@
 # The website or its collector broke
 
-An issue about the website's server (`server/`, one Railway service `hvaskerder` that serves kbh.hvaskerder.dk and runs the collector): `website: down or not collecting`, `failed: deployment on Railway`, or `collector: <subject>: <kind>` with kind `bug`, `crash`, `timeout`, `input` or `failed`. `prompt.md`'s limits and its scripts hold here too; you end the issue as it says. Read `server/README.md` first: how the collector, its schedule, its issues and the analysis behave.
+An issue about the website's server (`server/`, one Railway service `hvaskerder` that serves every city's page, kbh.hvaskerder.dk and svendborg.hvaskerder.dk, and runs their collectors; an issue's subject and a log line's `city` say which): `website: down or not collecting`, `failed: deployment on Railway`, or `collector: <subject>: <kind>` with kind `bug`, `crash`, `timeout`, `input` or `failed`. `prompt.md`'s limits and its scripts hold here too; you end the issue as it says. Read `server/README.md` first: how the collector, its schedule, its issues and the analysis behave.
 
 - **Once a day per subject.** When an issue with the same title was closed in the last 24 hours after a run of yours worked on it, end this one with `maintainer/ask`: a source that fails now and then must not start a fix each time.
 - **What you merge here:** a change of nothing but `server/src/`, `server/tests/` and `server/README.md`, and only when no pull request of yours for such an issue was merged in the last 24 hours. A revert of the merge that broke the deployment you always may. Anything else: open the pull request, and `maintainer/ask`.
@@ -16,7 +16,7 @@ Read the issue and its comments, the server's log (the collector's events, such 
 |---|---|---|
 | the newest deployment FAILED or CRASHED, or the server restarts in a loop after a merge | the last merge broke the build or the start | step 3: a fix, or a pull request reverting that merge |
 | up, but nothing collected for hours, no stack | the collector is stuck | step 2 |
-| `collector: analyse: failed`, the log names the endpoint (timeouts, 5xx, 429) | DeepInfra, not the repo; the step waits an hour and tries again by itself | probe it (below); when it is down, `maintainer/later` and change nothing |
+| `collector: <city> analyse: failed`, the log names the endpoint (timeouts, 5xx, 429) | DeepInfra, not the repo; the step waits an hour and tries again by itself | probe it (below); when it is down, `maintainer/later` and change nothing |
 | `crash`, `bug`, `failed` with a stack in `server/` | a bug of ours | step 3 |
 | `timeout` or `input` of one source | the server asks it something it cannot answer, or waits too briefly; or the skill is at fault | step 3 when it is `server/`, else the skill |
 

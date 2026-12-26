@@ -1,0 +1,29 @@
+/**
+ * Svendborg's sources. The order is who leads an event that several sources list (events/merge): the venue's own programme
+ * first, then the ticket sellers, then the calendars.
+ */
+import billetto from "../../src/collect/sources/billetto";
+import cykom from "../../src/collect/sources/cykom";
+import kultunaut from "../../src/collect/sources/kultunaut";
+import loppemarkeder from "../../src/collect/sources/loppemarkeder";
+import quizforliv from "../../src/collect/sources/quizforliv";
+import swingshoes from "../../src/collect/sources/swingshoes";
+import teaterbilletter from "../../src/collect/sources/teaterbilletter";
+import tophaandbold from "../../src/collect/sources/tophaandbold";
+import yogo from "../../src/collect/sources/yogo";
+
+const ALL = {
+  // venues and organisers
+  yogo,
+  quizforliv,
+  tophaandbold,
+  // ticket sellers
+  billetto,
+  teaterbilletter,
+  // calendars
+  cykom,
+  swingshoes,
+  kultunaut,
+  loppemarkeder,
+};
+export default ALL;

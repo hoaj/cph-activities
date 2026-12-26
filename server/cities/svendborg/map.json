@@ -1,0 +1,6 @@
+{
+  "box": [10, 54.86, 11.25, 55.31],
+  "tag": "map-data-svendborg-2026-12-26",
+  "sha256": "e4939f273c3d9f259087429f0ce6a81da2e58c540aa063d7c1d05168a02facb0",
+  "tiles": "svendborg.pmtiles"
+}

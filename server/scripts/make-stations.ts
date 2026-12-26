@@ -1,4 +1,4 @@
-// Remakes server/data/stations.geojson and transit-lines.geojson: the S-train and Metro stations on the map, and their
+// Remakes server/cities/kbh/stations.geojson and transit-lines.geojson: the S-train and Metro stations on the map, and their
 // tracks, from OpenStreetMap (Overpass).
 // An S-train station is OSM's station=light_rail with a Banedanmark code (railway:ref), which leaves out Hovedstadens
 // Letbane; a Metro station is station=subway. One of each mode per name; an S-train and a Metro station of the same
@@ -16,7 +16,7 @@ const QUERY = `[out:json][timeout:60];nwr["station"~"^(light_rail|subway)$"](${B
 /** Each route, then its ways (not its stops and platforms), cut a little outside the box. */
 const TRACKS = `[out:json][timeout:120];(rel["route"="light_rail"]["name"~"^S-tog"](${BOX});rel["route"="subway"](${BOX});)->.r;foreach.r->.one(way(r.one:"")->.w;.one out tags;.w out geom(55.57,12.40,55.76,12.79););`;
 const MAPSHAPER = "mapshaper@0.8.14";
-const data = join(import.meta.dir, "..", "data");
+const data = join(import.meta.dir, "..", "cities", "kbh");
 
 async function overpass(query: string): Promise<Element[]> {
   const r = await fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: new URLSearchParams({ data: query }), headers: { "User-Agent": "hvaskerder make-stations" } });

@@ -1,5 +1,5 @@
 /** What the page says of a day, as pure functions (hoaj/hvaskerder#85). */
-import areas from "../data/areas-simple.geojson" with { type: "json" };
+import { city } from "./city";
 import type { Category } from "../src/analyse";
 import type { Day, Event, Place, Source } from "../src/api";
 import { cleanText } from "../src/collect/normalise";
@@ -11,7 +11,8 @@ import { t } from "./i18n";
 
 export type { Category, Day, Event, Place };
 
-export const AREAS = areas.features.map((f) => f.properties);
+/** None in a city that is not divided. */
+export const AREAS = city.areas;
 export const areaName = (id: string | null): string => AREAS.find((a) => a.id === id)?.name ?? "";
 
 export const SOURCE_NAMES = sourceNames();
@@ -359,16 +360,20 @@ export function meta(e: Event, p: Place | undefined): string {
 /** "10:00–17:00", or "10:00" when it has no end. */
 const span = (e: Event): string => (e.start ? `${clock(e.start)}${e.end ? `–${clock(e.end)}` : ""}` : "");
 
-/** The maintainer's way to report a wrong event: GitHub's form for a new issue, filled in. It needs a GitHub login. */
+/** Which city's page a report is from: "København (kbh.hvaskerder.dk)". */
+const from = (host: string): string => `**By:** ${city.words.da.name} (${host})`;
+
 /** The map's «Meld fejl eller manglende begivenhed»: GitHub's form for a new issue, as «Meld fejl» on an event, with what was looked at; in Danish, for the maintainer. */
-export function anyReportUrl(day: string, answers: string[]): string {
-  const body = ["**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", `Set på siden: ${[day, ...answers].join(" · ")}`].join("\n");
+export function anyReportUrl(host: string, day: string, answers: string[]): string {
+  const body = [from(host), "", "**Hvad er galt, eller hvad mangler?**", "", "**Begivenheden, hvis det gælder en (navn, dag, sted, link):**", "", "---", `Set på siden: ${[day, ...answers].join(" · ")}`].join("\n");
   const q = new URLSearchParams({ title: "Fejl eller manglende begivenhed: ", labels: "event-report", body });
   return `https://github.com/hoaj/hvaskerder/issues/new?${q}`;
 }
 
-export function reportUrl(e: Event, p: Place | undefined, day: string): string {
+/** The maintainer's way to report a wrong event: GitHub's form for a new issue, filled in. It needs a GitHub login. */
+export function reportUrl(host: string, e: Event, p: Place | undefined, day: string): string {
   const body = [
+    from(host),
     `**Begivenhed:** ${e.title}`,
     `**Dag:** ${day}${e.start ? `, kl. ${span(e)}` : ""}`,
     `**Sted:** ${p ? [p.name, p.address].filter(Boolean).join(", ") || "ikke oplyst" : "ikke oplyst"}${p?.point ? "" : " (ikke på kortet)"}`,

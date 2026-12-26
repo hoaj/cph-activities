@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
+import KBH from "../../cities/kbh";
 import { areaOf } from "../../src/places/areas";
 
-const at = (lat: number, lng: number) => areaOf({ lat, lng });
+const at = (lat: number, lng: number) => areaOf(KBH, { lat, lng });
 
 test("the area a point is in", () => {
   expect(at(55.6759, 12.5694)).toBe("1"); // Rådhuspladsen

@@ -1,12 +1,18 @@
-// One-off: draws the map to web/pictures/, light and dark, which the page shows until the live map is there. Run it again when the
+// One-off: draws a city's map to its pictures/, light and dark, which the page shows until the live map is there. Run it again when the
 // map's look (web/maplibre.ts, web/map.ts), its areas, stations or tiles change. Needs the map data (get-map.ts).
 // Uses the system Chrome headless (SITE_CLI_CHROME, else the macOS default), no dependency.
-//   bun server/scripts/make-pictures.ts
+//   bun server/scripts/make-pictures.ts <city>
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { tag } from "../data/map.json";
-import { sendMap } from "../src/site";
+import { cities, type City } from "../cities";
+import { cityPage, sendMap } from "../src/site";
+
+const city = (cities as Partial<Record<string, City>>)[process.argv[2] ?? ""];
+if (!city) throw new Error(`usage: bun server/scripts/make-pictures.ts <${Object.keys(cities).join("|")}>`);
+const drawn = { areas: "/areas.geojson", stations: "/stations.geojson", lines: "/lines.geojson" };
+const { root } = cityPage(city, drawn, () => "").map;
+const pictures = join(import.meta.dir, "..", "cities", city.id, "pictures");
 
 const web = join(import.meta.dir, "..", "web");
 const chrome = process.env.SITE_CLI_CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -38,7 +44,7 @@ await fetch("/done", { method: "POST" });
 const built = await Bun.build({ entrypoints: [page], target: "browser", publicPath: "/" });
 const js = await built.outputs.find((o) => o.kind === "entry-point")!.text();
 const inter = Bun.file(Bun.resolveSync("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2", web));
-mkdirSync(join(web, "pictures"), { recursive: true });
+mkdirSync(pictures, { recursive: true });
 const done = Promise.withResolvers<void>();
 const server = Bun.serve({
   port: 0,
@@ -46,13 +52,15 @@ const server = Bun.serve({
     const path = decodeURIComponent(new URL(req.url).pathname);
     if (path === "/page.js") return new Response(js, { headers: { "content-type": "text/javascript" } });
     if (path === "/inter.woff2") return new Response(inter);
-    if (path.startsWith(`/map/${tag}/`)) return sendMap(join(import.meta.dir, "..", "map", path.slice(`/map/${tag}/`.length)));
+    if (path.startsWith(`${root}/`)) return sendMap(join(import.meta.dir, "..", "map", city.id, path.slice(root.length + 1)));
+    const of = (Object.keys(drawn) as (keyof typeof drawn)[]).find((k) => drawn[k] === path);
+    if (of) return Response.json(city.drawn[of]);
     if (path.startsWith("/made/")) {
-      const file = join(web, "pictures", `${path.slice("/made/".length)}.webp`);
+      const file = join(pictures, `${path.slice("/made/".length)}.webp`);
       console.log(file, await Bun.write(file, await req.arrayBuffer()));
     }
     if (path === "/done") done.resolve();
-    return new Response(path === "/" ? `<!doctype html><html lang="da"><style>@font-face{font-family:Inter;font-weight:100 900;src:url(/inter.woff2)}body{margin:0}</style><body><script type="module" src="/page.js"></script>` : null, { headers: { "content-type": "text/html" } });
+    return new Response(path === "/" ? `<!doctype html><html lang="da"><style>@font-face{font-family:Inter;font-weight:100 900;src:url(/inter.woff2)}body{margin:0}</style><body><script type="application/json" id="city">${JSON.stringify(cityPage(city, drawn, () => ""))}</script><script type="module" src="/page.js"></script>` : null, { headers: { "content-type": "text/html" } });
   },
 });
 const browser = Bun.spawn([chrome, "--headless=new", "--no-sandbox", "--no-first-run", `--user-data-dir=${join(tmp, "profile")}`, "--window-size=2200,2000", `http://localhost:${server.port}/`], { stdout: "ignore", stderr: "ignore" });

@@ -2,7 +2,7 @@ import { afterAll, beforeEach, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import pin from "../data/map.json";
+import pin from "../cities/kbh/map.json";
 import { getMap } from "../scripts/get-map";
 
 const root = mkdtempSync(join(tmpdir(), "get-map-test-"));

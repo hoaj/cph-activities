@@ -1,5 +1,6 @@
 /** The page (hoaj/hvaskerder#89, #145): the day, the time, the filters, the list, the map, the pressed event and a place's coming days. */
 import { days } from "../src/clock";
+import { city } from "./city";
 import { lang, pickLang, setLang, t } from "./i18n";
 import type { CityMap } from "./map";
 import { createPicture } from "./picture";
@@ -48,10 +49,16 @@ const store = (key: string, value: string): void => {
 };
 setLang(pickLang(stored(LANG_KEY), navigator.languages));
 document.documentElement.lang = lang;
-document.title = t.title;
-document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = t.description;
-for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) el.textContent = t[el.dataset.t as keyof typeof t] as string;
-for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", t[el.dataset.tLabel as keyof typeof t] as string);
+const words = city.words[lang];
+/** The page's own words by name; some take the city's. */
+const said = (key: string): string => {
+  const it = t[key as keyof typeof t] as string | ((c: typeof words) => string);
+  return typeof it === "string" ? it : it(words);
+};
+document.title = said("title");
+document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = said("description");
+for (const el of document.querySelectorAll<HTMLElement>("[data-t]")) el.textContent = said(el.dataset.t!);
+for (const el of document.querySelectorAll<HTMLElement>("[data-t-label]")) el.setAttribute("aria-label", said(el.dataset.tLabel!));
 // «Gratis» and «For børn» are links to their pages, for search engines; pressed, they filter here
 if (lang === "en") for (const a of document.querySelectorAll<HTMLAnchorElement>("a.flag")) a.search = "lang=en";
 /** The other language, by its code on a quiet round button over the map. The page is made anew in it, the map's names too. */
@@ -398,6 +405,7 @@ function renderPill(): void {
   whereButton.setAttribute("aria-expanded", String(pop === "where"));
 }
 whenButton.onclick = () => openPop(pop === "when" ? null : "when");
+whereButton.hidden = !AREAS.length;
 whereButton.onclick = () => openPop(pop === "where" ? null : "where");
 /** What opened the box: focus goes back there. */
 let popFrom: HTMLElement | null = null;
@@ -579,7 +587,7 @@ $("zoom-out").prepend(icon(TOOL_ICON, '<path d="M14 3h7v7M10 21H3v-7M21 3l-7 7M3
 const reportAny = $<HTMLAnchorElement>("report-any");
 reportAny.prepend(icon(TOOL_ICON, '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4"/><path d="M12 14h.01"/>'));
 reportAny.title = t.reportAny;
-reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)])));
+reportAny.addEventListener("click", () => (reportAny.href = anyReportUrl(location.hostname, everyDay ? "alle dage" : until ? `${day()} til ${until}` : day(), [when(), whatLabel(filters), whereLabel(areas)])));
 // light or dark: the moon, or in the dark the sun, for the other. The page is as the system is until one chooses
 const MOON = '<path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a7 7 0 0 0 10.7 10.7z"/>';
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>';
@@ -1056,7 +1064,7 @@ function eventCard(e: Event, at: Event[]): HTMLElement {
         fact('<path d="M4 7h16v3.5a1.8 1.8 0 0 0 0 3.6V17H4v-2.9a1.8 1.8 0 0 0 0-3.6z"/><path d="M14 7v10" stroke-dasharray="2 2.5"/>', t.price, d.price, d.soldOut ? t.soldOut : "", "sold-out")),
       d.link && h("a", { class: "more", href: d.link.url, click: keep }, d.link.label, icon(16, OUT)),
       d.text && h("p", { class: "text" }, d.text),
-      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(e, own, dayOf(e)), target: "_blank", rel: "noopener" }, t.report)),
+      h("div", { class: "from" }, h("span", {}, d.from), h("a", { class: "report", href: reportUrl(location.hostname, e, own, dayOf(e)), target: "_blank", rel: "noopener" }, t.report)),
       allDays(p)));
 }
 function toEvents(): void {
@@ -1341,4 +1349,4 @@ if (PHONE.matches) setSheet(sheet);
 if (multi()) void loadWeek();
 if (linkedPlace) void openLinkedPlace(linkedPlace);
 registerTools(showEvent, timeNow);
-// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on kbh.hvaskerder.dk, which it proxies.
+// Page views go to Cloudflare Web Analytics, cookieless: Cloudflare adds the beacon itself on hvaskerder.dk, which it proxies.

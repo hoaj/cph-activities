@@ -19,7 +19,7 @@ Everything that fails by itself gets an issue, and starts the routine:
 | a deployment on Railway | `failed: deployment on Railway`, label `pipeline` | `failures.yml`, from the status Railway gives GitHub | the same |
 | the website is down, or its data is 6 hours old | `website: down or not collecting` | the hourly job `website` of `drift-check.yml` | that job starts `maintainer.yml` |
 | a source or a step of the collector, twice in a row | `collector: …` | the server | the new issue itself |
-| a place without a pin on the map | `places: events without a pin`, label `pins` | the server ([Places](../server/README.md)) | the new issue itself |
+| a place without a pin on the map | `<city> places: events without a pin`, label `pins` | the server ([Places](../server/README.md)) | the new issue itself |
 | a skill's `check` (Drift, or the check failing) | `hvaskerder:…`, `check: …` | `drift-check.yml` | its job `fix`, after `maintainer/settle`, starts `maintainer.yml` |
 
 There is one `failed:` issue for each subject: another failure comments on it, and the next run that works closes it (CI's not when `browser-tests` failed: a later run may have none to run). A job that ran out of time counts as failed, though GitHub calls it cancelled. When `maintainer.yml` itself failed, the maintainer is assigned: the routine cannot start. CI on a pull request files nothing: its author sees it, and the routine fixes its own.

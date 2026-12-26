@@ -1,5 +1,5 @@
 /** Showings of one event, from several sources: grouped around a lead, which every one of them must match. */
-import { SOURCES } from "../collect/types";
+import { SOURCES, type Source } from "../collect/types";
 import { addressQuery } from "../places/query";
 import { byStart, type Point, type Row, type Showing } from "./showings";
 import { COMMON, containsWords, memo, norm, plainTitle } from "./text";
@@ -7,6 +7,11 @@ import { COMMON, containsWords, memo, norm, plainTitle } from "./text";
 /** Starting values from hoaj/hvaskerder#70, measured in #86. */
 export const LIMITS = { startMinutes: 30, pointMetres: 300, wordShare: 0.5 };
 export type Limits = typeof LIMITS;
+export interface GroupOptions {
+  limits?: Limits;
+  /** The sources in the order of who leads. */
+  lead?: readonly Source[];
+}
 
 /** The lead first. */
 export type Group = Showing[];
@@ -103,15 +108,14 @@ const identical = (a: Showing, b: Showing): boolean =>
  * with the likest title), or becomes a lead. A group takes one showing of a source, unless two are identical. Where one
  * has no start, the titles must be the same or one contain the other, and the day may hold no second start of it.
  */
-export function group(showings: Showing[], limits: Limits = LIMITS): Group[] {
+export function group(showings: Showing[], { limits = LIMITS, lead = SOURCES }: GroupOptions = {}): Group[] {
   const groups: Group[] = [];
   /** The only start that day for this title at this place, within the limit. */
   const oneStart = (p: Placed): boolean => {
     const at = showings.filter((s) => s.start && alike(p, s.row, { ...limits, wordShare: 1 })).map((s) => minutes(s.start!));
     return at.length > 0 && Math.max(...at) - Math.min(...at) <= limits.startMinutes;
   };
-  // in the order of who leads
-  for (const source of SOURCES) {
+  for (const source of lead) {
     const unique: Showing[][] = [];
     const own = showings.filter((s) => s.row.source === source).sort((a, b) => byStart(a, b) || key(a).localeCompare(key(b)));
     for (const s of own) {

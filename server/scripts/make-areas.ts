@@ -1,4 +1,4 @@
-// Remakes server/data/areas.geojson (full, for placing events) and areas-simple.geojson (10 m, for the browser):
+// Remakes server/cities/kbh/areas.geojson (full, for placing events) and areas-simple.geojson (10 m, for the browser):
 // Copenhagen's ten districts, with Nordhavn (a district quarter, postcode 2150) cut out of Østerbro as its own, and
 // Frederiksberg, from Københavns Kommune's open WFS (hoaj/hvaskerder#67). In the order of their postcodes.
 //   bun server/scripts/make-areas.ts
@@ -23,7 +23,7 @@ type Ring = [number, number][];
 type Feature = { type: "Feature"; properties: Record<string, unknown>; geometry: { type: "Polygon"; coordinates: Ring[] } | { type: "MultiPolygon"; coordinates: Ring[][] } };
 
 const tmp = mkdtempSync(join(tmpdir(), "make-areas-"));
-const data = join(import.meta.dir, "..", "data");
+const data = join(import.meta.dir, "..", "cities", "kbh");
 
 async function layer(query: string): Promise<{ features: Feature[]; [k: string]: unknown }> {
   const r = await fetch(`${WFS}&${query}`);

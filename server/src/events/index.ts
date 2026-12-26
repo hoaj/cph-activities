@@ -1,7 +1,7 @@
 /** Rows of any sources and dates -> the events of one day (hoaj/hvaskerder#70). Pure: no I/O. */
 import { cleanText } from "../collect/normalise";
 import type { Source } from "../collect/types";
-import { group, LIMITS, type Group, type Limits } from "./merge";
+import { group, type Group, type GroupOptions } from "./merge";
 import { inScope } from "./scope";
 import { byStart, showings, type Point, type Row, type Showing } from "./showings";
 import { endText, plainTitle, saysCancelled, saysSoldOut } from "./text";
@@ -119,9 +119,9 @@ const cancelled = (g: Group): boolean =>
   [...new Set(g.map((s) => s.row.source))].some((source) => g.filter((s) => s.row.source === source).every((s) => isCancelled(s.row)));
 
 /** Sorted by start; events with no start last. Hand in the next date's rows too: the day ends at 05:00 there. */
-export function toEvents(rows: Row[], day: string, limits: Limits = LIMITS): Event[] {
+export function toEvents(rows: Row[], day: string, o: GroupOptions = {}): Event[] {
   const today = rows.flatMap(showings).filter((s) => s.day === day);
-  return group(today, limits)
+  return group(today, o)
     .filter((g) => g.some((s) => inScope(s.row)) && !cancelled(g) && !g.every(assumed))
     .map(toEvent)
     .sort((a, b) => byStart(a, b) || a.title.localeCompare(b.title, "da"));

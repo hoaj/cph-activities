@@ -45,7 +45,7 @@ const patch = { action: "bump", level: "patch" } as const;
 test("nothing changed since the release, or only what no release holds: none", () => {
   expect(after([])).toEqual(none);
   expect(after(["tests/x.test.ts", "tests/.hidden", "scripts/a/områder.ts", "skills/a/cli/tests/fixtures/x.html", ".github/workflows/ci.yml", ".github/workflows/drift-check.yml", ".github/workflows/shop-ci.yml"])).toEqual(none);
-  expect(after(["server/src/app.ts", "server/data/områder.json", "GLOSSARY.md", "README.md"])).toEqual(none);
+  expect(after(["server/src/app.ts", "server/cities/kbh/områder.json", "GLOSSARY.md", "README.md"])).toEqual(none);
 });
 
 test("one other file, or one that only looks alike: a patch", () => {
