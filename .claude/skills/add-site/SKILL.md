@@ -27,7 +27,7 @@ One CLI reads one website for every city, so a new one is the last resort. Look 
 
 A CLI for one that fits none of these can still start from a skill with the same kind of calendar: `git grep -l 'tribe/events' -- 'skills/*/cli/src/operations'` finds those that read The Events Calendar (WordPress), for instance.
 
-Done when you can say which of them you looked at and why none fits, or the source is added through one: then go to step 5.
+Done when you can say which of them you looked at and why none fits, or one fits: then its numbers for the city are step 2's, and once the user has said yes to them, go on at step 5.
 
 ## 2. Coverage
 

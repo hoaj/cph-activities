@@ -138,8 +138,8 @@ const r = await fetchDay("kultunaut", "2026-11-28", { deps: { stateRoot: "/data"
 
 One CLI serves every city. A city has one short name, the word in its address: `kbh`, `svendborg`.
 
-- **[`skills/cities.ts`](../skills/cities.ts)** says what a city is: its name, municipalities, postcodes and centre. The CLIs and the server read the same.
-- **`--city <city>`** is the flag of every CLI whose website covers more than one city, Copenhagen when nobody names one. What the website itself calls the city (KultuNaut's `Svendborg-storkommune`), or has for it (its own page, its accounts), is a table in that skill. A CLI of one city's own website, such as VEGA's, has no such flag. `fetchDay` adds the flag to the commands that have it.
+- **[`skills/cities.ts`](../skills/cities.ts)** says what a city is: its name, municipalities, postcodes and centre. The CLIs and the server take it from there.
+- **`--city <city>`** is the flag of a CLI whose website covers more than one city (one that lacks it still gets it, when a second city needs it), Copenhagen when nobody names one. What the website itself calls the city (KultuNaut's `Svendborg-storkommune`), or has for it (its own page, its accounts), is a table in that skill. A CLI of one city's own website, such as VEGA's, has no such flag. `fetchDay` adds the flag to the commands that have it.
 - **`server/cities/<city>/`** is what the website has for the city: `sources.ts`, its sources in the order of who leads, and `facebook-pages.json`, the pages to follow.
 
 What is still Copenhagen's alone: the page, the map, the geocoder, the analysis's prompt, and the collector, which reads `kbh` and knows only the sources Copenhagen has (`Source`).

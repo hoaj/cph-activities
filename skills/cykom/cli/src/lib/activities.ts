@@ -1,4 +1,5 @@
-// Pure helpers for CYKOM's activities: which cards are in Copenhagen, their day, the meeting point and the rows.
+// Pure helpers for CYKOM's activities: which cards are in the city, their day, the meeting point and the rows.
+import { inCity, type CityId } from "../../../../cities";
 
 export const ORIGIN = "https://explore.cykom.com";
 export const ZONE = "Europe/Copenhagen";
@@ -68,15 +69,17 @@ export const placeOf = (meta: readonly string[]): string | null => {
 };
 
 /**
- * Whether the site's place is in Copenhagen or Frederiksberg. CYKOM names a place by its city, a postcode and city,
+ * Whether the site's place is in the city. CYKOM names a place by its city, a postcode and city,
  * or a district: the Copenhagen listing leaves out the districts' activities, so the whole list is read and kept by this.
  * A place it names otherwise (a street abroad, "2801 Alaskan Wy") is left out; one it does not name is read from the page.
  */
-const COPENHAGEN =
-  /(?<!\p{L})(?:københavn|kobenhavn|kbh|copenhagen|frederiksberg|vesterbro|kongens enghave|nørrebro|nordvest|østerbro|amager|islands brygge|sundby|valby|vanløse|brønshøj|husum|bispebjerg|indre by|christianshavn|refshaleøen|nordhavn|sydhavn|ørestad(?:en)?)(?!\p{L})/iu;
-/** A Copenhagen or Frederiksberg postcode first, with no number or street after it: "2200 N", "1653 København". */
-const POSTCODE = /^(1\d{3}|2[0-4]\d{2}|2500|2700|2720)(?:\s+\p{L}{1,3}\.?|\s+(?:København|Frederiksberg|Valby|Vanløse|Brønshøj)\b.*)?$/iu;
-export const inCopenhagen = (place: string | null | undefined): boolean => !!place && (COPENHAGEN.test(place) || POSTCODE.test(place.trim()));
+const NAMES: Record<CityId, RegExp> = {
+  kbh: /(?<!\p{L})(?:københavn|kobenhavn|kbh|copenhagen|frederiksberg|vesterbro|kongens enghave|nørrebro|nordvest|østerbro|amager|islands brygge|sundby|valby|vanløse|brønshøj|husum|bispebjerg|indre by|christianshavn|refshaleøen|nordhavn|sydhavn|ørestad(?:en)?)(?!\p{L})/iu,
+  svendborg: /(?<!\p{L})(?:svendborg|thurø|tåsinge|troense|vester skerninge|ollerup|stenstrup|skårup|vejstrup|oure|gudme|gudbjerg|hesselager|lundeborg)(?!\p{L})/iu,
+};
+/** A postcode alone, or with a district's letters after it ("2200 N"): with a street or an unknown town it is no Danish one. */
+const POSTCODE = /^(\d{4})(?:\s+\p{L}{1,3}\.?)?$/iu;
+export const isIn = (city: CityId, place: string | null | undefined): boolean => !!place && (NAMES[city].test(place) || inCity(city, POSTCODE.exec(place.trim())?.[1]) === true);
 
 /** Minutes of an ISO 8601 duration such as `PT2H20M`; null when it is none. */
 export function minutesOf(duration: string | null | undefined): number | null {
@@ -145,7 +148,7 @@ const tail = (url: string | null | undefined): string | null => url?.split("/").
 const clean = (s: string | null | undefined): string | null => s?.replace(/\s+/g, " ").trim() || null;
 
 /** One row from an activity's page and its card; null when the page's start is no instant. */
-export function toRow(slug: string, page: Page, card: Card) {
+export function toRow(slug: string, page: Page, card: Card, city: CityId) {
   const at = copenhagenOf(page.startDate);
   if (!at) return null;
   const meeting = meetingPoint(page.description);
@@ -161,7 +164,7 @@ export function toRow(slug: string, page: Page, card: Card) {
     endTime: endOf(at.time, minutesOf(page.duration)),
     venue: meeting?.venue ?? organiser,
     address: meeting?.address ?? null,
-    area: "kbh",
+    area: city,
     place: clean(page.location?.address?.addressLocality) ?? clean(page.location?.name) ?? placeOf(card.meta),
     organiser,
     categories: card.pills.map((p) => p.trim()).filter(Boolean),

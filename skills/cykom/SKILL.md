@@ -16,7 +16,7 @@ description: "Use when the user asks for run clubs, social runs, group rides or 
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `cykom event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--include-cancelled]` also activities CYKOM marks as cancelled or postponed<br>`[--limit <n>]` most activities to return (default 40) | Public CYKOM activities in Copenhagen and Frederiksberg on a day or period, soonest first: free drop-in run-club runs, rides and other group activities, with start and end, meeting point when the text names one, organiser, capacity, state and the activity's page |
+| `cykom event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--include-cancelled]` also activities CYKOM marks as cancelled or postponed<br>`[--city <kbh\|svendborg>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--limit <n>]` most activities to return (default 40) | Public CYKOM activities in Copenhagen and Frederiksberg, or in another city with --city, on a day or period, soonest first: free drop-in run-club runs, rides and other group activities, with start and end, meeting point when the text names one, organiser, capacity, state and the activity's page |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -46,7 +46,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Signing up for an activity: that is in CYKOM's app. Give the user `url`.
-- Activities outside Copenhagen and Frederiksberg (Lyngby, Gentofte, other cities): left out.
+- Activities outside the city (for Copenhagen Lyngby, Gentofte and the rest of the world): left out. `--city svendborg` is answered from the same list, which had none there on 2026-12-26.
 - Communities, missions and members: not read.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.

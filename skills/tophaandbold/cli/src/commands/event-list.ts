@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import getMatch from "../operations/getMatch";
 import listMatches from "../operations/listMatches";
@@ -29,12 +30,13 @@ const row = z.object({
 export default defineCommand({
   name: "event list",
   summary:
-    "Top handball in Copenhagen on a day or period, soonest first: the league home matches of København Håndbold (women, Kvindeligaen, Frederiksberg-Hallerne) and Ajax København (women, 1. division, Bavnehøj Arena), with opponent, start, hall, league and round, and the club's ticket shop when it has one",
+    "Top handball in Copenhagen on a day or period, soonest first: the league home matches of København Håndbold (women, Kvindeligaen, Frederiksberg-Hallerne) and Ajax København (women, 1. division, Bavnehøj Arena); or in another city with --city (Svendborg: GOG, men, Herreligaen, Arena Svendborg, and GOG Dame Elite, women, 1. division, in Gudme); with opponent, start, hall, league and round, and the club's ticket shop when it has one",
   args: z.object({
     from: isoDate.optional().describe("first date a match is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date a match is on, YYYY-MM-DD (default: the same as --from)"),
     query: z.string().optional().describe("words that must all be in the title, the league or the hall (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also matches the site marks as called off or postponed"),
+    city: z.enum(citiesOf(CLUBS)).default("kbh").describe(CITY_HELP),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most matches to return (default 40)"),
   }),
   uses: [listMatches, getMatch],
@@ -48,8 +50,8 @@ export default defineCommand({
     const rows: Row[] = [];
     const elsewhere: string[] = [];
     let unreadable = 0;
-    for (const { league, team, ticketUrl } of CLUBS) {
-      const page = await call(listMatches, { league, team });
+    for (const club of CLUBS[args.city]!) {
+      const page = await call(listMatches, { league: club.league, team: club.team });
       for (const entry of page.matches) {
         // An entry dated outside the period says nothing about it.
         const date = startOf(entry.start)?.date;
@@ -57,7 +59,7 @@ export default defineCommand({
         if (entry.teams[0] && entry.teams[0] !== page.club) continue;
         const match = toMatch(entry);
         // The list names no hall, and a home match may be played out of town: a request per match of the period.
-        const r = match && toRow(match, await call(getMatch, { id: match.id }), ticketUrl);
+        const r = match && toRow(match, await call(getMatch, { id: match.id }), club, args.city);
         if (!r) unreadable++;
         else if (r === "elsewhere") elsewhere.push(`${match!.date} ${match!.title}`);
         else if ((args.includeCancelled || !r.cancelled) && words.every((w) => fold(`${r.title} ${r.description} ${r.venue}`).includes(w))) rows.push(r);

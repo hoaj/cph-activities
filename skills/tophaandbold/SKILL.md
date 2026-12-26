@@ -1,6 +1,6 @@
 ---
 name: tophaandbold
-description: "Use when the user asks for a handball match in Copenhagen, live elite women's sport in a hall, or when København Håndbold (Kvindeligaen, Frederiksberg-Hallerne) or Ajax København (1. division, Bavnehøj Arena) plays at home, on a day, a weekend or in a period. Reads the match programme of Danish top handball on tophaandbold.dk: opponent, start, hall, league and round, and København Håndbold's ticket shop. Read only."
+description: "Use when the user asks for a handball match in Copenhagen or Svendborg, live elite women's sport in a hall, or when København Håndbold (Kvindeligaen, Frederiksberg-Hallerne) or Ajax København (1. division, Bavnehøj Arena), or in Svendborg (`--city svendborg`) GOG (Herreligaen, Arena Svendborg) or GOG Dame Elite (1. division, Gudme), plays at home, on a day, a weekend or in a period. Reads the match programme of Danish top handball on tophaandbold.dk: opponent, start, hall, league and round, and the club's ticket shop when it has one. Read only."
 ---
 <!-- version: 0.74.5 -->
 
@@ -16,7 +16,7 @@ description: "Use when the user asks for a handball match in Copenhagen, live el
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `tophaandbold event list` | `[--from <from>]` first date a match is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date a match is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the league or the hall (any case, accents ignored)<br>`[--include-cancelled]` also matches the site marks as called off or postponed<br>`[--limit <n>]` most matches to return (default 40) | Top handball in Copenhagen on a day or period, soonest first: the league home matches of København Håndbold (women, Kvindeligaen, Frederiksberg-Hallerne) and Ajax København (women, 1. division, Bavnehøj Arena), with opponent, start, hall, league and round, and the club's ticket shop when it has one |
+| `tophaandbold event list` | `[--from <from>]` first date a match is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date a match is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the league or the hall (any case, accents ignored)<br>`[--include-cancelled]` also matches the site marks as called off or postponed<br>`[--city <kbh\|svendborg>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--limit <n>]` most matches to return (default 40) | Top handball in Copenhagen on a day or period, soonest first: the league home matches of København Håndbold (women, Kvindeligaen, Frederiksberg-Hallerne) and Ajax København (women, 1. division, Bavnehøj Arena); or in another city with --city (Svendborg: GOG, men, Herreligaen, Arena Svendborg, and GOG Dame Elite, women, 1. division, in Gudme); with opponent, start, hall, league and round, and the club's ticket shop when it has one |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -27,9 +27,9 @@ Run the command the user's question needs. There is no setup step; recover only 
 
 Source: **Tophåndbold** (https://tophaandbold.dk), the site of the Danish top handball leagues. Name it when you present a row, and give the row's `ticketUrl` when it has one, else its `url`. One run reads each club's season (two pages) and one document per home match in the period, which names the hall.
 
-- Only **home matches of two clubs** are here: København Håndbold (women, Kvindeligaen) and Ajax København (women, 1. division), as `<home> – <away>`. The season runs from late August to spring, with a break over Christmas; each club has a few home matches a month. Cup matches and training matches are not in the programme.
-- **The hall:** `venue` is Frederiksberg-Hallerne or Bavnehøj Arena. A home match moved to any other hall is left out, since those have been out of town (Greve); `elsewhere` names them (day and teams).
-- **Prices:** the site gives none, so `priceDKK` and `priceText` are null. København Håndbold sells a ticket per match in its own shop (`ticketUrl`; `free` is false), so a season card is not needed. Ajax København publishes no price: `free` is null, so say that the entrance is not known, never that it is free.
+- Only **home matches of two clubs a city** are here: København Håndbold (women, Kvindeligaen) and Ajax København (women, 1. division), and with `--city svendborg` GOG (men, Herreligaen) and GOG Dame Elite (women, 1. division), as `<home> – <away>`. The season runs from late August to spring, with a break over Christmas; each club has a few home matches a month. Cup matches, training matches and GOG's European matches are not in the programme.
+- **The hall:** `venue` is Frederiksberg-Hallerne or Bavnehøj Arena; in Svendborg, Arena Svendborg (GOG) or Phønix Tag Arena in Gudme (GOG Dame Elite). A home match moved to any other hall is left out, since those have been out of town (Greve); `elsewhere` names them (day and teams).
+- **Prices:** the site gives none, so `priceDKK` and `priceText` are null. København Håndbold and GOG sell a ticket per match in their own shops (`ticketUrl`; `free` is false), so a season card is not needed. Ajax København and GOG Dame Elite publish no price: `free` is null, so say that the entrance is not known, never that it is free.
 - `soldOut` is always null: the site does not say.
 - `time` is the league's. TV may move a match, and the club's shop can show another day for a while: tell the user to check the ticket.
 - `endTime` is null: a match takes about an hour and a half.
@@ -60,7 +60,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 ## When NOT to use
 
 - Buying tickets: never. Give the user the `ticketUrl`, which the user opens.
-- Other matches: football at Parken is `parken event list`; away matches, other clubs, men's handball, results and tables are on https://tophaandbold.dk, which the user opens.
+- Other matches: football at Parken is `parken event list`; away matches, other clubs, men's handball in Copenhagen, results and tables are on https://tophaandbold.dk, which the user opens.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->

@@ -1,6 +1,6 @@
 ---
 name: yogo
-description: "Use when the user asks for a saunagus (a guided sauna session) in Copenhagen with a single ticket, or what is on at Butchers Heat (Margretheholm Havn, Amager), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn, Vanløse), Sauna Yard (Otto Busses Vej), Sauna Club Sydhavn or Analog Sauna (Nordhavn) on a day, a weekend or in a period. Reads the public schedule of YOGO, the booking system the seven studios sell their sessions through: each session with start, end, the ticket price and whether it is sold out. Read only."
+description: "Use when the user asks for a saunagus (a guided sauna session) in Copenhagen with a single ticket, or what is on at Butchers Heat (Margretheholm Havn, Amager), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn, Vanløse), Sauna Yard (Otto Busses Vej), Sauna Club Sydhavn or Analog Sauna (Nordhavn), or in Svendborg (`--city svendborg`) at Ø Sauna, on a day, a weekend or in a period. Reads the public schedule of YOGO, the booking system the studios sell their sessions through: each session with start, end, the ticket price and whether it is sold out. Read only."
 ---
 <!-- version: 0.74.5 -->
 
@@ -16,7 +16,7 @@ description: "Use when the user asks for a saunagus (a guided sauna session) in 
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `yogo event list` | `[--from <from>]` first date a session is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date a session is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title or the text (any case, accents ignored)<br>`[--include-cancelled]` also sessions the studio has cancelled<br>`[--limit <n>]` most sessions to return (default 40) | Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej), Sauna Club Sydhavn and Analog Sauna (Nordhavn): each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book |
+| `yogo event list` | `[--from <from>]` first date a session is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date a session is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title or the text (any case, accents ignored)<br>`[--include-cancelled]` also sessions the studio has cancelled<br>`[--city <kbh\|svendborg>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--limit <n>]` most sessions to return (default 40) | Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej), Sauna Club Sydhavn and Analog Sauna (Nordhavn), or in another city with --city (Svendborg: Ø Sauna at the harbour): each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -25,7 +25,7 @@ Run the command the user's question needs. There is no setup step; recover only 
 
 ## Reading the rows
 
-Source: **YOGO**, the booking of seven sauna studios in Copenhagen; name the studio (`venue`) when you present a row, and give its `ticketUrl`, the studio's booking app, where the user books. One run asks YOGO for each studio's schedule in the period, and for its tickets when it has a session there: fourteen requests at most.
+Source: **YOGO**, the booking of seven sauna studios in Copenhagen and, with `--city svendborg`, of Ø Sauna in Svendborg; name the studio (`venue`) when you present a row, and give its `ticketUrl`, the studio's booking app, where the user books. One run asks YOGO for each studio's schedule in the period, and for its tickets when it has a session there: fourteen requests at most.
 
 | Studio (`venue`) | Where | Sessions |
 |---|---|---|
@@ -36,6 +36,7 @@ Source: **YOGO**, the booking of seven sauna studios in Copenhagen; name the stu
 | Sauna Yard | Otto Busses Vej 7X, 2450 København SV | Calm Gus and Flow Gus, three rounds in 60 minutes; its open sauna (a slot every hour) is left out |
 | Sauna Club Sydhavn | Christian Langes Plads 7, 2450 København SV | Saunagus of about 75 minutes, three or four rounds, named by the mood (Calm reset, Relax, Heat Of Love), now and then after a run |
 | Analog Sauna | Færgehavnsvej 35, 2150 Nordhavn | Saunagus & koldtvandskar, three rounds in about an hour with cold tubs between them |
+| Ø Sauna (`--city svendborg`) | Østre Havnevej 16, 5700 Svendborg | Saunagus of 75 minutes, three rounds with cold tubs between them |
 
 - **Each session is a row**: three gus an evening are three rows. Give the user one line with the starts.
 - **Only what anyone can buy a ticket for:** a session is a row only when the studio sells a single ticket for it (a pass for one session, at a price). What only a membership or a punch card books, private events and private teams (`PRIVATE EVENT`, `Privat hold`, or no seats for the public), livestreams, and a Butchers Heat session in a room that is not at Margretheholm (its SaunaTruck or sauna tent popping up elsewhere; the place is not in the schedule) are left out.
@@ -71,7 +72,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 - Booking a session, buying a ticket, a punch card or a membership: never. Give the user the `ticketUrl`; they book in the studio's app.
 - Memberships, members' sessions, private events and renting a sauna: the CLI lists only sessions with a single ticket.
 - Other saunas: `sjaellandsgadebad event list` (Sjællandsgade Bad) or `rort event list` (Rört).
-- Other studios that book through YOGO (yoga, fitness, other saunas): the CLI reads only the three in the table.
+- Other studios that book through YOGO (yoga, fitness, other saunas): the CLI reads only the ones in the table.
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->

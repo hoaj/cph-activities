@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { citiesOf, CITY_HELP } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listClasses from "../operations/listClasses";
 import listClassPassTypes from "../operations/listClassPassTypes";
@@ -29,12 +30,13 @@ const row = z.object({
 export default defineCommand({
   name: "event list",
   summary:
-    "Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej), Sauna Club Sydhavn and Analog Sauna (Nordhavn): each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book",
+    "Saunagus with a single ticket in Copenhagen on a day or period, soonest first, from the YOGO booking of Butchers Heat (Margretheholm Havn), Sidste Mole (Sydhavn), Hitaya Sauna (Sluseholmen), Innercise (Sydhavn and Vanløse), Sauna Yard (Otto Busses Vej), Sauna Club Sydhavn and Analog Sauna (Nordhavn), or in another city with --city (Svendborg: Ø Sauna at the harbour): each session with start, end, the ticket price and whether it is sold out; not private events or what only members can book",
   args: z.object({
     from: isoDate.optional().describe("first date a session is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date a session is on, YYYY-MM-DD (default: the same as --from)"),
     query: z.string().optional().describe("words that must all be in the title or the text (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also sessions the studio has cancelled"),
+    city: z.enum(citiesOf(STUDIOS)).default("kbh").describe(CITY_HELP),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most sessions to return (default 40)"),
   }),
   uses: [listClasses, listClassPassTypes],
@@ -45,7 +47,7 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
     const answers: StudioAnswer[] = [];
-    for (const studio of STUDIOS) {
+    for (const studio of STUDIOS[args.city]!) {
       // The next address of the same studio: its answer is here already.
       const last = answers.at(-1);
       if (last?.studio.client === studio.client) {
@@ -57,6 +59,6 @@ export default defineCommand({
       const passes = classes.length > 0 ? await call(listClassPassTypes, { client: studio.client }) : [];
       answers.push({ studio, classes, passes });
     }
-    return selectEvents(answers, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit });
+    return selectEvents(answers, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, city: args.city, limit: args.limit });
   },
 });

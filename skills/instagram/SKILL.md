@@ -16,7 +16,7 @@ description: "Use when the user asks what is on at Rain Dogs, Ingolfs Kaffebar, 
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `instagram event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events that their post says are cancelled<br>`[--limit <n>]` most events to return (default 40) | Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, Broens Gadekøkken, the clubs Jolene and Baggen, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post |
+| `instagram event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events that their post says are cancelled<br>`[--city <kbh>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--limit <n>]` most events to return (default 40) | Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, Broens Gadekøkken, the clubs Jolene and Baggen, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -35,7 +35,7 @@ Run the command the user's question needs. Recover only on failure.
 - `account` is the place's Instagram account, or the one that posted.
 - **Left out:** an event on more than 3 dates, and posts more than 45 days old.
 - `complete: false`: a post or an account could not be read this time; an account's events stay from its last reading for three days.
-- The accounts are chosen by hand in `cli/src/lib/accounts.ts`: another one is a feature request.
+- The accounts are chosen by hand in `cli/src/lib/accounts.ts`, by city: another one is a feature request. Only Copenhagen has any, so `--city` takes only `kbh`.
 
 ## When it fails
 

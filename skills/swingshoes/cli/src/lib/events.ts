@@ -1,4 +1,5 @@
 // Pure helpers that turn an event in SwingShoes' calendar into the command's row.
+import { inCity, type CityId } from "../../../../cities";
 
 type Text = string | null | undefined;
 export type Entry = {
@@ -33,7 +34,7 @@ export type Row = {
   venue: string;
   address: string;
   point: { lat: number; lng: number } | null;
-  area: "kbh";
+  area: CityId;
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -111,15 +112,17 @@ export function priceOf(fee: Text): Pick<Row, "priceDKK" | "free" | "priceText">
 
 /** The postcode in an address: `Vibevej 20, 1. tv, 2400 København` is 2400. */
 const postcodeOf = (address: Text) => Number(/(?<!\d)(\d{4})\s+(?=\p{L})/u.exec(address ?? "")?.[1]) || null;
-/** Københavns and Frederiksberg Kommune. */
-const inside = (postcode: number) => (postcode >= 1000 && postcode <= 2450) || [2500, 2700, 2720].includes(postcode);
-/** Further out than either kommune reaches, for a venue whose address has no postcode. */
-const farOut = (p: { lat: number; lng: number }) => p.lat < 55.61 || p.lat > 55.735 || p.lng < 12.45 || p.lng > 12.66;
+/** A box around each city's municipalities: a venue whose address has no postcode is outside when its point is. */
+const BOX: Record<CityId, { lat: [number, number]; lng: [number, number] }> = {
+  kbh: { lat: [55.61, 55.735], lng: [12.45, 12.66] },
+  svendborg: { lat: [54.93, 55.23], lng: [10.35, 10.87] },
+};
+const farOut = (city: CityId, p: { lat: number; lng: number }) => p.lat < BOX[city].lat[0] || p.lat > BOX[city].lat[1] || p.lng < BOX[city].lng[0] || p.lng > BOX[city].lng[1];
 
-export type Place = { venue: string; address: string; point: Row["point"]; area: "kbh" | "outside" };
+export type Place = { venue: string; address: string; point: Row["point"]; area: CityId | "outside" };
 
 /** Where an event is: its venue and the address beside it, or the address the organiser wrote as the venue. Null when that says too little. */
-export function placeOf(e: Pick<Entry, "venue" | "lat" | "lng">, listed: Text): Place | null {
+export function placeOf(e: Pick<Entry, "venue" | "lat" | "lng">, listed: Text, city: CityId = "kbh"): Place | null {
   const text = plain(e.venue) ?? "";
   const point = e.lat && e.lng ? { lat: e.lat, lng: e.lng } : null;
   let venue = text;
@@ -131,8 +134,8 @@ export function placeOf(e: Pick<Entry, "venue" | "lat" | "lng">, listed: Text): 
     [venue, address] = m ? [m[1]!, m[2]!] : [own, own];
   }
   const postcode = postcodeOf(address);
-  if (postcode ? !inside(postcode) : point && farOut(point)) return { venue, address: address ?? "", point, area: "outside" };
-  return postcode && address && venue ? { venue, address, point, area: "kbh" } : null;
+  if (postcode ? !inCity(city, postcode) : point && farOut(city, point)) return { venue, address: address ?? "", point, area: "outside" };
+  return postcode && address && venue ? { venue, address, point, area: city } : null;
 }
 
 // The associations' own meetings.
@@ -147,10 +150,10 @@ export function leftOut(e: Entry): boolean {
   return MEMBERS.test(`${e.title}\n${e.fee}\n${e.comment ?? ""}`);
 }
 
-/** One event as a row, "outside" for one beyond the two kommuner; null for one with no readable date, title or place, which the command counts as unreadable. */
-export function toRow(e: Entry, address: Text): Row | "outside" | null {
+/** One event as a row, "outside" for one beyond the city; null for one with no readable date, title or place, which the command counts as unreadable. */
+export function toRow(e: Entry, address: Text, city: CityId): Row | "outside" | null {
   const { title, soldOut, cancelled } = statusOf(plain(e.title) ?? "");
-  const place = placeOf(e, address);
+  const place = placeOf(e, address, city);
   if (place?.area === "outside") return "outside";
   if (!title || !isRealDate(e.date) || !e.url.startsWith("https://") || !place) return null;
   return {
@@ -162,7 +165,7 @@ export function toRow(e: Entry, address: Text): Row | "outside" | null {
     date: e.date,
     ...hoursOf(e.when),
     ...place,
-    area: "kbh",
+    area: city,
     ...priceOf(e.fee),
     soldOut,
     cancelled: cancelled || e.cancelled,
@@ -186,7 +189,7 @@ export function sameEvent(a: Row, b: Row): boolean {
   return a.endTime === b.endTime && (x.includes(y) || y.includes(x)) && a.genres.some((g) => b.genres.includes(g));
 }
 
-export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; limit: number };
+export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; city: CityId; limit: number };
 
 export function selectEvents(entries: readonly Entry[], addresses: readonly Address[], sel: Selection) {
   const words = fold(sel.query ?? "").split(/\s+/).filter(Boolean);
@@ -197,7 +200,7 @@ export function selectEvents(entries: readonly Entry[], addresses: readonly Addr
   for (const entry of [...entries].sort((a, b) => a.id - b.id)) {
     // An entry dated outside the period says nothing about it.
     if ((isRealDate(entry.date) && (entry.date < sel.from || entry.date > sel.to)) || leftOut(entry)) continue;
-    const row = toRow(entry, addressOf.get(String(entry.id)));
+    const row = toRow(entry, addressOf.get(String(entry.id)), sel.city);
     if (!row) unreadable++;
     if (!row || row === "outside" || rows.some((r) => sameEvent(r, row))) continue;
     rows.push(row);
