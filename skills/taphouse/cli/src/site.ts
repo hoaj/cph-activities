@@ -8,7 +8,7 @@ export default defineSite({
   skill: "taphouse",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   origin: "https://taphouse.dk",
   graphqlPath: "/graphql",
   auth: "none" as Auth,

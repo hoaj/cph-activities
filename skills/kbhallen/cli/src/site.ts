@@ -8,7 +8,7 @@ export default defineSite({
   skill: "kbhallen",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   origin: "https://kbhallen.dk",
   graphqlPath: "/graphql",
   auth: "none" as Auth,
@@ -17,9 +17,6 @@ export default defineSite({
   dailyCheck: true,
   // A server-rendered ProcessWire page, read through an HTML Operation (operations/); no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
-  // Not a sign-in page: kbhallen.dk's host shows some addresses its "One moment, please..." page (HTTP 200) instead of every
-  // page (measured from GitHub's machines 2026-12-25). It passes with time as a sign-in wall does, so it is no Drift.
-  signInWall: { selector: "#outer-container > #container > .throbber" },
   // It says what it is, to a site that asks for nothing else.
   headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.

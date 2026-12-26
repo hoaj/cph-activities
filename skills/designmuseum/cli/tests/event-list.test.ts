@@ -235,10 +235,10 @@ test("helpers", () => {
   expect([isForMembers("Årskortholdere: 50 kroner med årskort"), isForMembers("ONLY WITH ANNUAL PASS: Bring a friend")]).toEqual([false, true]);
 });
 
-test("the host's \"One moment, please...\" page is a wall that passes with time, never Drift (#412)", async () => {
+test("the host's \"One moment, please...\" page is Imunify360 refusing the address, never Drift (#412)", async () => {
   const wall = `<!DOCTYPE html><html lang="en"><head><title>One moment, please...</title></head><body><div id="outer-container"><div id="container"><div class="throbber"><svg class="spinner"></svg></div><div id="text">Please wait while your request is being verified...</div></div></div></body></html>`;
   for (const op of [listEvents, listEnglishEvents]) {
     const e = await failure(new Client(site, makeDeps(fakeFetch(() => html(wall)).fetch, home.dir).deps, { confirm: false }).call(op, {}));
-    expect([op.name, e.kind, e.details.blocked]).toEqual([op.name, "network", "sign-in-wall"]);
+    expect([op.name, e.kind, e.details.blocked]).toEqual([op.name, "network", "imunify360"]);
   }
 });

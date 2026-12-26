@@ -18,7 +18,7 @@ const site: Site = defineSite({
   skill: "billetto",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   origin: "https://yneuy03z8q-dsn.algolia.net",
   graphqlPath: "/graphql",
   auth: "none" as Auth,
