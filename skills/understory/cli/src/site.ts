@@ -9,7 +9,7 @@ export default defineSite({
   skill: "understory",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   origin: "https://bfui7akuui.execute-api.eu-west-1.amazonaws.com",
   graphqlPath: "/graphql",
   auth: "none" as Auth,

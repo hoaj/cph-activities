@@ -9,7 +9,7 @@ export default defineSite({
   skill: "teaterbilletter",
   repo: "hoaj/cph-activities",
   version: "0.74.5",
-  generatedWith: "0.35.3",
+  generatedWith: "0.35.6",
   // The apex answers; www redirects every request to it, which the runtime reads as Drift.
   origin: "https://teaterbilletter.dk",
   graphqlPath: "/graphql",
