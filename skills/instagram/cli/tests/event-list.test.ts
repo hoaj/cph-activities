@@ -77,6 +77,13 @@ describe("event list", () => {
     expect(asked).toEqual([{ text: "text of B2", pictures: 3 }]);
   });
 
+  test("a later slide that cannot be had does not cost the post", async () => {
+    posts("broensstreetfood", post("B3", { images: [`${env.LLM_BASE_URL}/poster.jpg`, "http://127.0.0.1:1/gone.jpg"] }));
+    answers["text of B3"] = [event()];
+    expect(await run()).toMatchObject({ total: 1, complete: true });
+    expect(asked).toEqual([{ text: "text of B3", pictures: 1 }]);
+  });
+
   test("Broens Gadekøkken's run, whose start only the month's programme picture gives, is at Broens", async () => {
     posts("broensstreetfood", post("B1", { images: [`${env.LLM_BASE_URL}/poster.jpg`] }));
     answers["text of B1"] = [event({ title: "Broens løbeklub", time: "18:00" })];

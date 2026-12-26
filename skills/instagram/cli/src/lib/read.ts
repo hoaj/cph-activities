@@ -101,8 +101,9 @@ export async function readEvents(llm: Llm, user: string, post: { time: string; t
   const posted = copenhagen(post.time);
   const weekday = new Date(posted).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
   const content: unknown[] = [{ type: "text", text: `Posted: ${weekday} ${posted}\nAccount: @${user}\nCalendar:\n${calendar(posted)}\nText:\n${post.text ?? ""}` }];
-  // without its pictures a post may lack its date, so one that cannot be read fails the post
-  const urls = await Promise.all(post.images.slice(0, PICTURES).map(picture));
+  // without its first picture a post may lack its date, so that one failing fails the post; a later slide is left out
+  const slides = await Promise.all(post.images.slice(0, PICTURES).map((url, i) => (i ? picture(url).catch(() => null) : picture(url))));
+  const urls = slides.filter((s) => s !== null);
   content.push(...urls.map((url) => ({ type: "image_url", image_url: { url } })));
   const res = await fetch(`${llm.baseUrl}/chat/completions`, {
     method: "POST",
