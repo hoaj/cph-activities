@@ -56,7 +56,7 @@ function rowsOf(f: Found): z.output<typeof row>[] {
 export default defineCommand({
   name: "event list",
   summary:
-    "Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, Broens Gadekøkken, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post",
+    "Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, Broens Gadekøkken, the clubs Jolene and Baggen, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post",
   args: z.object({
     from: isoDate.optional().describe("first date an event is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date an event is on, YYYY-MM-DD (default: the same as --from)"),
