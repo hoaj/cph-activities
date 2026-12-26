@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { CITIES, citiesOf, CITY_HELP, type CityId } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
+import { ACCOUNTS } from "../lib/accounts";
 import { collect, type Found } from "../lib/collect";
 import { llmFrom } from "../lib/read";
 
@@ -42,12 +44,12 @@ function textOf({ account, post, event, alone }: Found): string | null {
   return account.venue ? post.text : null;
 }
 
-function rowsOf(f: Found): z.output<typeof row>[] {
+function rowsOf(f: Found, city: CityId): z.output<typeof row>[] {
   const { event } = f;
   const free = event.free === true || event.price === 0 ? true : event.price ? false : event.free;
   const price = free ? 0 : event.price;
   return event.dates.map((date) => ({
-    id: `${f.id}-${date}`, title: event.title, date, time: event.time, endTime: event.endTime, ...placeOf(f), area: "kbh",
+    id: `${f.id}-${date}`, title: event.title, date, time: event.time, endTime: event.endTime, ...placeOf(f), area: city,
     priceDKK: price, priceText: price ? `${price} kr.` : null, free, soldOut: null, cancelled: event.cancelled || /aflyst|cancell?ed/i.test(event.title),
     url: f.post.url, account: (event.account ?? f.account.user).toLowerCase(), ticketUrl: null, description: textOf(f),
   }));
@@ -62,6 +64,7 @@ export default defineCommand({
     to: isoDate.optional().describe("last date an event is on, YYYY-MM-DD (default: the same as --from)"),
     query: z.string().optional().describe("words that must all be in the title, the venue or the text (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also events that their post says are cancelled"),
+    city: z.enum(citiesOf(ACCOUNTS)).default("kbh").describe(CITY_HELP),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
   }),
   uses: [],
@@ -73,14 +76,14 @@ export default defineCommand({
     if (to < from) inputFailure("--to is before --from.");
     const llm = llmFrom(process.env);
     if (!llm) inputFailure("LLM_API_KEY is not set, so no model can read the posts: read them yourself with `instagram-posts post list --user <account>` (https://github.com/hoaj/instagram-posts-plugin).");
-    const { found, whole, unread } = await collect(llm!, process.env, note);
+    const { found, whole, unread } = await collect(ACCOUNTS[args.city]!, llm!, process.env, note);
 
     const words = fold(args.query ?? "").split(" ").filter(Boolean);
     // a quiz on the month's poster and in a post of its own is one event: the post about it alone says most, then the newest
     const seen = new Map<string, (string | null)[]>();
     const events = [...found]
       .sort((a, b) => Number(b.alone) - Number(a.alone) || b.post.time.localeCompare(a.post.time))
-      .flatMap(rowsOf)
+      .flatMap((f) => rowsOf(f, args.city))
       .filter((r) => {
         const key = [r.date, fold(r.title), fold(r.venue ?? "")].join("\n");
         const times = seen.get(key) ?? [];
@@ -92,7 +95,7 @@ export default defineCommand({
       .filter((r) => r.date >= from && r.date <= to && (!r.cancelled || args.includeCancelled) && words.every((w) => fold(`${r.title} ${r.venue ?? ""} ${r.description ?? ""}`).includes(w)))
       .sort((a, b) => `${a.date} ${a.time ?? "99:99"} ${a.title}`.localeCompare(`${b.date} ${b.time ?? "99:99"} ${b.title}`));
     return {
-      source: "Instagram posts of places and guides in Copenhagen",
+      source: `Instagram posts of places and guides in ${args.city === "kbh" ? "Copenhagen" : CITIES[args.city].name}`,
       total: events.length,
       complete: whole && events.length <= args.limit,
       unreadable: unread,

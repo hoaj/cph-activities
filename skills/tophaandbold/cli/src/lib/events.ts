@@ -1,17 +1,30 @@
 // Pure helpers that turn a match of the league's programme, and its own document, into the command's row.
+import type { CityId } from "../../../../cities";
 
-/** A club from Københavns or Frederiksberg Kommune: the league's path, the site's number for the club, the club's own ticket shop. */
-export type Club = { league: string; team: string; ticketUrl: string | null };
-export const CLUBS: readonly Club[] = [
-  { league: "kvindeligaen", team: "16" /* København Håndbold */, ticketUrl: "https://kbhbold.eventii.dk/" },
-  { league: "1-division-kvinder", team: "45" /* Ajax København */, ticketUrl: null },
-];
+/** A club of the city: the league's path, the site's number for the club, who play, the club's own ticket shop. */
+export type Club = { league: string; team: string; players: "kvinder" | "mænd"; ticketUrl: string | null };
+export const CLUBS: Partial<Record<CityId, readonly Club[]>> = {
+  kbh: [
+    { league: "kvindeligaen", team: "16" /* København Håndbold */, players: "kvinder", ticketUrl: "https://kbhbold.eventii.dk/" },
+    { league: "1-division-kvinder", team: "45" /* Ajax København */, players: "kvinder", ticketUrl: null },
+  ],
+  svendborg: [
+    { league: "herreligaen", team: "3" /* GOG */, players: "mænd", ticketUrl: "https://gog.eventii.dk/" },
+    { league: "1-division-kvinder", team: "51" /* GOG Dame Elite */, players: "kvinder", ticketUrl: null },
+  ],
+};
 
 /** Their halls, by the site's name for them. A home match may be moved out of town (København Håndbold's to Greve): one in any other hall is left out. */
-const HALLS: readonly { is: RegExp; venue: string; address: string }[] = [
-  { is: /^frederiksberg(?: opvisning|[ -]?hal)/i, venue: "Frederiksberg-Hallerne", address: "Jens Jessens Vej 20, 2000 Frederiksberg" },
-  { is: /^bavnehøj/i, venue: "Bavnehøj Arena", address: "Enghavevej 90, 2450 København SV" },
-];
+const HALLS: Partial<Record<CityId, readonly { is: RegExp; venue: string; address: string }[]>> = {
+  kbh: [
+    { is: /^frederiksberg(?: opvisning|[ -]?hal)/i, venue: "Frederiksberg-Hallerne", address: "Jens Jessens Vej 20, 2000 Frederiksberg" },
+    { is: /^bavnehøj/i, venue: "Bavnehøj Arena", address: "Enghavevej 90, 2450 København SV" },
+  ],
+  svendborg: [
+    { is: /^arena svendborg/i, venue: "Arena Svendborg", address: "Ryttervej 70, 5700 Svendborg" },
+    { is: /^phønix tag arena/i, venue: "Phønix Tag Arena", address: "Stærkærvej 1, 5884 Gudme" },
+  ],
+};
 
 export type Entry = { start: string | null; teams: string[]; score: string | null; href: string | null };
 export type Detail = { round: number | null; league: { name: string }; bracket: { name: string | null } | null; arena: { name: string | null } | null; status: string | null };
@@ -25,7 +38,7 @@ export type Row = {
   endTime: null;
   venue: string;
   address: string;
-  area: "kbh";
+  area: CityId;
   priceDKK: null;
   free: false | null;
   priceText: null;
@@ -65,10 +78,10 @@ export function toMatch(e: Entry): Match | null {
 const OFF = /aflys|udsat|udsæt|cancel|postpone/i;
 
 /** A match as a row; "elsewhere" for one in a hall that is not the clubs' own, null for one whose hall is not given. */
-export function toRow(m: Match, d: Detail, ticketUrl: string | null): Row | "elsewhere" | null {
+export function toRow(m: Match, d: Detail, { players, ticketUrl }: Club, city: CityId): Row | "elsewhere" | null {
   const arena = d.arena?.name?.trim();
   if (!arena) return null;
-  const hall = HALLS.find((h) => h.is.test(arena));
+  const hall = HALLS[city]?.find((h) => h.is.test(arena));
   if (!hall) return "elsewhere";
   return {
     id: m.id,
@@ -78,7 +91,7 @@ export function toRow(m: Match, d: Detail, ticketUrl: string | null): Row | "els
     endTime: null,
     venue: hall.venue,
     address: hall.address,
-    area: "kbh",
+    area: city,
     // the site gives no price: a club with a ticket shop is not free, for the other it is not known
     priceDKK: null,
     free: ticketUrl ? false : null,
@@ -87,6 +100,6 @@ export function toRow(m: Match, d: Detail, ticketUrl: string | null): Row | "els
     cancelled: OFF.test(`${d.status ?? ""} ${m.score ?? ""}`),
     url: `https://tophaandbold.dk/match/${m.id}`,
     ticketUrl,
-    description: [`Håndbold for kvinder: ${d.league.name}`, d.bracket?.name, d.round ? `runde ${d.round}` : null].filter(Boolean).join(", "),
+    description: [`Håndbold for ${players}: ${d.league.name}`, d.bracket?.name, d.round ? `runde ${d.round}` : null].filter(Boolean).join(", "),
   };
 }

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CITY_HELP, CITY_IDS } from "../../../../cities";
 import { defineCommand, inputFailure } from "../runtime/command";
 import listEvents from "../operations/listEvents";
 import { isRealDate, selectEvents } from "../lib/events";
@@ -32,12 +33,13 @@ const row = z.object({
 export default defineCommand({
   name: "event list",
   summary:
-    "Swing dancing in Copenhagen and Frederiksberg on a day or period, soonest first, from SwingShoes' calendar of every organiser: free social dances (lindy hop, balboa, shag, blues, boogie woogie), swing and jazz concerts and jams, parties and single beginner workshops, with start, end, venue, address and price; not weekly courses or what needs a membership",
+    "Swing dancing in Copenhagen and Frederiksberg, or in another city with --city, on a day or period, soonest first, from SwingShoes' calendar of every organiser: free social dances (lindy hop, balboa, shag, blues, boogie woogie), swing and jazz concerts and jams, parties and single beginner workshops, with start, end, venue, address and price; not weekly courses or what needs a membership",
   args: z.object({
     from: isoDate.optional().describe("first date an event is on, YYYY-MM-DD (default: today)"),
     to: isoDate.optional().describe("last date an event is on, YYYY-MM-DD (default: the same as --from)"),
     query: z.string().optional().describe("words that must all be in the title, the genres, the organiser, the venue or the text (any case, accents ignored)"),
     includeCancelled: z.boolean().default(false).describe("also events the calendar marks as cancelled or postponed"),
+    city: z.enum(CITY_IDS).default("kbh").describe(CITY_HELP),
     limit: z.coerce.number().int().min(1).max(300).default(40).describe("most events to return (default 40)"),
   }),
   uses: [listEvents],
@@ -48,6 +50,6 @@ export default defineCommand({
     const to = args.to ?? from;
     if (to < from) inputFailure("--to is before --from.");
     const { events, addresses } = await call(listEvents, {});
-    return selectEvents(events, addresses, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, limit: args.limit });
+    return selectEvents(events, addresses, { today: now, from, to, query: args.query, includeCancelled: args.includeCancelled, city: args.city, limit: args.limit });
   },
 });

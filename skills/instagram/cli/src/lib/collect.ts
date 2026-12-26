@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { Failure, type Kind } from "../runtime/envelope";
 import { ensureStateDir, stateDir, writePrivateJson } from "../runtime/session";
 import site from "../site";
-import { ACCOUNTS, type Account } from "./accounts";
+import type { Account } from "./accounts";
 import { readPosts, type Post } from "./posts";
 import { copenhagen, PROMPT_VERSION, readEvents, type Llm, type PostEvent } from "./read";
 
@@ -60,7 +60,7 @@ export interface Found {
   alone: boolean;
 }
 
-export async function collect(llm: Llm, env: Env, note: (s: string) => void, now = Date.now()): Promise<{ found: Found[]; whole: boolean; unread: number }> {
+export async function collect(accounts: readonly Account[], llm: Llm, env: Env, note: (s: string) => void, now = Date.now()): Promise<{ found: Found[]; whole: boolean; unread: number }> {
   const home = ensureStateDir(homeOf(env));
   const file = join(home, "events.json");
   const state = load(file);
@@ -83,7 +83,7 @@ export async function collect(llm: Llm, env: Env, note: (s: string) => void, now
     return readPosts(user, home, env, proxy);
   };
 
-  for (const { user } of ACCOUNTS) {
+  for (const { user } of accounts) {
     const kept = (state.accounts[user] ??= { at: 0, posts: {} });
     try {
       const { failed } = kept;
@@ -124,7 +124,7 @@ export async function collect(llm: Llm, env: Env, note: (s: string) => void, now
   // several posts and not one answer: the model or its key is gone, which an incomplete answer would never tell
   if (unread > 1 && !answered) throw new Failure("network", `The model answered for none of ${unread} posts`);
 
-  const found = ACCOUNTS.flatMap((account) =>
+  const found = accounts.flatMap((account) =>
     Object.entries(state.accounts[account.user]?.posts ?? {}).flatMap(([id, post]) => post.events.map((event, i) => ({ account, id: `${id}-${i}`, post, event, alone: post.events.length === 1 }))),
   );
   return { found, whole: whole && unread === 0, unread };

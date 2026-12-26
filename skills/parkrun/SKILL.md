@@ -16,7 +16,7 @@ description: "Use when the user asks for parkrun in Copenhagen (Fælledparken, A
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `parkrun event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--include-cancelled]` also runs parkrun has cancelled<br>`[--limit <n>]` most runs to return (default 40) | The parkruns in Copenhagen (Fælledparken, Amager Fælled, Amager Strandpark, Damhusengen) on a day or period: free, timed 5 km runs or walks every Saturday at 09:00 and on extra days such as New Year's Day, with cancellations and a link to the event's page |
+| `parkrun event list` | `[--from <from>]` first date, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date, YYYY-MM-DD (default: the same as --from)<br>`[--include-cancelled]` also runs parkrun has cancelled<br>`[--city <kbh>]` the city, by its word in <city>.hvaskerder.dk (default kbh: Københavns and Frederiksberg Kommune)<br>`[--limit <n>]` most runs to return (default 40) | The parkruns in Copenhagen (Fælledparken, Amager Fælled, Amager Strandpark, Damhusengen) on a day or period: free, timed 5 km runs or walks every Saturday at 09:00 and on extra days such as New Year's Day, with cancellations and a link to the event's page |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.
@@ -45,7 +45,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 
 ## Which events
 
-The four parkruns in Copenhagen and Frederiksberg are a fixed list in `cli/src/lib/events.ts` (`EVENTS`): their names and points come from parkrun's events.json (https://images.parkrun.com/events.json, countrycode 23), read once on 2026-12-16 and kept to lat 55.61–55.74, lng 12.45–12.66. A new Copenhagen parkrun is one more line there.
+The four parkruns in Copenhagen and Frederiksberg are a fixed list in `cli/src/lib/events.ts` (`EVENTS`, by city): their names and points come from parkrun's events.json (https://images.parkrun.com/events.json, countrycode 23), read once on 2026-12-16 and kept to lat 55.61–55.74, lng 12.45–12.66. A new parkrun is one more line there. Svendborg has none (2026-12-26), so `--city` takes only `kbh`.
 
 ## When NOT to use
 

@@ -110,6 +110,12 @@ describe("event list", () => {
     ]);
   });
 
+  test("--city: only that city's studios are asked", async () => {
+    const { out, calls } = await run({ "1264": { classes: [cls()] }, "1671": { classes: [cls()] } }, { ...PERIOD, city: "svendborg" });
+    expect(out).toMatchObject({ source: "YOGO (the booking of Ø Sauna)", events: [{ id: "oesauna-9001", venue: "Ø Sauna", address: "Østre Havnevej 16, 5700 Svendborg", area: "svendborg" }] });
+    expect(calls.map((c) => new URL(c.url).searchParams.get("client"))).toEqual(["1264", "1264"]);
+  });
+
   test("two sessions on one day are two rows, soonest first across the studios, only the period's", async () => {
     const { out } = await run(
       { "1671": { classes: [cls({ id: 2, start: "19:30" }), cls({ id: 1 }), cls({ id: 3, date: "2031-01-02" })] }, "2294": { classes: [cls({ id: 4, start: "18:30", subtitle: "Mere plads." })] } },

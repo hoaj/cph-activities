@@ -1,32 +1,43 @@
 // Pure helpers that turn the classes of the sauna studios in YOGO's public schedule into the command's rows.
+import type { CityId } from "../../../../cities";
 
 /**
- * The studios this CLI reads: Copenhagen saunas that book their gus through YOGO and sell a single ticket for it.
- * `client` is the studio's id at YOGO (its app at https://<app>.yogo.dk); each place is in Københavns Kommune. A studio
+ * The studios this CLI reads in each city: saunas that book their gus through YOGO and sell a single ticket for it.
+ * `client` is the studio's id at YOGO (its app at https://<app>.yogo.dk); each place is in the city. A studio
  * with saunas at several addresses is listed once per address, next to each other; `skips` leaves out what is in another room.
  */
 export type Studio = { client: string; app: string; venue: string; address: string; url: string; skips?: (room: string) => boolean };
-export const STUDIOS: readonly Studio[] = [
-  {
-    client: "1172",
-    app: "butchersheat",
-    venue: "Butchers Heat",
-    address: "Vindmøllevej 9, 2300 København S",
-    url: "https://butchersheat.dk/saunagus",
-    // Its SaunaTruck and sauna tent also pop up elsewhere (Svanemølle, Havnegade, Ebeltoft, Bornholm): only a room at
-    // Margretheholm, the stationary sauna or the truck beside it, is at the address.
-    skips: (room) => !/margretheholm/i.test(room),
-  },
-  { client: "1671", app: "sidstesauna", venue: "Sidste Mole", address: "Sydløbsvej 3, 2450 København SV", url: "https://sidstemole.dk" },
-  { client: "2294", app: "hitayasaunagus", venue: "Hitaya Sauna", address: "Ved Slusen 21, 2300 København S", url: "https://hitaya.dk" },
-  // Its saunas on the roof in Sydhavnen and Vanløse. Not its breathing and yoga classes (other rooms), nor its sauna in Kongens Lyngby.
-  { client: "321", app: "innercise", venue: "Innercise Sydhavn", address: "Bådehavnsgade 12, 2450 København SV", url: "https://innercise.dk/pages/booking-klasser", skips: (room) => !/^sauna.*bådehavnsgade 12(?!\d)/i.test(room) },
-  { client: "321", app: "innercise", venue: "Innercise Vanløse", address: "Jernbane Allé 45, 2720 Vanløse", url: "https://innercise.dk/pages/booking-klasser", skips: (room) => !/^sauna.*jernbane allé 45(?!\d)/i.test(room) },
-  // Its open sauna is a slot every hour, all day: sauna time, not a session.
-  { client: "1651", app: "saunayard", venue: "Sauna Yard", address: "Otto Busses Vej 7X, 2450 København SV", url: "https://www.saunayard.dk/book-saunagus", skips: (room) => /open sauna/i.test(room) },
-  { client: "1917", app: "saunaclubsydhavn1", venue: "Sauna Club Sydhavn", address: "Christian Langes Plads 7, 2450 København SV", url: "https://saunaclubsydhavn.dk/saunagus/" },
-  { client: "1134", app: "analogsauna", venue: "Analog Sauna", address: "Færgehavnsvej 35, 2150 Nordhavn", url: "https://analogsauna.dk" },
-];
+export const STUDIOS: Partial<Record<CityId, readonly Studio[]>> = {
+  kbh: [
+    {
+      client: "1172",
+      app: "butchersheat",
+      venue: "Butchers Heat",
+      address: "Vindmøllevej 9, 2300 København S",
+      url: "https://butchersheat.dk/saunagus",
+      // Its SaunaTruck and sauna tent also pop up elsewhere (Svanemølle, Havnegade, Ebeltoft, Bornholm): only a room at
+      // Margretheholm, the stationary sauna or the truck beside it, is at the address.
+      skips: (room) => !/margretheholm/i.test(room),
+    },
+    { client: "1671", app: "sidstesauna", venue: "Sidste Mole", address: "Sydløbsvej 3, 2450 København SV", url: "https://sidstemole.dk" },
+    { client: "2294", app: "hitayasaunagus", venue: "Hitaya Sauna", address: "Ved Slusen 21, 2300 København S", url: "https://hitaya.dk" },
+    // Its saunas on the roof in Sydhavnen and Vanløse. Not its breathing and yoga classes (other rooms), nor its sauna in Kongens Lyngby.
+    { client: "321", app: "innercise", venue: "Innercise Sydhavn", address: "Bådehavnsgade 12, 2450 København SV", url: "https://innercise.dk/pages/booking-klasser", skips: (room) => !/^sauna.*bådehavnsgade 12(?!\d)/i.test(room) },
+    { client: "321", app: "innercise", venue: "Innercise Vanløse", address: "Jernbane Allé 45, 2720 Vanløse", url: "https://innercise.dk/pages/booking-klasser", skips: (room) => !/^sauna.*jernbane allé 45(?!\d)/i.test(room) },
+    // Its open sauna is a slot every hour, all day: sauna time, not a session.
+    { client: "1651", app: "saunayard", venue: "Sauna Yard", address: "Otto Busses Vej 7X, 2450 København SV", url: "https://www.saunayard.dk/book-saunagus", skips: (room) => /open sauna/i.test(room) },
+    { client: "1917", app: "saunaclubsydhavn1", venue: "Sauna Club Sydhavn", address: "Christian Langes Plads 7, 2450 København SV", url: "https://saunaclubsydhavn.dk/saunagus/" },
+    { client: "1134", app: "analogsauna", venue: "Analog Sauna", address: "Færgehavnsvej 35, 2150 Nordhavn", url: "https://analogsauna.dk" },
+  ],
+  svendborg: [
+    { client: "1264", app: "oesauna", venue: "Ø Sauna", address: "Østre Havnevej 16, 5700 Svendborg", url: "https://oesauna.dk" },
+  ],
+};
+/** The studios as the answer's source names them. */
+const NAMES: Partial<Record<CityId, string>> = {
+  kbh: "Butchers Heat, Sidste Mole, Hitaya Sauna, Innercise, Sauna Yard, Sauna Club Sydhavn and Analog Sauna",
+  svendborg: "Ø Sauna",
+};
 export const bookingUrl = (s: Studio) => `https://${s.app}.yogo.dk/frontend/index.html#/schedule`;
 
 type Text = string | null | undefined;
@@ -56,7 +67,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "kbh";
+  area: CityId;
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -103,7 +114,7 @@ export function ticketPrices(passes: readonly PassType[], date: string): Map<num
 }
 
 /** One class as a row; null for one the command leaves out on purpose (private, members only, in a room the studio skips), "unreadable" for one it cannot read. */
-export function toRow(studio: Studio, c: Class, passes: readonly PassType[]): Row | null | "unreadable" {
+export function toRow(studio: Studio, city: CityId, c: Class, passes: readonly PassType[]): Row | null | "unreadable" {
   const title = plain(c.class_type?.name);
   const time = clock(c.start_time);
   if (!title || !isRealDate(c.date) || !time) return "unreadable";
@@ -122,7 +133,7 @@ export function toRow(studio: Studio, c: Class, passes: readonly PassType[]): Ro
     endTime: clock(c.end_time),
     venue: studio.venue,
     address: studio.address,
-    area: "kbh",
+    area: city,
     priceDKK,
     free,
     priceText: free ? "Gratis" : `${prices.length > 1 ? "fra " : ""}${priceDKK} kr.`,
@@ -135,7 +146,7 @@ export function toRow(studio: Studio, c: Class, passes: readonly PassType[]): Ro
 }
 
 export type StudioAnswer = { studio: Studio; classes: readonly Class[]; passes: readonly PassType[] };
-export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; limit: number };
+export type Selection = { today: string; from: string; to: string; query?: string; includeCancelled: boolean; city: CityId; limit: number };
 
 export function selectEvents(answers: readonly StudioAnswer[], sel: Selection) {
   const words = fold(sel.query ?? "").split(/\s+/).filter(Boolean);
@@ -144,7 +155,7 @@ export function selectEvents(answers: readonly StudioAnswer[], sel: Selection) {
   let unreadable = 0;
   for (const { studio, classes, passes } of answers) {
     for (const c of classes) {
-      const row = toRow(studio, c, passes);
+      const row = toRow(studio, sel.city, c, passes);
       if (row === "unreadable") {
         // A class dated outside the period says nothing about it.
         if (!isRealDate(c.date) || (c.date >= sel.from && c.date <= sel.to)) unreadable++;
@@ -160,7 +171,7 @@ export function selectEvents(answers: readonly StudioAnswer[], sel: Selection) {
   }
   rows.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`) || a.venue.localeCompare(b.venue));
   return {
-    source: "YOGO (the booking of Butchers Heat, Sidste Mole, Hitaya Sauna, Innercise, Sauna Yard, Sauna Club Sydhavn and Analog Sauna)",
+    source: `YOGO (the booking of ${NAMES[sel.city]})`,
     total: rows.length,
     // The schedule may drop today's classes once they have begun.
     complete: sel.from > sel.today && unreadable === 0 && rows.length <= sel.limit,
