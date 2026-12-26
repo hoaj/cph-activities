@@ -1,1 +1,4 @@
-[]
+[
+  { "key": "a:ramsherred 2a", "name": "Cafe Svend, Ramsherred 2A", "lat": 55.06002, "lng": 10.60958 },
+  { "key": "a:lundevej 2", "source": "facebook", "name": "Svendborg Forsamlingshus, Lundevej 2", "lat": 55.05841, "lng": 10.60539 }
+]

@@ -4,6 +4,7 @@
  */
 import billetto from "../../src/collect/sources/billetto";
 import cykom from "../../src/collect/sources/cykom";
+import facebook from "../../src/collect/sources/facebook";
 import kultunaut from "../../src/collect/sources/kultunaut";
 import loppemarkeder from "../../src/collect/sources/loppemarkeder";
 import quizforliv from "../../src/collect/sources/quizforliv";
@@ -17,6 +18,7 @@ const ALL = {
   yogo,
   quizforliv,
   tophaandbold,
+  facebook,
   // ticket sellers
   billetto,
   teaterbilletter,
