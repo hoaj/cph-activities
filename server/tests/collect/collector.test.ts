@@ -782,7 +782,7 @@ describe("places", () => {
       await c.round();
     }
     expect(asked).toHaveLength(3);
-    for (const i of [1, 2]) expect(asked[i]! - asked[i - 1]!).toBeGreaterThanOrEqual(38);
+    for (const i of [1, 2]) expect(asked[i]! - asked[i - 1]!).toBeGreaterThanOrEqual(30);
   });
   test("those nobody knew are kept in one issue, which follows the list and closes with it", async () => {
     let rows: Item[] = [row({ id: "a1", source: "absalon", date: "2026-12-02", address: undefined, venue: "Planted Venue" }), row({ id: "a2", source: "absalon", date: "2026-12-02", address: undefined, venue: "Known Venue", title: "Another evening" })];

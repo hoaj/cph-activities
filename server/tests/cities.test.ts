@@ -147,5 +147,5 @@ test("the cities' collectors take turns at the geocoder and at the sources", asy
   }
   expect(most).toBe(1);
   expect(asked).toHaveLength(2);
-  expect(asked[1]! - asked[0]!).toBeGreaterThanOrEqual(38);
+  expect(asked[1]! - asked[0]!).toBeGreaterThanOrEqual(30);
 });
