@@ -6,8 +6,9 @@ import type { SourceDef } from "./source";
 
 const source: SourceDef = {
   name: "Sydhavnens Vinbar",
-  // its shop (Shopify) answers the server 429 with Retry-After: 60
+  // its shop (Shopify) answers the server's own address 429 with Retry-After: 60
   retryDelays: [60_000],
+  throughProxy: true,
   venue: "Sydhavnens Vinbar",
   row: (e) => ({
     free: typeof e.priceDKK === "number" ? e.priceDKK === 0 : null, categories: /quiz/i.test(e.title) ? ["Quiz"] : /smagning/i.test(e.title) ? ["Wine tasting"] : [],

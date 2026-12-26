@@ -103,20 +103,21 @@ describe("days", () => {
     expect(Object.fromEntries(given)).toEqual({ forelsketienfart: [60_000], sydhavnensvinbar: [60_000], kultunaut: undefined });
   });
 
-  test("SMK, which refuses the server's address, is read through the proxy when there is one; the others never are", async () => {
+  test("SMK and the two Shopify shops, which refuse the server's address, are read through the proxy when there is one; the others never are", async () => {
     const read = async (facebookProxy?: string) => {
       const seen = new Set<string>();
       await collector({
-        sources: ["smk", "kultunaut"], facebookProxy,
+        sources: ["smk", "forelsketienfart", "sydhavnensvinbar", "kultunaut"], facebookProxy,
         fetch: (async (url: string, init?: { proxy?: string; method?: string }) => (seen.add(`${url} ${init?.method} ${init?.proxy ?? "own"}`), new Response())) as unknown as typeof fetch,
         fetchDay: async (s, d, o) => (await o!.deps!.fetch!(`https://${s}.example/`, { method: "GET" }), result(s, d, [])),
       }).round();
       return [...seen].sort();
     };
-    expect(await read("http://planted:pw@proxy.example:80")).toEqual(["https://kultunaut.example/ GET own", "https://smk.example/ GET http://planted:pw@proxy.example:80"]);
+    const via = (s: string, p = "http://planted:pw@proxy.example:80") => `https://${s}.example/ GET ${p}`;
+    expect(await read("http://planted:pw@proxy.example:80")).toEqual([via("forelsketienfart"), via("kultunaut", "own"), via("smk"), via("sydhavnensvinbar")]);
     store.close();
     store = new Store(":memory:");
-    expect(await read()).toEqual(["https://kultunaut.example/ GET own", "https://smk.example/ GET own"]);
+    expect(await read()).toEqual(["forelsketienfart", "kultunaut", "smk", "sydhavnensvinbar"].map((s) => via(s, "own")));
   });
   test("a second round under way is the first one", async () => {
     let n = 0;
