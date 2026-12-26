@@ -1,0 +1,73 @@
+{
+  "task": "event-list",
+  "startPath": "/iframe/schedule/daily/:id",
+  "write": false,
+  "operations": [
+    {
+      "operation": "GET /api/customer/v1/regions",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "pluginheatclub.marianatek.com",
+      "path": "/api/customer/v1/regions",
+      "file": "GET-api-customer-v1-regions.shape.json",
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/customer/v1/appointments/categories",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "pluginheatclub.marianatek.com",
+      "path": "/api/customer/v1/appointments/categories",
+      "file": "GET-api-customer-v1-appointments-categories.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/customer/v1/regions/:id/schedule_filters",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "pluginheatclub.marianatek.com",
+      "path": "/api/customer/v1/regions/:id/schedule_filters",
+      "file": "GET-api-customer-v1-regions-id-schedule_filters.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/customer/v1/classes",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "pluginheatclub.marianatek.com",
+      "path": "/api/customer/v1/classes",
+      "file": "GET-api-customer-v1-classes.shape.json",
+      "seen": 1,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/customer/v1/schedule_locations/:id",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "pluginheatclub.marianatek.com",
+      "path": "/api/customer/v1/schedule_locations/:id",
+      "file": "GET-api-customer-v1-schedule_locations-id.shape.json",
+      "seen": 2,
+      "aborted": 0
+    },
+    {
+      "operation": "GET /api/customer/v1/locations/:id/buy-page",
+      "kind": "rest",
+      "effect": "read",
+      "method": "GET",
+      "host": "pluginheatclub.marianatek.com",
+      "path": "/api/customer/v1/locations/:id/buy-page",
+      "file": "GET-api-customer-v1-locations-id-buy-page.shape.json",
+      "seen": 1,
+      "aborted": 0
+    }
+  ]
+}
