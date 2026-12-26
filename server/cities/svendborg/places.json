@@ -8,5 +8,7 @@
   { "key": "a:lundevej 2", "source": "facebook", "name": "Svendborg Forsamlingshus", "lat": 55.05841, "lng": 10.60539 },
   { "key": "n:koncerten", "source": "facebook", "name": "Ollerup Efterskole", "lat": 55.07292, "lng": 10.51482 },
   { "key": "n:svendborg brætspilscafé", "name": "Svendborg Brætspilscafé", "lat": 55.05847, "lng": 10.61109 },
+  { "key": "a:møllergade 105", "name": "105 bar & køkken", "lat": 55.064848, "lng": 10.613683 },
+  { "key": "a:klosterplads 5a", "name": "Vinsted", "lat": 55.059108, "lng": 10.61122 },
   { "key": "a:ryttervej 70", "name": "Arena Svendborg", "lat": 55.057218, "lng": 10.576774 }
 ]
