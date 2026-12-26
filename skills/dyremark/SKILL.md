@@ -2,7 +2,7 @@
 name: dyremark
 description: "Use when the user asks what is on at Børnenes Dyremark, the children's farm in Karens Minde park in Sydhavnen, on a day or in a period, such as its Christmas tree sale or other open days. Reads the farm's events calendar on boernenesdyremark.dk: opening hours, first and last day, price, text and a link to the event's page. Read only; the waitlist sign-up evenings are left out."
 ---
-<!-- version: 0.74.4 -->
+<!-- version: 0.74.5 -->
 
 # dyremark
 

@@ -8,7 +8,7 @@ export default defineSite({
   plugin: "cph-activities",
   skill: "salsavida",
   repo: "hoaj/cph-activities",
-  version: "0.74.4",
+  version: "0.74.5",
   generatedWith: "0.35.3",
   origin: "https://www.salsavida.com",
   graphqlPath: "/graphql",
