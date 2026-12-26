@@ -55,6 +55,11 @@ describe("event list --all", () => {
       expect(out.complete).toBe(false);
     });
   }
+  test("a small town's day whose last, short page holds its ongoing rows too is complete", async () => {
+    const { out, requests } = await run(site12("d ddddddoooooo", 9), args);
+    expect(out).toMatchObject({ total: 18, complete: true });
+    expect(requests).toBe(2);
+  });
   test("a list that is no longer ordered by end date is not complete", async () => {
     expect((await run(site12("dndooo"), args)).out.complete).toBe(false);
   });

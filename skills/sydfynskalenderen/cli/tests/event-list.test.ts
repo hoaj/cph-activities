@@ -80,11 +80,11 @@ describe("event list", () => {
     expect(out.events.map((e: any) => e.id)).toEqual(["2", "3", "5"]);
   });
 
-  test("complete only for whole days: not today, not the page's last day, not cut by --limit", async () => {
+  test("complete: not today, not cut by --limit; how far the page goes is lastDay's to say", async () => {
     const page = calendar([event(), event({ id: 502 }), LAST]);
     const complete = async (args: Record<string, unknown>, body = page) => (await run(body, args)).out.complete;
     expect(await complete(PERIOD)).toBe(true);
-    expect(await complete({ from: "2031-01-20", to: "2031-01-29" })).toBe(false);
+    expect((await run(page, { from: "2031-01-20", to: "2031-02-03" })).out).toMatchObject({ complete: true, lastDay: "2031-01-29" });
     expect(await complete({ ...PERIOD, limit: 1 })).toBe(false);
     expect(await complete({ from: "2020-01-01", to: "2031-01-28" })).toBe(false);
     expect((await run(calendar([]), PERIOD)).out).toMatchObject({ events: [], complete: false, lastDay: null });
