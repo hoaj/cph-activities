@@ -118,7 +118,10 @@ export async function collect(accounts: readonly Account[], llm: Llm, env: Env, 
       if (now - kept.at > KEEP_FOR) gone ??= f;
       note(`${user}: not read now, its events are from the last reading`);
     }
-    writePrivateJson(file, state);
+    // another city's accounts, in the same file, may have been read meanwhile
+    const latest = load(file);
+    state.walledUntil = Math.max(state.walledUntil, latest.walledUntil);
+    writePrivateJson(file, { ...latest, walledUntil: state.walledUntil, accounts: { ...latest.accounts, [user]: state.accounts[user] } });
   }
   if (gone) throw gone;
   // several posts and not one answer: the model or its key is gone, which an incomplete answer would never tell
