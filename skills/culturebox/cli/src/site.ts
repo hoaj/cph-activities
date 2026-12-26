@@ -5,9 +5,9 @@ const WRITES = "Buying tickets, signing up and the newsletter are the user's own
 const SIGN_IN = "Signing in is the user's own, on the site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "culturebox",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://culture-box.com",

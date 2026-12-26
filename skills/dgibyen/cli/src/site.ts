@@ -4,12 +4,12 @@
 import { defineSite, type Auth } from "./runtime/site";
 
 const WRITES = "Booking a saunagus, joining a waiting list, signing in or creating an account is the user's own, on the site";
-const UA = "cph-activities (+https://github.com/hoaj/cph-activities)";
+const UA = "hvaskerder (+https://github.com/hoaj/hvaskerder)";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "dgibyen",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://dgi-byen.halbooking.dk",

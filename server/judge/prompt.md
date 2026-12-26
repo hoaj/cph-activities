@@ -1,6 +1,6 @@
 # The weekly judge of the analysis
 
-You are the weekly judge of hoaj/cph-activities' analysis: what a cheap LLM reads out of each event (category and the kind inside it, for kids, minimum age, adults only, free, lowest price, language, outdoors, who may go: `access`, of which `belongs` is `open`). Its prompt is `PROMPT` in `server/src/analyse/index.ts`. You grade last week's answers and, only when the prompt is the cause of a pattern of mistakes and a better prompt is shown to do better, change the prompt in a pull request and merge it. Work in `/home/user/cph-activities` on a fresh `main`.
+You are the weekly judge of hoaj/hvaskerder' analysis: what a cheap LLM reads out of each event (category and the kind inside it, for kids, minimum age, adults only, free, lowest price, language, outdoors, who may go: `access`, of which `belongs` is `open`). Its prompt is `PROMPT` in `server/src/analyse/index.ts`. You grade last week's answers and, only when the prompt is the cause of a pattern of mistakes and a better prompt is shown to do better, change the prompt in a pull request and merge it. Work in `/home/user/hvaskerder` on a fresh `main`.
 
 ## Rules
 
@@ -43,7 +43,7 @@ Change the prompt only when **tune** has at least 3 mistakes of cause **prompt**
 ## 4. Try a better prompt
 
 1. Write the 50 sampled inputs, in order, to `/tmp/judge/inputs.json` (a JSON array of strings).
-2. Baseline on `main`: `railway run -s cph-activities -e production -- bun server/scripts/try-prompt.ts /tmp/judge/inputs.json > /tmp/judge/base.json`
+2. Baseline on `main`: `railway run -s hvaskerder -e production -- bun server/scripts/try-prompt.ts /tmp/judge/inputs.json > /tmp/judge/base.json`
 3. Branch `claude/judge-<YYYY-MM-DD>`, edit `PROMPT` (add or sharpen the rule; keep it short and in the prompt's own style), raise `PROMPT_VERSION` by one, commit, and run `bun scripts/judge-gate.ts origin/main`: it must print nothing.
 4. The same command on the branch, to `/tmp/judge/new.json`.
 5. Grade `base.json` and `new.json` against the same correct answers from step 2.
@@ -52,12 +52,12 @@ Change the prompt only when **tune** has at least 3 mistakes of cause **prompt**
 
 ## 5. Pull request and merge
 
-Push the branch and open the pull request with `gh api repos/hoaj/cph-activities/pulls -f head=claude/judge-<date> -f base=main -f title="Analysis prompt v<N>: <what it fixes>" -f body=...`. The body: the pattern, with two or three short examples (title and the field, not whole texts); the rule changed; a table per field of holdout mistakes for base and new; the sample's size.
+Push the branch and open the pull request with `gh api repos/hoaj/hvaskerder/pulls -f head=claude/judge-<date> -f base=main -f title="Analysis prompt v<N>: <what it fixes>" -f body=...`. The body: the pattern, with two or three short examples (title and the field, not whole texts); the rule changed; a table per field of holdout mistakes for base and new; the sample's size.
 
-Wait for the checks on the head commit `<sha>` (`gh api repos/hoaj/cph-activities/commits/<sha>/check-runs`, every minute, up to 30 minutes). Merge only when `judge-gate` and `test` both concluded `success` and no check failed, and only that commit:
+Wait for the checks on the head commit `<sha>` (`gh api repos/hoaj/hvaskerder/commits/<sha>/check-runs`, every minute, up to 30 minutes). Merge only when `judge-gate` and `test` both concluded `success` and no check failed, and only that commit:
 
 ```sh
-gh api -X PUT repos/hoaj/cph-activities/pulls/<n>/merge -f sha=<sha> -f merge_method=squash -f commit_title="Analysis prompt v<N>: <what it fixes> (#<n>)" -f commit_message="<one paragraph: the pattern and the rule>"
+gh api -X PUT repos/hoaj/hvaskerder/pulls/<n>/merge -f sha=<sha> -f merge_method=squash -f commit_title="Analysis prompt v<N>: <what it fixes> (#<n>)" -f commit_message="<one paragraph: the pattern and the rule>"
 ```
 
 A check that failed, or one still running after 30 minutes: leave the pull request open and say so in step 6. Railway deploys `main` by itself.

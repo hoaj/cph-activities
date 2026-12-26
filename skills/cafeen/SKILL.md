@@ -9,7 +9,7 @@ description: "Use when the user asks what is on at Caféen?, the student-run caf
 - `bin/cafeen` (`bin/cafeen.exe` on Windows) in this skill's folder is a CLI for https://cafeen.org; below, `cafeen` means that path. Every command prints exactly one JSON document on stdout; progress goes to stderr.
 - Write commands (marked in the table) print a dry run without `--confirm`. Show the user the dry run and get an explicit yes before rerunning with `--confirm`.
 - A Task that spans several logins or sites is never one command: chain commands from each CLI skill.
-- Session, network and input failures are handled here. Only Drift, bugs (a bot block that keeps happening is one), and missing Tasks go to the `cph-activities-feedback` skill.
+- Session, network and input failures are handled here. Only Drift, bugs (a bot block that keeps happening is one), and missing Tasks go to the `hvaskerder-feedback` skill.
 
 ## Commands
 
@@ -43,15 +43,15 @@ A failure is `{"error": {"kind", "message", "next", ...}}` with a fixed exit cod
 | Exit / case | kind | Do |
 |---|---|---|
 | `bin/cafeen` missing | | Run `bash <this skill's folder>/install.sh` once (Git Bash on Windows), then retry |
-| 1 | bug | Tell the user and offer to file it with `cph-activities-feedback`, passing the envelope. File only on a yes |
+| 1 | bug | Tell the user and offer to file it with `hvaskerder-feedback`, passing the envelope. File only on a yes |
 | 2 | input | Fix the flags (see `cafeen help`) |
 | 2, error lists accounts | input | Ask the user which account, then pass `--account <id>` on this and later calls |
-| 3 | drift | Stop. Offer to file it with `cph-activities-feedback`, passing the envelope. File only on a yes |
+| 3 | drift | Stop. Offer to file it with `hvaskerder-feedback`, passing the envelope. File only on a yes |
 | 4 | session | Run `cafeen login`; the user signs in in the Chrome window; rerun the command (only skills with `login` exit 4) |
 | 5 | network | Tell the user the site isn't responding, and stop |
-| 5, error has `blocked` | network | Tell the user the site refused the request as automated traffic, and stop; do not retry to find out. Ask the user whether it happens every time; if so, offer a bug report with `cph-activities-feedback` (the site blocks the CLI). File only on a yes |
+| 5, error has `blocked` | network | Tell the user the site refused the request as automated traffic, and stop; do not retry to find out. Ask the user whether it happens every time; if so, offer a bug report with `hvaskerder-feedback` (the site blocks the CLI). File only on a yes |
 | 5, `blocked` is `sign-in-wall` | network | Tell the user the site showed its sign-in page instead, as it does to busy signed-out visitors, and stop; do not retry now or work around it. Try again in a few hours; offer a bug report only if it still happens after a day |
-| The CLI can't do what the user asked | | Offer a feature request with `cph-activities-feedback` |
+| The CLI can't do what the user asked | | Offer a feature request with `hvaskerder-feedback` |
 | The user asks whether it works, or a failure looks odd | | Run `cafeen check` and report what it prints |
 
 On Drift the site has changed away from what the CLI understands. Stop the task there. Answer only from what the CLI returns: never work around Drift with `curl`, raw API calls or the browser, because that answer would rest on a response nobody has checked.
@@ -60,7 +60,7 @@ On Drift the site has changed away from what the CLI understands. Stop the task 
 
 - Booking the café, signing up, becoming a member or buying anything: never. Give the user the `url`.
 - The café's menu, opening hours, webcam or news: the CLI reads only the events.
-- Other bars and concerts: use the other sources of `cph-activities` (its guide skill routes them).
+- Other bars and concerts: use the other sources of `hvaskerder` (its guide skill routes them).
 - Anything the Commands table does not list: offer a feature request instead of improvising, except what the lines at the end of this list name, which the user always does on the site.
 - Bulk scraping or automated polling of the site.
 <!-- never:start -->

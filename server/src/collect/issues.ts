@@ -87,7 +87,7 @@ export function githubApi(o: { token: string; fetch?: typeof fetch }) {
         authorization: `Bearer ${o.token}`,
         accept: "application/vnd.github+json",
         "x-github-api-version": "2022-11-28",
-        "user-agent": "cph-activities-server",
+        "user-agent": "hvaskerder-server",
         ...(body ? { "content-type": "application/json" } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -99,7 +99,7 @@ export function githubApi(o: { token: string; fetch?: typeof fetch }) {
 
 export interface GitHubFilerOptions {
   token: string;
-  /** Default hoaj/cph-activities. */
+  /** Default hoaj/hvaskerder. */
   repo?: string;
   fetch?: typeof fetch;
   log?: Log;
@@ -108,7 +108,7 @@ export interface GitHubFilerOptions {
 
 /** REST API filer: a token with issues scope only. */
 export function githubFiler(o: GitHubFilerOptions): IssueFiler {
-  const repo = o.repo ?? "hoaj/cph-activities";
+  const repo = o.repo ?? "hoaj/hvaskerder";
   const now = o.now ?? Date.now;
   const log: Log = o.log ?? (() => {});
   const api = githubApi({ token: o.token, fetch: o.fetch });

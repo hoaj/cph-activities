@@ -1,4 +1,4 @@
-/** What is due to be fetched when (hoaj/cph-activities#69). Pure: the store's states say what has been done, so a restart goes on where it stopped. */
+/** What is due to be fetched when (hoaj/hvaskerder#69). Pure: the store's states say what has been done, so a restart goes on where it stopped. */
 import { addDays, copenhagen, DAYS, days } from "../clock";
 
 export { DAYS };
@@ -12,7 +12,7 @@ export const HOURS = ["03:00", "07:00", "10:00", "13:00", "16:00", "19:00", "22:
 
 const HOUR = 3600_000;
 /**
- * A date whose rows have not changed for a while is asked again only after as long again (hoaj/cph-activities#299):
+ * A date whose rows have not changed for a while is asked again only after as long again (hoaj/hvaskerder#299):
  * a venue that adds an event once a month is not asked every night. At most so long for today and tomorrow, where a
  * cancellation or a sold-out show matters, and for the dates after. A change, and a failure, end the wait.
  */

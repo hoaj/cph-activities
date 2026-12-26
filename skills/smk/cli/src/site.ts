@@ -5,9 +5,9 @@ const WRITES = "Buying tickets, signing up or sending anything to SMK is the use
 const ADMIN = "The site's WordPress sign-in and admin are not for this CLI";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "smk",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://www.smk.dk",

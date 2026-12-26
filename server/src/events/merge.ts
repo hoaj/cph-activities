@@ -4,7 +4,7 @@ import { addressQuery } from "../places/query";
 import { byStart, type Point, type Row, type Showing } from "./showings";
 import { COMMON, containsWords, memo, norm, plainTitle } from "./text";
 
-/** Starting values from hoaj/cph-activities#70, measured in #86. */
+/** Starting values from hoaj/hvaskerder#70, measured in #86. */
 export const LIMITS = { startMinutes: 30, pointMetres: 300, wordShare: 0.5 };
 export type Limits = typeof LIMITS;
 

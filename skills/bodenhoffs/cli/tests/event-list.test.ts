@@ -63,7 +63,7 @@ describe("event list", () => {
   test("reads an event into a row with one load of the events page, as a client that says what it is", async () => {
     const { out, calls } = await run(page([event()], [card(9001, ["Vi løber 5 km.", "Ingen refusion ved afbud."])]), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://www.bodenhoffs.dk/events"]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

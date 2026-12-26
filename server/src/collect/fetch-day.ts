@@ -1,6 +1,6 @@
 /**
  * fetchDay(source, date, opts): one source, one day, normalised. Each call runs the skill's own `run()`
- * in-process (decision on hoaj/cph-activities#23) with fixed broad arguments, then maps the rows to Item.
+ * in-process (decision on hoaj/hvaskerder#23) with fixed broad arguments, then maps the rows to Item.
  * A failing source never throws: the result says what failed, so a caller can keep its last good data.
  */
 import { readFileSync } from "node:fs";

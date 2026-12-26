@@ -41,7 +41,7 @@ stale="$(when -10800)"
 while IFS= read -r issue; do
   [ -n "$issue" ] || continue
   n="$(jq -r .number <<<"$issue")"; title="$(jq -r .title <<<"$issue")"
-  [[ "$title" =~ ^(check:\ )?cph-activities:([a-z0-9-]+): ]] || continue
+  [[ "$title" =~ ^(check:\ )?hvaskerder:([a-z0-9-]+): ]] || continue
   drift=; [ -n "${BASH_REMATCH[1]}" ] || drift=1
   skill="${BASH_REMATCH[2]}"
   [[ "$(jq -r .created_at <<<"$issue")" < "$started" ]] || continue

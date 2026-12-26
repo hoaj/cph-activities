@@ -4,9 +4,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Posting, reacting, answering an event or changing anything on Facebook: the skill only reads public pages";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "facebook",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://www.facebook.com",

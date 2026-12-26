@@ -223,7 +223,7 @@ describe("which pages are read", () => {
       return new Response(latin1, { headers: { "content-type": "text/html; charset=ISO-8859-1" } });
     }) as unknown as typeof fetch);
     expect(page).toBe("<h1>Køb</h1>");
-    expect(asked?.get("user-agent")).toContain("cph-activities");
+    expect(asked?.get("user-agent")).toContain("hvaskerder");
     expect(await readHome("https://planted.test/x.pdf", (async () => new Response("%PDF", { headers: { "content-type": "application/pdf" } })) as unknown as typeof fetch)).toBeNull();
     await expect(readHome("https://planted.test/gone", (async () => new Response("", { status: 404 })) as unknown as typeof fetch)).rejects.toThrow("planted.test answered 404");
   });

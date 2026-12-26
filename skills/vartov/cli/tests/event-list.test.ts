@@ -57,7 +57,7 @@ describe("event list", () => {
     };
     const { out, calls } = await run([e, { slug: "later", day: day(24) }]);
     expect(calls.map((c) => c.url)).toEqual([`${HOST}/kalender?type=vartov`, `${HOST}/kalender/plantet-sangaften-p%C3%A5-dansk`]);
-    expect(calls.every((c) => c.headers["user-agent"]!.startsWith("cph-activities "))).toBe(true);
+    expect(calls.every((c) => c.headers["user-agent"]!.startsWith("hvaskerder "))).toBe(true);
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

@@ -55,7 +55,7 @@ describe("event list", () => {
     const u = new URL(calls[0]!.url);
     expect(u.origin + u.pathname).toBe("https://tapperietbrus.dk/wp-json/tribe/events/v1/events");
     expect(Object.fromEntries(u.searchParams)).toEqual({ ends_after: "2030-11-30", starts_before: "2031-01-01", per_page: "50", page: "1" });
-    expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(calls[0]!.headers["user-agent"]).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

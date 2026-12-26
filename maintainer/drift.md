@@ -1,6 +1,6 @@
 # A skill's Drift, or its failed check
 
-An issue of the daily check (`.github/workflows/drift-check.yml`): `cph-activities:<skill>:…` (label `drift`: the site changed away from a Contract) or `check: cph-activities:<skill>: the daily check failed (<kind>)`. `prompt.md`'s limits and its scripts hold here too; you end the issue as it says.
+An issue of the daily check (`.github/workflows/drift-check.yml`): `hvaskerder:<skill>:…` (label `drift`: the site changed away from a Contract) or `check: hvaskerder:<skill>: the daily check failed (<kind>)`. `prompt.md`'s limits and its scripts hold here too; you end the issue as it says.
 
 Read `/home/user/site-cli-creator/skills/site-cli-creator/SKILL.md`, then its `reference/fix.md`: `<gen>` in them is `/home/user/site-cli-creator/skills/site-cli-creator`. Run `bun install --frozen-lockfile` once in `/home/user/site-cli-creator`.
 
@@ -20,7 +20,7 @@ bun install --frozen-lockfile && SITE_CLI_NONINTERACTIVE=1 SITE_CLI_CHROME=/usr/
 
 ## 2. The fix
 
-Follow every step of `reference/fix.md` up to and including the commit, on your own branch (`claude/maintainer-<n>-<time>`), with two changes: no version bump, and the search for duplicates is `gh api 'search/issues?q=repo:hoaj/cph-activities+in:title+"<key>"'`; close no duplicate, name it in your report. Where a step needs a person, use `capture.ts --script` with `--headless`, in a fresh `--profile` folder.
+Follow every step of `reference/fix.md` up to and including the commit, on your own branch (`claude/maintainer-<n>-<time>`), with two changes: no version bump, and the search for duplicates is `gh api 'search/issues?q=repo:hoaj/hvaskerder+in:title+"<key>"'`; close no duplicate, name it in your report. Where a step needs a person, use `capture.ts --script` with `--headless`, in a fresh `--profile` folder.
 
 - Change only `skills/<skill>/`, and there not what site-cli-creator generates (`cli/src/runtime/`, `cli/src/main.ts`, `cli/build.ts`, `install.sh`), nor `bun.lock` or the dependencies. A fault in the generated code: `maintainer/ask`, naming it as site-cli-creator's.
 - Never weaken a check to make it pass: no field made optional or looser than what the site now sends, no Operation removed, no `dailyCheck: false`. A looser `output` schema, or a renamed or removed command or output field: `maintainer/ask`.

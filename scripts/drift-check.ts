@@ -51,7 +51,7 @@ export function discover(root: string): Skill[] {
     const src = readFileSync(site, "utf8");
     const field = (name: string) => new RegExp(`^\\s*${name}:\\s*"([^"]+)"`, "m").exec(src)?.[1];
     out.push({
-      plugin: field("plugin") ?? "cph-activities",
+      plugin: field("plugin") ?? "hvaskerder",
       skill: field("skill") ?? skill,
       dir,
       version: field("version") ?? "unknown",
@@ -426,7 +426,7 @@ function readWalls(file: string): Record<string, string> {
 
 export function main(argv: string[], exec: Exec = realExec, env: Record<string, string | undefined> = process.env): number {
   const root = flag(argv, "--root") ?? ".";
-  const repo = flag(argv, "--repo") ?? env.GITHUB_REPOSITORY ?? "hoaj/cph-activities";
+  const repo = flag(argv, "--repo") ?? env.GITHUB_REPOSITORY ?? "hoaj/hvaskerder";
   const runUrl = flag(argv, "--run-url");
   const wallsFile = flag(argv, "--walls");
   const walls = wallsFile ? readWalls(wallsFile) : {};

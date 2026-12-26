@@ -1,4 +1,4 @@
-/** Rows of any sources and dates -> the events of one day (hoaj/cph-activities#70). Pure: no I/O. */
+/** Rows of any sources and dates -> the events of one day (hoaj/hvaskerder#70). Pure: no I/O. */
 import { cleanText } from "../collect/normalise";
 import type { Source } from "../collect/types";
 import { group, LIMITS, type Group, type Limits } from "./merge";

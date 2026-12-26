@@ -45,7 +45,7 @@ describe("event list", () => {
   test("reads a block into a row with one load of the events page, saying what it is", async () => {
     const { out, calls } = await run(page([{}]), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://www.empirebio.dk/events/"]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     // the page's introduction and its standing block are no events
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([

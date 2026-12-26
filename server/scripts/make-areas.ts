@@ -1,6 +1,6 @@
 // Remakes server/data/areas.geojson (full, for placing events) and areas-simple.geojson (10 m, for the browser):
 // Copenhagen's ten districts, with Nordhavn (a district quarter, postcode 2150) cut out of Østerbro as its own, and
-// Frederiksberg, from Københavns Kommune's open WFS (hoaj/cph-activities#67). In the order of their postcodes.
+// Frederiksberg, from Københavns Kommune's open WFS (hoaj/hvaskerder#67). In the order of their postcodes.
 //   bun server/scripts/make-areas.ts
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";

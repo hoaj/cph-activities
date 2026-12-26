@@ -5,9 +5,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const BOOKING = "Booking or paying through Understory is the user's own, on the venue's site";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "understory",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://bfui7akuui.execute-api.eu-west-1.amazonaws.com",

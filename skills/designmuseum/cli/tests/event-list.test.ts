@@ -51,7 +51,7 @@ describe("event list", () => {
   test("reads an event from the calendar and its own page, saying what it is", async () => {
     const { out, calls } = await run([{ tags: ["talks"] }], { "planted-talk": {} }, PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://designmuseum.dk/event/", "https://designmuseum.dk/event/planted-talk/", "https://designmuseum.dk/en/event/"]);
-    expect(calls.every((c) => c.headers["user-agent"]!.startsWith("cph-activities "))).toBe(true);
+    expect(calls.every((c) => c.headers["user-agent"]!.startsWith("hvaskerder "))).toBe(true);
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

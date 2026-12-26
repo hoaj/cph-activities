@@ -1,5 +1,5 @@
 /**
- * Places: where each event is held (hoaj/cph-activities#70, #88). A row's point is its source's own, else the
+ * Places: where each event is held (hoaj/hvaskerder#70, #88). A row's point is its source's own, else the
  * hand-made table's, else what the store has for its house. `findPlaces` fills the store.
  */
 import { readFileSync } from "node:fs";

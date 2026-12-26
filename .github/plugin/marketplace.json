@@ -1,5 +1,5 @@
 {
-  "name": "cph-activities",
+  "name": "hvaskerder",
   "owner": {
     "name": "hoaj"
   },
@@ -8,7 +8,7 @@
   },
   "plugins": [
     {
-      "name": "cph-activities",
+      "name": "hvaskerder",
       "source": "./",
       "description": "Find events and things to do in Copenhagen, with links to book them yourself."
     }

@@ -10,7 +10,7 @@ let home: ReturnType<typeof tempHome>;
 beforeEach(() => (home = tempHome()));
 afterEach(() => home.cleanup());
 
-const UA = "cph-activities (+https://github.com/hoaj/cph-activities)";
+const UA = "hvaskerder (+https://github.com/hoaj/hvaskerder)";
 const LIST = "https://dgi-byen.halbooking.dk/newlook/proc_liste.asp";
 const MORE = "proc_liste.asp?liste=liste1&amp;dato=02-01-2031&amp;forrigetype=230&amp;seson=0&amp;scroll=0";
 

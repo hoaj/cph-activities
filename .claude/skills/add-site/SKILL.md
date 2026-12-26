@@ -1,11 +1,11 @@
 ---
 name: add-site
-description: Use when adding a website as a new source of cph-activities, so its events reach the map at https://kbh.hvaskerder.dk through a CLI skill, the website's collection and CI. Not for a new Task, Drift or a bug in an existing skill (site-cli-creator's add-task and fix modes).
+description: Use when adding a website as a new source of hvaskerder, so its events reach the map at https://kbh.hvaskerder.dk through a CLI skill, the website's collection and CI. Not for a new Task, Drift or a bug in an existing skill (site-cli-creator's add-task and fix modes).
 ---
 
 # Add a site
 
-A new source is two halves in one PR: a CLI skill made with the `site-cli-creator` skill, and the website's collection in `server/` that runs that skill's command for each day. CI, the release and the daily drift check pick the skill up by themselves; Railway deploys `main` on every merge. [Vega's PR](https://github.com/hoaj/cph-activities/pull/131) is a worked example of the skill's half; the website's half is one file since then (step 4).
+A new source is two halves in one PR: a CLI skill made with the `site-cli-creator` skill, and the website's collection in `server/` that runs that skill's command for each day. CI, the release and the daily drift check pick the skill up by themselves; Railway deploys `main` on every merge. [Vega's PR](https://github.com/hoaj/hvaskerder/pull/131) is a worked example of the skill's half; the website's half is one file since then (step 4).
 
 ## 1. Coverage
 
@@ -81,7 +81,7 @@ Besides those two files:
 |---|---|
 | `server/tests/collect/<source>.test.ts` | `itemsOf("<source>", …)` for what `row` decides, and `fetchDay` running the real command against a fake answer (`mojo.test.ts` is an example) |
 | `server/data/places.json` | only when the site gives no coordinates: the venue's point, keyed `a:<street> <number>` in lower case (coordinates from Nominatim) |
-| `skills/cph-activities/SKILL.md` | the guide's description, a "By mood" line and a sources-table row, so the agent routes requests to it (`tests/guide-skill.test.ts` checks only that a command is named) |
+| `skills/hvaskerder/SKILL.md` | the guide's description, a "By mood" line and a sources-table row, so the agent routes requests to it (`tests/guide-skill.test.ts` checks only that a command is named) |
 
 The website hides an event whose rows are all cancelled: one missing from the map can be right. Look up its row before you call it a bug.
 

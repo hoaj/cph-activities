@@ -1,4 +1,4 @@
-# cph-activities server. Build context is the REPO ROOT (the image copies server/ and skills/):
+# hvaskerder server. Build context is the REPO ROOT (the image copies server/ and skills/):
 #   docker build --platform linux/amd64 -f server/Dockerfile -t cph-server .
 # (Google Chrome stable ships for amd64 only.) Railway: RAILWAY_DOCKERFILE_PATH=/server/Dockerfile,
 # root directory unset. See server/README.md.

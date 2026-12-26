@@ -5,9 +5,9 @@ import { defineSite, type Auth } from "./runtime/site";
 const WRITES = "Booking a session, buying a ticket or a membership, or sending anything to YOGO is the user's own, in the studio's app";
 
 export default defineSite({
-  plugin: "cph-activities",
+  plugin: "hvaskerder",
   skill: "yogo",
-  repo: "hoaj/cph-activities",
+  repo: "hoaj/hvaskerder",
   version: "0.74.5",
   generatedWith: "0.35.6",
   origin: "https://api.yogo.dk",
@@ -19,7 +19,7 @@ export default defineSite({
   // Public JSON (operations/), the studio named by its client id in the query; no cookie or token needed.
   bootstrap: async () => ({ headers: {} }),
   // Say what this client is, as rust and the other sources do.
-  headers: { "user-agent": "cph-activities (+https://github.com/hoaj/cph-activities)" },
+  headers: { "user-agent": "hvaskerder (+https://github.com/hoaj/hvaskerder)" },
   // Non-GET requests the pages send that change no data, so check --writes lets them through.
   readOnlyRequests: [],
   // Requests this CLI never sends, whatever a command or --confirm says.

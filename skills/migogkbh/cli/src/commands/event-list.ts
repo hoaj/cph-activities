@@ -105,7 +105,7 @@ export default defineCommand({
     }
     const out = selectEvents(items, details, pages, { today: now, from, to, includeCancelled: args.includeCancelled, limit: args.limit, stoppedEarly });
     // No event of the period readable means the site's answers changed, not one odd event: Drift, so it is filed, never
-    // an empty list (hoaj/cph-activities#316). One event alone may be odd, and a site that stopped answering is no Drift.
+    // an empty list (hoaj/hvaskerder#316). One event alone may be odd, and a site that stopped answering is no Drift.
     const noSlug = items.filter((i) => !slugOf(i.href)).length;
     if (slugs.length > 1 && !struggling && out.skipped.unreadable - noSlug === slugs.length) {
       throw firstDrift ?? drift("events", "all_unreadable", `none of the period's ${slugs.length} events has a readable start: their details or pages changed.`);

@@ -1,6 +1,6 @@
 # What the maintainer's scripts share. Sourced, never run. Only GitHub's REST API (`gh api`): the routine's proxy refuses
 # GraphQL.
-REPO="${GH_REPO:-hoaj/cph-activities}"
+REPO="${GH_REPO:-hoaj/hvaskerder}"
 export GH_REPO="$REPO"
 # The only person whose issues and comments count. The routine writes as BOT (maintainer-says.yml). Every other call of
 # the scripts is made as the maintainer (Claude's GitHub app), and so is a comment that did not come through as BOT, so

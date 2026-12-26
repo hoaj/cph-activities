@@ -1,4 +1,4 @@
-# cph-activities's CI. Pull requests: refuse one that changes the plugin's version (only the daily release does, so pull
+# hvaskerder's CI. Pull requests: refuse one that changes the plugin's version (only the daily release does, so pull
 # requests never compete for a number), and run the tests: those that start Chrome once for each version of the runtime
 # that main does not have.
 # PLUGIN_DIR is the plugin's folder in the repo: "." when the plugin is the repo, else

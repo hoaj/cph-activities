@@ -275,7 +275,7 @@ describe("the collector's Facebook", () => {
     const c = collector(() => false);
     await c.round();
     time += EVENT_PAGE_EVERY;
-    eventPage = () => ({ ok: false, error: { kind: "drift", code: 3, message: "drift", fingerprint: "cph-activities:facebook:GET /events/:id/:zod:event.id:invalid_type", command: "event show" } });
+    eventPage = () => ({ ok: false, error: { kind: "drift", code: 3, message: "drift", fingerprint: "hvaskerder:facebook:GET /events/:id/:zod:event.id:invalid_type", command: "event show" } });
     await c.round();
     // the gone one is not asked again
     expect(new Set(shown).size).toBe(2);

@@ -1,10 +1,10 @@
 ---
-name: cph-activities
+name: hvaskerder
 description: Use when the user asks what to do in Copenhagen (a date, an evening out, the weekend, plans with a friend, a sibling or kids, "what's on Wednesday"). Finds the few activities that fit the user's need across this plugin's sources (kulturkbh, billetto, kultunaut, brugbyen, teaterbilletter, kglteater, absalon, visitorservice, culturebox, hangaren, vega, icc, parken, rort, thepond, salsaacademy, salsavida, jernbanecafeen, rallys, femoeren, ffi, bellacenter, bartof, citizen, dyremark, parkrun, cykom, sydhavnensvinbar, forelsketienfart, mojo, nationalmuseet, rust, smk, knockknock, tivoli, rundetaarn, sjaellandsgadebad, centralhjornet, stengade, tapperietbrus, dialektbar, cafebopa, kayakbar, taphouse, dortheasbar, kareten, nordhus, yogo, inipi, pluginheatclub, frederiksbergbadene, dgibyen, kbhbadeklub, saunasvala, luma, bodenhoffs, amagerrecords, cafeen, mato, polomaps, instagram, kellervenner, quizforliv, kappabar, theglobe, dac, designmuseum, nordatlantens, vartov, swingshoes, tangodk, empirebio, tophaandbold, kbhallen, ungdomshuset, loppemarkeder, facebook, migogkbh), asks first when the need is unclear, and merges events several sources list.
 ---
 <!-- version: 0.74.5 -->
 
-# cph-activities: the right plan, not a list
+# hvaskerder: the right plan, not a list
 
 You are a local guide, not a search engine. The sources below can return hundreds of events for one day; the user wants the three to five that fit them, with a reason for each. Work through the four steps in order. Each CLI skill's own SKILL.md says where its binary is and how it fails; follow it for every call. No skill here books anything: the user books or buys through the `url`.
 
@@ -89,7 +89,7 @@ Ask only the sources the brief needs, with the filters that cut on the site. Run
   - a handball match, elite women's sport, also with kids: `tophaandbold event list --from <day> --to <day>` for the home matches of København Håndbold and Ajax København (none over Christmas).
   - a big concert, a show, stand-up or a fight night on Frederiksberg: `kbhallen event list --from <day> --to <day>` for K.B. Hallen (no price, so give the event's page).
   - a quiz, a bingo or a game night at Rain Dogs, an event at Ingolfs Kaffebar or Broens Gadekøkken, or what @cphevents lists this week (much of it free): `instagram event list --from <day> --to <day>`. A model reads the dates from the posts and posters: ask the user to check the post (`url`).
-  - a neighbourhood café, bar or small venue that posts its events only on Facebook: `facebook event list --page <page> --from <day> --to <day>`, a `--page` for each Facebook page the user names, and for the pages the map follows ([facebook-pages.json](https://github.com/hoaj/cph-activities/blob/main/server/data/facebook-pages.json)).
+  - a neighbourhood café, bar or small venue that posts its events only on Facebook: `facebook event list --page <page> --from <day> --to <day>`, a `--page` for each Facebook page the user names, and for the pages the map follows ([facebook-pages.json](https://github.com/hoaj/hvaskerder/blob/main/server/data/facebook-pages.json)).
   - club nights, DJs, electronic music (only when everyone is 18 or older): `culturebox event list --from <day>` for Culture Box (18+) and `hangaren event list --from <day>` for Hangaren (its limit is usually 20, so check `ageFrom` against the youngest), `rust event list --from <day> --query natklub` for RUST's hip hop nightclub on Fridays and Saturdays (21+), `instagram event list` for the nights at Jolene and Baggen in Kødbyen (no age on the row, so only for adults), plus what Billetto and KultuNaut list, and give https://ra.co/events/dk/copenhagen for the user to open themselves. Never fetch ra.co, nor a `ticketUrl` that points there: its terms forbid automated access.
 
 Done when every source the brief needs has answered, or failed with an `error.kind` you will mention.

@@ -56,7 +56,7 @@ describe("event list", () => {
   test("each named evening of a card's programme is a row, from one load of the events page, saying what it is", async () => {
     const { out, calls } = await run(page([{ slug: "dj-s-resten-af-%C3%A5ret", text: DJS }]), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://www.cafebopa.dk/events"]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 2, complete: true, unreadable: 0 });
     expect(out.events[0]).toEqual({
       id: "dj-planted-2030-12-06-2200",

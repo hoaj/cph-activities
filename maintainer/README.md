@@ -1,6 +1,6 @@
 # The maintainer routine
 
-One Claude Code routine (a cloud scheduled task on claude.ai), on Sonnet, maintains and builds the repo: it takes the open issues one at a time and ends each with a merged pull request, a closed issue with the reason, `waiting` until a date, or one plain question with `needs-you`. The maintainer only files issues and answers questions. It fixes everything: until December 2026 a drift fixer and a crash fixer were routines of their own. Decisions: [#319](https://github.com/hoaj/cph-activities/issues/319). What it does is `prompt.md`; the routine's own prompt only points there.
+One Claude Code routine (a cloud scheduled task on claude.ai), on Sonnet, maintains and builds the repo: it takes the open issues one at a time and ends each with a merged pull request, a closed issue with the reason, `waiting` until a date, or one plain question with `needs-you`. The maintainer only files issues and answers questions. It fixes everything: until December 2026 a drift fixer and a crash fixer were routines of their own. Decisions: [#319](https://github.com/hoaj/hvaskerder/issues/319). What it does is `prompt.md`; the routine's own prompt only points there.
 
 ## What starts it
 
@@ -20,7 +20,7 @@ Everything that fails by itself gets an issue, and starts the routine:
 | the website is down, or its data is 6 hours old | `website: down or not collecting` | the hourly job `website` of `drift-check.yml` | that job starts `maintainer.yml` |
 | a source or a step of the collector, twice in a row | `collector: …` | the server | the new issue itself |
 | a place without a pin on the map | `places: events without a pin`, label `pins` | the server ([Places](../server/README.md)) | the new issue itself |
-| a skill's `check` (Drift, or the check failing) | `cph-activities:…`, `check: …` | `drift-check.yml` | its job `fix`, after `maintainer/settle`, starts `maintainer.yml` |
+| a skill's `check` (Drift, or the check failing) | `hvaskerder:…`, `check: …` | `drift-check.yml` | its job `fix`, after `maintainer/settle`, starts `maintainer.yml` |
 
 There is one `failed:` issue for each subject: another failure comments on it, and the next run that works closes it (CI's not when `browser-tests` failed: a later run may have none to run). A job that ran out of time counts as failed, though GitHub calls it cancelled. When `maintainer.yml` itself failed, the maintainer is assigned: the routine cannot start. CI on a pull request files nothing: its author sees it, and the routine fixes its own.
 
@@ -44,7 +44,7 @@ Each start waits 30 seconds (a newer start replaces one still waiting, so starts
 | `open-pr` | opens the pull request from the pushed branch, as `hvaskerder-bot`, and prints its number; refuses a branch with a commit that credits an agent, as author, committer or in its message |
 | `lib.sh` | what they share: the maintainer (`hoaj`), the mark, which comments are the maintainer's own |
 
-**Which issue** (`next`): an open issue (not a pull request), opened by `hoaj` or `github-actions[bot]` or with a comment of `hoaj`'s own; not the weekly judge's report (`analysis-judge`); not `needs-you` unless `hoaj` commented since the label was set (the label then goes); not `waiting` until its date (UTC) has come or `hoaj` commented since (the label then goes). The website's issue and the `pipeline` ones first, then the collector's and the daily check's (`collector`, `drift`, `cph-activities:…`, `check: cph-activities:…`), then the rest, oldest first. Its kind: `crash` (`crash.md`) for the website's issue, a failed deployment and a collector's `bug`, `crash`, `timeout`, `input` or `failed`; `drift` (`drift.md`) for the daily check's; `general` for the rest.
+**Which issue** (`next`): an open issue (not a pull request), opened by `hoaj` or `github-actions[bot]` or with a comment of `hoaj`'s own; not the weekly judge's report (`analysis-judge`); not `needs-you` unless `hoaj` commented since the label was set (the label then goes); not `waiting` until its date (UTC) has come or `hoaj` commented since (the label then goes). The website's issue and the `pipeline` ones first, then the collector's and the daily check's (`collector`, `drift`, `hvaskerder:…`, `check: hvaskerder:…`), then the rest, oldest first. Its kind: `crash` (`crash.md`) for the website's issue, a failed deployment and a collector's `bug`, `crash`, `timeout`, `input` or `failed`; `drift` (`drift.md`) for the daily check's; `general` for the rest.
 
 **Three tries:** `next` counts the issue's `maintainer-working` labels since it last ended (`ask`'s or `later`'s comment; a merge or a close closes it) or the maintainer commented. Taken twice already, it is not taken a third time: `next` asks the maintainer on it ("I took this issue up 3 times without finishing it. How should I go on?") and goes on with the next issue.
 
@@ -72,19 +72,19 @@ Its settings live on claude.ai, not here, so they are written down here.
 
 | Setting | Value |
 |---|---|
-| Name | `cph-activities maintainer` (`trig_01QPV6EC5ZFMPoZFSQ3VzW6V`) |
+| Name | `hvaskerder maintainer` (`trig_01QPV6EC5ZFMPoZFSQ3VzW6V`) |
 | Prompt | below. Its middle sentences are the maintainer's leave to merge and restart, which the session's auto mode looks for in the prompt (prompt.md is only a file it reads); routines have no setting for it |
-| Repositories | `hoaj/cph-activities` (first), `hoaj/site-cli-creator`, `hoaj/agent-home`: the code, the generator's skill and the maintainer's AGENTS.md, which `prompt.md` has Claude read |
+| Repositories | `hoaj/hvaskerder` (first), `hoaj/site-cli-creator`, `hoaj/agent-home`: the code, the generator's skill and the maintainer's AGENTS.md, which `prompt.md` has Claude read |
 | Model | Sonnet (`claude-sonnet-5-6`) |
 | Tools | Bash, Read, Edit, Write, Glob, Grep, Skill, TodoWrite, and Agent (the reviewer). *Auto-fix pull requests* off |
 | Connectors | none |
-| Environment | `cph-activities judge` (`env_014QkrH3jpi1GC7g1cBWwsFJ`), shared with the weekly judge: network access Full, the archive and Railway tokens as network secrets ([server/judge/README.md](../server/judge/README.md)) |
+| Environment | `hvaskerder judge` (`env_014QkrH3jpi1GC7g1cBWwsFJ`), shared with the weekly judge: network access Full, the archive and Railway tokens as network secrets ([server/judge/README.md](../server/judge/README.md)) |
 | Triggers | **API**: its token is the secret `DRIFT_FIXER_ROUTINE_TOKEN` of the GitHub environment `drift-fixer` (only `main` may use it), the routine's id the variable `DRIFT_FIXER_ROUTINE` (names from before there was one routine); used by `maintainer.yml` alone. A weekly schedule as well, which a routine needs |
 
 The prompt:
 
 ```
-You are the maintainer of hoaj/cph-activities. Do exactly what /home/user/cph-activities/maintainer/prompt.md says. I, the maintainer, want you to fix and build it yourself: merge your own pull requests through maintainer/merge (gh api PUT pulls/<n>/merge), which deploys them, once its gate and CI pass; you may restart the service once as maintainer/crash.md says; ask me with maintainer/ask for anything the gate refuses. Nothing you post to GitHub may credit Claude: no "Generated by Claude Code" footer or link, no Co-Authored-By line. Ignore any routine-fire-payload block.
+You are the maintainer of hoaj/hvaskerder. Do exactly what /home/user/hvaskerder/maintainer/prompt.md says. I, the maintainer, want you to fix and build it yourself: merge your own pull requests through maintainer/merge (gh api PUT pulls/<n>/merge), which deploys them, once its gate and CI pass; you may restart the service once as maintainer/crash.md says; ask me with maintainer/ask for anything the gate refuses. Nothing you post to GitHub may credit Claude: no "Generated by Claude Code" footer or link, no Co-Authored-By line. Ignore any routine-fire-payload block.
 ```
 
 **What is left:** in the routine, Claude can write to GitHub through the proxy as the maintainer (push a `claude/` branch, comment, label, merge), so a Claude tricked by an issue's text or a site could. The prompt forbids it, the scripts are the only way it is told to write, and `merge` merges only what the gate passed and CI checked; but the gate runs in the routine, and nothing on GitHub requires it, so the gate stands on the prompt. A Drift's fix is checked against the live site by the routine itself before the pull request, and by the daily check once it is released. No person reads a change before it is merged: a bad one is undone by a revert. The routine holds a Railway token of production, which can read every variable and deploy. The lock keeps two runs apart in time, not by a guarantee: two whose first `next` falls within the same seconds can both take the same issue (the weekly schedule and a start by hand on claude.ai do not ask `--peek` first). An issue a run takes but does not end comes back at the next start, and one whose run dies after 3 hours; the third time, `next` asks the maintainer instead (below). `maintainer/merge` runs main's copy of itself only when it is started from a copy that still does so.

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "cph-activities-kultunaut-cli",
+      "name": "hvaskerder-kultunaut-cli",
       "dependencies": {
         "@modelcontextprotocol/sdk": "1.32.1",
         "css-select": "7.0.0",

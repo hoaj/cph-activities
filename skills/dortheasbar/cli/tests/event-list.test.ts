@@ -91,7 +91,7 @@ describe("event list", () => {
       ["GET", `${ORIGIN}/widget/product_list?style=calendar&date=2030-12`],
       ["GET", `${ORIGIN}/popquiz-99/widget/product_list`],
     ]);
-    expect(calls.every((c) => c.headers["user-agent"] === "cph-activities (+https://github.com/hoaj/cph-activities)")).toBe(true);
+    expect(calls.every((c) => c.headers["user-agent"] === "hvaskerder (+https://github.com/hoaj/hvaskerder)")).toBe(true);
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

@@ -52,7 +52,7 @@ describe("event list", () => {
   test("reads an entry into a row with one load of the plain page, saying what it is", async () => {
     const { out, calls } = await run(page({ "2030-12-21": [{ title: "Taba Tango Milonga", time: "19:00 - 23:59" }] }), PERIOD);
     expect(calls.map((c) => c.url)).toEqual(["https://www.brownbearsw.com/cal/tangodk_mil_kbh"]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0, shownTo: "2030-12-29", unplaced: [] });
     expect(out.events).toEqual([
       {

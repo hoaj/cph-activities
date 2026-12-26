@@ -1,5 +1,5 @@
 // How much each source is asked a day, and how many of its events are first fetched each day and how far ahead of
-// their date (hoaj/cph-activities#299). It reads the store only.
+// their date (hoaj/hvaskerder#299). It reads the store only.
 //   bun server/scripts/collect-load.ts <DATA_DIR> [from YYYY-MM-DD, default a week ago]
 import { join } from "node:path";
 import { Store } from "../src/store";

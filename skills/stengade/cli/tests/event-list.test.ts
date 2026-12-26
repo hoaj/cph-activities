@@ -70,7 +70,7 @@ describe("event list", () => {
     expect(calls[0]!.method ?? "GET").toBe("GET");
     expect(u.origin + u.pathname).toBe("https://www.stengade.dk/");
     expect(u.search).toBe(""); // robots.txt disallows the JSON and iCal formats
-    expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(calls[0]!.headers["user-agent"]).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

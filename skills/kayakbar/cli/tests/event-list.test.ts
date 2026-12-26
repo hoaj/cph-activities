@@ -47,7 +47,7 @@ describe("event list", () => {
   test("reads an event into a row with one request for the list", async () => {
     const { out, calls } = await run([event()], PERIOD);
     expect(calls.map((c) => [c.method, c.url])).toEqual([["GET", "https://kayakbar.dk/wp-json/wp/v2/events?per_page=100&_fields=id%2Clink%2Ctitle%2Ccontent%2Cacf"]]);
-    expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(calls[0]!.headers["user-agent"]).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

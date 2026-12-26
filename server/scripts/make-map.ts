@@ -1,5 +1,5 @@
 // Remakes the map data: the Protomaps extract of Copenhagen, with the fonts and sprites its styles use, packed as
-// dist/map.tar.gz, and data/map.json, which pins it (hoaj/cph-activities#68, #71). Needs go-pmtiles 1.31.2 on PATH
+// dist/map.tar.gz, and data/map.json, which pins it (hoaj/hvaskerder#68, #71). Needs go-pmtiles 1.31.2 on PATH
 // (brew install pmtiles). It uploads nothing: it prints the command that does.
 //   bun server/scripts/make-map.ts 20261129 [tag]     (a build from https://build-metadata.protomaps.dev/builds.json)
 // Give a tag (such as map-data-2026-11-29-2) to pack a build again: a published archive must not change, since older
@@ -63,4 +63,4 @@ const sha256 = new Bun.CryptoHasher("sha256").update(await Bun.file(archive).arr
 await Bun.write(join(server, "data", "map.json"), JSON.stringify({ tag, sha256 }, null, 2) + "\n");
 console.log(`${archive}: ${Bun.file(archive).size} bytes, SHA-256 ${sha256}
 Upload it, then commit data/map.json:
-  gh release create ${tag} ${archive} --repo hoaj/cph-activities --target main --latest=false --title ${tag} --notes "Map data for the website: Protomaps build ${build}, (c) OpenStreetMap contributors (ODbL). Not a release of the plugin."`);
+  gh release create ${tag} ${archive} --repo hoaj/hvaskerder --target main --latest=false --title ${tag} --notes "Map data for the website: Protomaps build ${build}, (c) OpenStreetMap contributors (ODbL). Not a release of the plugin."`);

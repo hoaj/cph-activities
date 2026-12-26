@@ -7,7 +7,7 @@
   "host": "ma.to",
   "method": "GET",
   "path": "/events/copenhagen/:id",
-  "handWritten": "The headless Capture got Cloudflare's 403 challenge page (headless Chrome is refused); plain fetch with the honest user agent cph-activities (+https://github.com/hoaj/cph-activities) gets 200. This shape is written by hand from such answers, types only.",
+  "handWritten": "The headless Capture got Cloudflare's 403 challenge page (headless Chrome is refused); plain fetch with the honest user agent hvaskerder (+https://github.com/hoaj/hvaskerder) gets 200. This shape is written by hand from such answers, types only.",
   "request": {
     "headers": {
       "accept": "text/html",

@@ -24,7 +24,7 @@
 set -euo pipefail
 
 SKILL="theglobe"
-REPO="hoaj/cph-activities"
+REPO="hoaj/hvaskerder"
 # Release tags are v<version>, or <plugin>-v<version> in a repo that holds other plugins too.
 TAG_PREFIX="v"
 OWNER="hoaj"

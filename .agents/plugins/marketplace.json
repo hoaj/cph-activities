@@ -1,11 +1,11 @@
 {
-  "name": "cph-activities",
+  "name": "hvaskerder",
   "interface": {
-    "displayName": "cph-activities"
+    "displayName": "hvaskerder"
   },
   "plugins": [
     {
-      "name": "cph-activities",
+      "name": "hvaskerder",
       "source": {
         "source": "local",
         "path": "./"

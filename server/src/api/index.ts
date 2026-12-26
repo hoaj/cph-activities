@@ -1,4 +1,4 @@
-/** What the website asks for: one day, whole (hoaj/cph-activities#70, #89). Types only are the browser's too. */
+/** What the website asks for: one day, whole (hoaj/hvaskerder#70, #89). Types only are the browser's too. */
 import { addDays, days } from "../clock";
 import { today } from "../collect/schedule";
 import { SOURCES, type Source } from "../collect/types";

@@ -50,7 +50,7 @@ describe("event list", () => {
   test("reads a session into a row with one load of the list, saying what it is, from Latin-1", async () => {
     const { out, calls } = await run(page([{ id: 98682 }]), PERIOD);
     expect(calls.map((c) => [c.method, c.url])).toEqual([["GET", LIST]]);
-    expect(calls[0]!.headers["user-agent"]).toStartWith("cph-activities ");
+    expect(calls[0]!.headers["user-agent"]).toStartWith("hvaskerder ");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

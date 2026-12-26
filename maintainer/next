@@ -104,13 +104,13 @@ taken() {
 kind_for() {
   if grep -qxF website <<<"$labels" || [ "$title" = "failed: deployment on Railway" ]; then kind=crash
   elif grep -qxF collector <<<"$labels" && [[ "$title" =~ ^collector:\ .+:\ (bug|crash|timeout|input|failed)$ ]]; then kind=crash
-  elif [ "$user" = "github-actions[bot]" ] && [[ "$title" =~ ^(check:\ )?cph-activities:[a-z0-9-]+: ]]; then kind=drift
+  elif [ "$user" = "github-actions[bot]" ] && [[ "$title" =~ ^(check:\ )?hvaskerder:[a-z0-9-]+: ]]; then kind=drift
   else kind=general; fi
 }
 
 # The order: a website that is down or a pipeline that failed (failures.yml), then the collector's and the daily check's issues, then the rest; oldest first.
 order="$(jq -c 'map([(if (.labels | index("website") or index("pipeline")) then 0
-    elif (.labels | index("collector") or index("drift")) or (.title | startswith("cph-activities:") or startswith("check: cph-activities:")) then 1
+    elif (.labels | index("collector") or index("drift")) or (.title | startswith("hvaskerder:") or startswith("check: hvaskerder:")) then 1
     else 2 end), .number, .]) | sort_by(.[0], .[1]) | .[] | .[2]' <<<"$all")"
 found=
 while IFS= read -r i; do

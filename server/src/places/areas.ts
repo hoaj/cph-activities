@@ -1,4 +1,4 @@
-/** Which of the eleven areas a point is in (hoaj/cph-activities#67): data/areas.geojson, the full boundaries. */
+/** Which of the eleven areas a point is in (hoaj/hvaskerder#67): data/areas.geojson, the full boundaries. */
 import { readFileSync } from "node:fs";
 import type { Point } from "../collect/types";
 

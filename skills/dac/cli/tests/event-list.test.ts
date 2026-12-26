@@ -73,7 +73,7 @@ describe("event list", () => {
   test("reads a day's event into a row: the day's page, then the event's, saying what it is", async () => {
     const { out, calls } = await run({ [D]: [{ ticket: TICKET, freeCapacity: 12 }] }, DAY);
     expect(calls.map((c) => c.url)).toEqual([`https://dac.dk/kalender?date=${D}`, `https://dac.dk/begivenheder/planted-talk?date=${D}`]);
-    expect(calls.every((c) => c.headers["user-agent"]!.startsWith("cph-activities "))).toBe(true);
+    expect(calls.every((c) => c.headers["user-agent"]!.startsWith("hvaskerder "))).toBe(true);
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {

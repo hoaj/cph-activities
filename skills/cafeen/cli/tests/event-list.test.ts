@@ -68,7 +68,7 @@ describe("event list", () => {
   test("reads an event into a row with one request for the front page's data, saying who asks", async () => {
     const { out, calls } = await run(page([fb()]), PERIOD);
     expect(calls.map((c) => [c.method, c.url])).toEqual([["GET", "https://cafeen.org/.data?_routes=routes%2Findex"]]);
-    expect(calls[0]!.headers["user-agent"]).toBe("cph-activities (+https://github.com/hoaj/cph-activities)");
+    expect(calls[0]!.headers["user-agent"]).toBe("hvaskerder (+https://github.com/hoaj/hvaskerder)");
     expect(out).toMatchObject({ total: 1, complete: true, unreadable: 0 });
     expect(out.events).toEqual([
       {
