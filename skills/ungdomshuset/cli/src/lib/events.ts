@@ -31,7 +31,7 @@ export type Row = {
   venue: string;
   room: string | null;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -214,7 +214,7 @@ export function toRow(e: Entry): Row | null {
     time: start.time,
     endTime: null,
     ...placeOf(e.place),
-    area: "cph",
+    area: "kbh",
     ...priceOf(e.price),
     ...status,
     url: path ? `${ORIGIN}/${path}` : `${ORIGIN}/`,

@@ -27,7 +27,7 @@ export type Row = {
   venue: string;
   address: string | null;
   point: { lat: number; lng: number } | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -95,7 +95,7 @@ export function toRow(c: Class, page: BuyPage | undefined): Row | null | "unread
     venue: `Plugin Heat Club ${c.location.name.trim()}`,
     address: c.location.address_line_one ? `${c.location.address_line_one}, ${c.location.postal_code ?? ""} København`.replace(/\s+/g, " ") : null,
     point: Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null,
-    area: "cph",
+    area: "kbh",
     priceDKK: price,
     free: price === null ? null : free,
     priceText: price === null ? null : free ? "Gratis" : `${price} kr.`,

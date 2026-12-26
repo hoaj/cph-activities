@@ -62,7 +62,7 @@ export default defineCommand({
           categoryHit = true;
         }
         const municipality = item.venue?.municipality ?? null;
-        const area = isCopenhagen(municipality) ? "cph" : "outside";
+        const area = isCopenhagen(municipality) ? "kbh" : "outside";
         if (area === "outside" && !args.includeOutside) continue;
         if (args.age != null && !fitsAge(item.ageFrom, args.age)) continue;
         if (args.minAgeFrom != null && !fitsMinAgeFrom(item.ageFrom, args.minAgeFrom)) continue;

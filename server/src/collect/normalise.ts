@@ -51,7 +51,7 @@ export function parsePrice(text: string | null | undefined): { min: number | nul
 }
 
 export const base = (o: Partial<Item> & Pick<Item, "id" | "source" | "title" | "date">): Item => ({
-  kind: "event", time: null, endTime: null, venue: null, address: null, area: "cph", priceText: null, priceMin: null,
+  kind: "event", time: null, endTime: null, venue: null, address: null, area: "kbh", priceText: null, priceMin: null,
   priceMax: null, free: null, ageFrom: null, audience: [], categories: [], indoor: null, url: null, extra: {}, ...o,
 });
 

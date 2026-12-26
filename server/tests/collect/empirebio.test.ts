@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-empirebio-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const TICKET = "https://billet.empirebio.dk/billetter/10001/20001?org=141";
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `${DATE}-1930-planted-film`, title: "PLANTED FILM", category: "FORPREMIERE", date: DATE, time: "19:30", endTime: null, venue: "Empire Bio", address: "Guldbergsgade 29F, 2200 København N", area: "cph",
+  id: `${DATE}-1930-planted-film`, title: "PLANTED FILM", category: "FORPREMIERE", date: DATE, time: "19:30", endTime: null, venue: "Empire Bio", address: "Guldbergsgade 29F, 2200 København N", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://www.empirebio.dk/events/", ticketUrl: TICKET, description: "Med en gæst.", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("empirebio", { events: [row(over)] }, DATE)[0]!;

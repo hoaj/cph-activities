@@ -28,7 +28,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -108,7 +108,7 @@ export function toRow(e: Entry): Row | null {
     endTime: end && end.ms > begin.ms && end.ms - begin.ms <= DAY_MS ? end.time : null,
     venue: atBath ? VENUE : place,
     address: atBath ? ADDRESS : street ? [street, town].filter(Boolean).join(", ") : null,
-    area: "cph",
+    area: "kbh",
     // the list gives no price: place2book shows it only inside a purchase
     priceDKK: null,
     free: null,

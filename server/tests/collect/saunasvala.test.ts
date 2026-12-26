@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-saunasvala-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "planted-1", title: "Planted - Saunagus", date: DATE, time: "19:00", endTime: "20:00", venue: "Sauna Svala", address: "Sluseholmen 2 - 4, 2450 København", area: "cph",
+  id: "planted-1", title: "Planted - Saunagus", date: DATE, time: "19:00", endTime: "20:00", venue: "Sauna Svala", address: "Sluseholmen 2 - 4, 2450 København", area: "kbh",
   priceDKK: 200, free: false, priceText: "Fra 200 kr.", soldOut: null, cancelled: false, url: "https://sauna-svala.understory.io/experience/aaa1",
   ticketUrl: "https://sauna-svala.understory.io/checkout/aaa1?eventId=planted-1", description: "Varme og ro", ...over,
 });

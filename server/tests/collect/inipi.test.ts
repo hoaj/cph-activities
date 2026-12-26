@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-inipi-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "planted-1", title: "Saunagus", date: DATE, time: "17:00", endTime: "18:00", venue: "Inipi Amagerstrand", address: "Havkajakvej 8, 2300 København S", area: "cph",
+  id: "planted-1", title: "Saunagus", date: DATE, time: "17:00", endTime: "18:00", venue: "Inipi Amagerstrand", address: "Havkajakvej 8, 2300 København S", area: "kbh",
   priceDKK: 200, free: false, priceText: "200 kr.", soldOut: null, cancelled: false, url: "https://www.inipi.dk/sessions?type=Fyraftensgus", description: "Planted gus.", ...over,
 });
 

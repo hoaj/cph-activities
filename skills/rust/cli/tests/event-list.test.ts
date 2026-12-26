@@ -59,7 +59,7 @@ describe("event list", () => {
         doorsTime: "19:00",
         venue: "RUST",
         address: "Guldbergsgade 8, 2200 København N",
-        area: "cph",
+        area: "kbh",
         priceDKK: 160,
         free: false,
         priceText: "160 kr.",

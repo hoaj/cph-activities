@@ -25,7 +25,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -170,7 +170,7 @@ export function toRow(listed: NonNullable<Exclude<ReturnType<typeof listedOf>, "
     endTime: null,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(info ?? tag ?? null),
     soldOut,
     cancelled: listed.cancelled,

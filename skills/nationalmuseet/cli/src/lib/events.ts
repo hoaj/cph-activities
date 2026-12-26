@@ -16,7 +16,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   types: string[];
   signup: boolean;
   url: string;
@@ -70,7 +70,7 @@ export function toRows(e: Entry, date: string): (Row | null)[] {
       endTime: endOf(time, value),
       venue: VENUE,
       address: ADDRESS,
-      area: "cph" as const,
+      area: "kbh" as const,
       types: (e.tags ?? []).map((t) => t.trim()).filter(Boolean),
       signup: /tilmelding/i.test(e.specialTag ?? ""),
       url: path ? ORIGIN + path : CALENDAR_URL,

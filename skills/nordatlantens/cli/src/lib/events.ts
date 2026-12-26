@@ -26,7 +26,7 @@ export type Row = {
   lastDate: string;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -201,7 +201,7 @@ export function rowsOf(e: Entry, page: Page): Row[] {
     firstDate: days.first,
     lastDate: days.last,
     ...place,
-    area: "cph",
+    area: "kbh",
     ...priceOf(price),
     soldOut: status.soldOut || said.some(isSoldOut) || null,
     cancelled: status.cancelled || said.some((w) => !isSoldOut(w)),

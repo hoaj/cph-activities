@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-frederiksbergbadene-test-"
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const LIST = "https://frederiksbergbadene.halbooking.dk/newlook/proc_liste.asp?type=266";
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "98682", title: "Gus-gus-gus", date: DATE, time: "17:00", endTime: "18:05", venue: "Frederiksberg Svømmehal", address: "Helgesvej 29, 2000 Frederiksberg", area: "cph",
+  id: "98682", title: "Gus-gus-gus", date: DATE, time: "17:00", endTime: "18:05", venue: "Frederiksberg Svømmehal", address: "Helgesvej 29, 2000 Frederiksberg", area: "kbh",
   priceDKK: 195, free: false, priceText: "DKK 195,00", soldOut: null, cancelled: false, url: "https://frederiksbergbadene.frederiksberg.dk/gus-gus-gus", ticketUrl: LIST,
   description: "Kurbad (65 minutter) med 3 saunagus. Kun onlinekøb. 12 ledige pladser.", ...over,
 });

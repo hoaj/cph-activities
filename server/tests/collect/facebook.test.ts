@@ -14,7 +14,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "111", title: "Planted Funk", date: DATE, time: "14:00", venue: "Planted Café", address: "Plantevej 1, 2450 København SV, Danmark",
-  host: "Planted Café", page: "plantedcafe", area: "cph", cancelled: false, url: "https://www.facebook.com/events/111/", ...over,
+  host: "Planted Café", page: "plantedcafe", area: "kbh", cancelled: false, url: "https://www.facebook.com/events/111/", ...over,
 });
 
 /** A page as Facebook serves it signed out: the events section in one of its JSON scripts. */

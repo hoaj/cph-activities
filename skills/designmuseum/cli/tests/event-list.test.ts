@@ -64,7 +64,7 @@ describe("event list", () => {
         venue: "Designmuseum Danmark",
         room: "Festsalen",
         address: "Bredgade 68, 1260 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 120,
         free: false,
         priceText: "Almindelig billet: 120 kroner. Studerende eller årskortholdere: 90 kroner.",

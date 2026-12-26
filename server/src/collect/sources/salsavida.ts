@@ -16,7 +16,7 @@ function items(raw: Raw, date: string): Item[] {
     .map((e: Raw) =>
       base({
         id: `salsavida:${e.id}`, source: "salsavida", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue ?? null,
-        address: e.address ?? null, point: e.point ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK),
+        address: e.address ?? null, point: e.point ?? null, area: e.area ?? "kbh", priceText: e.priceText ?? null, priceMin: num(e.priceDKK), priceMax: num(e.priceDKK),
         free: e.free ?? null, audience: /(?<!\p{L})(?:kids|børn)(?!\p{L})/iu.test(e.title) ? ["børn"] : [], categories: [...(e.dances ?? []), ...(e.format ? [e.format] : [])],
         indoor: /(?<!\p{L})(?:outdoors?|open[- ]air|udendørs)(?!\p{L})/iu.test(`${e.title} ${e.description ?? ""}`) ? null : true, url: e.url ?? null,
         extra: { ...describe(e.description), home: e.organiserUrl ?? null, onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },

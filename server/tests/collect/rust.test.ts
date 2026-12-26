@@ -16,7 +16,7 @@ const answer = (body: string) =>
     return new Response(`<!doctype html><html><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
   }) as unknown as typeof fetch;
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "8001", title: "Planted Band (UK)", category: "Koncert", date: DATE, time: "20:00", doorsTime: "19:00", venue: "RUST", address: "Guldbergsgade 8, 2200 København N", area: "cph",
+  id: "8001", title: "Planted Band (UK)", category: "Koncert", date: DATE, time: "20:00", doorsTime: "19:00", venue: "RUST", address: "Guldbergsgade 8, 2200 København N", area: "kbh",
   priceDKK: 160, free: false, priceText: "160 kr.", ageFrom: null, soldOut: null, cancelled: false, url: "https://rust.dk/#event-8001", ticketUrl: "https://tickets.example/1",
   description: "A planted text.", ...over,
 });

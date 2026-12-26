@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "evt-planted1", title: "Planted Runners", date: DATE, time: "07:00", endTime: "08:00", venue: "Planted Bageri", address: "Vesterbrogade 196, 1800 Frederiksberg",
-  point: { lat: 55.67, lng: 12.53 }, area: "cph", priceDKK: 0, free: true, priceText: "Gratis", soldOut: null, cancelled: false, categories: ["Fitness", "Running"],
+  point: { lat: 55.67, lng: 12.53 }, area: "kbh", priceDKK: 0, free: true, priceText: "Gratis", soldOut: null, cancelled: false, categories: ["Fitness", "Running"],
   url: "https://luma.com/planted1", ticketUrl: "https://luma.com/planted1", description: "Vi løber 5 km", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("luma", { events: [row(over)] }, DATE)[0]!;
@@ -28,7 +28,7 @@ describe("luma", () => {
     expect(itemsOf("luma", { events: [row(), row({ id: "evt-planted2", date: "2030-12-31" })] }, DATE)).toEqual([
       expect.objectContaining({
         id: "luma:evt-planted1", source: "luma", kind: "event", title: "Planted Runners", date: DATE, time: "07:00", endTime: "08:00", venue: "Planted Bageri",
-        address: "Vesterbrogade 196, 1800 Frederiksberg", point: { lat: 55.67, lng: 12.53 }, area: "cph", priceText: "Gratis", priceMin: 0, priceMax: 0, free: true,
+        address: "Vesterbrogade 196, 1800 Frederiksberg", point: { lat: 55.67, lng: 12.53 }, area: "kbh", priceText: "Gratis", priceMin: 0, priceMax: 0, free: true,
         audience: [], categories: ["Løb", "Fitness"], indoor: false, url: "https://luma.com/planted1", extra: { description: "Vi løber 5 km", onSale: null },
       }),
     ]);

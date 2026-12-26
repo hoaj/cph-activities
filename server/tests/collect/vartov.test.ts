@@ -12,7 +12,7 @@ const [DATE, NEXT] = [iso(100), iso(101)] as [string, string];
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-vartov-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "planted-foredrag", title: "Planted om frihed", date: DATE, time: "17:00", endTime: "19:00", venue: "Store Sal – Vartov", address: "Farvergade 27, opgang H, 1. sal, 1463 København K", area: "cph",
+  id: "planted-foredrag", title: "Planted om frihed", date: DATE, time: "17:00", endTime: "19:00", venue: "Store Sal – Vartov", address: "Farvergade 27, opgang H, 1. sal, 1463 København K", area: "kbh",
   priceDKK: 60, free: false, priceText: "ENTRÉ: 60 kr. / 40 kr. for studerende", soldOut: null, cancelled: false, url: "https://grundtvigskforum.dk/kalender/planted-foredrag",
   ticketUrl: "https://grundtvigskforum.dk/shop/events/planted", description: "Et foredrag om frihed.", ...over,
 });

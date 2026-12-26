@@ -24,7 +24,7 @@ export type Row = {
   lastDate: string;
   venue: string | null;
   address: string | null;
-  area: "cph" | "outside";
+  area: "kbh" | "outside";
   price: string | null;
   cancelled: boolean;
   url: string;
@@ -66,8 +66,8 @@ export const plain = (html: string | null | undefined, max = 500): string | null
 
 const CPH_POSTCODES = ["2100", "2150", "2200", "2300", "2400", "2450", "2500", "2700", "2720"]; // Ø, Nordhavn, N, S, NV, SV, Valby, Brønshøj, Vanløse
 /** Copenhagen here is Københavns + Frederiksberg Kommune: 1000–2000 and the postcodes above. The farm itself is in 2450. */
-export const areaOf = (zip: string | null): "cph" | "outside" =>
-  zip && /^\d{4}$/.test(zip) && !((zip >= "1000" && zip <= "2000") || CPH_POSTCODES.includes(zip)) ? "outside" : "cph";
+export const areaOf = (zip: string | null): "kbh" | "outside" =>
+  zip && /^\d{4}$/.test(zip) && !((zip >= "1000" && zip <= "2000") || CPH_POSTCODES.includes(zip)) ? "outside" : "kbh";
 
 /** The sign-up evenings for the waitlist for horse and rabbit shares ("Ventelisteopskrivning"): not events for the map, so never a row. */
 export const WAITLIST = /ventelisteopskrivning/i;

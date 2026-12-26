@@ -77,7 +77,7 @@ describe("event list", () => {
         endTime: "15:45",
         venue: "DGI Byen",
         address: "Tietgensgade 65, 1704 København V",
-        area: "cph",
+        area: "kbh",
         priceDKK: 200,
         free: false,
         priceText: "200 kr. inkl. adgang til Vandkulturhuset",

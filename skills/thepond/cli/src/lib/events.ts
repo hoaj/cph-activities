@@ -24,7 +24,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceMinDKK: number | null;
   priceMaxDKK: number | null;
   free: boolean | null;
@@ -175,7 +175,7 @@ export function toRow(card: Card): Row | null {
     ...schedule,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(lines),
     soldOut: soldOutOf(title, lines),
     cancelled: isCancelled(title),

@@ -71,7 +71,7 @@ describe("event list", () => {
         endTime: "20:00",
         venue: "Københavns Badeklub, flydende sauna ved Fisketorvet",
         address: "Kalvebod Brygge 55, 1560 København V",
-        area: "cph",
+        area: "kbh",
         priceDKK: 130,
         free: false,
         priceText: "130 kr.",
@@ -122,7 +122,7 @@ describe("event list", () => {
 
   test("a session the list places at Islands Brygge gets that sauna", async () => {
     const { out } = await run(page([activity({ location: "Badezone Halfdansgade" })]), PERIOD);
-    expect(out.events[0]).toMatchObject({ venue: "Københavns Badeklub, sauna ved Badezone Halfdansgade (Islands Brygge)", address: null, area: "cph" });
+    expect(out.events[0]).toMatchObject({ venue: "Københavns Badeklub, sauna ved Badezone Halfdansgade (Islands Brygge)", address: null, area: "kbh" });
   });
 
   test("--query searches the title and the sauna", async () => {

@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "2326", title: "CSA Latin Social: Workshop & Party", date: DATE, time: "19:15", venue: "Copenhagen Salsa Academy", address: "Kastanie Alle 20, 2720 Vanløse",
-  area: "cph", priceMinDKK: 70, priceMaxDKK: 225, free: false, priceText: "70,- kr; 225,- kr DROP IN", soldOut: null, cancelled: false,
+  area: "kbh", priceMinDKK: 70, priceMaxDKK: 225, free: false, priceText: "70,- kr; 225,- kr DROP IN", soldOut: null, cancelled: false,
   url: "https://copenhagensalsaacademy.dk/events-kalender/", ticketUrl: "https://copenhagensalsaacademy.dk/product/planted-social/", description: "A planted social.\nParty 21:00", ...over,
 });
 
@@ -26,7 +26,7 @@ describe("salsaacademy", () => {
     expect(itemsOf("salsaacademy", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "salsaacademy:2326", source: "salsaacademy", kind: "event", title: "CSA Latin Social: Workshop & Party", date: DATE, time: "19:15",
-        venue: "Copenhagen Salsa Academy", address: "Kastanie Alle 20, 2720 Vanløse", area: "cph", priceText: "70,- kr; 225,- kr DROP IN", priceMin: 70,
+        venue: "Copenhagen Salsa Academy", address: "Kastanie Alle 20, 2720 Vanløse", area: "kbh", priceText: "70,- kr; 225,- kr DROP IN", priceMin: 70,
         priceMax: 225, free: false, audience: [], categories: ["Dans"], indoor: true, url: "https://copenhagensalsaacademy.dk/product/planted-social/",
         extra: { description: "A planted social. Party 21:00", onSale: null },
       }),

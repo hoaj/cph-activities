@@ -20,7 +20,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -152,7 +152,7 @@ export function toRow(card: NonNullable<ReturnType<typeof cardOf>>, page: Page):
     endTime: endOf(time, lines),
     venue: /\bkellervenner\b/i.test(lines.join(" ")) ? BAR : VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(lines),
     soldOut: named.soldOut ?? first.soldOut,
     cancelled: named.cancelled || first.cancelled,

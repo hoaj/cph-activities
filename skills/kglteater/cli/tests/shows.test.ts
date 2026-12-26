@@ -33,7 +33,7 @@ const item = (o: Partial<Item> = {}): Item => ({
 
 describe("rows", () => {
   test("area: the theatre's Copenhagen stages only, never a tour", () => {
-    for (const s of ["Gamle Scene", "Skuespilhuset", "Operaen", "Stærekassen", " operaen "]) expect(areaOf(s, false)).toBe("cph");
+    for (const s of ["Gamle Scene", "Skuespilhuset", "Operaen", "Stærekassen", " operaen "]) expect(areaOf(s, false)).toBe("kbh");
     expect(areaOf("Operaen", true)).toBe("outside");
     expect(areaOf("Dyrehaven", false)).toBe("outside");
     expect(areaOf("Moesgaard", false)).toBe("outside");
@@ -61,7 +61,7 @@ describe("rows", () => {
   });
   test("toRow keeps the page link, and the other seller's link first", () => {
     const r = toRow(item({ externalBuyLink: "https://seller.example.test/x", specialMarking: "1. Forpremiere", label: "For børn" }));
-    expect(r).toMatchObject({ title: "Planted show", date: "2030-03-05", time: "19:30", venue: "Det Kongelige Teater", area: "cph", priceMinDKK: 111, priceMaxDKK: null, ageFrom: null, premiere: true, forChildren: true, url: SHOW, bookingUrl: "https://seller.example.test/x" });
+    expect(r).toMatchObject({ title: "Planted show", date: "2030-03-05", time: "19:30", venue: "Det Kongelige Teater", area: "kbh", priceMinDKK: 111, priceMaxDKK: null, ageFrom: null, premiere: true, forChildren: true, url: SHOW, bookingUrl: "https://seller.example.test/x" });
     expect(toRow(item()).bookingUrl).toBe("https://tickets.example.test/planted");
     expect(toRow(item({ isTour: true, location: null })).venue).toBeNull();
   });
@@ -181,7 +181,7 @@ describe("commands", () => {
 
   test("--include-outside and --include-cancelled bring them back", async () => {
     const { out } = await run([[item({ location: "Moesgaard" }), item({ canceled: true })]], showList, { ...days, includeOutside: true, includeCancelled: true });
-    expect(out.shows.map((s: any) => [s.area, s.availability])).toEqual([["outside", "available"], ["cph", "cancelled"]]);
+    expect(out.shows.map((s: any) => [s.area, s.availability])).toEqual([["outside", "available"], ["kbh", "cancelled"]]);
   });
 
   test("--genre and --stage filter on the site, by its ids", async () => {
@@ -268,6 +268,6 @@ describe("commands", () => {
     const g = await run([], genreList, {});
     expect(g.out.genres).toEqual([{ name: "Ballet", inDefaultList: true }, { name: "Opera", inDefaultList: true }, { name: "Rundvisning", inDefaultList: false }]);
     const s = await run([], stageList, {});
-    expect(s.out.stages).toEqual([{ name: "Operaen", area: "cph" }, { name: "Moesgaard", area: "outside" }]);
+    expect(s.out.stages).toEqual([{ name: "Operaen", area: "kbh" }, { name: "Moesgaard", area: "outside" }]);
   });
 });

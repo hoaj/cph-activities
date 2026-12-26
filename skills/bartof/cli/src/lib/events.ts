@@ -13,7 +13,7 @@ export type Row = {
   time: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceMinDKK: number | null;
   priceMaxDKK: number | null;
   free: boolean | null;
@@ -139,7 +139,7 @@ export function toRow(button: Button, text: string[] | null): Row | null {
     time,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(heading.price),
     soldOut: status.soldOut ?? heading.soldOut,
     cancelled: status.cancelled || heading.cancelled,

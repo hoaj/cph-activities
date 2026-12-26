@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const concert = (over: Record<string, unknown> = {}) => ({
   id: "c1-2026-12-06", title: "Planted Band", date: DATE, time: "20:00", doorsOpen: "19:00", venue: "Lille VEGA", address: "Enghavevej 40, 1674 København V",
-  area: "cph", priceDKK: 250, genres: ["Rock", "Indie"], status: "Køb", soldOut: false, cancelled: false, url: "https://vega.dk/event/planted-band-2026-12-06",
+  area: "kbh", priceDKK: 250, genres: ["Rock", "Indie"], status: "Køb", soldOut: false, cancelled: false, url: "https://vega.dk/event/planted-band-2026-12-06",
   ticketUrl: "https://tickets.example.test/vega", description: "A planted night of rock.", ...over,
 });
 

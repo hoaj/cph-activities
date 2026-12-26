@@ -38,7 +38,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -106,7 +106,7 @@ export function toRow(e: Entry): Row | "skipped" | "unplaced" | "unreadable" {
     endTime: hours?.endTime ?? null,
     venue: place.venue,
     address: place.address,
-    area: "cph",
+    area: "kbh",
     priceDKK: null,
     free: null,
     priceText: null,

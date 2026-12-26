@@ -112,7 +112,7 @@ export default defineCommand({
           endTime: w.endTime,
           times: parseTimes(e.when, e.venue),
           venue: e.venue,
-          area: "cph",
+          area: "kbh",
           ongoing,
           url: new URL(e.url, site.origin).toString(),
         });

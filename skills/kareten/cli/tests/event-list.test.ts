@@ -62,7 +62,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Kellervenner (Restaurant Kareten)",
         address: "Hollænderdybet 1, 2300 København S",
-        area: "cph",
+        area: "kbh",
         priceDKK: 125,
         free: false,
         priceText: "Det koster 125 kr. at deltage.",

@@ -18,7 +18,7 @@ export type Row = {
   lastDate: string;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   cancelled: boolean;
   description: string | null;
   url: string;
@@ -114,7 +114,7 @@ export function selectEvents(cards: Card[], filters: Filter[], sel: Selection) {
         lastDate: event.lastDate,
         venue: VENUE,
         address: ADDRESS,
-        area: "cph",
+        area: "kbh",
         cancelled,
         description: event.description,
         url: event.url,

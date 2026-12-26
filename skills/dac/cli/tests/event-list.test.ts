@@ -86,7 +86,7 @@ describe("event list", () => {
         endTime: "20:30",
         venue: "Dansk Arkitektur Center",
         address: "Bryghuspladsen 10, 1473 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 135,
         free: false,
         priceText: "Voksen DKK 135,-",

@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "17", title: "Planted Shake", date: DATE, time: "14:00", endDate: DATE, endTime: "16:00", venue: "Rört", address: "Thoravej 35, 2400 København NV",
-  area: "cph", category: "Community", summary: "Sat 12 Dec · 14:00–16:00 · with Planted Host", priceDKK: 250, priceText: "Members incl. / 250 DKK", free: false,
+  area: "kbh", category: "Community", summary: "Sat 12 Dec · 14:00–16:00 · with Planted Host", priceDKK: 250, priceText: "Members incl. / 250 DKK", free: false,
   soldOut: false, cancelled: false, url: "https://rort.dk/events/#rwo-e-17", ticketUrl: "https://booking.example.test/17", description: "A planted dance.", ...over,
 });
 

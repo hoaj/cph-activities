@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-theglobe-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: `${DATE}-1915-planted-quiz-night`, title: "PLANTED QUIZ NIGHT", category: "Events", date: DATE, time: "19:15", endTime: null, venue: "The Globe Irish Pub",
-  address: "Nørregade 43-45, 1165 København K", area: "cph", priceDKK: 50, free: false, priceText: "50 KR CASH PER PERSON", soldOut: null, cancelled: false,
+  address: "Nørregade 43-45, 1165 København K", area: "kbh", priceDKK: 50, free: false, priceText: "50 KR CASH PER PERSON", soldOut: null, cancelled: false,
   url: "https://www.the-globe.dk/events/", ticketUrl: null, description: "MAX 5 PER TEAM\n50 KR CASH PER PERSON", ...over,
 });
 const one = (over: Record<string, unknown>) => itemsOf("theglobe", { events: [row(over)] }, DATE)[0]!;

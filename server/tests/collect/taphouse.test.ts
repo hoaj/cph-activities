@@ -13,7 +13,7 @@ const DATE = day(20);
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-taphouse-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `9001-${DATE}-2000`, title: "Quiz på Taphouse - Planted", date: DATE, time: "20:00", endTime: null, venue: "Taphouse", address: "Lavendelstræde 15, 1462 København K", area: "cph",
+  id: `9001-${DATE}-2000`, title: "Quiz på Taphouse - Planted", date: DATE, time: "20:00", endTime: null, venue: "Taphouse", address: "Lavendelstræde 15, 1462 København K", area: "kbh",
   priceDKK: 60, free: false, priceText: "60 kr. pr. deltager", soldOut: null, cancelled: false, url: "https://taphouse.dk/events#event-Planted1", ticketUrl: null,
   facebookUrl: "https://www.facebook.com/events/9001", description: "A planted quiz.", ...over,
 });

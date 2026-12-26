@@ -50,7 +50,7 @@ export type Row = {
   venue: string;
   address: string | null;
   point: { lat: number; lng: number } | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -174,7 +174,7 @@ export function toRow(entry: Entry): Row | null {
     time: start.time,
     endTime: end?.time ?? null,
     ...place,
-    area: "cph",
+    area: "kbh",
     ...priceOf(entry.ticket_info),
     soldOut: entry.ticket_info?.is_sold_out ? true : null,
     cancelled,

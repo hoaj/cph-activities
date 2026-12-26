@@ -161,7 +161,7 @@ export function toRow(slug: string, page: Page, card: Card) {
     endTime: endOf(at.time, minutesOf(page.duration)),
     venue: meeting?.venue ?? organiser,
     address: meeting?.address ?? null,
-    area: "cph",
+    area: "kbh",
     place: clean(page.location?.address?.addressLocality) ?? clean(page.location?.name) ?? placeOf(card.meta),
     organiser,
     categories: card.pills.map((p) => p.trim()).filter(Boolean),

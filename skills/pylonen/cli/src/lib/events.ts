@@ -21,7 +21,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   organiser: string | null;
   price: string | null;
   priceMinDKK: number | null;
@@ -65,7 +65,7 @@ export function toRow(item: Item, origin: string): Row | null {
   // The list writes T00:00:00 for an event with no time: midnight there is unknown, and the event's page tells.
   const time = m[2] && `${m[2]}:${m[3]}` !== "00:00" ? `${m[2]}:${m[3]}` : null;
   return {
-    id: `${id}:${m[1]}`, title, date: m[1]!, time, endDate: null, endTime: null, venue: VENUE, address: ADDRESS, area: "cph",
+    id: `${id}:${m[1]}`, title, date: m[1]!, time, endDate: null, endTime: null, venue: VENUE, address: ADDRESS, area: "kbh",
     organiser: null, price: null, priceMinDKK: null, priceMaxDKK: null, free: null, soldOut: null, cancelled: CANCELLED.test(title),
     url: new URL(`/events/${encodeURIComponent(id)}/`, origin).href, ticketUrl: null, description: null, detailsRead: false,
   };

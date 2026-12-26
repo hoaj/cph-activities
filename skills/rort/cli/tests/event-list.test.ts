@@ -68,7 +68,7 @@ describe("event list", () => {
       endTime: "21:30",
       venue: "Rört",
       address: "Thoravej 35, 2400 København NV",
-      area: "cph",
+      area: "kbh",
       category: "Community",
       summary: "Fri 6 Dec · 19:00–21:30 · with Planted Host",
       priceDKK: 180,

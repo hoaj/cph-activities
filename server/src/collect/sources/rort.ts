@@ -12,7 +12,7 @@ function items(raw: Raw, date: string): Item[] {
     .map((e: Raw) =>
       base({
         id: `rort:${e.id}`, source: "rort", title: e.title, date: e.date, time: hhmm(e.time), endTime: e.endDate === e.date ? hhmm(e.endTime) : null,
-        venue: e.venue ?? null, address: e.address ?? null, area: e.area ?? "cph", priceText: e.priceText ?? null,
+        venue: e.venue ?? null, address: e.address ?? null, area: e.area ?? "kbh", priceText: e.priceText ?? null,
         priceMin: e.free === true ? 0 : num(e.priceDKK), priceMax: e.free === true ? 0 : num(e.priceDKK), free: e.free ?? null, audience: /^family$/i.test(e.category ?? "") ? ["børn", "familie"] : [],
         categories: [e.category].filter(Boolean), url: e.url ?? null,
         extra: { ...describe(e.description), onSale: e.soldOut ? false : null, ...(e.cancelled ? { cancelled: true } : {}) },

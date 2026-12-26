@@ -203,7 +203,7 @@ describe("rows and selection", () => {
       endTime: "06:00",
       venue: "Hangaren",
       address: "Refshalevej 185, 1432 København K",
-      area: "cph",
+      area: "kbh",
       artists: ["Act One", "Act Two"],
       priceMinDKK: 100,
       priceMaxDKK: 150,

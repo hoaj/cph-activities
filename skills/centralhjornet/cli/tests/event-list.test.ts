@@ -68,7 +68,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Centralhjørnet",
         address: "Kattesundet 18, 1458 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: null,

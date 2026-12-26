@@ -54,7 +54,7 @@ describe("event list", () => {
         time: "18:45",
         venue: "Parken",
         address: "Per Henrik Lings Allé 2, 2100 København Ø",
-        area: "cph",
+        area: "kbh",
         cancelled: false,
         url: "https://www.parkenstadion.dk/begivenheder/fck-testby",
       },

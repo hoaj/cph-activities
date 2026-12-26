@@ -23,7 +23,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -122,7 +122,7 @@ export function toRow(e: Entry): Row | null {
     endTime,
     venue: plain(place?.name) ?? VENUE,
     address: place?.name ? plain([place.address1, town].filter(Boolean).join(", ")) : ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(e.priceText),
     ...status,
     url: e.url?.startsWith("https://") ? e.url : CALENDAR_URL,

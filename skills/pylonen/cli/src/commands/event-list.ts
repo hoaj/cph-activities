@@ -18,7 +18,7 @@ const row = z.object({
   endTime: z.string().nullable(),
   venue: z.string().min(1),
   address: z.string().min(1),
-  area: z.literal("cph"),
+  area: z.literal("kbh"),
   organiser: z.string().nullable(),
   price: z.string().nullable(),
   priceMinDKK: z.number().nullable(),

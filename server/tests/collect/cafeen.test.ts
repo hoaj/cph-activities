@@ -10,7 +10,7 @@ const DATE = "2030-12-18";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-cafeen-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "fb-9000001", title: "Planted Pub Quiz Night", date: DATE, time: "17:15", endTime: null, venue: "Caféen?", address: "Universitetsparken 15C, 2100 København Ø", area: "cph",
+  id: "fb-9000001", title: "Planted Pub Quiz Night", date: DATE, time: "17:15", endTime: null, venue: "Caféen?", address: "Universitetsparken 15C, 2100 København Ø", area: "kbh",
   priceDKK: null, free: null, priceText: null, soldOut: null, cancelled: false, url: "https://cafeen.org/event/fb-9000001", ticketUrl: null,
   description: "Bring your team and your brain", ...over,
 });

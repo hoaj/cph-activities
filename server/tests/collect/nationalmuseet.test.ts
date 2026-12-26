@@ -16,7 +16,7 @@ const answer = (body: string) =>
     return new Response(`<!doctype html><html><body>${body}</body></html>`, { headers: { "content-type": "text/html; charset=UTF-8" } });
   }) as unknown as typeof fetch;
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `planted-tour-${DATE}-1100`, title: "Planted tour", date: DATE, time: "11:00", endTime: "12:00", venue: "Nationalmuseet", address: "Ny Vestergade 10, 1471 København K", area: "cph",
+  id: `planted-tour-${DATE}-1100`, title: "Planted tour", date: DATE, time: "11:00", endTime: "12:00", venue: "Nationalmuseet", address: "Ny Vestergade 10, 1471 København K", area: "kbh",
   types: ["Rundvisning"], signup: true, url: "https://nationalmuseet.dk/begivenheder/planted-tour", description: "A planted text.", ...over,
 });
 

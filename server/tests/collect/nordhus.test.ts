@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-nordhus-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "70001", title: "Planted Kvartet", categories: ["KONCERT"], date: DATE, time: "20:00", endTime: null, venue: "Nordhus", address: "Århusgade 124A, 2150 Nordhavn", area: "cph",
+  id: "70001", title: "Planted Kvartet", categories: ["KONCERT"], date: DATE, time: "20:00", endTime: null, venue: "Nordhus", address: "Århusgade 124A, 2150 Nordhavn", area: "kbh",
   priceDKK: 150, free: false, priceText: "150 DKK", soldOut: null, cancelled: false, url: "https://nordhus.dk/event/planted-kvartet/",
   ticketUrl: "https://nordhus.billetten.dk/index/eventdetails/eventno/9001", description: "VINTERJAZZ I NORDHUS\nPlanted jazz", ...over,
 });

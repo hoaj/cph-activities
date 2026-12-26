@@ -27,7 +27,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -215,7 +215,7 @@ export function toRow(item: Item, date: string, page: Page): Row | "out" | null 
     date,
     ...hoursOf(page.hours),
     ...place,
-    area: "cph",
+    area: "kbh",
     ...price,
     soldOut: said.soldOut || /udsolgt/i.test(page.ticketLabel ?? "") || status.includes("udsolgt") || null,
     cancelled: said.cancelled || status.includes("aflyst") || status.includes("udskudt"),

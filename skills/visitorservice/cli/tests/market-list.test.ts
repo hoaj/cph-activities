@@ -90,7 +90,7 @@ describe("market list", () => {
       address: "Testvej 1",
       postcode: "2200",
       district: "Nørrebro",
-      area: "cph",
+      area: "kbh",
       indoor: true,
       price: "Gratis",
       free: true,
@@ -98,7 +98,7 @@ describe("market list", () => {
       url: "https://visitorservice.kk.dk/eventkalender/marked-a",
       home: "https://planted-marked.example/",
     });
-    expect(out.markets[1]).toMatchObject({ name: "Marked B", date: "2030-12-08", venue: null, address: null, postcode: null, district: null, area: "cph", indoor: null, free: false, price: "Voksne 40 kr.; Børn Gratis", home: null });
+    expect(out.markets[1]).toMatchObject({ name: "Marked B", date: "2030-12-08", venue: null, address: null, postcode: null, district: null, area: "kbh", indoor: null, free: false, price: "Voksne 40 kr.; Børn Gratis", home: null });
   });
 
   test("leaves out markets outside Copenhagen, reading no page for a card placed elsewhere", async () => {

@@ -135,7 +135,7 @@ export type Row = {
   time: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number;
   soldOut: boolean;
   cancelled: boolean;
@@ -191,7 +191,7 @@ export function rowsOf(p: Product, today: string): { rows: Row[]; unreadable: nu
       time,
       venue: place.venue,
       address: place.address,
-      area: "cph",
+      area: "kbh",
       priceDKK: Math.min(...offers.map((o) => o.price)),
       soldOut: !open,
       cancelled: /(?<!\p{L})aflys(?:t|es)(?!\p{L})/iu.test([p.title, ...offers.map((o) => o.title)].join("\n")),

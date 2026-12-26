@@ -139,7 +139,7 @@ describe("event list", () => {
       endTime: "07:00",
       venue: "Culture Box",
       address: "Kronprinsessegade 54, 1306 København K",
-      area: "cph",
+      area: "kbh",
       rooms: [
         { name: "Room One", series: "PLANTED SERIES", artists: ["PLANTED ALPHA", "BETA B2B GAMMA"] },
         { name: "Room Two", series: null, artists: ["DELTÀ"] },

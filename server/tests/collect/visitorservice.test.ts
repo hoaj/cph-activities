@@ -14,7 +14,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
   id: "77", name: "Planted Julemarked", type: "julemarked", date: DATE, endDate: "2026-11-22", time: "10:00", endTime: "17:00",
   days: [{ date: DATE, time: "10:00", endTime: "17:00" }, { date: "2026-11-22", time: "11:00", endTime: "16:00" }], dayByDay: true,
-  venue: "Planted Plads", address: "Planted Gade 1", postcode: "1000", district: "Indre By", area: "cph", indoor: null,
+  venue: "Planted Plads", address: "Planted Gade 1", postcode: "1000", district: "Indre By", area: "kbh", indoor: null,
   price: "25 kr.", free: false, url: "https://visitorservice.kk.dk/planted", ...over,
 });
 const market = (over: Record<string, unknown> = {}, date = DATE) => itemsOf("visitorservice", { markets: [row(over)] }, date);
@@ -28,7 +28,7 @@ describe("visitorservice", () => {
     const [it] = market({}, "2026-11-22");
     expect(it).toMatchObject({
       id: "visitorservice:77", source: "visitorservice", kind: "event", title: "Planted Julemarked", date: "2026-11-22", time: "11:00", endTime: "16:00",
-      venue: "Planted Plads", address: "Planted Gade 1, 1000", area: "cph", priceText: "25 kr.", priceMin: 25, priceMax: 25, free: false,
+      venue: "Planted Plads", address: "Planted Gade 1, 1000", area: "kbh", priceText: "25 kr.", priceMin: 25, priceMax: 25, free: false,
       categories: ["Julemarked"], indoor: null, url: "https://visitorservice.kk.dk/planted",
     });
   });

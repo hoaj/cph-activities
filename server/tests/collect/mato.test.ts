@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-mato-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "planted-1", title: "Planted Saunagus", date: DATE, time: "17:15", endTime: "20:00", venue: "Planted Sauna", address: "Plantevej 23, 2400 København NV", area: "cph",
+  id: "planted-1", title: "Planted Saunagus", date: DATE, time: "17:15", endTime: "20:00", venue: "Planted Sauna", address: "Plantevej 23, 2400 København NV", area: "kbh",
   priceDKK: 85, free: false, priceText: "85 kr.", soldOut: null, cancelled: false, url: "https://www.instagram.com/p/PlAnTeD123/", ticketUrl: null, categories: ["Wellness"],
   description: "A planted sauna evening.", ...over,
 });

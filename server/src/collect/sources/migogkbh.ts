@@ -14,7 +14,7 @@ function items(raw: Raw, date: string): Item[] {
       const categories: string[] = (e.categories ?? []).filter((c: unknown) => typeof c === "string" && c);
       return base({
         id: `migogkbh:${e.id}`, source: "migogkbh", title: e.title, date: e.date, time: hhmm(e.time), endTime: hhmm(e.endTime), venue: e.venue,
-        address: null, area: e.area ?? "cph",
+        address: null, area: e.area ?? "kbh",
         // the site's price is its cheapest ticket ("Billet - Fra")
         priceText: price === null ? null : price === 0 ? "Gratis" : `Fra ${price} kr.`, priceMin: price, priceMax: price === 0 ? 0 : null,
         free: e.free === true ? true : null, audience: categories.some((c) => /^børn$/i.test(c)) ? ["børn"] : [], categories, url: e.url ?? null,

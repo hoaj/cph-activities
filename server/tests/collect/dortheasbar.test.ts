@@ -11,7 +11,7 @@ const ORIGIN = "https://billetter.dortheasbar.dk";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-dortheasbar-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `popquiz-99-${DATE}-1900`, title: "Planted popquiz", date: DATE, time: "19:00", endTime: "21:00", venue: "Dorthea's Bar", address: "Utterslev Torv 6, 2400 København NV", area: "cph",
+  id: `popquiz-99-${DATE}-1900`, title: "Planted popquiz", date: DATE, time: "19:00", endTime: "21:00", venue: "Dorthea's Bar", address: "Utterslev Torv 6, 2400 København NV", area: "kbh",
   priceDKK: 25, free: false, priceText: "25 kr.", soldOut: null, cancelled: false, url: `${ORIGIN}/popquiz-99/`, ticketUrl: `${ORIGIN}/popquiz-99/`,
   description: "Hold på højst 6", ...over,
 });

@@ -58,7 +58,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Kayak Bar",
         address: "Børskaj 12, 1221 København K",
-        area: "cph",
+        area: "kbh",
         priceDKK: 100,
         free: false,
         priceText: "100,- (80,- for studerende)",

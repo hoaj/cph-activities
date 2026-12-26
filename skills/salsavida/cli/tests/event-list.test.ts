@@ -84,7 +84,7 @@ describe("event list", () => {
         venue: "Planted Hall",
         address: "Plantevej 75A, 2000 Frederiksberg",
         point: { lat: 55.68, lng: 12.52 },
-        area: "cph",
+        area: "kbh",
         dances: ["Salsa"],
         format: "Class & Social",
         priceDKK: 80,

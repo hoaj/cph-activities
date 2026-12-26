@@ -12,7 +12,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-forelsketienfart-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "planted-speeddating", title: "Speeddating 30-40 år", date: DATE, time: "12:50", venue: null, address: null, area: "cph",
+  id: "planted-speeddating", title: "Speeddating 30-40 år", date: DATE, time: "12:50", venue: null, address: null, area: "kbh",
   priceDKK: 265, soldOut: false, cancelled: false, description: "Er du klar\ntil noget nyt?",
   url: "https://forelsketienfart.dk/products/planted-speeddating", ticketUrl: "https://forelsketienfart.dk/products/planted-speeddating", ...over,
 });
@@ -27,7 +27,7 @@ describe("forelsketienfart", () => {
     expect(itemsOf("forelsketienfart", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "forelsketienfart:planted-speeddating", source: "forelsketienfart", kind: "event", title: "Speeddating 30-40 år", date: DATE, time: "12:50",
-        venue: null, address: null, area: "cph", priceMin: 265, free: false, audience: ["voksne"], categories: ["Dating"], indoor: true,
+        venue: null, address: null, area: "kbh", priceMin: 265, free: false, audience: ["voksne"], categories: ["Dating"], indoor: true,
         url: "https://forelsketienfart.dk/products/planted-speeddating", extra: { description: "Er du klar til noget nyt?", onSale: null },
       }),
     ]);

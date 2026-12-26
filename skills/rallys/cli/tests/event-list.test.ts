@@ -57,7 +57,7 @@ describe("event list", () => {
       time: "18:30",
       venue: "Rallys",
       address: "Mozartsvej 9, 2450 København SV",
-      area: "cph",
+      area: "kbh",
       priceDKK: 0,
       free: true,
       priceText: "GRATIS",

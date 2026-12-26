@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: "test-club-dec-6th", title: "Planted Book Club", date: DATE, time: "17:00", endDate: DATE, endTime: "19:00", venue: "The Pond",
-  address: "Poppelgade 6, 2200 København N", area: "cph", priceMinDKK: null, priceMaxDKK: null, free: null, priceText: null, soldOut: null,
+  address: "Poppelgade 6, 2200 København N", area: "kbh", priceMinDKK: null, priceMaxDKK: null, free: null, priceText: null, soldOut: null,
   cancelled: false, url: "https://www.thepondcph.com/upcoming-events/test-club-dec-6th", ticketUrl: null, description: "Just read the planted book and show up.", ...over,
 });
 
@@ -26,7 +26,7 @@ describe("thepond", () => {
     expect(itemsOf("thepond", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: "thepond:test-club-dec-6th", source: "thepond", kind: "event", title: "Planted Book Club", date: DATE, time: "17:00", endTime: "19:00",
-        venue: "The Pond", address: "Poppelgade 6, 2200 København N", area: "cph", priceText: null, priceMin: null, priceMax: null, free: null,
+        venue: "The Pond", address: "Poppelgade 6, 2200 København N", area: "kbh", priceText: null, priceMin: null, priceMax: null, free: null,
         indoor: true, url: "https://www.thepondcph.com/upcoming-events/test-club-dec-6th",
         extra: { description: "Just read the planted book and show up.", onSale: null },
       }),

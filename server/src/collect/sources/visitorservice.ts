@@ -38,7 +38,7 @@ function items(raw: Raw, date: string): Item[] {
       base({
         id: `visitorservice:${e.id}`, source: "visitorservice", title: e.name, date, time: hhmm(day.time), endTime: hhmm(day.endTime),
         // a page with no place in its contact box often names it in its text: "julemarked på Frederiksberg Rådhusplads"
-        venue: e.venue || e.address || placeInText(e.description), address, area: e.area ?? "cph", priceText: e.price ?? null, free: e.free ?? null,
+        venue: e.venue || e.address || placeInText(e.description), address, area: e.area ?? "kbh", priceText: e.price ?? null, free: e.free ?? null,
         priceMin: e.free ? 0 : p.min, priceMax: e.free ? 0 : p.max, categories: ["Julemarked"], indoor: e.indoor ?? null, url: e.url ?? null, extra: { ...describe(e.description), home: e.home ?? null },
       }),
     ];

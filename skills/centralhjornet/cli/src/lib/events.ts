@@ -18,7 +18,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -182,7 +182,7 @@ export function toRows(b: Block, today: string): { rows: Row[] } | { rows: null;
       endTime: s.endTime,
       venue: VENUE,
       address: ADDRESS,
-      area: "cph",
+      area: "kbh",
       ...price,
       ...status,
       url: CALENDAR_URL,

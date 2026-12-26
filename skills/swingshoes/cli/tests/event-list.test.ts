@@ -68,7 +68,7 @@ describe("event list", () => {
         venue: "Planted Hall",
         address: HALL,
         point: { lat: 55.67, lng: 12.54 },
-        area: "cph",
+        area: "kbh",
         priceDKK: 0,
         free: true,
         priceText: "Free",
@@ -187,10 +187,10 @@ describe("helpers", () => {
 
   test("a place: the address beside it, or the one written as the venue", () => {
     const at = { lat: null, lng: null };
-    expect(placeOf({ venue: "Planted Hus, Planted Gade 4, 1. sal, 1758 København, Danmark", ...at }, null)).toEqual({ venue: "Planted Hus", address: "Planted Gade 4, 1. sal, 1758 København", point: null, area: "cph" });
-    expect(placeOf({ venue: "Planted Gade 4, 2720 Vanløse", ...at }, null)).toMatchObject({ venue: "Planted Gade 4, 2720 Vanløse", address: "Planted Gade 4, 2720 Vanløse", area: "cph" });
-    for (const [town, area] of [["2300 København S", "cph"], ["2450 København SV", "cph"], ["2500 Valby", "cph"], ["2700 Brønshøj", "cph"], ["2600 Glostrup", "outside"], ["2770 Kastrup", "outside"], ["2791 Dragør", "outside"], ["4000 Roskilde", "outside"]])
-      expect(placeOf({ venue: "X", ...at }, `Vej 1, ${town}`)?.area).toBe(area as "cph");
+    expect(placeOf({ venue: "Planted Hus, Planted Gade 4, 1. sal, 1758 København, Danmark", ...at }, null)).toEqual({ venue: "Planted Hus", address: "Planted Gade 4, 1. sal, 1758 København", point: null, area: "kbh" });
+    expect(placeOf({ venue: "Planted Gade 4, 2720 Vanløse", ...at }, null)).toMatchObject({ venue: "Planted Gade 4, 2720 Vanløse", address: "Planted Gade 4, 2720 Vanløse", area: "kbh" });
+    for (const [town, area] of [["2300 København S", "kbh"], ["2450 København SV", "kbh"], ["2500 Valby", "kbh"], ["2700 Brønshøj", "kbh"], ["2600 Glostrup", "outside"], ["2770 Kastrup", "outside"], ["2791 Dragør", "outside"], ["4000 Roskilde", "outside"]])
+      expect(placeOf({ venue: "X", ...at }, `Vej 1, ${town}`)?.area).toBe(area as "kbh");
     // inside the box around both, and no postcode to say which kommune
     expect(placeOf({ venue: "X", lat: 55.67, lng: 12.54 }, "Vej 1")).toBe(null);
   });

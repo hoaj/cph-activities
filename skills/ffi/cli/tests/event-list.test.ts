@@ -109,7 +109,7 @@ describe("event list", () => {
       endTime: "14:00",
       venue: "Eliaskirken",
       address: "Vesterbrogade 49, 1620 København",
-      area: "cph",
+      area: "kbh",
       types: ["Sunday service"],
       priceDKK: null,
       free: true,

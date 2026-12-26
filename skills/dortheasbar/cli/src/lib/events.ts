@@ -32,7 +32,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -154,7 +154,7 @@ export function toRow(date: string, e: Entry): (Omit<Row, "priceDKK" | "free" | 
     time,
     endTime,
     ...place,
-    area: "cph",
+    area: "kbh",
     // pretix's own words: "soldout", or "waitinglist" when it is sold out and people may sign up for a cancellation
     soldOut: soldOut ?? (/^(soldout|waitinglist)$/.test(reason) ? true : null),
     cancelled,

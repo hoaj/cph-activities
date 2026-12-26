@@ -13,7 +13,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-kgl-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
-  title: "Planted Ballet", date: DATE, time: "19:30", area: "cph", free: false, forChildren: false, premiere: true,
+  title: "Planted Ballet", date: DATE, time: "19:30", area: "kbh", free: false, forChildren: false, premiere: true,
   url: "https://www.kglteater.dk/planted/", bookingUrl: "https://tickets.example.test/planted", genre: "Ballet",
   stage: "Planted Stage", venue: "Planted House", priceMinDKK: 175, priceMaxDKK: 650, ageFrom: 8, availability: "available", note: null, ...over,
 });
@@ -26,7 +26,7 @@ describe("kglteater", () => {
   test("a row becomes an indoor show with price, age, genre and the ticket link", () => {
     const [it] = itemsOf("kglteater", { shows: [row()] }, DATE);
     expect(it).toMatchObject({
-      source: "kglteater", kind: "show", title: "Planted Ballet", date: DATE, time: "19:30", venue: "Planted Stage", address: "Planted House", area: "cph",
+      source: "kglteater", kind: "show", title: "Planted Ballet", date: DATE, time: "19:30", venue: "Planted Stage", address: "Planted House", area: "kbh",
       priceText: "175–650 kr.", priceMin: 175, priceMax: 650, free: false, ageFrom: 8, categories: ["Ballet"], indoor: true,
       url: "https://tickets.example.test/planted", extra: { premiere: true, onSale: true },
     });

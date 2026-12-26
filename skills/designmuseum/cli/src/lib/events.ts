@@ -18,7 +18,7 @@ export type Row = {
   venue: string;
   room: string | null;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -274,7 +274,7 @@ export function rowsOf(e: Entry, page: Page, p: Period, lang: "da" | "en" = "da"
     venue: VENUE,
     room: s.place.join(" ").replace(/\.$/, "") || null,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(s.price),
     soldOut: status.soldOut ?? theme?.soldOut ?? null,
     cancelled: status.cancelled || off.has(date.slice(5)) || !!theme?.cancelled,

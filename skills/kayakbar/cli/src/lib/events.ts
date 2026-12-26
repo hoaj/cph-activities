@@ -23,7 +23,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -129,7 +129,7 @@ export function toRow(e: Entry): Row | null {
     endTime: null,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(e.acf?.price, html),
     ...status,
     url: e.link?.startsWith("https://") ? e.link : EVENTS_URL,

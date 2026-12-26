@@ -38,7 +38,7 @@ Done when the generator's version equals `generatedWith`.
 
 Follow the generator's `add-skill` mode in a worktree on `add-skill/<skill>`. For a public calendar the answers are usually: `--auth none` and daily check on. For `never`, a calendar read with GET takes every POST/PUT/PATCH/DELETE on the site (hangaren, vega); one read with a POST search or GraphQL lists only the write paths (billetto), or `regen` refuses its own read.
 
-Shape the one Task for the website: `event list` with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` and `endTime` (HH:MM or null), `venue`, `address`, `point` when the site gives one, `area: "cph"`, `priceDKK` (or `priceMinDKK` and `priceMaxDKK`), `priceText`, `free`, `ageFrom` when it states one, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
+Shape the one Task for the website: `event list` with `--from`, `--to`, `--limit` and `--include-cancelled`, returning `{ events: [...], complete }`. Each row: `id`, `title`, `date` (YYYY-MM-DD, Copenhagen), `time` and `endTime` (HH:MM or null), `venue`, `address`, `point` when the site gives one, `area: "kbh"`, `priceDKK` (or `priceMinDKK` and `priceMaxDKK`), `priceText`, `free`, `ageFrom` when it states one, `soldOut`/`cancelled`, `url`, `ticketUrl`, `description`.
 
 The website trusts `complete: true` to **delete** the stored rows that are missing, so `complete` is false whenever rows may be missing:
 

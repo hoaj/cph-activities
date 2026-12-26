@@ -43,7 +43,7 @@ describe("event search", () => {
   test("the placeholder is no point, so the postcode decides the area", async () => {
     const placeholder = { _geoloc: { lat: 55.6761, lng: 12.5683 } };
     expect((await run([hit({ ...placeholder, postal_code: 4600 })])).total).toBe(0);
-    expect((await run([hit({ ...placeholder, postal_code: 1456 })])).events).toMatchObject([{ point: null, area: "cph" }]);
+    expect((await run([hit({ ...placeholder, postal_code: 1456 })])).events).toMatchObject([{ point: null, area: "kbh" }]);
   });
 });
 

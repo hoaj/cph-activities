@@ -13,7 +13,7 @@ process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: `3411@${DATE}`, title: "Planted Juletræssalg", date: DATE, time: "10:00", endTime: "17:00", firstDate: "2030-11-28", lastDate: "2030-12-21",
-  venue: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV", area: "cph", price: null, cancelled: false,
+  venue: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV", area: "kbh", price: null, cancelled: false,
   url: "https://boernenesdyremark.dk/event/planted/", description: "Planted text about the sale.", ...over,
 });
 
@@ -26,7 +26,7 @@ describe("dyremark", () => {
     expect(itemsOf("dyremark", { events: [row()] }, DATE)).toEqual([
       expect.objectContaining({
         id: `dyremark:3411@${DATE}`, source: "dyremark", kind: "event", title: "Planted Juletræssalg", date: DATE, time: "10:00", endTime: "17:00",
-        venue: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV", area: "cph", priceText: null, priceMin: null, priceMax: null,
+        venue: "Børnenes Dyremark", address: "Wagnersvej 19, 2450 København SV", area: "kbh", priceText: null, priceMin: null, priceMax: null,
         indoor: false, url: "https://boernenesdyremark.dk/event/planted/", extra: { description: "Planted text about the sale." },
       }),
     ]);

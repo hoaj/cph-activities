@@ -21,7 +21,7 @@ export type Row = {
   time: string | null;
   venue: string;
   address: string;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   priceText: string | null;
   soldOut: boolean;
@@ -101,7 +101,7 @@ export function toRow(card: Card, today: string): Row | null {
     time,
     venue: VENUE,
     address: ADDRESS,
-    area: "cph",
+    area: "kbh",
     ...priceOf(card.price),
     // The Book control is the page's only sign of a full showing: disabled, or worded otherwise.
     soldOut: card.bookDisabled === "true" || /udsolgt|sold out|fuldt booket/i.test(rest),

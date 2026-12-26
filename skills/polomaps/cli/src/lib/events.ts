@@ -40,7 +40,7 @@ export type Row = {
   venue: string | null;
   address: null;
   point: Point | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: null;
   free: null;
   priceText: null;
@@ -179,7 +179,7 @@ export function rowsOf(e: Entry, point: Point | null): Row[] | null {
     venue: oneLine(e.location?.name),
     address: null,
     point,
-    area: "cph",
+    area: "kbh",
     priceDKK: null,
     free: null,
     priceText: null,

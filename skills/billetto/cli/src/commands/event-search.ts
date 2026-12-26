@@ -2,7 +2,7 @@ import { z } from "zod";
 import { defineCommand, inputFailure } from "../runtime/command";
 import searchEvents from "../operations/searchEvents";
 import { areaOf, dayBoundary } from "../lib/area";
-import { areaAt } from "../lib/cph-boundary";
+import { areaAt } from "../lib/kbh-boundary";
 import { whenOf } from "../lib/days";
 import { pointOf } from "../lib/point";
 import { groupSlots } from "../lib/slots";

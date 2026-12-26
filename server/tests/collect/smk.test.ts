@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-smk-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: `70001-${DATE}-1530`, title: "Gratis omvisning: Planted", date: DATE, time: "15:30", endTime: "15:45", venue: "Statens Museum for Kunst", address: "Sølvgade 48-50, 1307 København K", area: "cph",
+  id: `70001-${DATE}-1530`, title: "Gratis omvisning: Planted", date: DATE, time: "15:30", endTime: "15:45", venue: "Statens Museum for Kunst", address: "Sølvgade 48-50, 1307 København K", area: "kbh",
   priceDKK: null, free: null, priceText: "Gratis med entrébillet eller SMK Årskort", soldOut: null, cancelled: false, url: "https://www.smk.dk/event/planted/", ticketUrl: null,
   description: "Et værk på 15 minutter", ...over,
 });

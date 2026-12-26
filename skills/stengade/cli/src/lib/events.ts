@@ -26,7 +26,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -173,7 +173,7 @@ export function toRow(c: Card): Row | null {
     endTime: when.endTime,
     venue: home ? VENUE : placeName || VENUE,
     address: home ? ADDRESS : q || null,
-    area: "cph",
+    area: "kbh",
     ...priceOf(info, freeInTitle, ticketUrl),
     ...status,
     url: `${ORIGIN}/show/${path}`,

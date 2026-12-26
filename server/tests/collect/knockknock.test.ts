@@ -11,7 +11,7 @@ const stateRoot = mkdtempSync(join(tmpdir(), "collect-knockknock-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const URL = "https://www.knockknockcomedyclub.com/events/planted-mic-stand-up-comedy-show-20-12-30";
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "planted-0001", title: "Planted Mic", date: DATE, time: "19:30", endTime: "21:00", venue: "Knock Knock Comedy Club", address: "Vimmelskaftet 41, 1161 København", area: "cph",
+  id: "planted-0001", title: "Planted Mic", date: DATE, time: "19:30", endTime: "21:00", venue: "Knock Knock Comedy Club", address: "Vimmelskaftet 41, 1161 København", area: "kbh",
   priceDKK: 35.88, free: false, priceText: "35,88 kr. inkl. gebyr", soldOut: null, cancelled: false, url: URL, ticketUrl: URL,
   description: "En aften med planted comedians.", ...over,
 });

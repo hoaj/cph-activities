@@ -66,7 +66,7 @@ describe("event list", () => {
       endTime: "03:00",
       venue: "Café Bopa",
       address: "Løgstørgade 8, 2100 København Ø",
-      area: "cph",
+      area: "kbh",
       priceDKK: null,
       free: null,
       priceText: null,

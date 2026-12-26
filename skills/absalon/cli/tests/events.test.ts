@@ -81,7 +81,7 @@ describe("selectEvents", () => {
     const { total, events: out } = selectEvents(events, base);
     expect(total).toBe(4);
     expect(out.map((e) => e.title)).toEqual(["Legestue", "Fællesspisning", "Sen & fed", "Udflugt"]);
-    expect(out[2]).toMatchObject({ date: "2026-11-21", time: "20:00", endTime: "23:30", categories: ["Fest & koncert"], price: "120 kr.", free: false, venue: "Folkehuset Absalon", address: "Sønder Boulevard 73, 1720 København V", area: "cph" });
+    expect(out[2]).toMatchObject({ date: "2026-11-21", time: "20:00", endTime: "23:30", categories: ["Fest & koncert"], price: "120 kr.", free: false, venue: "Folkehuset Absalon", address: "Sønder Boulevard 73, 1720 København V", area: "kbh" });
     expect(out[3]).toMatchObject({ venue: null, address: null, area: "unknown", endTime: null });
   });
   test("filters", () => {

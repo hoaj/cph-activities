@@ -10,7 +10,7 @@ const DATE = "2030-12-20";
 const stateRoot = mkdtempSync(join(tmpdir(), "collect-polomaps-test-"));
 process.on("exit", () => rmSync(stateRoot, { recursive: true, force: true }));
 const row = (over: Record<string, unknown> = {}) => ({
-  id: "p1", title: "Planted Night", date: DATE, time: "20:00", venue: "Planted Bar", address: null, point: { lat: 55.7, lng: 12.5 }, area: "cph", priceDKK: null, free: null, priceText: null,
+  id: "p1", title: "Planted Night", date: DATE, time: "20:00", venue: "Planted Bar", address: null, point: { lat: 55.7, lng: 12.5 }, area: "kbh", priceDKK: null, free: null, priceText: null,
   soldOut: null, cancelled: false, url: "https://www.instagram.com/p/PlAnTeD123/", account: "plantedbar", ticketUrl: null, categories: ["music", "other"], description: "A planted evening.", ...over,
 });
 

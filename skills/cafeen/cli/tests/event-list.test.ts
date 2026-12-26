@@ -79,7 +79,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Caféen?",
         address: "Universitetsparken 15C, 2100 København Ø",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: null,

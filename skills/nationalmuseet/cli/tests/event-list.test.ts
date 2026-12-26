@@ -71,7 +71,7 @@ describe("event list", () => {
       endTime: "12:00",
       venue: "Nationalmuseet",
       address: "Ny Vestergade 10, 1471 København K",
-      area: "cph",
+      area: "kbh",
       types: ["Rundvisning"],
       signup: true,
       url: "https://nationalmuseet.dk/begivenheder/planted/planted-tour",

@@ -44,7 +44,7 @@ export type Row = {
   endTime: string | null;
   venue: string;
   address: string | null;
-  area: "cph";
+  area: "kbh";
   priceDKK: number | null;
   free: boolean | null;
   priceText: string | null;
@@ -128,7 +128,7 @@ export function toRow(e: Entry): Row | null {
     endTime,
     venue: plain(e.location?.name) ?? VENUE,
     address: addressOf(e.location),
-    area: "cph",
+    area: "kbh",
     ...priceOf(reg),
     soldOut: reg?.ticketing?.soldOut === true ? true : null,
     cancelled: e.status === CANCELED,

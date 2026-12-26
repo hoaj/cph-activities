@@ -102,7 +102,7 @@ describe("event list", () => {
         endTime: "21:00",
         venue: "Dorthea's Bar",
         address: "Utterslev Torv 6, 2400 København NV",
-        area: "cph",
+        area: "kbh",
         priceDKK: 25,
         free: false,
         priceText: "25 kr.",

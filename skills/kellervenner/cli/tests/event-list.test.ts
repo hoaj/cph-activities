@@ -75,7 +75,7 @@ describe("event list", () => {
         endTime: null,
         venue: "Kellervenner",
         address: "Hollænderdybet 1, 2300 København S",
-        area: "cph",
+        area: "kbh",
         categories: ["Live musik"],
         priceDKK: 120,
         free: false,

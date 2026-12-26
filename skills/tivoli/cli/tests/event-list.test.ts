@@ -75,7 +75,7 @@ describe("event list", () => {
         endTime: "21:00",
         venue: "Tivoli",
         address: "Vesterbrogade 3, 1630 København V",
-        area: "cph",
+        area: "kbh",
         priceDKK: null,
         free: null,
         priceText: "Gratis med entré til Tivoli",
