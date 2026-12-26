@@ -1,0 +1,172 @@
+{
+  "operation": "GET /api/customer/v1/regions/:id/schedule_filters",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "pluginheatclub.marianatek.com",
+  "method": "GET",
+  "path": "/api/customer/v1/regions/:id/schedule_filters",
+  "request": {
+    "headers": {
+      "accept": "application/json, text/plain, */*",
+      "accept-language": null,
+      "authorization": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "allow": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-language": null,
+        "content-type": "application/json",
+        "cross-origin-opener-policy": null,
+        "date": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-amz-cf-id": null,
+        "x-amz-cf-pop": null,
+        "x-cache": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "class_types": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "duration": {
+                    "type": "number"
+                  },
+                  "duration_formatted": {
+                    "type": "string"
+                  },
+                  "is_live_stream": {
+                    "type": "boolean"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "instructors": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "bio": {
+                    "type": "string"
+                  },
+                  "instagram_handle": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "instagram_url": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "photo_urls": {
+                    "type": "object",
+                    "fields": {
+                      "large_url": {
+                        "type": "union",
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "thumbnail_url": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "spotify_url": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "classrooms": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}

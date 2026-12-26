@@ -1,0 +1,191 @@
+{
+  "operation": "GET /api/customer/v1/locations/:id/buy-page",
+  "kind": "rest",
+  "effect": "read",
+  "resourceType": "xhr",
+  "host": "pluginheatclub.marianatek.com",
+  "method": "GET",
+  "path": "/api/customer/v1/locations/:id/buy-page",
+  "request": {
+    "headers": {
+      "accept": "application/json, text/plain, */*",
+      "accept-language": null,
+      "authorization": null,
+      "origin": null,
+      "referer": null,
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "application/json",
+      "headers": {
+        "access-control-allow-origin": null,
+        "allow": null,
+        "cache-control": null,
+        "content-encoding": null,
+        "content-language": null,
+        "content-type": "application/json",
+        "cross-origin-opener-policy": null,
+        "date": null,
+        "permissions-policy": null,
+        "referrer-policy": null,
+        "server": null,
+        "strict-transport-security": null,
+        "vary": null,
+        "via": null,
+        "x-amz-cf-id": null,
+        "x-amz-cf-pop": null,
+        "x-cache": null,
+        "x-content-type-options": null,
+        "x-frame-options": null,
+        "x-xss-protection": null
+      },
+      "body": {
+        "kind": "json",
+        "shape": {
+          "type": "object",
+          "fields": {
+            "id": {
+              "type": "string",
+              "format": "numeric"
+            },
+            "name": {
+              "type": "string"
+            },
+            "buy_page_sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "fields": {
+                  "id": {
+                    "type": "string",
+                    "format": "numeric"
+                  },
+                  "product_listings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "fields": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "banner": {
+                          "type": "string"
+                        },
+                        "currency_code": {
+                          "type": "string"
+                        },
+                        "description": {
+                          "type": "string"
+                        },
+                        "is_in_stock": {
+                          "type": "boolean"
+                        },
+                        "is_live_stream": {
+                          "type": "boolean"
+                        },
+                        "is_promoted": {
+                          "type": "boolean"
+                        },
+                        "is_valid_promo_for_user": {
+                          "type": "boolean"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "num_in_stock": {
+                          "type": "null"
+                        },
+                        "price": {
+                          "type": "number"
+                        },
+                        "price_incl_tax": {
+                          "type": "number"
+                        },
+                        "product_type": {
+                          "type": "string"
+                        },
+                        "product_display_attributes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "fields": {
+                              "name": {
+                                "type": "string"
+                              },
+                              "value": {
+                                "type": "union",
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "should_display_price_include_tax": {
+                          "type": "boolean"
+                        },
+                        "guest_usage": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "tags": {
+                          "type": "union",
+                          "anyOf": [
+                            {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "locations": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "should_show_cancellation_copy": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "needs_account_verification": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0
+}
