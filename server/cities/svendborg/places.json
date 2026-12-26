@@ -1,6 +1,9 @@
 [
   { "key": "a:frederiksø 16", "name": "Kammerateriet", "lat": 55.058611, "lng": 10.617266 },
   { "key": "a:frederiksø 2", "name": "Bogholderiet", "lat": 55.059117, "lng": 10.616976 },
+  { "key": "a:nyborgvej 4d", "name": "Svendborgsund Bryghus", "lat": 55.062663, "lng": 10.620942 },
+  { "key": "a:fåborgvej 44", "name": "SEF", "lat": 55.069491, "lng": 10.578978 },
+  { "key": "a:møllergade 99", "name": "Skallen", "lat": 55.064493, "lng": 10.613534 },
   { "key": "a:ramsherred 2a", "name": "Cafe Svend", "lat": 55.06002, "lng": 10.60958 },
   { "key": "a:lundevej 2", "source": "facebook", "name": "Svendborg Forsamlingshus", "lat": 55.05841, "lng": 10.60539 },
   { "key": "a:ryttervej 70", "name": "Arena Svendborg", "lat": 55.057218, "lng": 10.576774 }

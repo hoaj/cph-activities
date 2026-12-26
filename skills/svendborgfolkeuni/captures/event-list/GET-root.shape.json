@@ -1,0 +1,683 @@
+{
+  "operation": "GET /",
+  "kind": "rest",
+  "effect": "read",
+  "navigation": true,
+  "resourceType": "document",
+  "host": "www.svendborgfolkeuniversitet.dk",
+  "method": "GET",
+  "path": "/",
+  "request": {
+    "headers": {
+      "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/jxl,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7",
+      "sec-ch-ua": null,
+      "sec-ch-ua-mobile": null,
+      "sec-ch-ua-platform": null,
+      "upgrade-insecure-requests": null,
+      "user-agent": null
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "contentType": "text/html",
+      "headers": {
+        "connection": null,
+        "content-encoding": null,
+        "content-type": "text/html",
+        "date": null,
+        "link": null,
+        "transfer-encoding": null,
+        "x-edge-location": null,
+        "x-edge-version": null
+      },
+      "body": {
+        "kind": "html",
+        "outline": [
+          {
+            "tag": "body",
+            "id": ":id",
+            "attrs": [
+              "data-dateformat",
+              "data-req"
+            ],
+            "children": [
+              {
+                "tag": "div",
+                "id": ":id",
+                "classes": [
+                  "designRow",
+                  "row"
+                ],
+                "children": [
+                  {
+                    "tag": "div",
+                    "classes": [
+                      "container",
+                      "container-fluid"
+                    ],
+                    "children": [
+                      {
+                        "tag": "div",
+                        "classes": [
+                          "col",
+                          "col-sm-:id"
+                        ],
+                        "children": [
+                          {
+                            "tag": "header",
+                            "attrs": [
+                              "data-settings"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": ":id",
+                                "classes": [
+                                  "row"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "colsStack",
+                                      "container",
+                                      "container-fixed"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "id": ":id",
+                                        "classes": [
+                                          "col",
+                                          "col-lg-5",
+                                          "col-md-5",
+                                          "col-sm-8",
+                                          "flexCol"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "id": ":id",
+                                            "classes": [
+                                              "autospacer",
+                                              "module"
+                                            ],
+                                            "many": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "flexWrap"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "a",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "imageModuleWrap"
+                                                ],
+                                                "attrs": [
+                                                  "aria-label",
+                                                  "data-track-action",
+                                                  "data-track-event",
+                                                  "href",
+                                                  "title"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "img",
+                                                    "id": ":id",
+                                                    "classes": [
+                                                      "image",
+                                                      "module"
+                                                    ],
+                                                    "attrs": [
+                                                      "alt",
+                                                      "data-author",
+                                                      "data-req",
+                                                      "data-settings",
+                                                      "fetchpriority",
+                                                      "height",
+                                                      "src",
+                                                      "width"
+                                                    ]
+                                                  }
+                                                ]
+                                              },
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "module",
+                                                  "text"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "p",
+                                                    "classes": [
+                                                      "bodytext"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "text_color_7"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      },
+                                      {
+                                        "tag": "div",
+                                        "id": ":id",
+                                        "classes": [
+                                          "col",
+                                          "flexCol"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "id": ":id",
+                                            "classes": [
+                                              "autospacer",
+                                              "module"
+                                            ],
+                                            "many": true
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "flexWrap"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "nav",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "module",
+                                                  "nav"
+                                                ],
+                                                "attrs": [
+                                                  "data-settings",
+                                                  "tabindex"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "ul",
+                                                    "classes": [
+                                                      "navContainer"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "li",
+                                                        "classes": [
+                                                          "active"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "data-track-action",
+                                                              "data-track-event",
+                                                              "href"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "li",
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "data-track-action",
+                                                              "data-track-event",
+                                                              "href"
+                                                            ],
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "ul",
+                                                            "children": [
+                                                              {
+                                                                "tag": "li",
+                                                                "many": true,
+                                                                "children": [
+                                                                  {
+                                                                    "tag": "a",
+                                                                    "attrs": [
+                                                                      "data-track-action",
+                                                                      "data-track-event",
+                                                                      "href"
+                                                                    ],
+                                                                    "text": true
+                                                                  }
+                                                                ]
+                                                              }
+                                                            ]
+                                                          }
+                                                        ],
+                                                        "many": true
+                                                      },
+                                                      {
+                                                        "tag": "li",
+                                                        "classes": [
+                                                          "hidden-lg",
+                                                          "hidden-md",
+                                                          "hidden-sm"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "data-track-action",
+                                                              "data-track-event",
+                                                              "href"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ],
+                                                        "many": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ],
+                                "many": true
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "div",
+                            "id": ":id",
+                            "classes": [
+                              "designRow",
+                              "row"
+                            ],
+                            "attrs": [
+                              "role"
+                            ],
+                            "children": [
+                              {
+                                "tag": "div",
+                                "classes": [
+                                  "container",
+                                  "container-fixed"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "col",
+                                      "col-sm-:id"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "id": ":id",
+                                        "classes": [
+                                          "row"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "colsStack",
+                                              "container",
+                                              "container-fixed"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "col",
+                                                  "col-lg-9",
+                                                  "col-md-:id",
+                                                  "col-sm-:id"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "id": ":id",
+                                                    "classes": [
+                                                      "module",
+                                                      "text"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "lightbodytext"
+                                                        ],
+                                                        "text": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "data-track-action",
+                                                              "data-track-event",
+                                                              "href"
+                                                            ],
+                                                            "text": true
+                                                          }
+                                                        ],
+                                                        "many": true
+                                                      },
+                                                      {
+                                                        "tag": "h1",
+                                                        "classes": [
+                                                          "subtitle"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "text": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ],
+                                                    "many": true
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "div",
+                                            "classes": [
+                                              "container",
+                                              "container-fixed"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "div",
+                                                "id": ":id",
+                                                "classes": [
+                                                  "col",
+                                                  "col-md-6",
+                                                  "col-sm-:id"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "div",
+                                                    "id": ":id",
+                                                    "classes": [
+                                                      "module",
+                                                      "text"
+                                                    ],
+                                                    "many": true,
+                                                    "children": [
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "smallsubtitle"
+                                                        ],
+                                                        "text": true,
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "text": true
+                                                          },
+                                                          {
+                                                            "tag": "br"
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "bodytext"
+                                                        ],
+                                                        "text": true,
+                                                        "many": true,
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "text": true,
+                                                            "many": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "a",
+                                                                "attrs": [
+                                                                  "data-track-action",
+                                                                  "data-track-event",
+                                                                  "href"
+                                                                ],
+                                                                "text": true
+                                                              },
+                                                              {
+                                                                "tag": "br"
+                                                              }
+                                                            ]
+                                                          },
+                                                          {
+                                                            "tag": "br",
+                                                            "many": true
+                                                          },
+                                                          {
+                                                            "tag": "a",
+                                                            "attrs": [
+                                                              "data-track-action",
+                                                              "data-track-event",
+                                                              "href"
+                                                            ],
+                                                            "text": true,
+                                                            "children": [
+                                                              {
+                                                                "tag": "br"
+                                                              }
+                                                            ]
+                                                          }
+                                                        ]
+                                                      },
+                                                      {
+                                                        "tag": "p",
+                                                        "classes": [
+                                                          "darksmallspottext"
+                                                        ],
+                                                        "children": [
+                                                          {
+                                                            "tag": "span",
+                                                            "classes": [
+                                                              "text_color_7"
+                                                            ],
+                                                            "text": true,
+                                                            "many": true
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ],
+                                                "many": true
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "tag": "footer",
+                            "children": [
+                              {
+                                "tag": "div",
+                                "id": ":id",
+                                "classes": [
+                                  "row"
+                                ],
+                                "children": [
+                                  {
+                                    "tag": "div",
+                                    "classes": [
+                                      "colsStack",
+                                      "container",
+                                      "container-fixed"
+                                    ],
+                                    "children": [
+                                      {
+                                        "tag": "div",
+                                        "id": ":id",
+                                        "classes": [
+                                          "col",
+                                          "col-sm-:id"
+                                        ],
+                                        "children": [
+                                          {
+                                            "tag": "div",
+                                            "id": ":id",
+                                            "classes": [
+                                              "module",
+                                              "text"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "p",
+                                                "classes": [
+                                                  "custom1"
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "tag": "span",
+                                                    "children": [
+                                                      {
+                                                        "tag": "a",
+                                                        "attrs": [
+                                                          "data-track-action",
+                                                          "data-track-event",
+                                                          "href"
+                                                        ],
+                                                        "text": true
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          },
+                                          {
+                                            "tag": "ul",
+                                            "id": ":id",
+                                            "classes": [
+                                              "module",
+                                              "socialmedia"
+                                            ],
+                                            "children": [
+                                              {
+                                                "tag": "li",
+                                                "children": [
+                                                  {
+                                                    "tag": "a",
+                                                    "attrs": [
+                                                      "data-track-action",
+                                                      "data-track-event",
+                                                      "href",
+                                                      "rel",
+                                                      "target",
+                                                      "title"
+                                                    ],
+                                                    "children": [
+                                                      {
+                                                        "tag": "span",
+                                                        "classes": [
+                                                          "fa",
+                                                          "fa-facebook"
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ],
+                                        "many": true
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tag": "a",
+                "classes": [
+                  "bottom_right",
+                  "hidden",
+                  "scrollIcon"
+                ],
+                "attrs": [
+                  "data-req",
+                  "data-track-action",
+                  "data-track-event",
+                  "href"
+                ],
+                "children": [
+                  {
+                    "tag": "span"
+                  }
+                ]
+              },
+              {
+                "tag": "script",
+                "attrs": [
+                  "type"
+                ],
+                "type": "application/ld+json",
+                "json": {
+                  "type": "record",
+                  "values": {
+                    "type": "union",
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "record",
+                        "values": {
+                          "type": "string"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "seen": 1,
+  "aborted": 0,
+  "html": true
+}
