@@ -1,6 +1,6 @@
 ---
 name: instagram
-description: "Use when the user asks what is on at Rain Dogs or Ingolfs Kaffebar in Copenhagen, or what the Instagram account @cphevents recommends this week: events announced on Instagram only (quizzes, bingo, game nights, markets, free events). Reads the posts and posters of a few chosen accounts; every row links to its post. Read only."
+description: "Use when the user asks what is on at Rain Dogs, Ingolfs Kaffebar or Broens Gadekøkken in Copenhagen, or what the Instagram account @cphevents recommends this week: events announced on Instagram only (quizzes, bingo, game nights, markets, free events). Reads the posts and posters of a few chosen accounts; every row links to its post. Read only."
 ---
 <!-- version: 0.74.4 -->
 
@@ -16,7 +16,7 @@ description: "Use when the user asks what is on at Rain Dogs or Ingolfs Kaffebar
 <!-- commands:start -->
 | Command | Flags | Does |
 |---|---|---|
-| `instagram event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events that their post says are cancelled<br>`[--limit <n>]` most events to return (default 40) | Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post |
+| `instagram event list` | `[--from <from>]` first date an event is on, YYYY-MM-DD (default: today)<br>`[--to <to>]` last date an event is on, YYYY-MM-DD (default: the same as --from)<br>`[--query <query>]` words that must all be in the title, the venue or the text (any case, accents ignored)<br>`[--include-cancelled]` also events that their post says are cancelled<br>`[--limit <n>]` most events to return (default 40) | Events that a few Copenhagen places and guides announce on Instagram only (Rain Dogs, Ingolfs Kaffebar, Broens Gadekøkken, @cphevents' weekly list) on a day or period, soonest first: read by a model from each post's text and poster, each with date, start and price when the post gives them, place and a link to the post |
 <!-- commands:end -->
 
 Built-ins: `help` (commands, flags, exit codes as JSON; `<command> --help` prints one command's flags), `check [--op <name>] [--writes]`, `doctor`, `version`, and `login` when the site needs one. Global flags: `--account <id>`, `--confirm`.

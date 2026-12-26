@@ -71,6 +71,14 @@ describe("event list", () => {
     expect((eventList.output as any).safeParse(r).success).toBe(true);
   });
 
+  test("Broens Gadekøkken's run, whose start only the month's programme picture gives, is at Broens", async () => {
+    posts("broensstreetfood", post("B1", { images: [`${env.LLM_BASE_URL}/poster.jpg`] }));
+    answers["text of B1"] = [event({ title: "Broens løbeklub", time: "18:00" })];
+    expect((await run()).events.map((e: any) => [e.title, e.time, e.venue, e.address, e.account])).toEqual([
+      ["Broens løbeklub", "18:00", "Broens Gadekøkken", "Strandgade 95, 1401 København K", "broensstreetfood"],
+    ]);
+  });
+
   test("a guide's list: an event per line and date, each at its own place with its own words, never invented ones", async () => {
     posts("cphevents", post("G1", { text: "Sat: Market, free @planted.hall\nSun: Bingo, 50kr @plantedbar" }));
     answers["Sat: Market, free @planted.hall\nSun: Bingo, 50kr @plantedbar"] = [
