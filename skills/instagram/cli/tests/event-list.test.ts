@@ -71,6 +71,27 @@ describe("event list", () => {
     expect((eventList.output as any).safeParse(r).success).toBe(true);
   });
 
+  test("a programme's later slides are read too", async () => {
+    posts("broensstreetfood", post("B2", { images: Array(3).fill(`${env.LLM_BASE_URL}/poster.jpg`) }));
+    await run();
+    expect(asked).toEqual([{ text: "text of B2", pictures: 3 }]);
+  });
+
+  test("a later slide that cannot be had does not cost the post", async () => {
+    posts("broensstreetfood", post("B3", { images: [`${env.LLM_BASE_URL}/poster.jpg`, "http://127.0.0.1:1/gone.jpg"] }));
+    answers["text of B3"] = [event()];
+    expect(await run()).toMatchObject({ total: 1, complete: true });
+    expect(asked).toEqual([{ text: "text of B3", pictures: 1 }]);
+  });
+
+  test("Broens Gadekøkken's run, whose start only the month's programme picture gives, is at Broens", async () => {
+    posts("broensstreetfood", post("B1", { images: [`${env.LLM_BASE_URL}/poster.jpg`] }));
+    answers["text of B1"] = [event({ title: "Broens løbeklub", time: "18:00" })];
+    expect((await run()).events.map((e: any) => [e.title, e.time, e.venue, e.address, e.account])).toEqual([
+      ["Broens løbeklub", "18:00", "Broens Gadekøkken", "Strandgade 95, 1401 København K", "broensstreetfood"],
+    ]);
+  });
+
   test("a guide's list: an event per line and date, each at its own place with its own words, never invented ones", async () => {
     posts("cphevents", post("G1", { text: "Sat: Market, free @planted.hall\nSun: Bingo, 50kr @plantedbar" }));
     answers["Sat: Market, free @planted.hall\nSun: Bingo, 50kr @plantedbar"] = [

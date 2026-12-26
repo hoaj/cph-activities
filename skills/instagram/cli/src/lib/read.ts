@@ -1,5 +1,5 @@
-// The events a post announces, read by a model from its text and its first picture: a bar often writes the date on the
-// poster only. The model gives the words the date comes from, and the code checks the date against the weekdays they name (dated).
+// The events a post announces, read by a model from its text and its pictures: a bar often writes the date on the
+// poster only, and a programme goes on over several. The model gives the words the date comes from, and the code checks the date against the weekdays they name (dated).
 import { z } from "zod";
 
 export interface Llm {
@@ -14,20 +14,20 @@ export const llmFrom = (env: Env): Llm | null =>
   env.LLM_API_KEY ? { apiKey: env.LLM_API_KEY, baseUrl: env.LLM_BASE_URL ?? "https://api.deepinfra.com/v1/openai", model: env.LLM_VISION_MODEL ?? "google/gemma-4-31B-it" } : null;
 
 /** Raised when the prompt or the answer's shape changes, so every post is read again. */
-export const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 2;
 /** An event on more dates than this is left out: a run or an exhibition, not an evening. */
 export const MAX_DATES = 3;
 const DAY = 86_400_000;
 /** No post announces an event further ahead: such a date is a misread year. */
 const AHEAD = 180;
 
-const PROMPT = `You read one Instagram post of a bar, a venue or an events guide in Copenhagen, its text and its first picture (often a poster), and answer with one JSON object, nothing else:
+const PROMPT = `You read one Instagram post of a bar, a venue or an events guide in Copenhagen, its text and its pictures (often posters), and answer with one JSON object, nothing else:
 {"events": [{"title": string, "dates": [string], "dateWords": string, "time": string|null, "endTime": string|null, "venue": string|null, "account": string|null, "price": number|null, "free": boolean|null, "cancelled": boolean, "words": string}]}
 
 An event is something people come to at a set time on a date the post gives: a quiz, a concert, a bingo, a market, a workshop, a dinner. List every one the post announces, each once; a weekly round-up lists many. Not events, so left out: opening hours, a menu or a drink on offer, a new product, a greeting, a look back at what has been, an advert, a podcast, free transport, and anything whose date neither the text nor the picture gives. Then "events" is [].
 title: short, as the post names it, without date, price or place ("Movie Quiz").
 dates: each date it is on, YYYY-MM-DD, looked up in the calendar in the message: "Wed" in "Week 51" is that week's Wednesday; "Sat-Sun" and "Thu and Sun" are two dates; "i dag"/"today" is the day of posting, "på søndag" the first Sunday after it. A date with no year is the first such date on or after the day of posting. Never guess a date.
-dateWords: the words that give the date, copied from the text or the picture ("TUESDAY 22ND DECEMBER").
+dateWords: the words that give the date, copied from the text or a picture ("TUESDAY 22ND DECEMBER").
 time and endTime: when it starts and ends, "HH:MM" in 24 hours, when the post says; else null.
 venue: the place where it is held, its name as people write it, when that is not the account's own place. A place the text only tags is named from its tag: "Kayak Bar" for @kayakbar, "Original Coffee" for @originalcoffee. null when it is held at the account's own place, or when the post does not say where.
 account: that place's Instagram account without @, when the post tags it; else null.
@@ -86,6 +86,8 @@ export function dated(e: PostEvent, posted: string): boolean {
 /** A list of a dozen takes the model most of a minute. An account's posts are asked at once, and the collector gives a run 300 s. */
 const MODEL_MS = 90_000;
 const PICTURE_MAX = 5_000_000;
+/** A monthly programme is a few slides; what is past these is mostly photos. */
+const PICTURES = 5;
 async function picture(url: string): Promise<string> {
   const res = await fetch(url, { signal: AbortSignal.timeout(20_000) });
   if (!res.ok) throw new Error(`the picture answered ${res.status}`);
@@ -99,8 +101,10 @@ export async function readEvents(llm: Llm, user: string, post: { time: string; t
   const posted = copenhagen(post.time);
   const weekday = new Date(posted).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
   const content: unknown[] = [{ type: "text", text: `Posted: ${weekday} ${posted}\nAccount: @${user}\nCalendar:\n${calendar(posted)}\nText:\n${post.text ?? ""}` }];
-  // without its picture a post may lack its date, so a picture that cannot be read fails the post
-  if (post.images[0]) content.push({ type: "image_url", image_url: { url: await picture(post.images[0]) } });
+  // without its first picture a post may lack its date, so that one failing fails the post; a later slide is left out
+  const slides = await Promise.all(post.images.slice(0, PICTURES).map((url, i) => (i ? picture(url).catch(() => null) : picture(url))));
+  const urls = slides.filter((s) => s !== null);
+  content.push(...urls.map((url) => ({ type: "image_url", image_url: { url } })));
   const res = await fetch(`${llm.baseUrl}/chat/completions`, {
     method: "POST",
     headers: { Authorization: `Bearer ${llm.apiKey}`, "Content-Type": "application/json" },
