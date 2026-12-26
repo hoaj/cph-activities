@@ -172,9 +172,9 @@ export function wire(lib: typeof maplibregl, map: maplibregl.Map, container: HTM
     },
     /** Looks for where the visitor is; false: the map is not ready to. */
     locate: (): boolean => ((moved = true), geolocate.trigger()),
-    /** Opens on the box of the pins first shown, unless the visitor has already moved it. */
-    frame(box: Box): void {
-      if (!moved) map.fitBounds(box, { padding: o.padding(), maxZoom: NEAREST, duration: 0 });
+    /** On the box of the pins shown, unless the visitor has moved it themselves; `eased`: moved there, not at once. */
+    frame(box: Box, eased = false): void {
+      if (!moved) map.fitBounds(box, { padding: o.padding(), maxZoom: NEAREST, duration: eased ? ms(400) : 0 });
     },
     areas(ids: string[]): void {
       outlined = ids;
